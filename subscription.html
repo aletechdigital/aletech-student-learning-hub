@@ -47,8 +47,7 @@
             margin: 20px 0;
         }
 
-        .details {
-            background: #e3efff;
+        .details, .notice {
             padding: 20px;
             border-radius: 8px;
             margin: 25px 0;
@@ -56,23 +55,45 @@
             line-height: 1.8;
         }
 
-        .notice {
-            background: #fff4d6;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 20px 0;
-            text-align: left;
-            line-height: 1.8;
+        .details {
+            background: #e3efff;
         }
 
-        .button {
+        .notice {
+            background: #fff4d6;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 12px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button, .button {
             display: inline-block;
             background: #15345b;
             color: white;
             padding: 13px 25px;
+            border: none;
             border-radius: 6px;
             text-decoration: none;
             margin-top: 15px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 18px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
         }
 
         footer {
@@ -115,45 +136,46 @@
 
         <p>Enjoy access to ALETECH learning services.</p>
 
-        <div class="price">
-            KSh 1,500
-        </div>
+        <div class="price">KSh 1,500</div>
 
         <p>Monthly Subscription Fee</p>
 
         <div class="details">
-
             <h3>Subscription Details</h3>
-
             <p><strong>Payment Method:</strong> M-Pesa Send Money</p>
-
             <p><strong>Duration:</strong> One Month</p>
-
             <p><strong>Subscription Fee:</strong> KSh 1,500</p>
-
-            <p><strong>Account Status:</strong> Awaiting Activation</p>
-
+            <p><strong>Account Status:</strong> Awaiting Verification</p>
         </div>
 
         <div class="notice">
-
             <h3>How to Subscribe</h3>
-
-            <p>1. Obtain the official ALETECH M-Pesa recipient's phone number from the administrator.</p>
-
+            <p>1. Obtain the official ALETECH M-Pesa recipient number from the administrator.</p>
             <p>2. Open M-Pesa and select Send Money.</p>
-
-            <p>3. Enter the official ALETECH payment recipient's phone number.</p>
-
-            <p>4. Send KSh 1,500.</p>
-
-            <p>5. Keep your M-Pesa transaction confirmation message.</p>
-
-            <p>6. Submit your transaction code to the ALETECH administrator for verification.</p>
-
-            <p>7. Your account will be activated after successful payment verification.</p>
-
+            <p>3. Send KSh 1,500 to the official recipient.</p>
+            <p>4. Keep your M-Pesa confirmation message.</p>
+            <p>5. Enter your transaction code below.</p>
+            <p>6. Wait for administrator verification.</p>
         </div>
+
+        <h3>Submit Payment Details</h3>
+
+        <form id="paymentForm">
+
+            <input
+                type="text"
+                id="transactionReference"
+                placeholder="Enter M-Pesa transaction code"
+                required
+            >
+
+            <button type="submit" id="submitButton">
+                Submit Payment
+            </button>
+
+        </form>
+
+        <p id="message" role="status"></p>
 
         <a href="student-dashboard.html" class="button">
             Back to Student Dashboard
@@ -168,6 +190,86 @@
     <p>Learn • Connect • Excel</p>
     <p>&copy; 2026 ALETECH. All Rights Reserved.</p>
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    const SUPABASE_URL =
+        "https://pshincksginxlcgyqhqhrg.supabase.co";
+
+    const SUPABASE_KEY =
+        "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const paymentForm = document.getElementById("paymentForm");
+    const message = document.getElementById("message");
+    const submitButton = document.getElementById("submitButton");
+
+    paymentForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        message.textContent = "";
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+
+        try {
+            const { data: { user }, error: userError } =
+                await supabaseClient.auth.getUser();
+
+            if (userError || !user) {
+                throw new Error(
+                    "Please log in to your student account before submitting payment."
+                );
+            }
+
+            if (!user.email) {
+                throw new Error(
+                    "Your account does not have an email address."
+                );
+            }
+
+            const transactionReference =
+                document.getElementById("transactionReference")
+                .value.trim();
+
+            if (!transactionReference) {
+                throw new Error("Please enter your M-Pesa transaction code.");
+            }
+
+            const { error } = await supabaseClient
+                .from("payments")
+                .insert({
+                    student_email: user.email,
+                    amount: 1500,
+                    payment_method: "M-Pesa Send Money",
+                    transaction_reference: transactionReference,
+                    user_id: user.id
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            message.textContent =
+                "Payment details submitted successfully. Your payment is awaiting administrator verification.";
+
+            message.style.color = "green";
+            paymentForm.reset();
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.style.color = "red";
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Submit Payment";
+        }
+    });
+</script>
 
 </body>
 </html>
