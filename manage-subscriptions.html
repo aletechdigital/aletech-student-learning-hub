@@ -2,103 +2,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Subscriptions - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Subscriptions - ALETECH</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+header {
+    background: #15345b;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
 
-        nav a {
-            color: white;
-            margin-right: 20px;
-            text-decoration: none;
-        }
+nav {
+    background: #102947;
+    padding: 15px;
+    text-align: right;
+}
 
-        .container {
-            padding: 30px 7%;
-        }
+nav a {
+    color: white;
+    margin-right: 20px;
+    text-decoration: none;
+}
 
-        h2 {
-            color: #15345b;
-            margin-bottom: 15px;
-        }
+.container {
+    padding: 30px 5%;
+}
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            margin-top: 20px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+h2, h3 {
+    color: #15345b;
+    margin-bottom: 15px;
+}
 
-        .card p {
-            line-height: 1.6;
-            margin: 12px 0;
-        }
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-top: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
 
-        label {
-            display: block;
-            margin: 15px 0 7px;
-            font-weight: bold;
-        }
+.card p {
+    line-height: 1.6;
+    margin: 10px 0;
+}
 
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
+#message {
+    font-weight: bold;
+    margin-top: 15px;
+}
 
-        button {
-            background: #15345b;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            margin-top: 18px;
-            cursor: pointer;
-        }
+.table-container {
+    overflow-x: auto;
+}
 
-        .notice {
-            background: #fff4d6;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 20px;
-            line-height: 1.5;
-        }
+table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-    </style>
+th, td {
+    border: 1px solid #ddd;
+    padding: 11px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: #15345b;
+    color: white;
+}
+
+button {
+    background: #15345b;
+    color: white;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 4px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.notice {
+    background: #fff4d6;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 20px;
+    line-height: 1.5;
+}
+
+footer {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+</style>
 </head>
 
 <body>
@@ -116,38 +139,72 @@
 <div class="container">
 
     <h2>Manage Student Subscriptions</h2>
-    <p>Review subscription plans and student subscription status.</p>
+    <p>Review student payments and subscription records.</p>
 
     <div class="card">
         <h3>Monthly Subscription Plan</h3>
         <p><strong>Monthly Fee:</strong> KSh 1,500</p>
-        <p><strong>Account Status:</strong> Awaiting activation</p>
-        <p>The subscription price can be reviewed and updated by the administrator.</p>
+        <p><strong>Subscription Duration:</strong> One month</p>
+        <p id="message">Checking administrator access...</p>
     </div>
 
     <div class="card">
-        <h3>Search Student Subscription</h3>
+        <h3>Verified Student Payments</h3>
+        <p>Only payments marked verified are displayed here.</p>
 
-        <form onsubmit="event.preventDefault(); alert('Subscription search will be activated when the database is connected.');">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Amount</th>
+                        <th>Transaction Code</th>
+                        <th>Payment Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-            <label>Student Email</label>
-            <input type="email" placeholder="Enter student email">
+                <tbody id="paymentsList">
+                    <tr>
+                        <td colspan="5">Loading payments...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-            <label>Subscription Status</label>
-            <select>
-                <option value="">Select Status</option>
-                <option>Active</option>
-                <option>Pending Payment</option>
-                <option>Expired</option>
-            </select>
+        <button onclick="loadData()">Refresh Payments</button>
+    </div>
 
-            <button type="submit">Search Subscription</button>
+    <div class="card">
+        <h3>Student Subscription Records</h3>
 
-        </form>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Amount</th>
+                        <th>Period</th>
+                        <th>Status</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="subscriptionsList">
+                    <tr>
+                        <td colspan="6">Loading subscriptions...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <div class="notice">
-        <strong>Note:</strong> Subscription records, renewals and account activation will become active after secure database and verified payment integration.
+        <strong>Important:</strong>
+        Always confirm the M-Pesa transaction against official
+        payment records before verifying it. Only activate a
+        subscription after payment confirmation.
     </div>
 
 </div>
@@ -156,6 +213,285 @@
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script>
+
+const SUPABASE_URL =
+"https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let administratorChecked = false;
+
+async function checkAdministrator() {
+
+    const message = document.getElementById("message");
+
+    const { data: { user }, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+        message.textContent = "Please log in first.";
+        return false;
+    }
+
+    const { data: profile, error } =
+        await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("user_id", user.id)
+        .single();
+
+    if (error || !profile ||
+        profile.role !== "administrator") {
+
+        message.textContent =
+        "Access denied. Administrators only.";
+
+        return false;
+    }
+
+    administratorChecked = true;
+
+    message.textContent =
+    "Administrator access confirmed.";
+
+    return true;
+}
+
+async function loadData() {
+
+    const allowed = await checkAdministrator();
+
+    const paymentsList =
+        document.getElementById("paymentsList");
+
+    const subscriptionsList =
+        document.getElementById("subscriptionsList");
+
+    if (!allowed) {
+        paymentsList.innerHTML = "";
+        subscriptionsList.innerHTML = "";
+        return;
+    }
+
+    paymentsList.innerHTML =
+    '<tr><td colspan="5">Loading...</td></tr>';
+
+    subscriptionsList.innerHTML =
+    '<tr><td colspan="6">Loading...</td></tr>';
+
+    const { data: payments, error: paymentError } =
+        await supabaseClient
+        .from("payments")
+        .select("*")
+        .eq("payment_status", "verified")
+        .order("created_at", { ascending: false });
+
+    if (paymentError) {
+        paymentsList.innerHTML =
+        '<tr><td colspan="5">Could not load payments.</td></tr>';
+        alert(paymentError.message);
+    } else if (!payments || payments.length === 0) {
+        paymentsList.innerHTML =
+        '<tr><td colspan="5">No verified payments found.</td></tr>';
+    } else {
+
+        paymentsList.innerHTML = "";
+
+        payments.forEach(payment => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                payment.student_email,
+                "KSh " + payment.amount,
+                payment.transaction_reference,
+                payment.payment_status
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value || "";
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            const activateButton =
+                document.createElement("button");
+
+            activateButton.textContent =
+                "Activate 1 Month";
+
+            activateButton.onclick = function() {
+                activateSubscription(payment);
+            };
+
+            actionCell.appendChild(activateButton);
+            row.appendChild(actionCell);
+
+            paymentsList.appendChild(row);
+        });
+    }
+
+    const { data: subscriptions, error: subscriptionError } =
+        await supabaseClient
+        .from("subscriptions")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (subscriptionError) {
+        subscriptionsList.innerHTML =
+        '<tr><td colspan="6">Could not load subscriptions.</td></tr>';
+        alert(subscriptionError.message);
+        return;
+    }
+
+    if (!subscriptions || subscriptions.length === 0) {
+        subscriptionsList.innerHTML =
+        '<tr><td colspan="6">No subscription records found.</td></tr>';
+        return;
+    }
+
+    subscriptionsList.innerHTML = "";
+
+    subscriptions.forEach(subscription => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            subscription.student_email,
+            "KSh " + subscription.amount,
+            subscription.subscription_period,
+            subscription.payment_status,
+            subscription.start_date,
+            subscription.end_date
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value || "";
+            row.appendChild(cell);
+        });
+
+        subscriptionsList.appendChild(row);
+    });
+}
+
+async function activateSubscription(payment) {
+
+    if (!administratorChecked) {
+        alert("Administrator access is required.");
+        return;
+    }
+
+    if (payment.payment_status !== "verified") {
+        alert("This payment has not been verified.");
+        return;
+    }
+
+    if (Number(payment.amount) !== 1500) {
+        alert("This payment does not match the KSh 1,500 fee.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Have you independently confirmed this M-Pesa payment?\n\n" +
+        "Student: " + payment.student_email +
+        "\nAmount: KSh " + payment.amount +
+        "\nTransaction: " + payment.transaction_reference +
+        "\n\nActivate one month of access?"
+    );
+
+    if (!confirmed) return;
+
+    const { data: existing, error: checkError } =
+        await supabaseClient
+        .from("subscriptions")
+        .select("id")
+        .eq("student_email", payment.student_email)
+        .eq("payment_status", "active")
+        .limit(1);
+
+    if (checkError) {
+        alert("Could not check existing subscriptions: " +
+        checkError.message);
+        return;
+    }
+
+    if (existing && existing.length > 0) {
+        alert("This student already has an active subscription. " +
+        "Please review it before activating another.");
+        return;
+    }
+
+    const start = new Date();
+    const end = new Date(start);
+
+    end.setMonth(end.getMonth() + 1);
+
+    const startDate =
+        start.getFullYear() + "-" +
+        String(start.getMonth() + 1).padStart(2, "0") + "-" +
+        String(start.getDate()).padStart(2, "0");
+
+    const endDate =
+        end.getFullYear() + "-" +
+        String(end.getMonth() + 1).padStart(2, "0") + "-" +
+        String(end.getDate()).padStart(2, "0");
+
+    const { error: insertError } =
+        await supabaseClient
+        .from("subscriptions")
+        .insert({
+            student_email: payment.student_email,
+            amount: 1500,
+            subscription_period: "1 month",
+            payment_status: "active",
+            start_date: startDate,
+            end_date: endDate,
+            user_id: payment.user_id
+        });
+
+    if (insertError) {
+        alert("Subscription activation failed: " +
+        insertError.message);
+        return;
+    }
+
+    const { error: updateError } =
+        await supabaseClient
+        .from("payments")
+        .update({
+            payment_status: "used"
+        })
+        .eq("id", payment.id)
+        .eq("payment_status", "verified");
+
+    if (updateError) {
+        alert(
+            "The subscription was created, but the payment could not " +
+            "be marked as used. Stop here and contact the administrator. " +
+            updateError.message
+        );
+        return;
+    }
+
+    alert("One-month subscription created successfully.");
+
+    loadData();
+}
+
+loadData();
+
+</script>
 
 </body>
 </html>
