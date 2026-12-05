@@ -195,7 +195,7 @@
 
 <script>
     const SUPABASE_URL =
-        "https://pshincksginxlcgyqhqhrg.supabase.co";
+        "https://pshincksginxlcgyqhrg.supabase.co";
 
     const SUPABASE_KEY =
         "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
@@ -210,6 +210,7 @@
     const submitButton = document.getElementById("submitButton");
 
     paymentForm.addEventListener("submit", async function(event) {
+
         event.preventDefault();
 
         message.textContent = "";
@@ -217,6 +218,7 @@
         submitButton.textContent = "Submitting...";
 
         try {
+
             const { data: { user }, error: userError } =
                 await supabaseClient.auth.getUser();
 
@@ -237,7 +239,9 @@
                 .value.trim();
 
             if (!transactionReference) {
-                throw new Error("Please enter your M-Pesa transaction code.");
+                throw new Error(
+                    "Please enter your M-Pesa transaction code."
+                );
             }
 
             const { error } = await supabaseClient
@@ -261,13 +265,17 @@
             paymentForm.reset();
 
         } catch (error) {
+
             message.textContent = error.message;
             message.style.color = "red";
 
         } finally {
+
             submitButton.disabled = false;
             submitButton.textContent = "Submit Payment";
+
         }
+
     });
 </script>
 
