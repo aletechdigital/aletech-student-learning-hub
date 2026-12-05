@@ -2,103 +2,138 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>M-Pesa Payments - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M-Pesa Payments - ALETECH</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+header {
+    background: #15345b;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
 
-        nav a {
-            color: white;
-            margin-right: 20px;
-            text-decoration: none;
-        }
+nav {
+    background: #102947;
+    padding: 15px;
+    text-align: right;
+}
 
-        .container {
-            padding: 30px 7%;
-        }
+nav a {
+    color: white;
+    margin-right: 20px;
+    text-decoration: none;
+}
 
-        h2 {
-            color: #15345b;
-            margin-bottom: 15px;
-        }
+.container {
+    padding: 30px 7%;
+}
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            margin-top: 20px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+h2 {
+    color: #15345b;
+    margin-bottom: 15px;
+}
 
-        .card p {
-            line-height: 1.6;
-            margin: 12px 0;
-        }
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-top: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
 
-        label {
-            display: block;
-            margin: 15px 0 7px;
-            font-weight: bold;
-        }
+.card p {
+    line-height: 1.6;
+    margin: 12px 0;
+}
 
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    min-width: 750px;
+}
 
-        button {
-            background: #15345b;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            margin-top: 18px;
-            cursor: pointer;
-        }
+th, td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
 
-        .notice {
-            background: #fff4d6;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 20px;
-            line-height: 1.5;
-        }
+th {
+    background: #15345b;
+    color: white;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-    </style>
+.table-container {
+    overflow-x: auto;
+}
+
+button {
+    color: white;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 5px;
+    margin: 3px;
+    cursor: pointer;
+}
+
+.verify {
+    background: #16834a;
+}
+
+.reject {
+    background: #c0392b;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#message {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.notice {
+    background: #fff4d6;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 20px;
+    line-height: 1.5;
+}
+
+footer {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+@media(max-width: 700px) {
+    .container {
+        padding: 20px 4%;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -116,38 +151,49 @@
 <div class="container">
 
     <h2>Monitor Student Payments</h2>
-    <p>Review payment records and subscription payment status.</p>
+    <p>Review payment submissions made by students.</p>
 
     <div class="card">
         <h3>Payment Overview</h3>
         <p><strong>Payment Method:</strong> M-Pesa</p>
         <p><strong>Monthly Subscription:</strong> KSh 1,500</p>
-        <p><strong>Verification:</strong> Pending secure payment integration</p>
+        <p><strong>Payment Review:</strong> Administrator verification</p>
+        <p id="message">Checking administrator access...</p>
     </div>
 
     <div class="card">
-        <h3>Search Payment Record</h3>
+        <h3>Student Payment Records</h3>
 
-        <form onsubmit="event.preventDefault(); alert('Payment search will be activated after secure payment integration.');">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Transaction Code</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-            <label>Student Email</label>
-            <input type="email" placeholder="Enter student email">
+                <tbody id="paymentsList">
+                    <tr>
+                        <td colspan="7">Loading payment records...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-            <label>Payment Status</label>
-            <select>
-                <option value="">Select Payment Status</option>
-                <option>Successful</option>
-                <option>Pending</option>
-                <option>Failed</option>
-            </select>
-
-            <button type="submit">Search Payment</button>
-
-        </form>
+        <button onclick="loadPayments()">Refresh Payments</button>
     </div>
 
     <div class="notice">
-        <strong>Important:</strong> This page is a design preview. Actual M-Pesa transactions, payment verification and account activation require secure payment integration. Never activate an account based only on a screenshot or an unverified payment message.
+        <strong>Important:</strong> Always confirm a transaction against
+        the official M-Pesa records before marking it as verified.
+        A submitted transaction code is not proof of payment.
+        Verification here does not automatically activate a subscription.
     </div>
 
 </div>
@@ -156,6 +202,193 @@
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script>
+const SUPABASE_URL =
+"https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let administratorChecked = false;
+
+async function checkAdministrator() {
+
+    const message = document.getElementById("message");
+
+    const { data: { user }, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+        message.textContent = "Please log in first.";
+        return false;
+    }
+
+    const { data: profile, error: profileError } =
+        await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("user_id", user.id)
+        .single();
+
+    if (profileError || !profile ||
+        profile.role !== "administrator") {
+
+        message.textContent =
+        "Access denied. Administrators only.";
+
+        return false;
+    }
+
+    administratorChecked = true;
+
+    message.textContent =
+    "Administrator access confirmed.";
+
+    return true;
+}
+
+async function loadPayments() {
+
+    const list = document.getElementById("paymentsList");
+    const message = document.getElementById("message");
+
+    list.innerHTML =
+    '<tr><td colspan="7">Loading payments...</td></tr>';
+
+    const allowed = await checkAdministrator();
+
+    if (!allowed) {
+        list.innerHTML = "";
+        return;
+    }
+
+    const { data: payments, error } =
+        await supabaseClient
+        .from("payments")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        message.textContent =
+        "Could not load payments: " + error.message;
+
+        list.innerHTML = "";
+        return;
+    }
+
+    if (!payments || payments.length === 0) {
+        list.innerHTML =
+        '<tr><td colspan="7">No payment submissions found.</td></tr>';
+
+        return;
+    }
+
+    list.innerHTML = "";
+
+    payments.forEach(payment => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            payment.student_email || "",
+            "KSh " + payment.amount,
+            payment.payment_method || "",
+            payment.transaction_reference || "",
+            payment.payment_status || "pending",
+            payment.created_at
+                ? new Date(payment.created_at).toLocaleString()
+                : ""
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+
+        if (payment.payment_status === "pending") {
+
+            const verifyButton =
+            document.createElement("button");
+
+            verifyButton.textContent = "Verify";
+            verifyButton.className = "verify";
+
+            verifyButton.onclick = function() {
+                updatePayment(payment.id, "verified");
+            };
+
+            const rejectButton =
+            document.createElement("button");
+
+            rejectButton.textContent = "Reject";
+            rejectButton.className = "reject";
+
+            rejectButton.onclick = function() {
+                updatePayment(payment.id, "rejected");
+            };
+
+            actionCell.appendChild(verifyButton);
+            actionCell.appendChild(rejectButton);
+
+        } else {
+
+            actionCell.textContent = "No action";
+
+        }
+
+        row.appendChild(actionCell);
+
+        list.appendChild(row);
+
+    });
+}
+
+async function updatePayment(paymentId, newStatus) {
+
+    if (!administratorChecked) {
+        alert("Administrator access is required.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Have you independently checked the official M-Pesa records? " +
+        "Change this payment status to " + newStatus + "?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+        .from("payments")
+        .update({
+            payment_status: newStatus
+        })
+        .eq("id", paymentId)
+        .eq("payment_status", "pending");
+
+    if (error) {
+        alert("Payment update failed: " + error.message);
+        return;
+    }
+
+    alert("Payment status updated.");
+
+    await loadPayments();
+}
+
+loadPayments();
+</script>
 
 </body>
 </html>
