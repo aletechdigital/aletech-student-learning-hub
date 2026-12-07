@@ -73,6 +73,23 @@
             background: #e3efff;
             padding: 25px;
             border-radius: 10px;
+            line-height: 1.8;
+        }
+
+        .subscription h3 {
+            color: #15345b;
+            margin-bottom: 12px;
+        }
+
+        .subscription a {
+            display: inline-block;
+            background: #15345b;
+            color: white;
+            padding: 12px 20px;
+            margin-top: 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
         }
 
         footer {
@@ -104,6 +121,7 @@
     <h1>ALETECH STUDENT LEARNING HUB</h1>
     <p>Student Dashboard</p>
 </header>
+
 <nav style="background: #102947; padding: 15px; text-align: right;">
     <a href="index.html" style="color: white; margin-right: 20px; text-decoration: none;">Home</a>
     <a href="login.html" style="color: white; text-decoration: none;">Logout</a>
@@ -114,29 +132,17 @@
     <p>Your learning journey starts here. Learn, practise and excel.</p>
 </section>
 
-
 <section class="subscription">
     <h3>My Subscription</h3>
 
-    <p>Monthly Subscription: KSh 1,500</p>
+    <p id="subscriptionStatus">Loading subscription details...</p>
+    <p id="subscriptionAmount"></p>
+    <p id="subscriptionPeriod"></p>
+    <p id="subscriptionStart"></p>
+    <p id="subscriptionEnd"></p>
 
-    <p>Status: Awaiting account activation</p>
-
-    <p>Payment Method: M-Pesa Send Money</p>
-
-    <a href="subscription.html"
-       style="display:inline-block;
-       background:#15345b;
-       color:white;
-       padding:12px 20px;
-       margin-top:15px;
-       border-radius:6px;
-       text-decoration:none;
-       font-weight:bold;">
-       Manage Subscription
-    </a>
+    <a href="subscription.html">Manage Subscription</a>
 </section>
-
 
 <section class="dashboard">
 
@@ -163,11 +169,12 @@
         <p>Read and access your subject notes.</p>
         <a href="learning-notes.html">Open Notes</a>
     </div>
+
     <div class="card">
-    <h3>Revision Questions</h3>
-    <p>Practise questions uploaded and approved by your teachers.</p>
-    <a href="revision-questions.html">Start Revision</a>
-</div>
+        <h3>Revision Questions</h3>
+        <p>Practise questions uploaded and approved by your teachers.</p>
+        <a href="revision-questions.html">Start Revision</a>
+    </div>
 
     <div class="card">
         <h3>Assignments</h3>
@@ -199,6 +206,101 @@
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+    const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+    const client = supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    async function loadSubscription() {
+
+        const statusElement = document.getElementById("subscriptionStatus");
+
+        try {
+
+            const { data: userData, error: userError } =
+                await client.auth.getUser();
+
+            if (userError || !userData.user) {
+                statusElement.textContent =
+                    "Please log in to view your subscription.";
+                return;
+            }
+
+            const user = userData.user;
+
+            const { data, error } = await client
+                .from("subscriptions")
+                .select("*")
+                .eq("user_id", user.id)
+                .order("created_at", { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (error) {
+                statusElement.textContent =
+                    "Unable to load subscription details.";
+                console.error(error);
+                return;
+            }
+
+            if (!data) {
+                statusElement.textContent =
+                    "No subscription record found. Please submit your payment for administrator verification.";
+
+                return;
+            }
+
+            let status = data.payment_status || "pending";
+
+            if (
+                status.toLowerCase() === "active" &&
+                data.end_date
+            ) {
+                const today = new Date();
+                const expiry = new Date(data.end_date + "T23:59:59");
+
+                if (expiry < today) {
+                    status = "expired";
+                }
+            }
+
+            statusElement.textContent =
+                "Status: " + status.toUpperCase();
+
+            document.getElementById("subscriptionAmount").textContent =
+                "Amount: KSh " + Number(data.amount || 1500).toLocaleString("en-KE");
+
+            document.getElementById("subscriptionPeriod").textContent =
+                "Subscription Period: " +
+                (data.subscription_period || "Not yet assigned");
+
+            document.getElementById("subscriptionStart").textContent =
+                "Start Date: " +
+                (data.start_date || "Not yet assigned");
+
+            document.getElementById("subscriptionEnd").textContent =
+                "Expiry Date: " +
+                (data.end_date || "Not yet assigned");
+
+        } catch (error) {
+
+            statusElement.textContent =
+                "Something went wrong while loading your subscription.";
+
+            console.error(error);
+        }
+    }
+
+    loadSubscription();
+</script>
 
 </body>
 </html>
