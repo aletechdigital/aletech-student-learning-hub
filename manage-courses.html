@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Courses - ALETECH</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    color: #263445;
+}
+
+header {
+    background: #15345b;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+nav {
+    background: #102947;
+    padding: 14px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 12px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 18px;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+h2 {
+    color: #15345b;
+    margin-bottom: 15px;
+}
+
+.course {
+    border: 1px solid #ddd;
+    padding: 18px;
+    margin-top: 15px;
+    border-radius: 8px;
+}
+
+.course h3 {
+    color: #15345b;
+    margin-bottom: 12px;
+}
+
+.course p {
+    margin: 8px 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.pending {
+    color: #b77900;
+}
+
+.approved {
+    color: green;
+}
+
+.rejected {
+    color: #c62828;
+}
+
+button {
+    border: none;
+    padding: 11px 17px;
+    margin: 12px 8px 0 0;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.approve-btn {
+    background: #16803c;
+}
+
+.reject-btn {
+    background: #c62828;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#message {
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+#courseList {
+    margin-top: 15px;
+}
+
+@media(max-width: 600px) {
+    .container {
+        padding: 12px;
+    }
+
+    nav a {
+        display: inline-block;
+        margin: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>Administrator Course Approval</p>
+</header>
+
+<nav>
+    <a href="admin-dashboard.html">Dashboard</a>
+    <a href="index.html">Home</a>
+</nav>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Manage Teacher Courses</h2>
+
+        <p>Review courses submitted by teachers. You can approve or reject pending courses.</p>
+
+        <p id="message"></p>
+
+        <button onclick="loadCourses()">Refresh Courses</button>
+    </div>
+
+    <div class="card">
+        <h2>Submitted Courses</h2>
+
+        <div id="courseList">Loading courses...</div>
+    </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const courseList = document.getElementById("courseList");
+const message = document.getElementById("message");
+
+let adminUser = null;
+
+async function checkAdminAccess() {
+
+    const { data: { user }, error } =
+        await client.auth.getUser();
+
+    if (error || !user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("role")
+        .eq("user_id", user.id)
+        .single();
+
+    if (profileError || !profile || profile.role !== "administrator") {
+        alert("Administrator access only.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    adminUser = user;
+
+    loadCourses();
+}
+
+async function loadCourses() {
+
+    courseList.textContent = "Loading courses...";
+    message.textContent = "";
+
+    const { data, error } = await client
+        .from("courses")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        courseList.textContent = "Unable to load courses: " + error.message;
+        return;
+    }
+
+    courseList.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        courseList.textContent = "No courses have been submitted yet.";
+        return;
+    }
+
+    data.forEach(course => {
+
+        const card = document.createElement("div");
+        card.className = "course";
+
+        const title = document.createElement("h3");
+        title.textContent = course.course_title;
+
+        const teacher = document.createElement("p");
+        teacher.textContent = "Teacher: " + (course.teacher_email || "Not provided");
+
+        const curriculum = document.createElement("p");
+        curriculum.textContent = "Curriculum: " + course.curriculum;
+
+        const level = document.createElement("p");
+        level.textContent = "Education Level: " + course.education_level;
+
+        const className = document.createElement("p");
+        className.textContent = "Class: " + course.class_name;
+
+        const subject = document.createElement("p");
+        subject.textContent = "Subject: " + course.subject;
+
+        const description = document.createElement("p");
+        description.textContent = "Description: " +
+            (course.description || "No description provided.");
+
+        const status = document.createElement("p");
+        status.className = "status " + course.approval_status;
+        status.textContent = "Status: " + course.approval_status;
+
+        card.append(
+            title,
+            teacher,
+            curriculum,
+            level,
+            className,
+            subject,
+            description,
+            status
+        );
+
+        if (course.approval_status === "pending") {
+
+            const approveBtn = document.createElement("button");
+            approveBtn.textContent = "Approve Course";
+            approveBtn.className = "approve-btn";
+
+            approveBtn.onclick = function() {
+                updateCourse(course.id, "approved", approveBtn, rejectBtn);
+            };
+
+            const rejectBtn = document.createElement("button");
+            rejectBtn.textContent = "Reject Course";
+            rejectBtn.className = "reject-btn";
+
+            rejectBtn.onclick = function() {
+                updateCourse(course.id, "rejected", approveBtn, rejectBtn);
+            };
+
+            card.append(approveBtn, rejectBtn);
+        }
+
+        courseList.appendChild(card);
+    });
+}
+
+async function updateCourse(courseId, newStatus, approveBtn, rejectBtn) {
+
+    const confirmation = confirm(
+        "Are you sure you want to " + newStatus + " this course?"
+    );
+
+    if (!confirmation) {
+        return;
+    }
+
+    approveBtn.disabled = true;
+    rejectBtn.disabled = true;
+
+    message.textContent = "Updating course status...";
+
+    const { data, error } = await client
+        .from("courses")
+        .update({
+            approval_status: newStatus
+        })
+        .eq("id", courseId)
+        .eq("approval_status", "pending")
+        .select("id");
+
+    if (error) {
+        message.textContent = "Update failed: " + error.message;
+        approveBtn.disabled = false;
+        rejectBtn.disabled = false;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        message.textContent = "Course was not updated. It may have already been reviewed.";
+        await loadCourses();
+        return;
+    }
+
+    message.textContent = "Course successfully " + newStatus + ".";
+    await loadCourses();
+}
+
+checkAdminAccess();
+</script>
+
+</body>
+</html>
