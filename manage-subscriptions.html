@@ -120,7 +120,6 @@ footer {
     padding: 20px;
     margin-top: 40px;
 }
-
 </style>
 </head>
 
@@ -298,9 +297,12 @@ async function loadData() {
         paymentsList.innerHTML =
         '<tr><td colspan="5">Could not load payments.</td></tr>';
         alert(paymentError.message);
+
     } else if (!payments || payments.length === 0) {
+
         paymentsList.innerHTML =
         '<tr><td colspan="5">No verified payments found.</td></tr>';
+
     } else {
 
         paymentsList.innerHTML = "";
@@ -402,6 +404,11 @@ async function activateSubscription(payment) {
         return;
     }
 
+    if (!payment.user_id) {
+        alert("This payment has no student user ID. Activation stopped.");
+        return;
+    }
+
     const confirmed = confirm(
         "Have you independently confirmed this M-Pesa payment?\n\n" +
         "Student: " + payment.student_email +
@@ -412,13 +419,14 @@ async function activateSubscription(payment) {
 
     if (!confirmed) return;
 
+    // Check whether the student already has an unexpired subscription.
+
     const { data: existing, error: checkError } =
         await supabaseClient
         .from("subscriptions")
-        .select("id")
+        .select("id, end_date")
         .eq("student_email", payment.student_email)
-        .eq("payment_status", "active")
-        .limit(1);
+        .eq("payment_status", "active");
 
     if (checkError) {
         alert("Could not check existing subscriptions: " +
@@ -426,26 +434,65 @@ async function activateSubscription(payment) {
         return;
     }
 
-    if (existing && existing.length > 0) {
-        alert("This student already has an active subscription. " +
-        "Please review it before activating another.");
+    // Today's date in YYYY-MM-DD format.
+
+    const today = new Date();
+
+    const todayDate =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+
+    // Block activation only when an existing subscription
+    // has not expired.
+
+    const hasActiveSubscription = existing &&
+        existing.some(subscription => {
+            return !subscription.end_date ||
+                   subscription.end_date >= todayDate;
+        });
+
+    if (hasActiveSubscription) {
+        alert(
+            "This student already has an unexpired subscription. " +
+            "A renewal can be activated after the current subscription expires."
+        );
         return;
     }
 
-    const start = new Date();
-    const end = new Date(start);
+    // Create the new one-month subscription dates.
+    // The calculation handles months with different numbers of days.
 
-    end.setMonth(end.getMonth() + 1);
+    const startYear = today.getFullYear();
+    const startMonth = today.getMonth();
+    const startDay = today.getDate();
 
     const startDate =
-        start.getFullYear() + "-" +
-        String(start.getMonth() + 1).padStart(2, "0") + "-" +
-        String(start.getDate()).padStart(2, "0");
+        startYear + "-" +
+        String(startMonth + 1).padStart(2, "0") + "-" +
+        String(startDay).padStart(2, "0");
+
+    const nextMonth = new Date(startYear, startMonth + 1, 1);
+
+    const lastDayOfNextMonth =
+        new Date(
+            nextMonth.getFullYear(),
+            nextMonth.getMonth() + 1,
+            0
+        ).getDate();
+
+    const end = new Date(
+        nextMonth.getFullYear(),
+        nextMonth.getMonth(),
+        Math.min(startDay, lastDayOfNextMonth)
+    );
 
     const endDate =
         end.getFullYear() + "-" +
         String(end.getMonth() + 1).padStart(2, "0") + "-" +
         String(end.getDate()).padStart(2, "0");
+
+    // Create the new subscription record.
 
     const { error: insertError } =
         await supabaseClient
@@ -466,25 +513,32 @@ async function activateSubscription(payment) {
         return;
     }
 
-    const { error: updateError } =
+    // Mark this payment as used.
+
+    const { data: updatedPayment, error: updateError } =
         await supabaseClient
         .from("payments")
         .update({
             payment_status: "used"
         })
         .eq("id", payment.id)
-        .eq("payment_status", "verified");
+        .eq("payment_status", "verified")
+        .select("id");
 
-    if (updateError) {
+    if (updateError || !updatedPayment || updatedPayment.length === 0) {
         alert(
             "The subscription was created, but the payment could not " +
             "be marked as used. Stop here and contact the administrator. " +
-            updateError.message
+            (updateError ? updateError.message : "Payment status was not updated.")
         );
         return;
     }
 
-    alert("One-month subscription created successfully.");
+    alert(
+        "One-month subscription created successfully.\n\n" +
+        "Start date: " + startDate +
+        "\nEnd date: " + endDate
+    );
 
     loadData();
 }
