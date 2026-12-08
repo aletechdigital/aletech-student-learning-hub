@@ -234,7 +234,11 @@
     function addText(parent, tag, text, className) {
         const element = document.createElement(tag);
         element.textContent = text || "";
-        if (className) element.className = className;
+
+        if (className) {
+            element.className = className;
+        }
+
         parent.appendChild(element);
         return element;
     }
@@ -381,6 +385,7 @@
             const status = document.createElement("span");
             status.className =
                 "status " + item.approval_status;
+
             status.textContent =
                 "Status: " + item.approval_status.toUpperCase();
 
@@ -421,13 +426,15 @@
         button.disabled = true;
         button.textContent = "Updating...";
 
-        const { error } = await supabaseClient
+        const { data, error } = await supabaseClient
             .from("course_resources")
             .update({
                 approval_status: newStatus,
                 updated_at: new Date().toISOString()
             })
-            .eq("id", id);
+            .eq("id", id)
+            .select("id, approval_status")
+            .maybeSingle();
 
         if (error) {
             showMessage(
@@ -438,6 +445,30 @@
             button.disabled = false;
             button.textContent =
                 newStatus === "approved" ? "Approve" : "Reject";
+
+            return;
+        }
+
+        if (!data) {
+            showMessage(
+                "No record was updated. Check administrator permissions and the resource record.",
+                "error"
+            );
+
+            button.disabled = false;
+            button.textContent =
+                newStatus === "approved" ? "Approve" : "Reject";
+
+            return;
+        }
+
+        if (data.approval_status !== newStatus) {
+            showMessage(
+                "The approval status was not updated correctly.",
+                "error"
+            );
+
+            button.disabled = false;
             return;
         }
 
