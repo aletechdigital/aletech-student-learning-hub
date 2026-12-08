@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -69,6 +70,21 @@
         .course-card p {
             margin-bottom: 9px;
             line-height: 1.5;
+        }
+
+        .open-button {
+            display: inline-block;
+            background: #123b68;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .open-button:hover {
+            background: #092b4d;
         }
 
         .empty {
@@ -153,7 +169,8 @@
                 .single();
 
         if (profileError || !profile || profile.role !== "student") {
-            message.textContent = "This page is available to student accounts only.";
+            message.textContent =
+                "This page is available to student accounts only.";
             return;
         }
 
@@ -165,17 +182,20 @@
                 .order("created_at", { ascending: false });
 
         if (error) {
-            message.textContent = "Unable to load courses. Please try again.";
+            message.textContent =
+                "Unable to load courses. Please try again.";
             console.error(error);
             return;
         }
 
         if (!courses || courses.length === 0) {
-            message.textContent = "No approved courses are available yet.";
+            message.textContent =
+                "No approved courses are available yet.";
             return;
         }
 
-        message.textContent = courses.length + " approved course(s) available.";
+        message.textContent =
+            courses.length + " approved course(s) available.";
 
         courses.forEach(course => {
 
@@ -183,22 +203,37 @@
             card.className = "course-card";
 
             const title = document.createElement("h3");
-            title.textContent = course.course_title || "Untitled Course";
+            title.textContent =
+                course.course_title || "Untitled Course";
 
             const curriculum = document.createElement("p");
-            curriculum.textContent = "Curriculum: " + (course.curriculum || "");
+            curriculum.textContent =
+                "Curriculum: " + (course.curriculum || "");
 
             const level = document.createElement("p");
-            level.textContent = "Education Level: " + (course.education_level || "");
+            level.textContent =
+                "Education Level: " + (course.education_level || "");
 
             const className = document.createElement("p");
-            className.textContent = "Class: " + (course.class_name || "");
+            className.textContent =
+                "Class: " + (course.class_name || "");
 
             const subject = document.createElement("p");
-            subject.textContent = "Subject: " + (course.subject || "");
+            subject.textContent =
+                "Subject: " + (course.subject || "");
 
             const description = document.createElement("p");
-            description.textContent = "Description: " + (course.description || "No description provided.");
+            description.textContent =
+                "Description: " +
+                (course.description || "No description provided.");
+
+            const openButton = document.createElement("a");
+            openButton.className = "open-button";
+            openButton.textContent = "Open Course";
+
+            openButton.href =
+                "course-learning.html?id=" +
+                encodeURIComponent(course.id);
 
             card.append(
                 title,
@@ -206,7 +241,8 @@
                 level,
                 className,
                 subject,
-                description
+                description,
+                openButton
             );
 
             courseList.appendChild(card);
