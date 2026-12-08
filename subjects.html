@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Subjects - ALETECH</title>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
         * {
             margin: 0;
@@ -47,6 +49,14 @@
             margin-bottom: 12px;
         }
 
+        .student-info {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
         .subject-container {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -59,11 +69,30 @@
             padding: 25px;
             border-radius: 10px;
             box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            border-top: 4px solid #15345b;
         }
 
         .subject h3 {
             color: #15345b;
             margin-bottom: 12px;
+        }
+
+        .subject p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .class-label {
+            color: #287044;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .message {
+            background: white;
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 10px;
         }
 
         footer {
@@ -89,48 +118,163 @@
 </nav>
 
 <section class="container">
+
     <h2>My Subjects</h2>
     <p>Explore the subjects available for your class.</p>
 
-    <div class="subject-container">
-
-        <div class="subject">
-            <h3>Mathematics</h3>
-            <p>Numeracy, problem-solving and mathematical concepts.</p>
-        </div>
-
-        <div class="subject">
-            <h3>English</h3>
-            <p>Grammar, comprehension, writing and communication.</p>
-        </div>
-
-        <div class="subject">
-            <h3>Kiswahili</h3>
-            <p>Lugha, sarufi, fasihi na mawasiliano.</p>
-        </div>
-
-        <div class="subject">
-            <h3>Biology</h3>
-            <p>Explore living organisms and life processes.</p>
-        </div>
-
-        <div class="subject">
-            <h3>Chemistry</h3>
-            <p>Learn about matter, elements and chemical reactions.</p>
-        </div>
-
-        <div class="subject">
-            <h3>Physics</h3>
-            <p>Explore energy, motion, forces and electricity.</p>
-        </div>
-
+    <div class="student-info" id="studentInfo">
+        Loading your student information...
     </div>
+
+    <div class="subject-container" id="subjectContainer"></div>
+
+    <div class="message" id="message">
+        Loading your subjects...
+    </div>
+
 </section>
 
 <footer>
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script>
+    const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+    const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    async function loadSubjects() {
+
+        const studentInfo = document.getElementById("studentInfo");
+        const subjectContainer = document.getElementById("subjectContainer");
+        const message = document.getElementById("message");
+
+        try {
+
+            const { data: authData, error: authError } =
+                await supabaseClient.auth.getUser();
+
+            if (authError || !authData.user) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const user = authData.user;
+
+            const { data: profile, error: profileError } =
+                await supabaseClient
+                    .from("profiles")
+                    .select("role, curriculum, education_level, class_name")
+                    .eq("user_id", user.id)
+                    .single();
+
+            if (profileError) {
+                throw profileError;
+            }
+
+            if (profile.role !== "student") {
+                studentInfo.textContent =
+                    "This page is for student accounts only.";
+                message.textContent = "";
+                return;
+            }
+
+            if (!profile.curriculum ||
+                !profile.education_level ||
+                !profile.class_name) {
+
+                studentInfo.textContent =
+                    "Your curriculum, education level or class is missing from your profile.";
+
+                message.textContent =
+                    "Please contact the administrator to update your student information.";
+
+                return;
+            }
+
+            studentInfo.innerHTML = `
+                <p><strong>Curriculum:</strong> ${escapeHTML(profile.curriculum)}</p>
+                <p><strong>Education Level:</strong> ${escapeHTML(profile.education_level)}</p>
+                <p><strong>Class:</strong> ${escapeHTML(profile.class_name)}</p>
+            `;
+
+            const { data: subjects, error: subjectsError } =
+                await supabaseClient
+                    .from("subjects")
+                    .select("*")
+                    .eq("curriculum", profile.curriculum)
+                    .eq("education_level", profile.education_level)
+                    .eq("class_name", profile.class_name)
+                    .order("subject_name", { ascending: true });
+
+            if (subjectsError) {
+                throw subjectsError;
+            }
+
+            subjectContainer.innerHTML = "";
+
+            if (!subjects || subjects.length === 0) {
+                message.textContent =
+                    "No subjects have been added for your class yet.";
+                return;
+            }
+
+            subjects.forEach(subject => {
+
+                const card = document.createElement("div");
+                card.className = "subject";
+
+                const heading = document.createElement("h3");
+                heading.textContent =
+                    profile.class_name + " – " + subject.subject_name;
+
+                const classLabel = document.createElement("p");
+                classLabel.className = "class-label";
+                classLabel.textContent = profile.education_level;
+
+                const description = document.createElement("p");
+                description.textContent =
+                    subject.description || "Learning materials coming soon.";
+
+                card.appendChild(heading);
+                card.appendChild(classLabel);
+                card.appendChild(description);
+
+                subjectContainer.appendChild(card);
+            });
+
+            message.textContent =
+                subjects.length + " subject(s) available for your class.";
+
+        } catch (error) {
+
+            console.error("Subject loading error:", error);
+
+            message.textContent =
+                "Unable to load subjects. Please check your connection or contact the administrator.";
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(character) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[character];
+        });
+    }
+
+    loadSubjects();
+</script>
 
 </body>
 </html>
