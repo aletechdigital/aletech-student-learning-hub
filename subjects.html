@@ -55,11 +55,12 @@
             border-radius: 10px;
             margin-top: 20px;
             box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            line-height: 1.6;
         }
 
         .subject-container {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 20px;
             margin-top: 25px;
         }
@@ -77,15 +78,40 @@
             margin-bottom: 12px;
         }
 
-        .subject p {
-            margin-bottom: 10px;
-            line-height: 1.5;
-        }
-
         .class-label {
             color: #287044;
             font-weight: bold;
             margin-bottom: 12px;
+        }
+
+        .course {
+            border-top: 1px solid #ddd;
+            margin-top: 18px;
+            padding-top: 15px;
+        }
+
+        .course h4 {
+            color: #15345b;
+            margin-bottom: 10px;
+        }
+
+        .course p {
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .open-button {
+            display: inline-block;
+            background: #15345b;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 5px;
+        }
+
+        .open-button:hover {
+            background: #287044;
         }
 
         .message {
@@ -120,7 +146,7 @@
 <section class="container">
 
     <h2>My Subjects</h2>
-    <p>Explore the subjects available for your class.</p>
+    <p>Explore the subjects and approved learning courses available for your class.</p>
 
     <div class="student-info" id="studentInfo">
         Loading your student information...
@@ -140,140 +166,209 @@
 </footer>
 
 <script>
-    const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 
-    const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 
-    const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-    async function loadSubjects() {
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
-        const studentInfo = document.getElementById("studentInfo");
-        const subjectContainer = document.getElementById("subjectContainer");
-        const message = document.getElementById("message");
+async function loadSubjects() {
 
-        try {
+    const studentInfo = document.getElementById("studentInfo");
+    const subjectContainer = document.getElementById("subjectContainer");
+    const message = document.getElementById("message");
 
-            const { data: authData, error: authError } =
-                await supabaseClient.auth.getUser();
+    try {
 
-            if (authError || !authData.user) {
-                window.location.href = "login.html";
-                return;
+        const { data: authData, error: authError } =
+            await supabaseClient.auth.getUser();
+
+        if (authError || !authData.user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const user = authData.user;
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("role, curriculum, education_level, class_name")
+                .eq("user_id", user.id)
+                .single();
+
+        if (profileError) throw profileError;
+
+        if (profile.role !== "student") {
+            studentInfo.textContent =
+                "This page is for student accounts only.";
+            message.textContent = "";
+            return;
+        }
+
+        if (!profile.curriculum ||
+            !profile.education_level ||
+            !profile.class_name) {
+
+            studentInfo.textContent =
+                "Your curriculum, education level or class is missing.";
+
+            message.textContent =
+                "Please contact the administrator.";
+
+            return;
+        }
+
+        studentInfo.innerHTML = `
+            <p><strong>Curriculum:</strong> ${escapeHTML(profile.curriculum)}</p>
+            <p><strong>Education Level:</strong> ${escapeHTML(profile.education_level)}</p>
+            <p><strong>Class:</strong> ${escapeHTML(profile.class_name)}</p>
+        `;
+
+        const { data: subjects, error: subjectsError } =
+            await supabaseClient
+                .from("subjects")
+                .select("*")
+                .eq("curriculum", profile.curriculum)
+                .eq("education_level", profile.education_level)
+                .eq("class_name", profile.class_name)
+                .order("subject_name", { ascending: true });
+
+        if (subjectsError) throw subjectsError;
+
+        subjectContainer.innerHTML = "";
+
+        if (!subjects || subjects.length === 0) {
+            message.textContent =
+                "No subjects have been added for your class yet.";
+            return;
+        }
+
+        let courseCount = 0;
+
+        for (const subject of subjects) {
+
+            const card = document.createElement("div");
+            card.className = "subject";
+
+            const heading = document.createElement("h3");
+            heading.textContent =
+                profile.class_name + " – " + subject.subject_name;
+
+            const level = document.createElement("p");
+            level.className = "class-label";
+            level.textContent = profile.education_level;
+
+            const description = document.createElement("p");
+            description.textContent =
+                subject.description || "Explore this subject.";
+
+            card.appendChild(heading);
+            card.appendChild(level);
+            card.appendChild(description);
+
+            /*
+              Support the older 8-4-4 curriculum value
+              used by some existing teacher courses.
+            */
+
+            let curriculumOptions = [profile.curriculum];
+
+            if (profile.curriculum === "Kenyan 8-4-4 Curriculum") {
+                curriculumOptions.push("8-4-4");
             }
 
-            const user = authData.user;
-
-            const { data: profile, error: profileError } =
+            const { data: courses, error: coursesError } =
                 await supabaseClient
-                    .from("profiles")
-                    .select("role, curriculum, education_level, class_name")
-                    .eq("user_id", user.id)
-                    .single();
-
-            if (profileError) {
-                throw profileError;
-            }
-
-            if (profile.role !== "student") {
-                studentInfo.textContent =
-                    "This page is for student accounts only.";
-                message.textContent = "";
-                return;
-            }
-
-            if (!profile.curriculum ||
-                !profile.education_level ||
-                !profile.class_name) {
-
-                studentInfo.textContent =
-                    "Your curriculum, education level or class is missing from your profile.";
-
-                message.textContent =
-                    "Please contact the administrator to update your student information.";
-
-                return;
-            }
-
-            studentInfo.innerHTML = `
-                <p><strong>Curriculum:</strong> ${escapeHTML(profile.curriculum)}</p>
-                <p><strong>Education Level:</strong> ${escapeHTML(profile.education_level)}</p>
-                <p><strong>Class:</strong> ${escapeHTML(profile.class_name)}</p>
-            `;
-
-            const { data: subjects, error: subjectsError } =
-                await supabaseClient
-                    .from("subjects")
-                    .select("*")
-                    .eq("curriculum", profile.curriculum)
+                    .from("courses")
+                    .select("id, course_title, description")
+                    .in("curriculum", curriculumOptions)
                     .eq("education_level", profile.education_level)
                     .eq("class_name", profile.class_name)
-                    .order("subject_name", { ascending: true });
+                    .eq("subject", subject.subject_name)
+                    .eq("approval_status", "approved")
+                    .order("created_at", { ascending: false });
 
-            if (subjectsError) {
-                throw subjectsError;
+            if (coursesError) throw coursesError;
+
+            if (courses && courses.length > 0) {
+
+                courses.forEach(course => {
+
+                    courseCount++;
+
+                    const courseBox = document.createElement("div");
+                    courseBox.className = "course";
+
+                    const courseTitle = document.createElement("h4");
+                    courseTitle.textContent = course.course_title;
+
+                    const courseDescription = document.createElement("p");
+                    courseDescription.textContent =
+                        course.description || "Approved learning course.";
+
+                    const openLink = document.createElement("a");
+                    openLink.className = "open-button";
+                    openLink.textContent = "Open Course";
+                    openLink.href =
+                        "course-learning.html?id=" +
+                        encodeURIComponent(course.id);
+
+                    courseBox.appendChild(courseTitle);
+                    courseBox.appendChild(courseDescription);
+                    courseBox.appendChild(openLink);
+
+                    card.appendChild(courseBox);
+
+                });
+
+            } else {
+
+                const comingSoon = document.createElement("p");
+                comingSoon.className = "course";
+                comingSoon.textContent =
+                    "Learning materials coming soon.";
+
+                card.appendChild(comingSoon);
             }
 
-            subjectContainer.innerHTML = "";
-
-            if (!subjects || subjects.length === 0) {
-                message.textContent =
-                    "No subjects have been added for your class yet.";
-                return;
-            }
-
-            subjects.forEach(subject => {
-
-                const card = document.createElement("div");
-                card.className = "subject";
-
-                const heading = document.createElement("h3");
-                heading.textContent =
-                    profile.class_name + " – " + subject.subject_name;
-
-                const classLabel = document.createElement("p");
-                classLabel.className = "class-label";
-                classLabel.textContent = profile.education_level;
-
-                const description = document.createElement("p");
-                description.textContent =
-                    subject.description || "Learning materials coming soon.";
-
-                card.appendChild(heading);
-                card.appendChild(classLabel);
-                card.appendChild(description);
-
-                subjectContainer.appendChild(card);
-            });
-
-            message.textContent =
-                subjects.length + " subject(s) available for your class.";
-
-        } catch (error) {
-
-            console.error("Subject loading error:", error);
-
-            message.textContent =
-                "Unable to load subjects. Please check your connection or contact the administrator.";
+            subjectContainer.appendChild(card);
         }
-    }
 
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, function(character) {
-            return {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            }[character];
-        });
-    }
+        message.textContent =
+            subjects.length + " subject(s) and " +
+            courseCount + " approved course(s) available.";
 
-    loadSubjects();
+    } catch (error) {
+
+        console.error("Subject loading error:", error);
+
+        message.textContent =
+            "Unable to load subjects or courses. Please contact the administrator.";
+    }
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+
+    });
+}
+
+loadSubjects();
+
 </script>
 
 </body>
