@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Course Resources - ALETECH</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        header {
+            background: #123b66;
+            color: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #123b66;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #123b66;
+            margin-bottom: 18px;
+        }
+
+        .resource {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .resource h3 {
+            color: #123b66;
+            margin-bottom: 10px;
+        }
+
+        .resource p {
+            margin: 8px 0;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .content-box {
+            background: #f4f6f9;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #eee;
+            font-size: 13px;
+            margin: 8px 0;
+        }
+
+        .pending {
+            background: #fff0c2;
+        }
+
+        .approved {
+            background: #d8f3df;
+        }
+
+        .rejected {
+            background: #ffe0e0;
+        }
+
+        button {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            margin: 10px 8px 0 0;
+            font-size: 14px;
+        }
+
+        button:disabled {
+            background: #888;
+            cursor: not-allowed;
+        }
+
+        .approve {
+            background: #16833c;
+        }
+
+        .reject {
+            background: #bd3030;
+        }
+
+        .refresh {
+            background: #123b66;
+        }
+
+        .download {
+            display: inline-block;
+            color: #123b66;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .success {
+            display: block;
+            background: #d8f3df;
+            color: #17632b;
+        }
+
+        .error {
+            display: block;
+            background: #ffe0e0;
+            color: #a00000;
+        }
+
+        .empty {
+            color: #666;
+            padding: 12px 0;
+        }
+
+        @media(max-width:600px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            button {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="admin-dashboard.html" class="back-link">
+        ← Back to Administrator Dashboard
+    </a>
+
+    <header>
+        <h1>ALETECH COMPUTER COLLEGE</h1>
+        <p>Administrator Resource Approval</p>
+        <p>Review and manage teacher learning content.</p>
+    </header>
+
+    <div class="card">
+        <h2>Course Resources</h2>
+
+        <div id="message" class="message"></div>
+
+        <button class="refresh" id="refreshButton" onclick="loadResources()">
+            Refresh Submissions
+        </button>
+
+        <div id="resources" style="margin-top:20px;">
+            Loading submissions...
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const SUPABASE_URL =
+        "https://pshincksginxlcgyqhrg.supabase.co";
+
+    const SUPABASE_KEY =
+        "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    function showMessage(message, type) {
+        const box = document.getElementById("message");
+        box.textContent = message;
+        box.className = "message " + type;
+    }
+
+    function addText(parent, tag, text, className) {
+        const element = document.createElement(tag);
+        element.textContent = text || "";
+        if (className) element.className = className;
+        parent.appendChild(element);
+        return element;
+    }
+
+    async function initializePage() {
+        const { data: authData, error: authError } =
+            await supabaseClient.auth.getUser();
+
+        if (authError || !authData.user) {
+            window.location.href = "index.html";
+            return;
+        }
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("role")
+                .eq("user_id", authData.user.id)
+                .single();
+
+        if (
+            profileError ||
+            !profile ||
+            profile.role !== "administrator"
+        ) {
+            alert("Access denied. Administrator access is required.");
+            window.location.href = "index.html";
+            return;
+        }
+
+        await loadResources();
+    }
+
+    async function loadResources() {
+        const container = document.getElementById("resources");
+
+        container.textContent = "Loading submissions...";
+
+        const { data, error } = await supabaseClient
+            .from("course_resources")
+            .select(`
+                id,
+                course_id,
+                teacher_id,
+                resource_type,
+                title,
+                description,
+                content_text,
+                file_path,
+                due_date,
+                max_score,
+                approval_status,
+                created_at
+            `)
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            container.textContent =
+                "Could not load submissions: " + error.message;
+            return;
+        }
+
+        container.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            addText(
+                container,
+                "p",
+                "No course resource submissions found.",
+                "empty"
+            );
+            return;
+        }
+
+        for (const item of data) {
+            const card = document.createElement("div");
+            card.className = "resource";
+
+            addText(card, "h3", item.title);
+
+            addText(card, "p", "Content Type: " + item.resource_type);
+
+            addText(card, "p", "Course ID: " + item.course_id);
+
+            addText(card, "p", "Teacher ID: " + item.teacher_id);
+
+            addText(
+                card,
+                "p",
+                "Description: " + (item.description || "Not provided")
+            );
+
+            if (item.content_text) {
+                addText(card, "p", "Learning Content:");
+
+                addText(
+                    card,
+                    "div",
+                    item.content_text,
+                    "content-box"
+                );
+            }
+
+            if (item.due_date) {
+                addText(card, "p", "Due Date: " + item.due_date);
+            }
+
+            if (item.max_score !== null) {
+                addText(card, "p", "Maximum Score: " + item.max_score);
+            }
+
+            if (item.file_path) {
+                const fileLink = document.createElement("a");
+                fileLink.href = "#";
+                fileLink.className = "download";
+                fileLink.textContent = "Open Uploaded Document";
+
+                fileLink.addEventListener("click", async function(event) {
+                    event.preventDefault();
+
+                    const { data: signedData, error: signedError } =
+                        await supabaseClient.storage
+                            .from("course-content")
+                            .createSignedUrl(item.file_path, 300);
+
+                    if (signedError) {
+                        showMessage(
+                            "Could not open document: " + signedError.message,
+                            "error"
+                        );
+                        return;
+                    }
+
+                    window.open(
+                        signedData.signedUrl,
+                        "_blank",
+                        "noopener,noreferrer"
+                    );
+                });
+
+                card.appendChild(fileLink);
+            }
+
+            const status = document.createElement("span");
+            status.className =
+                "status " + item.approval_status;
+            status.textContent =
+                "Status: " + item.approval_status.toUpperCase();
+
+            card.appendChild(document.createElement("br"));
+            card.appendChild(status);
+
+            if (item.approval_status === "pending") {
+                const approveButton = document.createElement("button");
+                approveButton.className = "approve";
+                approveButton.textContent = "Approve";
+
+                approveButton.onclick = () =>
+                    updateStatus(item.id, "approved", approveButton);
+
+                const rejectButton = document.createElement("button");
+                rejectButton.className = "reject";
+                rejectButton.textContent = "Reject";
+
+                rejectButton.onclick = () =>
+                    updateStatus(item.id, "rejected", rejectButton);
+
+                card.appendChild(document.createElement("br"));
+                card.appendChild(approveButton);
+                card.appendChild(rejectButton);
+            }
+
+            container.appendChild(card);
+        }
+    }
+
+    async function updateStatus(id, newStatus, button) {
+        const action = newStatus === "approved" ? "approve" : "reject";
+
+        if (!confirm("Are you sure you want to " + action + " this content?")) {
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Updating...";
+
+        const { error } = await supabaseClient
+            .from("course_resources")
+            .update({
+                approval_status: newStatus,
+                updated_at: new Date().toISOString()
+            })
+            .eq("id", id);
+
+        if (error) {
+            showMessage(
+                "Could not update submission: " + error.message,
+                "error"
+            );
+
+            button.disabled = false;
+            button.textContent =
+                newStatus === "approved" ? "Approve" : "Reject";
+            return;
+        }
+
+        showMessage(
+            "Content " + newStatus + " successfully.",
+            "success"
+        );
+
+        await loadResources();
+    }
+
+    initializePage();
+</script>
+
+</body>
+</html>
