@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Learning - ALETECH</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fa;
+    color: #222;
+}
+
+header {
+    background: #123b66;
+    color: white;
+    padding: 22px 15px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+nav {
+    background: #0b2948;
+    padding: 12px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 12px;
+}
+
+.container {
+    max-width: 950px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.course-info, .resource-card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 18px;
+    border-radius: 9px;
+    box-shadow: 0 2px 7px rgba(0,0,0,0.08);
+}
+
+.course-info h2 {
+    color: #123b66;
+    margin-bottom: 10px;
+}
+
+.resource-card h3 {
+    color: #123b66;
+    margin-bottom: 10px;
+}
+
+.resource-type {
+    display: inline-block;
+    background: #e5efff;
+    color: #123b66;
+    padding: 5px 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+.resource-description {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.content-text {
+    white-space: pre-wrap;
+    line-height: 1.7;
+    margin-top: 12px;
+}
+
+.download-button {
+    display: inline-block;
+    background: #087b45;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    margin-top: 12px;
+}
+
+.message {
+    background: white;
+    padding: 18px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.error {
+    color: #b00020;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>Course Learning Materials</p>
+</header>
+
+<nav>
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="student-courses.html">My Courses</a>
+</nav>
+
+<div class="container">
+
+    <div id="courseInfo" class="course-info">
+        <p>Loading course information...</p>
+    </div>
+
+    <div id="message" class="message">
+        Loading approved learning content...
+    </div>
+
+    <div id="resources"></div>
+
+</div>
+
+<footer>
+    <p>© 2026 ALETECH COMPUTER COLLEGE</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const courseId = new URLSearchParams(
+    window.location.search
+).get("id");
+
+const courseInfo = document.getElementById("courseInfo");
+const message = document.getElementById("message");
+const resourcesDiv = document.getElementById("resources");
+
+const resourceNames = {
+    lesson: "Lessons",
+    note: "Learning Notes",
+    material: "Learning Materials",
+    revision: "Revision Questions",
+    assignment: "Assignments",
+    examination: "Examinations"
+};
+
+async function loadCourse() {
+    try {
+        const { data: authData, error: authError } =
+            await db.auth.getUser();
+
+        if (authError || !authData.user) {
+            message.textContent =
+                "Please log in using your student account.";
+            return;
+        }
+
+        const user = authData.user;
+
+        const { data: profile, error: profileError } =
+            await db
+                .from("profiles")
+                .select("role")
+                .eq("user_id", user.id)
+                .single();
+
+        if (profileError || !profile || profile.role !== "student") {
+            message.textContent =
+                "Access denied. Please use a student account.";
+            return;
+        }
+
+        if (!courseId || !/^\d+$/.test(courseId)) {
+            message.textContent =
+                "Course not found. Please return to My Courses.";
+            return;
+        }
+
+        const { data: course, error: courseError } =
+            await db
+                .from("courses")
+                .select("*")
+                .eq("id", courseId)
+                .eq("approval_status", "approved")
+                .single();
+
+        if (courseError || !course) {
+            message.textContent =
+                "This course could not be found or is not approved.";
+            return;
+        }
+
+        courseInfo.innerHTML = `
+            <h2>${escapeHTML(course.course_title || "Course")}</h2>
+            <p><strong>Curriculum:</strong> ${escapeHTML(course.curriculum || "")}</p>
+            <p><strong>Class:</strong> ${escapeHTML(course.class_name || "")}</p>
+            <p><strong>Subject:</strong> ${escapeHTML(course.subject || "")}</p>
+            <p>${escapeHTML(course.description || "")}</p>
+        `;
+
+        await loadResources(course.id);
+
+    } catch (error) {
+        console.error(error);
+        message.textContent =
+            "Something went wrong while loading this course.";
+    }
+}
+
+async function loadResources(id) {
+    const { data: resources, error } = await db
+        .from("course_resources")
+        .select("*")
+        .eq("course_id", id)
+        .eq("approval_status", "approved")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        message.textContent =
+            "Unable to load learning content. Please try again.";
+        return;
+    }
+
+    resourcesDiv.innerHTML = "";
+
+    if (!resources || resources.length === 0) {
+        message.textContent =
+            "No approved learning content is available for this course yet.";
+        return;
+    }
+
+    message.textContent =
+        resources.length + " approved learning item(s) available.";
+
+    const grouped = {};
+
+    resources.forEach(resource => {
+        const type = resource.resource_type || "material";
+
+        if (!grouped[type]) {
+            grouped[type] = [];
+        }
+
+        grouped[type].push(resource);
+    });
+
+    Object.keys(resourceNames).forEach(type => {
+        if (!grouped[type]) return;
+
+        const heading = document.createElement("h2");
+        heading.textContent = resourceNames[type];
+        heading.style.color = "#123b66";
+        heading.style.margin = "25px 0 12px";
+
+        resourcesDiv.appendChild(heading);
+
+        grouped[type].forEach(resource => {
+            const card = document.createElement("div");
+            card.className = "resource-card";
+
+            const typeLabel = document.createElement("span");
+            typeLabel.className = "resource-type";
+            typeLabel.textContent = resourceNames[type];
+
+            const title = document.createElement("h3");
+            title.textContent = resource.title || "Untitled";
+
+            card.appendChild(typeLabel);
+            card.appendChild(title);
+
+            if (resource.description) {
+                const description = document.createElement("p");
+                description.className = "resource-description";
+                description.textContent = resource.description;
+                card.appendChild(description);
+            }
+
+            if (resource.content_text) {
+                const content = document.createElement("div");
+                content.className = "content-text";
+                content.textContent = resource.content_text;
+                card.appendChild(content);
+            }
+
+            if (resource.due_date) {
+                const due = document.createElement("p");
+                due.textContent = "Due date: " + resource.due_date;
+                due.style.marginTop = "12px";
+                card.appendChild(due);
+            }
+
+            if (resource.max_score !== null &&
+                resource.max_score !== undefined) {
+                const score = document.createElement("p");
+                score.textContent = "Maximum score: " + resource.max_score;
+                card.appendChild(score);
+            }
+
+            if (resource.file_path) {
+                const download = document.createElement("a");
+                download.className = "download-button";
+                download.href = "#";
+                download.textContent = "Open / Download File";
+
+                download.addEventListener("click", async function(event) {
+                    event.preventDefault();
+                    download.textContent = "Preparing file...";
+
+                    const { data, error } = await db.storage
+                        .from("course-content")
+                        .createSignedUrl(resource.file_path, 300);
+
+                    if (error || !data || !data.signedUrl) {
+                        alert("Unable to open this file. Please try again.");
+                        download.textContent = "Open / Download File";
+                        return;
+                    }
+
+                    window.open(data.signedUrl, "_blank", "noopener");
+                    download.textContent = "Open / Download File";
+                });
+
+                card.appendChild(download);
+            }
+
+            resourcesDiv.appendChild(card);
+        });
+    });
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
+
+loadCourse();
+</script>
+
+</body>
+</html>
