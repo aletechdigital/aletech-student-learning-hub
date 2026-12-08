@@ -1,0 +1,536 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Subjects - ALETECH</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
+
+header {
+    background: #15345b;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+nav {
+    background: #102947;
+    padding: 15px;
+    text-align: right;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 15px;
+}
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+
+h2, h3 {
+    color: #15345b;
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 7px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+button {
+    background: #15345b;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.cancel {
+    background: #777;
+    margin-left: 8px;
+}
+
+.edit {
+    background: #1876b9;
+    margin-right: 6px;
+}
+
+.delete {
+    background: #b52b35;
+}
+
+.subject-item {
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    padding: 17px;
+    margin-top: 15px;
+}
+
+.subject-item p {
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+.message {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 5px;
+    display: none;
+    line-height: 1.5;
+}
+
+.success {
+    background: #d9f5df;
+    color: #155724;
+}
+
+.error {
+    background: #ffe0e0;
+    color: #9b1c1c;
+}
+
+footer {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+@media(max-width:600px) {
+    .container {
+        width: 94%;
+    }
+
+    .card {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>Administrator Subject Management</p>
+</header>
+
+<nav>
+    <a href="admin-dashboard.html">Dashboard</a>
+    <a href="index.html">Home</a>
+</nav>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Manage Subjects</h2>
+        <p>Add and manage subjects offered through ALETECH.</p>
+        <p id="loginStatus">Checking administrator access...</p>
+    </div>
+
+    <div class="card" id="subjectFormCard" style="display:none;">
+
+        <h3 id="formHeading">Add New Subject</h3>
+
+        <form id="subjectForm">
+
+            <label>Curriculum</label>
+            <select id="curriculum" required>
+                <option value="">Choose Curriculum</option>
+                <option value="CBC">CBC</option>
+                <option value="Kenyan 8-4-4 Curriculum">Kenyan 8-4-4 Curriculum</option>
+            </select>
+
+            <label>Education Level</label>
+            <select id="educationLevel" required>
+                <option value="">Choose Education Level</option>
+            </select>
+
+            <label>Grade or Form</label>
+            <select id="className" required>
+                <option value="">Choose Grade or Form</option>
+            </select>
+
+            <label>Subject Name</label>
+            <input
+                type="text"
+                id="subjectName"
+                placeholder="Enter subject name"
+                required
+            >
+
+            <label>Description (Optional)</label>
+            <textarea
+                id="description"
+                placeholder="Enter subject description"
+            ></textarea>
+
+            <button type="submit" id="saveButton">Add Subject</button>
+            <button type="button" class="cancel" id="cancelButton" style="display:none;">
+                Cancel Edit
+            </button>
+
+        </form>
+
+        <div id="formMessage" class="message"></div>
+
+    </div>
+
+    <div class="card" id="subjectListCard" style="display:none;">
+
+        <h3>Available Subjects</h3>
+
+        <button type="button" onclick="loadSubjects()">Refresh Subjects</button>
+
+        <div id="subjectList">Loading subjects...</div>
+
+    </div>
+
+</div>
+
+<footer>
+    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
+    <p>Learn • Connect • Excel</p>
+</footer>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const curriculum = document.getElementById("curriculum");
+const educationLevel = document.getElementById("educationLevel");
+const className = document.getElementById("className");
+const subjectForm = document.getElementById("subjectForm");
+
+let editingId = null;
+
+const classOptions = {
+    "CBC": {
+        "Pre-Primary": ["PP1", "PP2"],
+        "Primary School": [
+            "Grade 1", "Grade 2", "Grade 3",
+            "Grade 4", "Grade 5", "Grade 6"
+        ],
+        "Junior School": [
+            "Grade 7", "Grade 8", "Grade 9"
+        ],
+        "Senior School": [
+            "Grade 10", "Grade 11", "Grade 12"
+        ]
+    },
+
+    "Kenyan 8-4-4 Curriculum": {
+        "Primary School": [
+            "Standard 1", "Standard 2", "Standard 3",
+            "Standard 4", "Standard 5", "Standard 6",
+            "Standard 7", "Standard 8"
+        ],
+        "Secondary School": [
+            "Form 1", "Form 2", "Form 3", "Form 4"
+        ]
+    }
+};
+
+curriculum.addEventListener("change", function() {
+    educationLevel.innerHTML =
+        '<option value="">Choose Education Level</option>';
+
+    className.innerHTML =
+        '<option value="">Choose Grade or Form</option>';
+
+    const levels = classOptions[curriculum.value];
+
+    if (!levels) return;
+
+    Object.keys(levels).forEach(level => {
+        const option = document.createElement("option");
+        option.value = level;
+        option.textContent = level;
+        educationLevel.appendChild(option);
+    });
+});
+
+educationLevel.addEventListener("change", function() {
+    className.innerHTML =
+        '<option value="">Choose Grade or Form</option>';
+
+    const classes = classOptions[curriculum.value]?.[educationLevel.value] || [];
+
+    classes.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item;
+        option.textContent = item;
+        className.appendChild(option);
+    });
+});
+
+function showMessage(elementId, message, type) {
+    const element = document.getElementById(elementId);
+    element.textContent = message;
+    element.className = "message " + type;
+    element.style.display = "block";
+}
+
+async function checkAdministrator() {
+    const { data: { user }, error } = await db.auth.getUser();
+
+    if (error || !user) {
+        document.getElementById("loginStatus").textContent =
+            "Please log in to continue.";
+
+        return;
+    }
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (profileError || !profile || profile.role !== "administrator") {
+        document.getElementById("loginStatus").textContent =
+            "Access denied. Administrator account required.";
+
+        return;
+    }
+
+    document.getElementById("loginStatus").textContent =
+        "Administrator access confirmed.";
+
+    document.getElementById("subjectFormCard").style.display = "block";
+    document.getElementById("subjectListCard").style.display = "block";
+
+    loadSubjects();
+}
+
+subjectForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const subjectData = {
+        curriculum: curriculum.value,
+        education_level: educationLevel.value,
+        class_name: className.value,
+        subject_name: document.getElementById("subjectName").value.trim(),
+        description: document.getElementById("description").value.trim()
+    };
+
+    if (!subjectData.subject_name) {
+        showMessage("formMessage", "Please enter a subject name.", "error");
+        return;
+    }
+
+    let result;
+
+    document.getElementById("saveButton").disabled = true;
+
+    if (editingId) {
+        result = await db
+            .from("subjects")
+            .update(subjectData)
+            .eq("id", editingId);
+    } else {
+        result = await db
+            .from("subjects")
+            .insert([subjectData]);
+    }
+
+    document.getElementById("saveButton").disabled = false;
+
+    if (result.error) {
+        showMessage(
+            "formMessage",
+            "Could not save subject: " + result.error.message,
+            "error"
+        );
+        return;
+    }
+
+    showMessage(
+        "formMessage",
+        editingId ? "Subject updated successfully." : "Subject added successfully.",
+        "success"
+    );
+
+    resetForm();
+    loadSubjects();
+});
+
+async function loadSubjects() {
+    const list = document.getElementById("subjectList");
+    list.textContent = "Loading subjects...";
+
+    const { data, error } = await db
+        .from("subjects")
+        .select("*")
+        .order("curriculum")
+        .order("education_level")
+        .order("class_name")
+        .order("subject_name");
+
+    if (error) {
+        list.textContent = "Could not load subjects: " + error.message;
+        return;
+    }
+
+    list.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        list.textContent = "No subjects have been added yet.";
+        return;
+    }
+
+    data.forEach(subject => {
+        const item = document.createElement("div");
+        item.className = "subject-item";
+
+        const heading = document.createElement("h3");
+        heading.textContent = subject.subject_name;
+
+        const details = document.createElement("p");
+        details.textContent =
+            subject.curriculum + " | " +
+            subject.education_level + " | " +
+            subject.class_name;
+
+        const description = document.createElement("p");
+        description.textContent = subject.description || "No description.";
+
+        const editButton = document.createElement("button");
+        editButton.className = "edit";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => editSubject(subject));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => deleteSubject(subject.id));
+
+        item.appendChild(heading);
+        item.appendChild(details);
+        item.appendChild(description);
+        item.appendChild(editButton);
+        item.appendChild(deleteButton);
+
+        list.appendChild(item);
+    });
+}
+
+function editSubject(subject) {
+    editingId = subject.id;
+
+    curriculum.value = subject.curriculum;
+    curriculum.dispatchEvent(new Event("change"));
+
+    educationLevel.value = subject.education_level;
+    educationLevel.dispatchEvent(new Event("change"));
+
+    className.value = subject.class_name;
+    document.getElementById("subjectName").value = subject.subject_name;
+    document.getElementById("description").value = subject.description || "";
+
+    document.getElementById("formHeading").textContent = "Edit Subject";
+    document.getElementById("saveButton").textContent = "Update Subject";
+    document.getElementById("cancelButton").style.display = "inline-block";
+
+    document.getElementById("subjectFormCard").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+async function deleteSubject(id) {
+    if (!confirm("Are you sure you want to delete this subject?")) {
+        return;
+    }
+
+    const { error } = await db
+        .from("subjects")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert("Could not delete subject: " + error.message);
+        return;
+    }
+
+    alert("Subject deleted successfully.");
+    loadSubjects();
+}
+
+function resetForm() {
+    editingId = null;
+    subjectForm.reset();
+
+    educationLevel.innerHTML =
+        '<option value="">Choose Education Level</option>';
+
+    className.innerHTML =
+        '<option value="">Choose Grade or Form</option>';
+
+    document.getElementById("formHeading").textContent = "Add New Subject";
+    document.getElementById("saveButton").textContent = "Add Subject";
+    document.getElementById("cancelButton").style.display = "none";
+}
+
+document.getElementById("cancelButton").addEventListener("click", function() {
+    resetForm();
+});
+
+checkAdministrator();
+</script>
+
+</body>
+</html>
