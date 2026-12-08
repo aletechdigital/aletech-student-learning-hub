@@ -172,11 +172,49 @@ const resourceNames = {
     material: "Learning Materials",
     revision: "Revision Questions",
     assignment: "Assignments",
-    examination: "Examinations"
+    examination: "Examinations",
+    quiz: "Quizzes"
 };
 
+function normalizeType(value) {
+
+    const type = String(value || "material")
+        .trim()
+        .toLowerCase()
+        .replace(/[\s-]+/g, "_");
+
+    const aliases = {
+        lessons: "lesson",
+        learning_note: "note",
+        learning_notes: "note",
+        notes: "note",
+        learning_material: "material",
+        learning_materials: "material",
+        materials: "material",
+        revision_questions: "revision",
+        revisions: "revision",
+        assignments: "assignment",
+        exams: "examination",
+        exam: "examination",
+        examinations: "examination",
+        quizzes: "quiz"
+    };
+
+    return aliases[type] || type;
+}
+
+function displayType(type) {
+
+    return resourceNames[type] ||
+        type.replace(/_/g, " ").replace(/\b\w/g, letter =>
+            letter.toUpperCase()
+        );
+}
+
 async function loadCourse() {
+
     try {
+
         const { data: authData, error: authError } =
             await db.auth.getUser();
 
@@ -232,13 +270,16 @@ async function loadCourse() {
         await loadResources(course.id);
 
     } catch (error) {
+
         console.error(error);
+
         message.textContent =
             "Something went wrong while loading this course.";
     }
 }
 
 async function loadResources(id) {
+
     const { data: resources, error } = await db
         .from("course_resources")
         .select("*")
@@ -247,17 +288,22 @@ async function loadResources(id) {
         .order("created_at", { ascending: false });
 
     if (error) {
+
         console.error(error);
+
         message.textContent =
             "Unable to load learning content. Please try again.";
+
         return;
     }
 
     resourcesDiv.innerHTML = "";
 
     if (!resources || resources.length === 0) {
+
         message.textContent =
             "No approved learning content is available for this course yet.";
+
         return;
     }
 
@@ -267,7 +313,8 @@ async function loadResources(id) {
     const grouped = {};
 
     resources.forEach(resource => {
-        const type = resource.resource_type || "material";
+
+        const type = normalizeType(resource.resource_type);
 
         if (!grouped[type]) {
             grouped[type] = [];
@@ -276,23 +323,25 @@ async function loadResources(id) {
         grouped[type].push(resource);
     });
 
-    Object.keys(resourceNames).forEach(type => {
-        if (!grouped[type]) return;
+    Object.keys(grouped).forEach(type => {
 
         const heading = document.createElement("h2");
-        heading.textContent = resourceNames[type];
+
+        heading.textContent = displayType(type);
+
         heading.style.color = "#123b66";
         heading.style.margin = "25px 0 12px";
 
         resourcesDiv.appendChild(heading);
 
         grouped[type].forEach(resource => {
+
             const card = document.createElement("div");
             card.className = "resource-card";
 
             const typeLabel = document.createElement("span");
             typeLabel.className = "resource-type";
-            typeLabel.textContent = resourceNames[type];
+            typeLabel.textContent = displayType(type);
 
             const title = document.createElement("h3");
             title.textContent = resource.title || "Untitled";
@@ -301,41 +350,58 @@ async function loadResources(id) {
             card.appendChild(title);
 
             if (resource.description) {
+
                 const description = document.createElement("p");
+
                 description.className = "resource-description";
                 description.textContent = resource.description;
+
                 card.appendChild(description);
             }
 
             if (resource.content_text) {
+
                 const content = document.createElement("div");
+
                 content.className = "content-text";
                 content.textContent = resource.content_text;
+
                 card.appendChild(content);
             }
 
             if (resource.due_date) {
+
                 const due = document.createElement("p");
+
                 due.textContent = "Due date: " + resource.due_date;
                 due.style.marginTop = "12px";
+
                 card.appendChild(due);
             }
 
             if (resource.max_score !== null &&
                 resource.max_score !== undefined) {
+
                 const score = document.createElement("p");
-                score.textContent = "Maximum score: " + resource.max_score;
+
+                score.textContent =
+                    "Maximum score: " + resource.max_score;
+
                 card.appendChild(score);
             }
 
             if (resource.file_path) {
+
                 const download = document.createElement("a");
+
                 download.className = "download-button";
                 download.href = "#";
                 download.textContent = "Open / Download File";
 
                 download.addEventListener("click", async function(event) {
+
                     event.preventDefault();
+
                     download.textContent = "Preparing file...";
 
                     const { data, error } = await db.storage
@@ -343,12 +409,16 @@ async function loadResources(id) {
                         .createSignedUrl(resource.file_path, 300);
 
                     if (error || !data || !data.signedUrl) {
+
                         alert("Unable to open this file. Please try again.");
+
                         download.textContent = "Open / Download File";
+
                         return;
                     }
 
                     window.open(data.signedUrl, "_blank", "noopener");
+
                     download.textContent = "Open / Download File";
                 });
 
@@ -356,12 +426,16 @@ async function loadResources(id) {
             }
 
             resourcesDiv.appendChild(card);
+
         });
+
     });
 }
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, function(character) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+
         return {
             "&": "&amp;",
             "<": "&lt;",
@@ -369,10 +443,12 @@ function escapeHTML(value) {
             '"': "&quot;",
             "'": "&#039;"
         }[character];
+
     });
 }
 
 loadCourse();
+
 </script>
 
 </body>
