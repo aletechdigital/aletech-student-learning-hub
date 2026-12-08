@@ -68,6 +68,10 @@
             border-radius: 5px;
         }
 
+        .card a:hover {
+            background: #287044;
+        }
+
         footer {
             background: #15345b;
             color: white;
@@ -93,6 +97,7 @@
     <h1>ALETECH STUDENT LEARNING HUB</h1>
     <p>Teacher Dashboard</p>
 </header>
+
 <nav style="background: #102947; padding: 15px; text-align: right;">
     <a href="index.html" style="color: white; margin-right: 20px; text-decoration: none;">Home</a>
     <a href="login.html" style="color: white; text-decoration: none;">Logout</a>
@@ -112,6 +117,12 @@
     </div>
 
     <div class="card">
+        <h3>Teacher Content</h3>
+        <p>Create and submit lessons, notes, assignments and other course materials for administrator approval.</p>
+        <a href="teacher-content.html">Manage Course Content</a>
+    </div>
+
+    <div class="card">
         <h3>Schedule Live Lessons</h3>
         <p>Organise online classes for your students.</p>
         <a href="schedule-live-lessons.html">Schedule Lesson</a>
@@ -128,11 +139,12 @@
         <p>Prepare and upload learning materials.</p>
         <a href="upload-notes.html">Upload Notes</a>
     </div>
+
     <div class="card">
-    <h3>Revision Questions</h3>
-    <p>Prepare and upload revision questions for students.</p>
-    <a href="upload-revision.html">Upload Revision Questions</a>
-</div>
+        <h3>Revision Questions</h3>
+        <p>Prepare and upload revision questions for students.</p>
+        <a href="upload-revision.html">Upload Revision Questions</a>
+    </div>
 
     <div class="card">
         <h3>Assignments</h3>
@@ -177,6 +189,7 @@ const client = window.supabase.createClient(
 );
 
 async function checkTeacherAccess() {
+
     const { data: { user }, error: userError } =
         await client.auth.getUser();
 
@@ -199,8 +212,10 @@ async function checkTeacherAccess() {
 
     if (profile.role === "student") {
         window.location.href = "student-dashboard.html";
+
     } else if (profile.role === "administrator") {
         window.location.href = "admin-dashboard.html";
+
     } else if (profile.role !== "teacher") {
         await client.auth.signOut();
         window.location.href = "login.html";
