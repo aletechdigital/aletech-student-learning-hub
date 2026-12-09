@@ -22,12 +22,34 @@
         header {
             background: #15345b;
             color: white;
-            padding: 22px;
+            padding: 24px 15px;
             text-align: center;
         }
 
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        nav {
+            background: #102947;
+            padding: 15px 7%;
+            display: flex;
+            justify-content: flex-end;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
         .welcome {
-            padding: 30px 7%;
+            padding: 30px 7% 20px;
         }
 
         .welcome h2 {
@@ -35,37 +57,113 @@
             margin-bottom: 10px;
         }
 
-        .dashboard {
-            padding: 10px 7% 40px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
+        .welcome p {
+            line-height: 1.6;
         }
 
-        .card {
+        .section-title {
+            color: #15345b;
+            margin: 20px 7% 15px;
+        }
+
+        .performance {
+            margin: 0 7% 30px;
             background: white;
             padding: 25px;
             border-radius: 10px;
             box-shadow: 0 3px 12px rgba(0,0,0,0.08);
         }
 
-        .card h3 {
+        .performance h3 {
+            color: #15345b;
+            margin-bottom: 10px;
+        }
+
+        .performance-intro {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: #f1f5fb;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-box h4 {
+            color: #52647a;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-box p {
+            color: #15345b;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .progress-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #15345b;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 15px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #218838;
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+
+        .performance-link {
+            display: inline-block;
+            margin-top: 20px;
+            background: #15345b;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .recent-activity {
+            margin-top: 25px;
+            border-top: 1px solid #e1e7ef;
+            padding-top: 18px;
+        }
+
+        .recent-activity h4 {
             color: #15345b;
             margin-bottom: 12px;
         }
 
-        .card p {
-            margin-bottom: 18px;
+        .activity-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #edf0f4;
             line-height: 1.5;
         }
 
-        .card a {
-            display: inline-block;
-            background: #15345b;
-            color: white;
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 5px;
+        .activity-item:last-child {
+            border-bottom: none;
         }
 
         .subscription {
@@ -92,24 +190,92 @@
             font-weight: bold;
         }
 
+        .dashboard {
+            padding: 10px 7% 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card h3 {
+            color: #15345b;
+        }
+
+        .card p {
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .card a {
+            display: inline-block;
+            width: fit-content;
+            background: #15345b;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+        }
+
+        .card a:hover,
+        .performance-link:hover,
+        .subscription a:hover {
+            background: #245184;
+        }
+
+        .message {
+            color: #52647a;
+            line-height: 1.6;
+        }
+
         footer {
             background: #15345b;
             color: white;
             text-align: center;
             padding: 20px;
+            line-height: 1.8;
         }
 
         @media(max-width: 600px) {
+            nav {
+                justify-content: center;
+                padding: 15px 5%;
+            }
+
             .welcome {
                 padding: 25px 5%;
+            }
+
+            .section-title {
+                margin-left: 5%;
+                margin-right: 5%;
+            }
+
+            .performance {
+                margin: 0 5% 25px;
+                padding: 20px;
+            }
+
+            .subscription {
+                margin: 0 5% 30px;
             }
 
             .dashboard {
                 padding: 10px 5% 30px;
             }
 
-            .subscription {
-                margin: 0 5% 30px;
+            .progress-heading {
+                font-size: 14px;
             }
         }
     </style>
@@ -122,17 +288,79 @@
     <p>Student Dashboard</p>
 </header>
 
-<nav style="background: #102947; padding: 15px; text-align: right;">
-    <a href="index.html" style="color: white; margin-right: 20px; text-decoration: none;">Home</a>
-    <a href="login.html" style="color: white; text-decoration: none;">Logout</a>
+<nav>
+    <a href="index.html">Home</a>
+    <a href="#" id="logoutButton">Logout</a>
 </nav>
 
 <section class="welcome">
-    <h2>Welcome, Student!</h2>
+    <h2 id="welcomeMessage">Welcome, Student!</h2>
     <p>Your learning journey starts here. Learn, practise and excel.</p>
 </section>
 
+<h3 class="section-title">My Revision Performance</h3>
+
+<section class="performance">
+
+    <h3>Revision Summary</h3>
+
+    <p class="performance-intro" id="performanceMessage">
+        Loading your revision performance...
+    </p>
+
+    <div class="stats">
+
+        <div class="stat-box">
+            <h4>Total Attempts</h4>
+            <p id="totalAttempts">0</p>
+        </div>
+
+        <div class="stat-box">
+            <h4>Correct Answers</h4>
+            <p id="correctAnswers">0</p>
+        </div>
+
+        <div class="stat-box">
+            <h4>Incorrect Answers</h4>
+            <p id="incorrectAnswers">0</p>
+        </div>
+
+        <div class="stat-box">
+            <h4>Accuracy</h4>
+            <p id="accuracy">0%</p>
+        </div>
+
+        <div class="stat-box">
+            <h4>Awaiting Marking</h4>
+            <p id="awaitingMarking">0</p>
+        </div>
+
+    </div>
+
+    <div class="progress-heading">
+        <span>Revision Accuracy</span>
+        <span id="progressPercentage">0%</span>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <a class="performance-link" href="student-revision-results.html">
+        View Full Revision Results
+    </a>
+
+    <div class="recent-activity">
+        <h4>Recent Revision Activity</h4>
+        <div id="recentActivity">
+            <p class="message">Loading recent activity...</p>
+        </div>
+    </div>
+
+</section>
+
 <section class="subscription">
+
     <h3>My Subscription</h3>
 
     <p id="subscriptionStatus">Loading subscription details...</p>
@@ -142,7 +370,10 @@
     <p id="subscriptionEnd"></p>
 
     <a href="subscription.html">Manage Subscription</a>
+
 </section>
+
+<h3 class="section-title">My Learning Sections</h3>
 
 <section class="dashboard">
 
@@ -231,22 +462,196 @@
         SUPABASE_KEY
     );
 
-    async function loadSubscription() {
+    function setText(id, value) {
+        document.getElementById(id).textContent = value;
+    }
 
-        const statusElement = document.getElementById("subscriptionStatus");
+    async function checkStudentLogin() {
+
+        const { data: userData, error: userError } =
+            await client.auth.getUser();
+
+        if (userError || !userData.user) {
+            window.location.href = "login.html";
+            return null;
+        }
+
+        const user = userData.user;
+
+        const { data: profile, error: profileError } = await client
+            .from("profiles")
+            .select("role")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (profileError) {
+            alert("Unable to verify your student account. Please try again.");
+            console.error(profileError);
+            return null;
+        }
+
+        if (!profile || profile.role !== "student") {
+            alert("This page is only available to student accounts.");
+            await client.auth.signOut();
+            window.location.href = "login.html";
+            return null;
+        }
+
+        const displayName =
+            user.user_metadata?.full_name ||
+            user.user_metadata?.name ||
+            user.email ||
+            "Student";
+
+        setText("welcomeMessage", "Welcome, " + displayName + "!");
+
+        return user;
+    }
+
+    async function loadRevisionPerformance(user) {
+
+        const activityElement = document.getElementById("recentActivity");
 
         try {
 
-            const { data: userData, error: userError } =
-                await client.auth.getUser();
+            const { data: attempts, error: attemptsError } = await client
+                .from("student_revision_attempts")
+                .select("id, question_id, student_answer, is_correct, submitted_at")
+                .eq("student_id", user.id)
+                .order("submitted_at", { ascending: false });
 
-            if (userError || !userData.user) {
-                statusElement.textContent =
-                    "Please log in to view your subscription.";
+            if (attemptsError) {
+                throw attemptsError;
+            }
+
+            const records = attempts || [];
+
+            const total = records.length;
+
+            const marked = records.filter(
+                item => item.is_correct !== null
+            );
+
+            const correct = marked.filter(
+                item => item.is_correct === true
+            ).length;
+
+            const incorrect = marked.filter(
+                item => item.is_correct === false
+            ).length;
+
+            const awaiting = total - marked.length;
+
+            const accuracy = marked.length > 0
+                ? Math.round((correct / marked.length) * 100)
+                : 0;
+
+            setText("totalAttempts", total);
+            setText("correctAnswers", correct);
+            setText("incorrectAnswers", incorrect);
+            setText("accuracy", accuracy + "%");
+            setText("awaitingMarking", awaiting);
+            setText("progressPercentage", accuracy + "%");
+
+            document.getElementById("progressFill").style.width =
+                accuracy + "%";
+
+            if (total === 0) {
+                setText(
+                    "performanceMessage",
+                    "You have not submitted any revision answers yet. Start practising to track your progress."
+                );
+
+                activityElement.textContent =
+                    "No revision activity yet. Start revision to see your activity here.";
+
                 return;
             }
 
-            const user = userData.user;
+            setText(
+                "performanceMessage",
+                "Here is a summary of your revision attempts and learning progress."
+            );
+
+            const questionIds = [
+                ...new Set(records.map(item => item.question_id))
+            ];
+
+            const { data: questions, error: questionsError } = await client
+                .from("revision_questions")
+                .select("id, question_title, subject_name")
+                .in("id", questionIds);
+
+            if (questionsError) {
+                throw questionsError;
+            }
+
+            const questionMap = {};
+
+            (questions || []).forEach(question => {
+                questionMap[question.id] = question;
+            });
+
+            activityElement.replaceChildren();
+
+            records.slice(0, 5).forEach(attempt => {
+
+                const question = questionMap[attempt.question_id];
+
+                const title = question?.question_title ||
+                    "Revision Question";
+
+                const subject = question?.subject_name ||
+                    "Subject not available";
+
+                let result = "Awaiting marking";
+
+                if (attempt.is_correct === true) {
+                    result = "Correct";
+                } else if (attempt.is_correct === false) {
+                    result = "Incorrect";
+                }
+
+                const date = attempt.submitted_at
+                    ? new Date(attempt.submitted_at).toLocaleDateString("en-KE")
+                    : "Date unavailable";
+
+                const item = document.createElement("div");
+                item.className = "activity-item";
+
+                const heading = document.createElement("strong");
+                heading.textContent = title;
+
+                const details = document.createElement("p");
+                details.textContent =
+                    subject + " | " + result + " | " + date;
+
+                item.appendChild(heading);
+                item.appendChild(details);
+
+                activityElement.appendChild(item);
+            });
+
+        } catch (error) {
+
+            setText(
+                "performanceMessage",
+                "Unable to load your revision performance. Please try again later."
+            );
+
+            activityElement.textContent =
+                "Unable to load recent revision activity.";
+
+            console.error("Revision performance error:", error);
+        }
+    }
+
+    async function loadSubscription(user) {
+
+        const statusElement =
+            document.getElementById("subscriptionStatus");
+
+        try {
 
             const { data, error } = await client
                 .from("subscriptions")
@@ -259,6 +664,7 @@
             if (error) {
                 statusElement.textContent =
                     "Unable to load subscription details.";
+
                 console.error(error);
                 return;
             }
@@ -287,31 +693,72 @@
             statusElement.textContent =
                 "Status: " + status.toUpperCase();
 
-            document.getElementById("subscriptionAmount").textContent =
-                "Amount: KSh " + Number(data.amount || 1500).toLocaleString("en-KE");
+            setText(
+                "subscriptionAmount",
+                "Amount: KSh " +
+                Number(data.amount || 1500).toLocaleString("en-KE")
+            );
 
-            document.getElementById("subscriptionPeriod").textContent =
+            setText(
+                "subscriptionPeriod",
                 "Subscription Period: " +
-                (data.subscription_period || "Not yet assigned");
+                (data.subscription_period || "Not yet assigned")
+            );
 
-            document.getElementById("subscriptionStart").textContent =
+            setText(
+                "subscriptionStart",
                 "Start Date: " +
-                (data.start_date || "Not yet assigned");
+                (data.start_date || "Not yet assigned")
+            );
 
-            document.getElementById("subscriptionEnd").textContent =
+            setText(
+                "subscriptionEnd",
                 "Expiry Date: " +
-                (data.end_date || "Not yet assigned");
+                (data.end_date || "Not yet assigned")
+            );
 
         } catch (error) {
 
             statusElement.textContent =
                 "Something went wrong while loading your subscription.";
 
-            console.error(error);
+            console.error("Subscription error:", error);
         }
     }
 
-    loadSubscription();
+    document.getElementById("logoutButton").addEventListener(
+        "click",
+        async function(event) {
+
+            event.preventDefault();
+
+            const { error } = await client.auth.signOut();
+
+            if (error) {
+                alert("Unable to log out. Please try again.");
+                console.error(error);
+                return;
+            }
+
+            window.location.href = "login.html";
+        }
+    );
+
+    async function loadDashboard() {
+
+        const user = await checkStudentLogin();
+
+        if (!user) {
+            return;
+        }
+
+        await Promise.all([
+            loadRevisionPerformance(user),
+            loadSubscription(user)
+        ]);
+    }
+
+    loadDashboard();
 </script>
 
 </body>
