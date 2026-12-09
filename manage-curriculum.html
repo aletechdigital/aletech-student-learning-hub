@@ -120,41 +120,53 @@
 
     <div class="card">
         <h3>Available Curricula</h3>
-        <p><strong>CBC Senior School</strong> — Grades 10, 11 and 12.</p>
-        <p><strong>8-4-4 Curriculum</strong> — Forms 1, 2, 3 and 4.</p>
+
+        <p>
+            <strong>CBC Senior School</strong> —
+            Grades 10, 11 and 12.
+        </p>
+
+        <p>
+            <strong>Kenyan 8-4-4 Curriculum</strong> —
+            Forms 1, 2, 3 and 4.
+        </p>
     </div>
 
     <div class="card">
         <h3>Curriculum Settings Preview</h3>
 
-        <form onsubmit="event.preventDefault(); alert('Curriculum settings will be activated when the database is connected.');">
+        <form id="curriculumForm">
 
-            <label>Select Curriculum</label>
-            <select required>
+            <label for="curriculum">Select Curriculum</label>
+
+            <select id="curriculum" required>
                 <option value="">Choose Curriculum</option>
-                <option>CBC Senior School</option>
-                <option>8-4-4 Curriculum</option>
+                <option value="CBC Senior School">
+                    CBC Senior School
+                </option>
+                <option value="Kenyan 8-4-4 Curriculum">
+                    Kenyan 8-4-4 Curriculum
+                </option>
             </select>
 
-            <label>Grade or Form</label>
-            <select required>
+            <label for="gradeForm">Grade or Form</label>
+
+            <select id="gradeForm" required disabled>
                 <option value="">Choose Grade or Form</option>
-                <option>Grade 10</option>
-                <option>Grade 11</option>
-                <option>Grade 12</option>
-                <option>Form 1</option>
-                <option>Form 2</option>
-                <option>Form 3</option>
-                <option>Form 4</option>
             </select>
 
-            <button type="submit">Save Curriculum Settings</button>
+            <button type="submit">
+                Save Curriculum Settings
+            </button>
 
         </form>
     </div>
 
     <div class="notice">
-        <strong>Note:</strong> Curriculum settings and subject management will become active after secure database integration.
+        <strong>Note:</strong>
+        This page currently provides a curriculum settings preview.
+        Database saving and curriculum management require database
+        integration.
     </div>
 
 </div>
@@ -163,6 +175,57 @@
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script>
+
+const curriculum = document.getElementById("curriculum");
+const gradeForm = document.getElementById("gradeForm");
+
+curriculum.addEventListener("change", function () {
+
+    gradeForm.innerHTML =
+        '<option value="">Choose Grade or Form</option>';
+
+    gradeForm.disabled = true;
+
+    let options = [];
+
+    if (this.value === "CBC Senior School") {
+        options = ["Grade 10", "Grade 11", "Grade 12"];
+    }
+
+    if (this.value === "Kenyan 8-4-4 Curriculum") {
+        options = ["Form 1", "Form 2", "Form 3", "Form 4"];
+    }
+
+    options.forEach(function (item) {
+
+        const option = document.createElement("option");
+
+        option.value = item;
+        option.textContent = item;
+
+        gradeForm.appendChild(option);
+
+    });
+
+    gradeForm.disabled = false;
+
+});
+
+document.getElementById("curriculumForm")
+.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    alert(
+        "Curriculum preview selected successfully. " +
+        "Database saving has not yet been connected."
+    );
+
+});
+
+</script>
 
 </body>
 </html>
