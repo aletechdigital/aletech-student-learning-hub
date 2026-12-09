@@ -8,6 +8,7 @@
     <title>My Revision Results - ALETECH</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         * {
@@ -24,7 +25,7 @@
         }
 
         .container {
-            max-width: 1000px;
+            max-width: 1100px;
             margin: auto;
         }
 
@@ -68,7 +69,10 @@
 
         .summary-card,
         .result-card,
-        .subject-card {
+        .subject-card,
+        .chart-card,
+        .filter-card,
+        .practice-card {
             background: white;
             padding: 20px;
             border-radius: 8px;
@@ -84,6 +88,68 @@
         .summary-card p {
             font-size: 25px;
             font-weight: bold;
+        }
+
+        .filter-card {
+            margin: 20px 0;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+            color: #12345a;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            border: none;
+            padding: 11px 17px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 5px 5px 5px 0;
+        }
+
+        .primary-button {
+            background: #176b9b;
+            color: white;
+        }
+
+        .secondary-button {
+            background: #e5eaf0;
+            color: #12345a;
+        }
+
+        .print-button {
+            background: #176b45;
+            color: white;
+        }
+
+        .chart-card {
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
         }
 
         .subject-card {
@@ -112,6 +178,16 @@
             color: #12345a;
             font-size: 20px;
             margin-top: 6px;
+        }
+
+        .practice-card {
+            margin-bottom: 15px;
+            border-left: 5px solid #c0392b;
+        }
+
+        .practice-card h3 {
+            color: #12345a;
+            margin-bottom: 8px;
         }
 
         .result-card {
@@ -157,6 +233,87 @@
             margin-top: 20px;
             text-align: center;
         }
+
+        .report-heading {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .report-heading h2 {
+            color: #12345a;
+            margin-bottom: 8px;
+        }
+
+        .small-note {
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            header {
+                padding: 18px;
+            }
+
+            .chart-container {
+                height: 260px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                color: black;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            header {
+                background: white;
+                color: black;
+                border: 1px solid #ccc;
+            }
+
+            header nav,
+            .filter-card,
+            .action-buttons,
+            #message {
+                display: none !important;
+            }
+
+            .report-heading {
+                display: block;
+            }
+
+            .summary-card,
+            .subject-card,
+            .result-card,
+            .chart-card,
+            .practice-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+            }
+
+            .section-title {
+                break-after: avoid;
+            }
+
+            .chart-container {
+                height: 260px;
+            }
+
+            button {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 
@@ -174,7 +331,78 @@
         </nav>
     </header>
 
+    <div class="report-heading">
+        <h2>STUDENT REVISION PERFORMANCE REPORT</h2>
+        <p id="reportDate"></p>
+        <p id="reportPeriod"></p>
+    </div>
+
+    <div class="action-buttons" style="margin:15px 0;">
+        <button class="print-button" onclick="printReport()">
+            Print / Save as PDF
+        </button>
+
+        <button class="secondary-button" onclick="resetFilters()">
+            Reset Filters
+        </button>
+    </div>
+
     <div id="message">Loading your revision results...</div>
+
+
+    <!-- FILTERS -->
+
+    <div class="filter-card" id="filterCard" style="display:none;">
+
+        <h2 style="color:#12345a;">Find Your Revision Results</h2>
+
+        <div class="filter-grid">
+
+            <div>
+                <label for="subjectFilter">Subject</label>
+                <select id="subjectFilter">
+                    <option value="">All Subjects</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="dateFrom">From Date</label>
+                <input type="date" id="dateFrom">
+            </div>
+
+            <div>
+                <label for="dateTo">To Date</label>
+                <input type="date" id="dateTo">
+            </div>
+
+            <div>
+                <label for="searchInput">Search Question</label>
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search revision history..."
+                >
+            </div>
+
+        </div>
+
+        <button class="primary-button" onclick="applyFilters()">
+            Apply Filters
+        </button>
+
+        <p class="small-note">
+            Filters apply to your summary, chart, subject performance
+            and revision history.
+        </p>
+
+    </div>
+
+
+    <!-- OVERALL SUMMARY -->
+
+    <h2 class="section-title" id="summaryHeading" style="display:none;">
+        Overall Performance
+    </h2>
 
     <div id="summary" class="summary" style="display:none;">
 
@@ -198,13 +426,54 @@
             <p id="accuracy">0%</p>
         </div>
 
+        <div class="summary-card">
+            <h3>Awaiting Marking</h3>
+            <p id="pendingAnswers">0</p>
+        </div>
+
     </div>
+
+
+    <!-- PROGRESS CHART -->
+
+    <h2 class="section-title" id="chartHeading" style="display:none;">
+        Revision Progress Over Time
+    </h2>
+
+    <div class="chart-card" id="chartCard" style="display:none;">
+
+        <p style="margin-bottom:15px;">
+            Track your cumulative accuracy after each marked revision attempt.
+        </p>
+
+        <div class="chart-container">
+            <canvas id="progressChart"></canvas>
+        </div>
+
+        <p id="chartMessage" class="small-note"></p>
+
+    </div>
+
+
+    <!-- SUBJECT PERFORMANCE -->
 
     <h2 class="section-title" id="subjectHeading" style="display:none;">
         Subject Performance
     </h2>
 
     <div id="subjectPerformance"></div>
+
+
+    <!-- AREAS TO PRACTISE -->
+
+    <h2 class="section-title" id="practiceHeading" style="display:none;">
+        Areas to Practise
+    </h2>
+
+    <div id="practiceList"></div>
+
+
+    <!-- REVISION HISTORY -->
 
     <h2 class="section-title" id="historyHeading" style="display:none;">
         Revision History
@@ -213,6 +482,7 @@
     <div id="resultsList"></div>
 
 </div>
+
 
 <script>
 
@@ -228,11 +498,581 @@
     );
 
     const message = document.getElementById("message");
-    const summary = document.getElementById("summary");
-    const resultsList = document.getElementById("resultsList");
-    const subjectPerformance =
-        document.getElementById("subjectPerformance");
 
+    let allAttempts = [];
+    let questionMap = {};
+    let progressChart = null;
+
+
+    // PRINT OR SAVE PDF
+
+    function printReport() {
+
+        document.getElementById("reportDate").textContent =
+            "Report generated: " + new Date().toLocaleString();
+
+        const from = document.getElementById("dateFrom").value;
+        const to = document.getElementById("dateTo").value;
+
+        document.getElementById("reportPeriod").textContent =
+            "Report period: " +
+            (from || "All dates") + " to " + (to || "Present");
+
+        window.print();
+
+    }
+
+
+    // RESET FILTERS
+
+    function resetFilters() {
+
+        document.getElementById("subjectFilter").value = "";
+        document.getElementById("dateFrom").value = "";
+        document.getElementById("dateTo").value = "";
+        document.getElementById("searchInput").value = "";
+
+        applyFilters();
+
+    }
+
+
+    // APPLY FILTERS
+
+    function applyFilters() {
+
+        const selectedSubject =
+            document.getElementById("subjectFilter").value;
+
+        const fromDate =
+            document.getElementById("dateFrom").value;
+
+        const toDate =
+            document.getElementById("dateTo").value;
+
+        const search =
+            document.getElementById("searchInput").value
+                .trim()
+                .toLowerCase();
+
+
+        if (fromDate && toDate && fromDate > toDate) {
+            message.textContent =
+                "The starting date cannot be later than the ending date.";
+            return;
+        }
+
+
+        const filteredAttempts = allAttempts.filter(attempt => {
+
+            const question = questionMap[attempt.question_id];
+
+            const subject = question && question.subject_name
+                ? question.subject_name
+                : "Unavailable";
+
+            const submittedDate =
+                new Date(attempt.submitted_at)
+                    .toISOString()
+                    .slice(0, 10);
+
+            const title = question
+                ? question.question_title || ""
+                : "";
+
+            const questionText = question
+                ? question.question_text || ""
+                : "";
+
+            const matchesSubject =
+                !selectedSubject || subject === selectedSubject;
+
+            const matchesFrom =
+                !fromDate || submittedDate >= fromDate;
+
+            const matchesTo =
+                !toDate || submittedDate <= toDate;
+
+            const matchesSearch =
+                !search ||
+                title.toLowerCase().includes(search) ||
+                questionText.toLowerCase().includes(search) ||
+                subject.toLowerCase().includes(search) ||
+                (attempt.student_answer || "")
+                    .toLowerCase()
+                    .includes(search);
+
+            return (
+                matchesSubject &&
+                matchesFrom &&
+                matchesTo &&
+                matchesSearch
+            );
+
+        });
+
+
+        renderResults(filteredAttempts);
+
+    }
+
+
+    // DISPLAY RESULTS
+
+    function renderResults(attempts) {
+
+        const summary = document.getElementById("summary");
+        const resultsList = document.getElementById("resultsList");
+
+        const subjectPerformance =
+            document.getElementById("subjectPerformance");
+
+        const practiceList =
+            document.getElementById("practiceList");
+
+
+        if (progressChart) {
+            progressChart.destroy();
+            progressChart = null;
+        }
+
+
+        if (attempts.length === 0) {
+
+            summary.style.display = "none";
+
+            document.getElementById("chartHeading").style.display =
+                "none";
+
+            document.getElementById("chartCard").style.display =
+                "none";
+
+            document.getElementById("subjectHeading").style.display =
+                "none";
+
+            document.getElementById("practiceHeading").style.display =
+                "none";
+
+            document.getElementById("historyHeading").style.display =
+                "none";
+
+            subjectPerformance.innerHTML = "";
+            practiceList.innerHTML = "";
+
+            resultsList.innerHTML = `
+                <div class="empty">
+                    <h3>No matching revision results.</h3>
+                    <p>Try changing your filters or search words.</p>
+                </div>
+            `;
+
+            message.textContent = "No matching attempts found.";
+
+            return;
+
+        }
+
+
+        // OVERALL SUMMARY
+
+        const total = attempts.length;
+
+        const correct = attempts.filter(
+            item => item.is_correct === true
+        ).length;
+
+        const incorrect = attempts.filter(
+            item => item.is_correct === false
+        ).length;
+
+        const pending = attempts.filter(
+            item => item.is_correct === null
+        ).length;
+
+        const markedAttempts = attempts.filter(
+            item => item.is_correct !== null
+        );
+
+        const accuracy = markedAttempts.length > 0
+            ? Math.round(
+                (correct / markedAttempts.length) * 100
+            )
+            : null;
+
+
+        document.getElementById("totalAttempts").textContent = total;
+
+        document.getElementById("correctAnswers").textContent = correct;
+
+        document.getElementById("incorrectAnswers").textContent =
+            incorrect;
+
+        document.getElementById("accuracy").textContent =
+            accuracy === null ? "N/A" : accuracy + "%";
+
+        document.getElementById("pendingAnswers").textContent = pending;
+
+        summary.style.display = "grid";
+
+        document.getElementById("summaryHeading").style.display =
+            "block";
+
+
+        // PROGRESS CHART
+
+        const chartAttempts = markedAttempts;
+
+        document.getElementById("chartHeading").style.display =
+            "block";
+
+        document.getElementById("chartCard").style.display =
+            "block";
+
+        const chartMessage =
+            document.getElementById("chartMessage");
+
+        if (chartAttempts.length > 0 && typeof Chart !== "undefined") {
+
+            const chartLabels = [];
+            const chartValues = [];
+
+            let runningCorrect = 0;
+
+            chartAttempts.forEach((attempt, index) => {
+
+                if (attempt.is_correct === true) {
+                    runningCorrect++;
+                }
+
+                const runningAccuracy = Math.round(
+                    (runningCorrect / (index + 1)) * 100
+                );
+
+                chartLabels.push(
+                    new Date(attempt.submitted_at).toLocaleDateString()
+                    + " (" + (index + 1) + ")"
+                );
+
+                chartValues.push(runningAccuracy);
+
+            });
+
+
+            const ctx = document
+                .getElementById("progressChart")
+                .getContext("2d");
+
+            progressChart = new Chart(ctx, {
+
+                type: "line",
+
+                data: {
+                    labels: chartLabels,
+
+                    datasets: [{
+                        label: "Cumulative Accuracy (%)",
+                        data: chartValues,
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: false
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: "Accuracy (%)"
+                            }
+                        },
+
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Marked Revision Attempts"
+                            }
+                        }
+                    },
+
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+
+            });
+
+            chartMessage.textContent =
+                "Written answers awaiting marking are excluded from this chart.";
+
+        } else {
+
+            chartMessage.textContent =
+                chartAttempts.length === 0
+                    ? "Your progress chart will appear after you complete marked revision questions."
+                    : "The chart library could not load. Check your internet connection and refresh the page.";
+
+        }
+
+
+        // SUBJECT PERFORMANCE
+
+        const subjectStats = {};
+
+        attempts.forEach(attempt => {
+
+            const question = questionMap[attempt.question_id];
+
+            const subject = question && question.subject_name
+                ? question.subject_name
+                : "Unavailable";
+
+            if (!subjectStats[subject]) {
+                subjectStats[subject] = {
+                    total: 0,
+                    correct: 0,
+                    incorrect: 0,
+                    pending: 0,
+                    marked: 0
+                };
+            }
+
+            subjectStats[subject].total++;
+
+            if (attempt.is_correct === true) {
+
+                subjectStats[subject].correct++;
+                subjectStats[subject].marked++;
+
+            } else if (attempt.is_correct === false) {
+
+                subjectStats[subject].incorrect++;
+                subjectStats[subject].marked++;
+
+            } else {
+
+                subjectStats[subject].pending++;
+
+            }
+
+        });
+
+
+        subjectPerformance.innerHTML = "";
+
+        document.getElementById("subjectHeading").style.display =
+            "block";
+
+        Object.entries(subjectStats)
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .forEach(([subject, stats]) => {
+
+                const subjectAccuracy = stats.marked > 0
+                    ? Math.round(
+                        (stats.correct / stats.marked) * 100
+                    ) + "%"
+                    : "N/A";
+
+                const card = document.createElement("div");
+                card.className = "subject-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent = subject;
+
+                const statsContainer = document.createElement("div");
+                statsContainer.className = "subject-stats";
+
+                const values = [
+                    ["Total Attempts", stats.total],
+                    ["Correct", stats.correct],
+                    ["Incorrect", stats.incorrect],
+                    ["Awaiting Marking", stats.pending],
+                    ["Accuracy", subjectAccuracy]
+                ];
+
+                values.forEach(([label, value]) => {
+
+                    const item = document.createElement("div");
+                    item.className = "subject-stat";
+
+                    const name = document.createElement("span");
+                    name.textContent = label;
+
+                    const number = document.createElement("strong");
+                    number.textContent = value;
+
+                    item.append(name, number);
+                    statsContainer.appendChild(item);
+
+                });
+
+                card.append(heading, statsContainer);
+                subjectPerformance.appendChild(card);
+
+            });
+
+
+        // AREAS TO PRACTISE
+
+        practiceList.innerHTML = "";
+
+        const weakSubjects = Object.entries(subjectStats)
+            .filter(([subject, stats]) =>
+                stats.marked > 0 &&
+                stats.incorrect > stats.correct
+            )
+            .sort((a, b) => {
+
+                const accuracyA =
+                    a[1].correct / a[1].marked;
+
+                const accuracyB =
+                    b[1].correct / b[1].marked;
+
+                return accuracyA - accuracyB;
+
+            });
+
+
+        document.getElementById("practiceHeading").style.display =
+            "block";
+
+
+        if (weakSubjects.length > 0) {
+
+            weakSubjects.forEach(([subject, stats]) => {
+
+                const card = document.createElement("div");
+                card.className = "practice-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent = subject;
+
+                const description = document.createElement("p");
+
+                description.textContent =
+                    "You have more incorrect than correct answers in this subject. Consider practising more questions.";
+
+                card.append(heading, description);
+                practiceList.appendChild(card);
+
+            });
+
+        } else {
+
+            const note = document.createElement("div");
+            note.className = "empty";
+
+            note.textContent =
+                "No subject currently has more incorrect than correct answers. Keep practising!";
+
+            practiceList.appendChild(note);
+
+        }
+
+
+        // REVISION HISTORY
+
+        resultsList.innerHTML = "";
+
+        document.getElementById("historyHeading").style.display =
+            "block";
+
+
+        // NEWEST ATTEMPTS FIRST
+
+        [...attempts].reverse().forEach((attempt, index) => {
+
+            const question = questionMap[attempt.question_id];
+
+            const card = document.createElement("div");
+            card.className = "result-card";
+
+            const title = document.createElement("h3");
+
+            title.textContent =
+                (index + 1) + ". " +
+                (question
+                    ? question.question_title || "Revision Question"
+                    : "Question no longer available");
+
+
+            const subject = document.createElement("p");
+
+            subject.textContent =
+                "Subject: " +
+                (question ? question.subject_name : "Unavailable");
+
+
+            const questionText = document.createElement("p");
+
+            questionText.textContent =
+                question ? question.question_text : "";
+
+
+            const answer = document.createElement("p");
+
+            answer.textContent =
+                "Your answer: " + (attempt.student_answer || "Not recorded");
+
+
+            const status = document.createElement("p");
+
+
+            if (attempt.is_correct === true) {
+
+                status.textContent = "Result: Correct";
+                status.className = "correct";
+
+            } else if (attempt.is_correct === false) {
+
+                status.textContent = "Result: Incorrect";
+                status.className = "incorrect";
+
+            } else {
+
+                status.textContent =
+                    "Result: Awaiting marking";
+                status.className = "written";
+
+            }
+
+
+            const date = document.createElement("p");
+
+            date.textContent =
+                "Submitted: " +
+                new Date(attempt.submitted_at).toLocaleString();
+
+
+            card.append(
+                title,
+                subject,
+                questionText,
+                answer,
+                status,
+                date
+            );
+
+            resultsList.appendChild(card);
+
+        });
+
+
+        message.textContent =
+            total + " revision attempt(s) found.";
+
+    }
+
+
+    // LOAD STUDENT RESULTS
 
     async function loadRevisionResults() {
 
@@ -242,8 +1082,10 @@
             await client.auth.getUser();
 
         if (authError || !authData.user) {
+
             message.textContent =
                 "Please log in using your student account first.";
+
             return;
         }
 
@@ -263,8 +1105,10 @@
             !profile ||
             profile.role !== "student"
         ) {
+
             message.textContent =
                 "Access denied. Student account required.";
+
             return;
         }
 
@@ -281,12 +1125,14 @@
                 question_id
             `)
             .eq("student_id", user.id)
-            .order("submitted_at", { ascending: false });
+            .order("submitted_at", { ascending: true });
 
 
         if (attemptsError) {
+
             message.textContent =
                 "Could not load results: " + attemptsError.message;
+
             return;
         }
 
@@ -294,6 +1140,9 @@
         if (!attempts || attempts.length === 0) {
 
             message.textContent = "Your revision results";
+
+            document.getElementById("filterCard").style.display =
+                "none";
 
             resultsList.innerHTML = `
                 <div class="empty">
@@ -328,230 +1177,73 @@
 
 
         if (questionsError) {
+
             message.textContent =
                 "Could not load question details: " +
                 questionsError.message;
+
             return;
         }
 
 
-        const questionMap = {};
+        questionMap = {};
 
         (questions || []).forEach(question => {
             questionMap[question.id] = question;
         });
 
 
-        // CALCULATE OVERALL SUMMARY
-
-        const total = attempts.length;
-
-        const markedAttempts = attempts.filter(
-            item => item.is_correct !== null
-        );
-
-        const correct = attempts.filter(
-            item => item.is_correct === true
-        ).length;
-
-        const incorrect = attempts.filter(
-            item => item.is_correct === false
-        ).length;
-
-        const accuracy = markedAttempts.length > 0
-            ? Math.round((correct / markedAttempts.length) * 100)
-            : 0;
+        allAttempts = attempts;
 
 
-        document.getElementById("totalAttempts").textContent = total;
+        // POPULATE SUBJECT FILTER
 
-        document.getElementById("correctAnswers").textContent = correct;
+        const subjectFilter =
+            document.getElementById("subjectFilter");
 
-        document.getElementById("incorrectAnswers").textContent = incorrect;
+        const subjects = [
+            ...new Set(
+                attempts.map(attempt => {
 
-        document.getElementById("accuracy").textContent =
-            markedAttempts.length > 0 ? accuracy + "%" : "N/A";
+                    const question = questionMap[attempt.question_id];
 
-        summary.style.display = "grid";
+                    return question && question.subject_name
+                        ? question.subject_name
+                        : "Unavailable";
+
+                })
+            )
+        ].sort();
 
 
-        // CALCULATE SUBJECT PERFORMANCE
+        subjectFilter.innerHTML =
+            '<option value="">All Subjects</option>';
 
-        const subjectStats = {};
 
-        attempts.forEach(attempt => {
+        subjects.forEach(subject => {
 
-            const question = questionMap[attempt.question_id];
+            const option = document.createElement("option");
 
-            const subject = question && question.subject_name
-                ? question.subject_name
-                : "Unavailable";
+            option.value = subject;
+            option.textContent = subject;
 
-            if (!subjectStats[subject]) {
-                subjectStats[subject] = {
-                    total: 0,
-                    correct: 0,
-                    incorrect: 0,
-                    marked: 0
-                };
-            }
-
-            subjectStats[subject].total++;
-
-            if (attempt.is_correct === true) {
-                subjectStats[subject].correct++;
-                subjectStats[subject].marked++;
-            } else if (attempt.is_correct === false) {
-                subjectStats[subject].incorrect++;
-                subjectStats[subject].marked++;
-            }
+            subjectFilter.appendChild(option);
 
         });
 
 
-        subjectPerformance.innerHTML = "";
-
-        document.getElementById("subjectHeading").style.display =
-            "block";
-
-        Object.entries(subjectStats)
-            .sort((a, b) => a[0].localeCompare(b[0]))
-            .forEach(([subject, stats]) => {
-
-                const subjectAccuracy = stats.marked > 0
-                    ? Math.round(
-                        (stats.correct / stats.marked) * 100
-                    ) + "%"
-                    : "N/A";
-
-                const card = document.createElement("div");
-                card.className = "subject-card";
-
-                const heading = document.createElement("h3");
-                heading.textContent = subject;
-
-                const statsContainer = document.createElement("div");
-                statsContainer.className = "subject-stats";
-
-                const values = [
-                    ["Total Attempts", stats.total],
-                    ["Correct", stats.correct],
-                    ["Incorrect", stats.incorrect],
-                    ["Accuracy", subjectAccuracy]
-                ];
-
-                values.forEach(([label, value]) => {
-
-                    const item = document.createElement("div");
-                    item.className = "subject-stat";
-
-                    const name = document.createElement("span");
-                    name.textContent = label;
-
-                    const number = document.createElement("strong");
-                    number.textContent = value;
-
-                    item.append(name, number);
-                    statsContainer.appendChild(item);
-
-                });
-
-                card.append(heading, statsContainer);
-                subjectPerformance.appendChild(card);
-
-            });
-
-
-        // DISPLAY REVISION HISTORY
-
-        resultsList.innerHTML = "";
-
-        message.textContent =
-            total + " revision attempt(s) found.";
-
-        document.getElementById("historyHeading").style.display =
+        document.getElementById("filterCard").style.display =
             "block";
 
 
-        attempts.forEach((attempt, index) => {
+        // INITIAL DISPLAY
 
-            const question = questionMap[attempt.question_id];
-
-            const card = document.createElement("div");
-            card.className = "result-card";
-
-            const title = document.createElement("h3");
-
-            title.textContent =
-                (index + 1) + ". " +
-                (question
-                    ? question.question_title || "Revision Question"
-                    : "Question no longer available");
-
-
-            const subject = document.createElement("p");
-
-            subject.textContent =
-                "Subject: " +
-                (question ? question.subject_name : "Unavailable");
-
-
-            const questionText = document.createElement("p");
-
-            questionText.textContent =
-                question ? question.question_text : "";
-
-
-            const answer = document.createElement("p");
-
-            answer.textContent =
-                "Your answer: " + attempt.student_answer;
-
-
-            const status = document.createElement("p");
-
-
-            if (attempt.is_correct === true) {
-
-                status.textContent = "Result: Correct";
-                status.className = "correct";
-
-            } else if (attempt.is_correct === false) {
-
-                status.textContent = "Result: Incorrect";
-                status.className = "incorrect";
-
-            } else {
-
-                status.textContent =
-                    "Result: Submitted for marking";
-                status.className = "written";
-
-            }
-
-
-            const date = document.createElement("p");
-
-            date.textContent =
-                "Submitted: " +
-                new Date(attempt.submitted_at).toLocaleString();
-
-
-            card.append(
-                title,
-                subject,
-                questionText,
-                answer,
-                status,
-                date
-            );
-
-            resultsList.appendChild(card);
-
-        });
+        renderResults(allAttempts);
 
     }
 
+
+    // START PAGE
 
     loadRevisionResults().catch(error => {
 
