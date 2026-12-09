@@ -160,8 +160,6 @@
             line-height: 1.5;
         }
 
-        /* Assignment approval section */
-
         .assignment-section {
             background: white;
             margin: 10px 7% 35px;
@@ -388,7 +386,7 @@
 
 </section>
 
-<!-- ASSIGNMENT APPROVAL MANAGEMENT -->
+<!-- TEACHER ASSIGNMENT APPROVALS -->
 
 <h2 class="section-title">Teacher Assignment Approvals</h2>
 
@@ -523,6 +521,14 @@
         <h3>Revision Questions</h3>
         <p>Review, approve and manage revision questions uploaded by teachers.</p>
         <a href="manage-revision.html">Manage Revision Questions</a>
+    </div>
+
+    <!-- NEW ASSIGNMENT SUBMISSIONS CARD -->
+
+    <div class="card">
+        <h3>Assignment Submissions</h3>
+        <p>View student assignment answers, submission dates, student details and submitted links.</p>
+        <a href="manage-assignment-submissions.html">View Assignment Submissions</a>
     </div>
 
     <div class="card">
@@ -703,7 +709,7 @@ function displayAssignments() {
             created = new Date(assignment.created_at).toLocaleString();
         }
 
-        addAssignmentDetail(card, "Submitted", created);
+        addAssignmentDetail(card, "Created", created);
 
         const status = document.createElement("span");
         status.className = "assignment-status status-" +
@@ -718,12 +724,26 @@ function displayAssignments() {
             fileParagraph.textContent = "Attachment: ";
 
             const fileLink = document.createElement("a");
-            fileLink.href = assignment.file_url;
-            fileLink.target = "_blank";
-            fileLink.rel = "noopener noreferrer";
-            fileLink.textContent = "Open attachment";
 
-            fileParagraph.appendChild(fileLink);
+            try {
+                const attachmentURL = new URL(assignment.file_url);
+
+                if (
+                    attachmentURL.protocol === "https:" ||
+                    attachmentURL.protocol === "http:"
+                ) {
+                    fileLink.href = attachmentURL.href;
+                    fileLink.target = "_blank";
+                    fileLink.rel = "noopener noreferrer";
+                    fileLink.textContent = "Open attachment";
+                    fileParagraph.appendChild(fileLink);
+                } else {
+                    fileParagraph.textContent = "Attachment link is invalid.";
+                }
+            } catch (error) {
+                fileParagraph.textContent = "Attachment link is invalid.";
+            }
+
             card.appendChild(fileParagraph);
         }
 
@@ -735,6 +755,10 @@ function displayAssignments() {
             approveButton.className = "approve-btn";
             approveButton.textContent = "Approve";
 
+            const rejectButton = document.createElement("button");
+            rejectButton.className = "reject-btn";
+            rejectButton.textContent = "Reject";
+
             approveButton.addEventListener("click", () => {
                 updateAssignmentStatus(
                     assignment.id,
@@ -743,10 +767,6 @@ function displayAssignments() {
                     rejectButton
                 );
             });
-
-            const rejectButton = document.createElement("button");
-            rejectButton.className = "reject-btn";
-            rejectButton.textContent = "Reject";
 
             rejectButton.addEventListener("click", () => {
                 updateAssignmentStatus(
@@ -774,6 +794,7 @@ function addAssignmentDetail(container, label, value) {
     strong.textContent = label + ": ";
 
     paragraph.appendChild(strong);
+
     paragraph.appendChild(
         document.createTextNode(
             value === null || value === undefined || value === ""
@@ -858,13 +879,23 @@ document.getElementById("logoutLink").addEventListener(
 );
 
 async function startAdminDashboard() {
-    const authorized = await checkAdminAccess();
+    try {
+        const authorized = await checkAdminAccess();
 
-    if (!authorized) {
-        return;
+        if (!authorized) {
+            return;
+        }
+
+        await loadAssignments();
+
+    } catch (error) {
+        console.error("Dashboard error:", error);
+
+        showAssignmentMessage(
+            "Dashboard could not load: " + error.message,
+            "error"
+        );
     }
-
-    await loadAssignments();
 }
 
 startAdminDashboard();
