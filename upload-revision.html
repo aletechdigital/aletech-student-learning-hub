@@ -66,6 +66,11 @@
             font-size: 15px;
         }
 
+        input:disabled, select:disabled {
+            background: #edf1f5;
+            color: #43546a;
+        }
+
         textarea {
             min-height: 110px;
             resize: vertical;
@@ -95,6 +100,11 @@
 
         .question-section {
             display: none;
+        }
+
+        #message {
+            margin-top: 18px;
+            line-height: 1.5;
         }
 
         footer {
@@ -154,12 +164,13 @@
 
         <form id="revisionForm">
 
-            <label>Question Title / Topic</label>
-            <input type="text" id="question_title"
-                   placeholder="e.g. Genetics Revision" required>
+            <label>Select Approved Course</label>
+            <select id="course_id" required disabled>
+                <option value="">Loading your approved courses...</option>
+            </select>
 
             <label>Subject</label>
-            <select id="subject_name" required>
+            <select id="subject_name" disabled required>
                 <option value="">Select Subject</option>
                 <option>Mathematics</option>
                 <option>English</option>
@@ -170,14 +181,14 @@
             </select>
 
             <label>Curriculum</label>
-            <select id="curriculum" required>
+            <select id="curriculum" disabled required>
                 <option value="">Select Curriculum</option>
                 <option>Kenyan 8-4-4 Curriculum</option>
                 <option>Kenyan CBC Curriculum</option>
             </select>
 
             <label>Class / Grade</label>
-            <select id="grade_or_form" required>
+            <select id="grade_or_form" disabled required>
                 <option value="">Select Class</option>
                 <option>Grade 10</option>
                 <option>Grade 11</option>
@@ -187,6 +198,10 @@
                 <option>Form 3</option>
                 <option>Form 4</option>
             </select>
+
+            <label>Question Title / Topic</label>
+            <input type="text" id="question_title"
+                   placeholder="e.g. Trigonometry Revision" required>
 
             <label>Question Type</label>
             <select id="question_type" required>
@@ -244,7 +259,7 @@
             <textarea id="explanation"
                       placeholder="Explain the answer to help students understand"></textarea>
 
-            <button type="submit" id="submitButton">
+            <button type="submit" id="submitButton" disabled>
                 Submit Revision Question
             </button>
 
@@ -269,6 +284,7 @@
 <script>
 
 const questionType = document.getElementById("question_type");
+const courseSelect = document.getElementById("course_id");
 
 const multipleChoiceSection =
     document.getElementById("multipleChoiceSection");
@@ -278,6 +294,8 @@ const writtenSection =
 
 const multipleChoiceAnswer =
     document.getElementById("multipleChoiceAnswer");
+
+let teacherCourses = [];
 
 function updateQuestionType() {
 
@@ -318,6 +336,134 @@ questionType.addEventListener("change", updateQuestionType);
 updateQuestionType();
 
 
+function setSelectValue(selectId, value) {
+
+    const select = document.getElementById(selectId);
+
+    const exists = Array.from(select.options).some(
+        option => option.value === value
+    );
+
+    if (!exists && value) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+    }
+
+    select.value = value || "";
+}
+
+
+function showCourseDetails() {
+
+    const selectedId = courseSelect.value;
+
+    const course = teacherCourses.find(
+        item => String(item.id) === selectedId
+    );
+
+    if (!course) {
+        setSelectValue("subject_name", "");
+        setSelectValue("curriculum", "");
+        setSelectValue("grade_or_form", "");
+        return;
+    }
+
+    setSelectValue("subject_name", course.subject);
+    setSelectValue("curriculum", course.curriculum);
+    setSelectValue("grade_or_form", course.class_name);
+}
+
+courseSelect.addEventListener("change", showCourseDetails);
+
+
+async function loadTeacherCourses() {
+
+    const message = document.getElementById("message");
+    const submitButton = document.getElementById("submitButton");
+
+    try {
+
+        const { data: { user }, error: authError } =
+            await client.auth.getUser();
+
+        if (authError || !user) {
+            throw new Error("Please log in before uploading revision questions.");
+        }
+
+        const { data: profile, error: profileError } = await client
+            .from("profiles")
+            .select("role")
+            .eq("user_id", user.id)
+            .single();
+
+        if (profileError || !profile || profile.role !== "teacher") {
+            throw new Error("Only registered teachers can upload revision questions.");
+        }
+
+        const { data: courses, error: coursesError } = await client
+            .from("courses")
+            .select("id, course_title, subject, curriculum, class_name")
+            .eq("teacher_id", user.id)
+            .eq("approval_status", "approved")
+            .order("created_at", { ascending: false });
+
+        if (coursesError) {
+            throw coursesError;
+        }
+
+        teacherCourses = courses || [];
+
+        courseSelect.innerHTML =
+            '<option value="">Select an approved course</option>';
+
+        if (teacherCourses.length === 0) {
+
+            courseSelect.disabled = true;
+
+            message.style.color = "red";
+            message.textContent =
+                "You do not have any approved courses yet. Please wait for an administrator to approve your course.";
+
+            submitButton.disabled = true;
+            return;
+        }
+
+        teacherCourses.forEach(course => {
+
+            const option = document.createElement("option");
+
+            option.value = course.id;
+            option.textContent = course.course_title;
+
+            courseSelect.appendChild(option);
+
+        });
+
+        courseSelect.disabled = false;
+        submitButton.disabled = false;
+
+        message.style.color = "green";
+        message.textContent =
+            "Your approved courses have loaded. Select a course before uploading a question.";
+
+    } catch (error) {
+
+        console.error("Course loading error:", error);
+
+        message.style.color = "red";
+        message.textContent =
+            "Unable to load courses: " + error.message;
+
+        courseSelect.disabled = true;
+        submitButton.disabled = true;
+    }
+}
+
+loadTeacherCourses();
+
+
 document.getElementById("revisionForm")
 .addEventListener("submit", async function(event) {
 
@@ -332,16 +478,12 @@ document.getElementById("revisionForm")
 
     try {
 
-        // Check logged-in user
-
         const { data: { user }, error: authError } =
             await client.auth.getUser();
 
         if (authError || !user) {
             throw new Error("Please log in before submitting questions.");
         }
-
-        // Confirm teacher role
 
         const { data: profile, error: profileError } = await client
             .from("profiles")
@@ -353,14 +495,17 @@ document.getElementById("revisionForm")
             throw new Error("Only registered teachers can upload revision questions.");
         }
 
-        // Collect question details
+        const selectedCourse = teacherCourses.find(
+            course => String(course.id) === courseSelect.value
+        );
+
+        if (!selectedCourse) {
+            throw new Error("Please select one of your approved courses.");
+        }
 
         const type = questionType.value;
 
         const title = document.getElementById("question_title").value.trim();
-        const subject = document.getElementById("subject_name").value;
-        const curriculum = document.getElementById("curriculum").value;
-        const grade = document.getElementById("grade_or_form").value;
         const question = document.getElementById("question_text").value.trim();
         const explanation = document.getElementById("explanation").value.trim();
 
@@ -391,53 +536,57 @@ document.getElementById("revisionForm")
             }
         }
 
-        // Save question without exposing the correct answer
-const { data: savedQuestion, error: insertError } = await client
-    .from("revision_questions")
-    .insert({
-        question_title: title,
-        question_text: question,
-        subject_name: subject,
-        curriculum: curriculum,
-        grade_or_form: grade,
-        question_type: type,
-        option_a: optionA,
-        option_b: optionB,
-        option_c: optionC,
-        option_d: optionD,
-        created_by: user.id,
-        status: "pending"
-    })
-    .select("id")
-    .single();
+        // Save the question and connect it to the selected course.
 
-if (insertError) {
-    throw insertError;
-}
+        const { data: savedQuestion, error: insertError } = await client
+            .from("revision_questions")
+            .insert({
+                question_title: title,
+                question_text: question,
+                subject_name: selectedCourse.subject,
+                curriculum: selectedCourse.curriculum,
+                grade_or_form: selectedCourse.class_name,
+                course_id: selectedCourse.id,
+                question_type: type,
+                option_a: optionA,
+                option_b: optionB,
+                option_c: optionC,
+                option_d: optionD,
+                created_by: user.id,
+                status: "pending"
+            })
+            .select("id")
+            .single();
 
-// Save the correct answer separately
-const { error: answerError } = await client
-    .from("revision_question_answers")
-    .insert({
-        question_id: savedQuestion.id,
-        correct_answer: answer,
-        explanation: explanation
-    });
+        if (insertError) {
+            throw insertError;
+        }
 
-if (answerError) {
-    throw new Error(
-        "Question was saved, but its answer could not be saved: " +
-        answerError.message
-    );
-}
+        // Save the answer in the existing answers table.
+
+        const { error: answerError } = await client
+            .from("revision_question_answers")
+            .insert({
+                question_id: savedQuestion.id,
+                correct_answer: answer,
+                explanation: explanation
+            });
+
+        if (answerError) {
+            throw new Error(
+                "Question was saved, but its answer could not be saved: " +
+                answerError.message
+            );
+        }
 
         message.style.color = "green";
         message.textContent =
-            "Revision question submitted successfully. It is awaiting administrator approval.";
+            "Revision question submitted successfully. It is linked to your selected course and is awaiting administrator approval.";
 
         document.getElementById("revisionForm").reset();
 
         updateQuestionType();
+        showCourseDetails();
 
     } catch (error) {
 
@@ -448,7 +597,7 @@ if (answerError) {
 
     } finally {
 
-        button.disabled = false;
+        button.disabled = teacherCourses.length === 0;
         button.textContent = "Submit Revision Question";
 
     }
