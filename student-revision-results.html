@@ -54,6 +54,11 @@
             margin: 5px 5px 0 0;
         }
 
+        .section-title {
+            color: #12345a;
+            margin: 25px 0 15px;
+        }
+
         .summary {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -61,7 +66,9 @@
             margin: 20px 0;
         }
 
-        .summary-card {
+        .summary-card,
+        .result-card,
+        .subject-card {
             background: white;
             padding: 20px;
             border-radius: 8px;
@@ -79,12 +86,36 @@
             font-weight: bold;
         }
 
+        .subject-card {
+            margin-bottom: 15px;
+        }
+
+        .subject-card h3 {
+            color: #12345a;
+            margin-bottom: 12px;
+        }
+
+        .subject-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .subject-stat {
+            background: #f4f6f9;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .subject-stat strong {
+            display: block;
+            color: #12345a;
+            font-size: 20px;
+            margin-top: 6px;
+        }
+
         .result-card {
-            background: white;
-            padding: 20px;
             margin: 15px 0;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
         }
 
         .result-card h3 {
@@ -169,6 +200,16 @@
 
     </div>
 
+    <h2 class="section-title" id="subjectHeading" style="display:none;">
+        Subject Performance
+    </h2>
+
+    <div id="subjectPerformance"></div>
+
+    <h2 class="section-title" id="historyHeading" style="display:none;">
+        Revision History
+    </h2>
+
     <div id="resultsList"></div>
 
 </div>
@@ -189,6 +230,8 @@
     const message = document.getElementById("message");
     const summary = document.getElementById("summary");
     const resultsList = document.getElementById("resultsList");
+    const subjectPerformance =
+        document.getElementById("subjectPerformance");
 
 
     async function loadRevisionResults() {
@@ -299,7 +342,7 @@
         });
 
 
-        // CALCULATE SUMMARY
+        // CALCULATE OVERALL SUMMARY
 
         const total = attempts.length;
 
@@ -332,12 +375,102 @@
         summary.style.display = "grid";
 
 
-        // DISPLAY ATTEMPTS
+        // CALCULATE SUBJECT PERFORMANCE
+
+        const subjectStats = {};
+
+        attempts.forEach(attempt => {
+
+            const question = questionMap[attempt.question_id];
+
+            const subject = question && question.subject_name
+                ? question.subject_name
+                : "Unavailable";
+
+            if (!subjectStats[subject]) {
+                subjectStats[subject] = {
+                    total: 0,
+                    correct: 0,
+                    incorrect: 0,
+                    marked: 0
+                };
+            }
+
+            subjectStats[subject].total++;
+
+            if (attempt.is_correct === true) {
+                subjectStats[subject].correct++;
+                subjectStats[subject].marked++;
+            } else if (attempt.is_correct === false) {
+                subjectStats[subject].incorrect++;
+                subjectStats[subject].marked++;
+            }
+
+        });
+
+
+        subjectPerformance.innerHTML = "";
+
+        document.getElementById("subjectHeading").style.display =
+            "block";
+
+        Object.entries(subjectStats)
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .forEach(([subject, stats]) => {
+
+                const subjectAccuracy = stats.marked > 0
+                    ? Math.round(
+                        (stats.correct / stats.marked) * 100
+                    ) + "%"
+                    : "N/A";
+
+                const card = document.createElement("div");
+                card.className = "subject-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent = subject;
+
+                const statsContainer = document.createElement("div");
+                statsContainer.className = "subject-stats";
+
+                const values = [
+                    ["Total Attempts", stats.total],
+                    ["Correct", stats.correct],
+                    ["Incorrect", stats.incorrect],
+                    ["Accuracy", subjectAccuracy]
+                ];
+
+                values.forEach(([label, value]) => {
+
+                    const item = document.createElement("div");
+                    item.className = "subject-stat";
+
+                    const name = document.createElement("span");
+                    name.textContent = label;
+
+                    const number = document.createElement("strong");
+                    number.textContent = value;
+
+                    item.append(name, number);
+                    statsContainer.appendChild(item);
+
+                });
+
+                card.append(heading, statsContainer);
+                subjectPerformance.appendChild(card);
+
+            });
+
+
+        // DISPLAY REVISION HISTORY
 
         resultsList.innerHTML = "";
 
         message.textContent =
             total + " revision attempt(s) found.";
+
+        document.getElementById("historyHeading").style.display =
+            "block";
 
 
         attempts.forEach((attempt, index) => {
