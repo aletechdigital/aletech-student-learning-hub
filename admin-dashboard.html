@@ -1,10 +1,12 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administrator Dashboard - ALETECH</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         * {
@@ -134,12 +136,6 @@
             margin-bottom: 15px;
         }
 
-        .activity p {
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
-            line-height: 1.5;
-        }
-
         .activity-item {
             padding: 15px 0;
             border-bottom: 1px solid #eeeeee;
@@ -164,6 +160,152 @@
             line-height: 1.5;
         }
 
+        /* Assignment approval section */
+
+        .assignment-section {
+            background: white;
+            margin: 10px 7% 35px;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .assignment-section h2 {
+            color: #15345b;
+            margin-bottom: 12px;
+        }
+
+        .assignment-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .assignment-tabs button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            background: #e7edf5;
+            color: #15345b;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .assignment-tabs button.active {
+            background: #15345b;
+            color: white;
+        }
+
+        .assignment-card {
+            border: 1px solid #dce3ec;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #fbfcfe;
+        }
+
+        .assignment-card h3 {
+            color: #15345b;
+            margin-bottom: 12px;
+        }
+
+        .assignment-card p {
+            line-height: 1.6;
+            margin: 7px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .assignment-status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .status-pending {
+            background: #fff0c2;
+            color: #805b00;
+        }
+
+        .status-approved {
+            background: #d8f3df;
+            color: #176b32;
+        }
+
+        .status-rejected {
+            background: #ffe0e0;
+            color: #a12626;
+        }
+
+        .assignment-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .assignment-actions button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .approve-btn {
+            background: #198754;
+        }
+
+        .reject-btn {
+            background: #c0392b;
+        }
+
+        .assignment-actions button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .assignment-message {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 5px;
+            line-height: 1.5;
+        }
+
+        .message-error {
+            background: #ffe0e0;
+            color: #a12626;
+        }
+
+        .message-success {
+            background: #d8f3df;
+            color: #176b32;
+        }
+
+        .empty-message {
+            padding: 20px 0;
+            color: #68788a;
+            line-height: 1.6;
+        }
+
+        .refresh-btn {
+            background: #15345b;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .assignment-section a {
+            color: #24558b;
+            overflow-wrap: anywhere;
+        }
+
         footer {
             background: #15345b;
             color: white;
@@ -185,7 +327,8 @@
                 padding-left: 5%;
             }
 
-            .activity {
+            .activity,
+            .assignment-section {
                 margin-left: 5%;
                 margin-right: 5%;
             }
@@ -211,7 +354,7 @@
 
 <nav>
     <a href="index.html">Home</a>
-    <a href="login.html">Logout</a>
+    <a href="#" id="logoutLink">Logout</a>
 </nav>
 
 <section class="welcome">
@@ -241,6 +384,44 @@
     <div class="stat-card">
         <h3>Verified Payments</h3>
         <p class="number">--</p>
+    </div>
+
+</section>
+
+<!-- ASSIGNMENT APPROVAL MANAGEMENT -->
+
+<h2 class="section-title">Teacher Assignment Approvals</h2>
+
+<section class="assignment-section">
+
+    <h2>Manage Teacher Assignments</h2>
+
+    <p>Review assignments submitted by teachers before making them available to students.</p>
+
+    <div id="assignmentMessage" aria-live="polite"></div>
+
+    <div class="assignment-tabs">
+        <button class="active" data-status="pending">
+            Pending (<span id="pendingCount">0</span>)
+        </button>
+
+        <button data-status="approved">
+            Approved (<span id="approvedCount">0</span>)
+        </button>
+
+        <button data-status="rejected">
+            Rejected (<span id="rejectedCount">0</span>)
+        </button>
+
+        <button data-status="all">All Assignments</button>
+    </div>
+
+    <button class="refresh-btn" id="refreshAssignments">
+        Refresh Assignments
+    </button>
+
+    <div id="assignmentsList">
+        <p class="empty-message">Loading assignments...</p>
     </div>
 
 </section>
@@ -362,8 +543,6 @@
     <p>Learn • Connect • Excel</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
@@ -373,13 +552,31 @@ const client = window.supabase.createClient(
     SUPABASE_KEY
 );
 
+let currentStatus = "pending";
+let allAssignments = [];
+
+function showAssignmentMessage(message, type) {
+    const box = document.getElementById("assignmentMessage");
+
+    box.className = "assignment-message " +
+        (type === "error" ? "message-error" : "message-success");
+
+    box.textContent = message;
+}
+
+function clearAssignmentMessage() {
+    const box = document.getElementById("assignmentMessage");
+    box.textContent = "";
+    box.className = "";
+}
+
 async function checkAdminAccess() {
     const { data: { user }, error: userError } =
         await client.auth.getUser();
 
     if (userError || !user) {
         window.location.href = "login.html";
-        return;
+        return false;
     }
 
     const { data: profile, error: profileError } = await client
@@ -391,7 +588,7 @@ async function checkAdminAccess() {
     if (profileError || !profile) {
         await client.auth.signOut();
         window.location.href = "login.html";
-        return;
+        return false;
     }
 
     if (profile.role !== "administrator") {
@@ -403,12 +600,275 @@ async function checkAdminAccess() {
             await client.auth.signOut();
             window.location.href = "login.html";
         }
+
+        return false;
     }
+
+    return true;
 }
 
-checkAdminAccess();
+async function loadAssignments() {
+    const list = document.getElementById("assignmentsList");
+
+    list.innerHTML = '<p class="empty-message">Loading assignments...</p>';
+
+    clearAssignmentMessage();
+
+    const { data, error } = await client
+        .from("assignments")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        list.innerHTML = "";
+
+        showAssignmentMessage(
+            "Unable to load assignments: " + error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    allAssignments = data || [];
+
+    updateAssignmentCounts();
+    displayAssignments();
+}
+
+function updateAssignmentCounts() {
+    const pending = allAssignments.filter(
+        item => item.status === "pending"
+    ).length;
+
+    const approved = allAssignments.filter(
+        item => item.status === "approved"
+    ).length;
+
+    const rejected = allAssignments.filter(
+        item => item.status === "rejected"
+    ).length;
+
+    document.getElementById("pendingCount").textContent = pending;
+    document.getElementById("approvedCount").textContent = approved;
+    document.getElementById("rejectedCount").textContent = rejected;
+}
+
+function displayAssignments() {
+    const list = document.getElementById("assignmentsList");
+
+    let filtered = allAssignments;
+
+    if (currentStatus !== "all") {
+        filtered = allAssignments.filter(
+            item => item.status === currentStatus
+        );
+    }
+
+    if (filtered.length === 0) {
+        list.innerHTML =
+            '<p class="empty-message">No ' +
+            (currentStatus === "all" ? "" : currentStatus + " ") +
+            'assignments found.</p>';
+
+        return;
+    }
+
+    list.innerHTML = "";
+
+    filtered.forEach(assignment => {
+        const card = document.createElement("div");
+        card.className = "assignment-card";
+
+        const title = document.createElement("h3");
+        title.textContent = assignment.assignment_title || "Untitled Assignment";
+        card.appendChild(title);
+
+        addAssignmentDetail(card, "Subject", assignment.subject_name);
+        addAssignmentDetail(card, "Curriculum", assignment.curriculum);
+        addAssignmentDetail(card, "Class", assignment.grade_or_form);
+        addAssignmentDetail(card, "Instructions", assignment.instructions);
+
+        let deadline = "Not specified";
+
+        if (assignment.deadline) {
+            deadline = new Date(assignment.deadline).toLocaleString();
+        }
+
+        addAssignmentDetail(card, "Deadline", deadline);
+
+        let created = "Not available";
+
+        if (assignment.created_at) {
+            created = new Date(assignment.created_at).toLocaleString();
+        }
+
+        addAssignmentDetail(card, "Submitted", created);
+
+        const status = document.createElement("span");
+        status.className = "assignment-status status-" +
+            (assignment.status || "pending");
+
+        status.textContent = (assignment.status || "pending").toUpperCase();
+
+        card.appendChild(status);
+
+        if (assignment.file_url) {
+            const fileParagraph = document.createElement("p");
+            fileParagraph.textContent = "Attachment: ";
+
+            const fileLink = document.createElement("a");
+            fileLink.href = assignment.file_url;
+            fileLink.target = "_blank";
+            fileLink.rel = "noopener noreferrer";
+            fileLink.textContent = "Open attachment";
+
+            fileParagraph.appendChild(fileLink);
+            card.appendChild(fileParagraph);
+        }
+
+        if (assignment.status === "pending") {
+            const actions = document.createElement("div");
+            actions.className = "assignment-actions";
+
+            const approveButton = document.createElement("button");
+            approveButton.className = "approve-btn";
+            approveButton.textContent = "Approve";
+
+            approveButton.addEventListener("click", () => {
+                updateAssignmentStatus(
+                    assignment.id,
+                    "approved",
+                    approveButton,
+                    rejectButton
+                );
+            });
+
+            const rejectButton = document.createElement("button");
+            rejectButton.className = "reject-btn";
+            rejectButton.textContent = "Reject";
+
+            rejectButton.addEventListener("click", () => {
+                updateAssignmentStatus(
+                    assignment.id,
+                    "rejected",
+                    approveButton,
+                    rejectButton
+                );
+            });
+
+            actions.appendChild(approveButton);
+            actions.appendChild(rejectButton);
+
+            card.appendChild(actions);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+function addAssignmentDetail(container, label, value) {
+    const paragraph = document.createElement("p");
+    const strong = document.createElement("strong");
+
+    strong.textContent = label + ": ";
+
+    paragraph.appendChild(strong);
+    paragraph.appendChild(
+        document.createTextNode(
+            value === null || value === undefined || value === ""
+                ? "Not provided"
+                : String(value)
+        )
+    );
+
+    container.appendChild(paragraph);
+}
+
+async function updateAssignmentStatus(
+    assignmentId,
+    newStatus,
+    approveButton,
+    rejectButton
+) {
+    const action = newStatus === "approved" ? "approve" : "reject";
+
+    if (!confirm("Are you sure you want to " + action + " this assignment?")) {
+        return;
+    }
+
+    approveButton.disabled = true;
+    rejectButton.disabled = true;
+
+    clearAssignmentMessage();
+
+    const { error } = await client
+        .from("assignments")
+        .update({ status: newStatus })
+        .eq("id", assignmentId);
+
+    if (error) {
+        approveButton.disabled = false;
+        rejectButton.disabled = false;
+
+        showAssignmentMessage(
+            "Could not update assignment: " + error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    showAssignmentMessage(
+        "Assignment successfully " + newStatus + ".",
+        "success"
+    );
+
+    await loadAssignments();
+}
+
+document.querySelectorAll(".assignment-tabs button").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".assignment-tabs button").forEach(tab => {
+            tab.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        currentStatus = button.dataset.status;
+
+        displayAssignments();
+    });
+});
+
+document.getElementById("refreshAssignments").addEventListener(
+    "click",
+    loadAssignments
+);
+
+document.getElementById("logoutLink").addEventListener(
+    "click",
+    async function(event) {
+        event.preventDefault();
+
+        await client.auth.signOut();
+
+        window.location.href = "login.html";
+    }
+);
+
+async function startAdminDashboard() {
+    const authorized = await checkAdminAccess();
+
+    if (!authorized) {
+        return;
+    }
+
+    await loadAssignments();
+}
+
+startAdminDashboard();
 </script>
 
 </body>
 </html>
-```
