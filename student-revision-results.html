@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Revision Results - ALETECH</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        header {
+            background: #12345a;
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        nav {
+            margin-top: 15px;
+        }
+
+        nav a {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            background: #176b9b;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 5px 5px 0 0;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .summary-card h3 {
+            color: #12345a;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card p {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .result-card h3 {
+            color: #12345a;
+            margin-bottom: 12px;
+        }
+
+        .result-card p {
+            margin: 9px 0;
+            line-height: 1.5;
+        }
+
+        .correct {
+            color: #176b45;
+            font-weight: bold;
+        }
+
+        .incorrect {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .written {
+            color: #176b9b;
+            font-weight: bold;
+        }
+
+        #message {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>ALETECH STUDENT LEARNING HUB</h1>
+        <p>My Revision Results</p>
+
+        <nav>
+            <a href="student-dashboard.html">Dashboard</a>
+            <a href="index.html">Home</a>
+        </nav>
+    </header>
+
+    <div id="message">Loading your revision results...</div>
+
+    <div id="summary" class="summary" style="display:none;">
+
+        <div class="summary-card">
+            <h3>Total Attempts</h3>
+            <p id="totalAttempts">0</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Correct Answers</h3>
+            <p id="correctAnswers">0</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Incorrect Answers</h3>
+            <p id="incorrectAnswers">0</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Accuracy</h3>
+            <p id="accuracy">0%</p>
+        </div>
+
+    </div>
+
+    <div id="resultsList"></div>
+
+</div>
+
+<script>
+
+    const SUPABASE_URL =
+        "https://pshincksginxlcgyqhrg.supabase.co";
+
+    const SUPABASE_KEY =
+        "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+    const client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const message = document.getElementById("message");
+    const summary = document.getElementById("summary");
+    const resultsList = document.getElementById("resultsList");
+
+
+    async function loadRevisionResults() {
+
+        message.textContent = "Checking student account...";
+
+        const { data: authData, error: authError } =
+            await client.auth.getUser();
+
+        if (authError || !authData.user) {
+            message.textContent =
+                "Please log in using your student account first.";
+            return;
+        }
+
+        const user = authData.user;
+
+
+        // CHECK STUDENT ROLE
+
+        const { data: profile, error: profileError } = await client
+            .from("profiles")
+            .select("role")
+            .eq("user_id", user.id)
+            .single();
+
+        if (
+            profileError ||
+            !profile ||
+            profile.role !== "student"
+        ) {
+            message.textContent =
+                "Access denied. Student account required.";
+            return;
+        }
+
+
+        // LOAD STUDENT ATTEMPTS
+
+        const { data: attempts, error: attemptsError } = await client
+            .from("student_revision_attempts")
+            .select(`
+                id,
+                student_answer,
+                is_correct,
+                submitted_at,
+                question_id
+            `)
+            .eq("student_id", user.id)
+            .order("submitted_at", { ascending: false });
+
+
+        if (attemptsError) {
+            message.textContent =
+                "Could not load results: " + attemptsError.message;
+            return;
+        }
+
+
+        if (!attempts || attempts.length === 0) {
+
+            message.textContent = "Your revision results";
+
+            resultsList.innerHTML = `
+                <div class="empty">
+                    <h3>No revision attempts yet.</h3>
+                    <p>Complete some revision questions to see your results here.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+
+        // GET QUESTION IDS
+
+        const questionIds = [
+            ...new Set(attempts.map(item => item.question_id))
+        ];
+
+
+        // LOAD QUESTION DETAILS
+
+        const { data: questions, error: questionsError } = await client
+            .from("revision_questions")
+            .select(`
+                id,
+                question_title,
+                question_text,
+                subject_name,
+                question_type
+            `)
+            .in("id", questionIds);
+
+
+        if (questionsError) {
+            message.textContent =
+                "Could not load question details: " +
+                questionsError.message;
+            return;
+        }
+
+
+        const questionMap = {};
+
+        (questions || []).forEach(question => {
+            questionMap[question.id] = question;
+        });
+
+
+        // CALCULATE SUMMARY
+
+        const total = attempts.length;
+
+        const markedAttempts = attempts.filter(
+            item => item.is_correct !== null
+        );
+
+        const correct = attempts.filter(
+            item => item.is_correct === true
+        ).length;
+
+        const incorrect = attempts.filter(
+            item => item.is_correct === false
+        ).length;
+
+        const accuracy = markedAttempts.length > 0
+            ? Math.round((correct / markedAttempts.length) * 100)
+            : 0;
+
+
+        document.getElementById("totalAttempts").textContent = total;
+
+        document.getElementById("correctAnswers").textContent = correct;
+
+        document.getElementById("incorrectAnswers").textContent = incorrect;
+
+        document.getElementById("accuracy").textContent =
+            markedAttempts.length > 0 ? accuracy + "%" : "N/A";
+
+        summary.style.display = "grid";
+
+
+        // DISPLAY ATTEMPTS
+
+        resultsList.innerHTML = "";
+
+        message.textContent =
+            total + " revision attempt(s) found.";
+
+
+        attempts.forEach((attempt, index) => {
+
+            const question = questionMap[attempt.question_id];
+
+            const card = document.createElement("div");
+            card.className = "result-card";
+
+            const title = document.createElement("h3");
+
+            title.textContent =
+                (index + 1) + ". " +
+                (question
+                    ? question.question_title || "Revision Question"
+                    : "Question no longer available");
+
+
+            const subject = document.createElement("p");
+
+            subject.textContent =
+                "Subject: " +
+                (question ? question.subject_name : "Unavailable");
+
+
+            const questionText = document.createElement("p");
+
+            questionText.textContent =
+                question ? question.question_text : "";
+
+
+            const answer = document.createElement("p");
+
+            answer.textContent =
+                "Your answer: " + attempt.student_answer;
+
+
+            const status = document.createElement("p");
+
+
+            if (attempt.is_correct === true) {
+
+                status.textContent = "Result: Correct";
+                status.className = "correct";
+
+            } else if (attempt.is_correct === false) {
+
+                status.textContent = "Result: Incorrect";
+                status.className = "incorrect";
+
+            } else {
+
+                status.textContent =
+                    "Result: Submitted for marking";
+                status.className = "written";
+
+            }
+
+
+            const date = document.createElement("p");
+
+            date.textContent =
+                "Submitted: " +
+                new Date(attempt.submitted_at).toLocaleString();
+
+
+            card.append(
+                title,
+                subject,
+                questionText,
+                answer,
+                status,
+                date
+            );
+
+            resultsList.appendChild(card);
+
+        });
+
+    }
+
+
+    loadRevisionResults().catch(error => {
+
+        console.error("Results page error:", error);
+
+        message.textContent =
+            "Something went wrong: " + error.message;
+
+    });
+
+</script>
+
+</body>
+</html>
