@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -117,6 +117,10 @@
             border-radius: 5px;
         }
 
+        .card a:hover {
+            background: #24558b;
+        }
+
         .activity {
             background: white;
             margin: 10px 7% 40px;
@@ -125,7 +129,7 @@
             box-shadow: 0 3px 12px rgba(0,0,0,0.08);
         }
 
-        .activity h3 {
+        .activity h2 {
             color: #15345b;
             margin-bottom: 15px;
         }
@@ -134,21 +138,6 @@
             padding: 12px 0;
             border-bottom: 1px solid #eee;
             line-height: 1.5;
-        }
-
-        .notice {
-            background: #fff4d6;
-            padding: 15px;
-            margin: 0 7% 35px;
-            border-radius: 5px;
-            line-height: 1.5;
-        }
-
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
         }
 
         .activity-item {
@@ -165,6 +154,21 @@
         .activity-item span {
             color: #777777;
             font-size: 13px;
+        }
+
+        .notice {
+            background: #fff4d6;
+            padding: 15px;
+            margin: 0 7% 35px;
+            border-radius: 5px;
+            line-height: 1.5;
+        }
+
+        footer {
+            background: #15345b;
+            color: white;
+            text-align: center;
+            padding: 20px;
         }
 
         @media(max-width: 600px) {
@@ -317,6 +321,12 @@
     </div>
 
     <div class="card">
+        <h3>Course Resource Approval</h3>
+        <p>Review, approve and reject learning materials submitted by teachers.</p>
+        <a href="manage-course-resources.html">Manage Course Resources</a>
+    </div>
+
+    <div class="card">
         <h3>Live Lessons</h3>
         <p>Monitor and manage scheduled online lessons.</p>
         <a href="manage-lessons.html">Manage Lessons</a>
@@ -401,3 +411,4 @@ checkAdminAccess();
 
 </body>
 </html>
+```
