@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Student Revision Questions - ALETECH</title>
+    <title>Start Revision - ALETECH</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -40,7 +40,28 @@
             margin-bottom: 8px;
         }
 
-        .question-card {
+        .navigation {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .navigation a {
+            display: inline-block;
+            background: white;
+            color: #12345a;
+            text-decoration: none;
+            padding: 11px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .navigation a:hover {
+            background: #e5edf7;
+        }
+
+        .panel {
             background: white;
             padding: 20px;
             margin: 20px 0;
@@ -48,28 +69,51 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         }
 
-        .question-card h3 {
+        #message {
+            line-height: 1.6;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: bold;
             color: #12345a;
-            margin-bottom: 12px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: #e1e6ed;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #176b45;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .question-card h2 {
+            color: #12345a;
+            margin-bottom: 15px;
+            font-size: 21px;
         }
 
         .question-card p {
-            margin: 10px 0;
-            line-height: 1.5;
-        }
-
-        .option {
-            background: #f1f4f8;
-            padding: 12px;
-            margin: 8px 0;
-            border-radius: 5px;
-        }
-
-        #message {
-            padding: 15px;
-            background: white;
-            border-radius: 6px;
-            margin-top: 15px;
+            margin: 12px 0;
+            line-height: 1.6;
         }
 
         .subject {
@@ -77,19 +121,71 @@
             font-weight: bold;
         }
 
+        .option {
+            display: block;
+            background: #f1f4f8;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            line-height: 1.5;
+        }
+
+        .option input {
+            margin-right: 8px;
+        }
+
         textarea {
-            font-family: Arial, sans-serif;
+            width: 100%;
+            min-height: 130px;
+            padding: 12px;
             margin-top: 10px;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            background: #12345a;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.9;
         }
 
         button:disabled {
-            opacity: 0.6;
+            opacity: 0.55;
             cursor: not-allowed;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .secondary-button {
+            background: #526579;
+        }
+
+        .success-button {
+            background: #176b45;
         }
 
         .result {
             margin-top: 15px;
             font-weight: bold;
+            line-height: 1.6;
         }
 
         .explanation {
@@ -100,6 +196,110 @@
             border-radius: 5px;
             line-height: 1.6;
         }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .summary-box {
+            background: #f1f4f8;
+            padding: 18px;
+            border-radius: 7px;
+            text-align: center;
+        }
+
+        .summary-box h3 {
+            color: #12345a;
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .summary-box p {
+            font-size: 14px;
+        }
+
+        .review-card {
+            background: #f8fafc;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 6px;
+            border: 1px solid #e1e6ed;
+        }
+
+        .review-card h3 {
+            color: #12345a;
+            margin-bottom: 10px;
+        }
+
+        .review-card p {
+            line-height: 1.6;
+            margin: 7px 0;
+        }
+
+        .correct-text {
+            color: #176b45;
+            font-weight: bold;
+        }
+
+        .incorrect-text {
+            color: #b42318;
+            font-weight: bold;
+        }
+
+        .pending-text {
+            color: #8a5a00;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            header {
+                padding: 20px;
+            }
+
+            .question-card {
+                padding: 18px;
+            }
+
+            .button-row button {
+                flex: 1 1 100%;
+            }
+
+            .progress-info {
+                font-size: 13px;
+            }
+        }
+
+        @media print {
+            header,
+            .navigation,
+            .button-row,
+            #message,
+            #progressPanel {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .panel,
+            .question-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
     </style>
 </head>
 
@@ -109,16 +309,158 @@
 
     <header>
         <h1>ALETECH STUDENT LEARNING HUB</h1>
-        <p>Student Revision Questions</p>
+        <p>Start Revision</p>
+
+        <nav class="navigation">
+            <a href="index.html">Home</a>
+            <a href="student-dashboard.html">Dashboard</a>
+        </nav>
     </header>
 
-    <div id="message">Loading revision questions...</div>
+    <div id="message" class="panel">
+        Checking your student account...
+    </div>
 
-    <div id="questionsList"></div>
+    <div id="progressPanel" class="panel hidden">
+
+        <div class="progress-info">
+            <span id="questionNumber">Question 1 of 1</span>
+            <span id="progressPercentage">0%</span>
+        </div>
+
+        <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <p id="answeredCount" style="margin-top:12px;">
+            Answered: 0
+        </p>
+
+    </div>
+
+    <div id="questionArea" class="question-card hidden">
+
+        <h2 id="questionTitle"></h2>
+
+        <p id="questionSubject" class="subject"></p>
+
+        <p id="questionText"></p>
+
+        <div id="answerArea"></div>
+
+        <p id="result" class="result"></p>
+
+        <div id="explanation" class="explanation hidden"></div>
+
+        <div class="button-row">
+
+            <button
+                type="button"
+                id="submitButton">
+                Submit Answer
+            </button>
+
+            <button
+                type="button"
+                id="previousButton"
+                class="secondary-button">
+                Previous
+            </button>
+
+            <button
+                type="button"
+                id="nextButton">
+                Next Question
+            </button>
+
+            <button
+                type="button"
+                id="finishButton"
+                class="success-button hidden">
+                Finish Revision
+            </button>
+
+        </div>
+
+    </div>
+
+    <div id="summaryArea" class="panel hidden">
+
+        <h2 style="color:#12345a;">
+            Revision Completed
+        </h2>
+
+        <p id="summaryMessage" style="margin-top:10px;">
+            Your revision session has been completed.
+        </p>
+
+        <div class="summary-grid">
+
+            <div class="summary-box">
+                <h3 id="totalCount">0</h3>
+                <p>Total Questions</p>
+            </div>
+
+            <div class="summary-box">
+                <h3 id="correctCount">0</h3>
+                <p>Correct Answers</p>
+            </div>
+
+            <div class="summary-box">
+                <h3 id="incorrectCount">0</h3>
+                <p>Incorrect Answers</p>
+            </div>
+
+            <div class="summary-box">
+                <h3 id="pendingCount">0</h3>
+                <p>Awaiting Marking</p>
+            </div>
+
+            <div class="summary-box">
+                <h3 id="accuracyCount">0%</h3>
+                <p>Accuracy</p>
+            </div>
+
+        </div>
+
+        <h2 style="color:#12345a; margin:25px 0 15px;">
+            Review Your Answers
+        </h2>
+
+        <div id="reviewList"></div>
+
+        <div class="button-row">
+
+            <button
+                type="button"
+                onclick="window.print()">
+                Print / Save as PDF
+            </button>
+
+            <button
+                type="button"
+                class="secondary-button"
+                onclick="window.location.href='student-revision-results.html'">
+                View Full Revision Results
+            </button>
+
+            <button
+                type="button"
+                class="success-button"
+                onclick="window.location.href='student-dashboard.html'">
+                Return to Dashboard
+            </button>
+
+        </div>
+
+    </div>
 
 </div>
 
 <script>
+
+    // SUPABASE CONFIGURATION
+
     const SUPABASE_URL =
         "https://pshincksginxlcgyqhrg.supabase.co";
 
@@ -130,299 +472,795 @@
         SUPABASE_KEY
     );
 
-    const message = document.getElementById("message");
-    const questionsList = document.getElementById("questionsList");
 
+    // PAGE ELEMENTS
+
+    const message = document.getElementById("message");
+
+    const progressPanel =
+        document.getElementById("progressPanel");
+
+    const questionArea =
+        document.getElementById("questionArea");
+
+    const summaryArea =
+        document.getElementById("summaryArea");
+
+    const questionTitle =
+        document.getElementById("questionTitle");
+
+    const questionSubject =
+        document.getElementById("questionSubject");
+
+    const questionText =
+        document.getElementById("questionText");
+
+    const answerArea =
+        document.getElementById("answerArea");
+
+    const result =
+        document.getElementById("result");
+
+    const explanation =
+        document.getElementById("explanation");
+
+    const submitButton =
+        document.getElementById("submitButton");
+
+    const previousButton =
+        document.getElementById("previousButton");
+
+    const nextButton =
+        document.getElementById("nextButton");
+
+    const finishButton =
+        document.getElementById("finishButton");
+
+
+    // SESSION DATA
+
+    let questions = [];
+
+    let sessionAnswers = [];
+
+    let currentIndex = 0;
+
+    let submitting = false;
+
+
+    // LOAD STUDENT QUESTIONS
 
     async function loadStudentQuestions() {
 
-        message.textContent = "Checking student account...";
+        message.textContent =
+            "Checking student account...";
 
         const { data: authData, error: authError } =
             await client.auth.getUser();
 
         if (authError || !authData.user) {
+
             message.textContent =
                 "Please log in using your student account first.";
+
             return;
         }
 
         const user = authData.user;
 
-        const { data: profile, error: profileError } = await client
-            .from("profiles")
-            .select("role")
-            .eq("user_id", user.id)
-            .single();
+
+        // VERIFY STUDENT ROLE
+
+        const { data: profile, error: profileError } =
+            await client
+                .from("profiles")
+                .select("role")
+                .eq("user_id", user.id)
+                .single();
 
         if (
             profileError ||
             !profile ||
             profile.role !== "student"
         ) {
+
             message.textContent =
                 "Access denied. Student account required.";
+
             return;
         }
+
+
+        // LOAD STUDENT CURRICULUM AND CLASS
 
         message.textContent =
-            "Student account confirmed. Loading your questions...";
+            "Loading your student details...";
 
-
-        const { data: student, error: studentError } = await client
-            .from("students")
-            .select("curriculum, grade_or_form")
-            .eq("user_id", user.id)
-            .single();
+        const { data: student, error: studentError } =
+            await client
+                .from("students")
+                .select("curriculum, grade_or_form")
+                .eq("user_id", user.id)
+                .single();
 
         if (studentError || !student) {
+
             message.textContent =
                 "Student details could not be found. Please contact the administrator.";
+
             return;
         }
 
 
-        const { data: questions, error: questionsError } = await client
-            .from("revision_questions")
-            .select(`
-                id,
-                question_title,
-                question_text,
-                subject_name,
-                curriculum,
-                grade_or_form,
-                question_type,
-                option_a,
-                option_b,
-                option_c,
-                option_d
-            `)
-            .eq("status", "approved")
-            .eq("curriculum", student.curriculum)
-            .eq("grade_or_form", student.grade_or_form)
-            .order("created_at", { ascending: false });
+        // LOAD APPROVED REVISION QUESTIONS
+
+        message.textContent =
+            "Loading approved revision questions...";
+
+        const { data: questionData, error: questionsError } =
+            await client
+                .from("revision_questions")
+                .select(`
+                    id,
+                    question_title,
+                    question_text,
+                    subject_name,
+                    curriculum,
+                    grade_or_form,
+                    question_type,
+                    option_a,
+                    option_b,
+                    option_c,
+                    option_d
+                `)
+                .eq("status", "approved")
+                .eq("curriculum", student.curriculum)
+                .eq("grade_or_form", student.grade_or_form)
+                .order("created_at", { ascending: false });
 
 
         if (questionsError) {
+
             message.textContent =
                 "Could not load questions: " +
                 questionsError.message;
+
             return;
         }
 
-        questionsList.innerHTML = "";
 
-        if (!questions || questions.length === 0) {
+        questions = questionData || [];
+
+        if (questions.length === 0) {
+
             message.textContent =
                 "No approved revision questions are available for your class yet.";
+
             return;
         }
 
-        message.textContent =
-            questions.length + " revision question(s) available.";
+
+        // INITIALIZE SESSION ANSWERS
+
+        sessionAnswers = questions.map(() => ({
+            submitted: false,
+            answer: "",
+            isCorrect: null,
+            explanation: "",
+            error: ""
+        }));
 
 
-        questions.forEach((question, index) => {
+        message.classList.add("hidden");
 
-            const card = document.createElement("div");
-            card.className = "question-card";
+        progressPanel.classList.remove("hidden");
 
-            const title = document.createElement("h3");
-            title.textContent =
-                (index + 1) + ". " +
-                (question.question_title || "Revision Question");
+        questionArea.classList.remove("hidden");
 
-            const subject = document.createElement("p");
-            subject.className = "subject";
-            subject.textContent =
-                "Subject: " + question.subject_name;
+        currentIndex = 0;
 
-            const questionText = document.createElement("p");
-            questionText.textContent = question.question_text;
+        displayQuestion();
 
-            card.append(title, subject, questionText);
-
-            let answerBox = null;
+    }
 
 
-            // DISPLAY MULTIPLE-CHOICE OR WRITTEN QUESTION
+    // DISPLAY CURRENT QUESTION
 
-            if (question.question_type === "multiple_choice") {
+    function displayQuestion() {
 
-                const options = document.createElement("div");
+        const question = questions[currentIndex];
 
-                ["a", "b", "c", "d"].forEach(letter => {
+        const savedAnswer = sessionAnswers[currentIndex];
 
-                    const value = question["option_" + letter];
+        questionTitle.textContent =
+            (currentIndex + 1) + ". " +
+            (question.question_title || "Revision Question");
 
-                    if (value) {
-                        const label = document.createElement("label");
-                        label.className = "option";
-                        label.style.display = "block";
-                        label.style.cursor = "pointer";
+        questionSubject.textContent =
+            "Subject: " + (question.subject_name || "General");
 
-                        const radio = document.createElement("input");
-                        radio.type = "radio";
-                        radio.name = "answer_" + question.id;
-                        radio.value = letter.toUpperCase();
+        questionText.textContent =
+            question.question_text || "";
 
-                        label.append(
-                            radio,
-                            document.createTextNode(
-                                " " + letter.toUpperCase() + ". " + value
-                            )
-                        );
 
-                        options.appendChild(label);
-                    }
+        // UPDATE PROGRESS
 
-                });
+        const percentage =
+            Math.round(
+                ((currentIndex + 1) / questions.length) * 100
+            );
 
-                card.appendChild(options);
+        document.getElementById("questionNumber").textContent =
+            "Question " + (currentIndex + 1) +
+            " of " + questions.length;
+
+        document.getElementById("progressPercentage").textContent =
+            percentage + "%";
+
+        document.getElementById("progressFill").style.width =
+            percentage + "%";
+
+        const answered =
+            sessionAnswers.filter(item => item.submitted).length;
+
+        document.getElementById("answeredCount").textContent =
+            "Answered: " + answered +
+            " of " + questions.length;
+
+
+        // CLEAR OLD ANSWER AREA
+
+        answerArea.innerHTML = "";
+
+        result.textContent = "";
+
+        explanation.textContent = "";
+
+        explanation.classList.add("hidden");
+
+
+        // DISPLAY MULTIPLE-CHOICE QUESTION
+
+        if (question.question_type === "multiple_choice") {
+
+            ["a", "b", "c", "d"].forEach(letter => {
+
+                const value =
+                    question["option_" + letter];
+
+                if (!value) {
+                    return;
+                }
+
+                const label =
+                    document.createElement("label");
+
+                label.className = "option";
+
+                const radio =
+                    document.createElement("input");
+
+                radio.type = "radio";
+
+                radio.name =
+                    "answer_" + question.id;
+
+                radio.value =
+                    letter.toUpperCase();
+
+                radio.disabled =
+                    savedAnswer.submitted;
+
+                if (
+                    savedAnswer.answer ===
+                    letter.toUpperCase()
+                ) {
+                    radio.checked = true;
+                }
+
+                label.append(
+                    radio,
+                    document.createTextNode(
+                        " " + letter.toUpperCase() +
+                        ". " + value
+                    )
+                );
+
+                answerArea.appendChild(label);
+
+            });
+
+        } else {
+
+            const textarea =
+                document.createElement("textarea");
+
+            textarea.id = "writtenAnswer";
+
+            textarea.placeholder =
+                "Type your answer here...";
+
+            textarea.value =
+                savedAnswer.answer || "";
+
+            textarea.disabled =
+                savedAnswer.submitted;
+
+            answerArea.appendChild(textarea);
+
+        }
+
+
+        // DISPLAY SAVED RESULT
+
+        if (savedAnswer.submitted) {
+
+            if (savedAnswer.isCorrect === true) {
+
+                result.textContent =
+                    "Correct! Well done.";
+
+                result.className =
+                    "result correct-text";
+
+            } else if (savedAnswer.isCorrect === false) {
+
+                result.textContent =
+                    "Incorrect. Keep practising.";
+
+                result.className =
+                    "result incorrect-text";
 
             } else {
 
-                answerBox = document.createElement("textarea");
-                answerBox.placeholder = "Type your answer here...";
-                answerBox.rows = 5;
-                answerBox.style.width = "100%";
-                answerBox.style.padding = "12px";
+                result.textContent =
+                    "Your written answer has been submitted for marking.";
 
-                card.appendChild(answerBox);
+                result.className =
+                    "result pending-text";
+
+            }
+
+            if (savedAnswer.explanation) {
+
+                explanation.textContent =
+                    "Explanation: " + savedAnswer.explanation;
+
+                explanation.classList.remove("hidden");
+
+            } else {
+
+                explanation.textContent =
+                    "No explanation has been provided for this question.";
+
+                explanation.classList.remove("hidden");
+
+            }
+
+        }
+
+
+        // BUTTON STATES
+
+        previousButton.disabled =
+            currentIndex === 0;
+
+        submitButton.disabled =
+            savedAnswer.submitted;
+
+        submitButton.textContent =
+            savedAnswer.submitted
+                ? "Answer Submitted"
+                : "Submit Answer";
+
+        nextButton.classList.toggle(
+            "hidden",
+            currentIndex === questions.length - 1
+        );
+
+        finishButton.classList.toggle(
+            "hidden",
+            currentIndex !== questions.length - 1
+        );
+
+        finishButton.disabled =
+            !savedAnswer.submitted;
+
+        nextButton.disabled =
+            !savedAnswer.submitted;
+
+    }
+
+
+    // GET STUDENT ANSWER
+
+    function getStudentAnswer() {
+
+        const question = questions[currentIndex];
+
+        if (question.question_type === "multiple_choice") {
+
+            const selected =
+                answerArea.querySelector(
+                    'input[name="answer_' + question.id + '"]:checked'
+                );
+
+            return selected ? selected.value : "";
+
+        }
+
+        const textarea =
+            document.getElementById("writtenAnswer");
+
+        return textarea
+            ? textarea.value.trim()
+            : "";
+
+    }
+
+
+    // SUBMIT ANSWER TO SUPABASE
+
+    async function submitCurrentAnswer() {
+
+        if (submitting) {
+            return;
+        }
+
+        const savedAnswer =
+            sessionAnswers[currentIndex];
+
+        if (savedAnswer.submitted) {
+            return;
+        }
+
+        const answer = getStudentAnswer();
+
+        if (!answer) {
+
+            result.textContent =
+                "Please provide your answer before continuing.";
+
+            result.className = "result incorrect-text";
+
+            return;
+        }
+
+
+        const question =
+            questions[currentIndex];
+
+        submitting = true;
+
+        submitButton.disabled = true;
+
+        result.textContent =
+            "Submitting your answer...";
+
+        result.className = "result";
+
+
+        try {
+
+            const { data, error } = await client.rpc(
+                "submit_revision_answer_with_explanation",
+                {
+                    p_question_id: question.id,
+                    p_student_answer: answer
+                }
+            );
+
+
+            if (error) {
+                throw error;
+            }
+
+            if (!data || typeof data.is_correct === "undefined") {
+
+                throw new Error(
+                    "The grading function returned an unexpected result."
+                );
 
             }
 
 
-            // SUBMIT BUTTON
+            // SAVE ANSWER IN CURRENT SESSION
 
-            const submitButton = document.createElement("button");
-            submitButton.textContent = "Submit Answer";
-            submitButton.style.padding = "12px 20px";
-            submitButton.style.marginTop = "15px";
-            submitButton.style.background = "#12345a";
-            submitButton.style.color = "white";
-            submitButton.style.border = "none";
-            submitButton.style.cursor = "pointer";
+            savedAnswer.submitted = true;
 
-            const result = document.createElement("p");
-            result.className = "result";
+            savedAnswer.answer = answer;
 
-            const explanationBox = document.createElement("div");
-            explanationBox.className = "explanation";
-            explanationBox.style.display = "none";
+            savedAnswer.isCorrect =
+                data.is_correct === true
+                    ? true
+                    : data.is_correct === false
+                        ? false
+                        : null;
+
+            savedAnswer.explanation =
+                data.explanation || "";
 
 
-            // SUBMIT STUDENT ANSWER
+            displayQuestion();
 
-            submitButton.addEventListener("click", async () => {
+        } catch (error) {
 
-                let answer = "";
+            result.textContent =
+                "Submission failed: " + error.message;
 
-                if (question.question_type === "multiple_choice") {
+            result.className =
+                "result incorrect-text";
 
-                    const selected = card.querySelector(
-                        'input[name="answer_' + question.id + '"]:checked'
-                    );
+            submitButton.disabled = false;
 
-                    if (!selected) {
-                        result.textContent = "Please select an answer.";
-                        return;
-                    }
+        } finally {
 
-                    answer = selected.value;
+            submitting = false;
 
-                } else {
+        }
 
-                    answer = answerBox.value.trim();
-
-                    if (!answer) {
-                        result.textContent = "Please type your answer.";
-                        return;
-                    }
-
-                }
+    }
 
 
-                submitButton.disabled = true;
-                result.textContent = "Submitting your answer...";
+    // MOVE TO PREVIOUS QUESTION
+
+    function showPreviousQuestion() {
+
+        if (currentIndex > 0) {
+
+            currentIndex--;
+
+            displayQuestion();
+
+        }
+
+    }
 
 
-                const { data, error } = await client.rpc(
-                    "submit_revision_answer_with_explanation",
-                    {
-                        p_question_id: question.id,
-                        p_student_answer: answer
-                    }
-                );
+    // MOVE TO NEXT QUESTION
+
+    function showNextQuestion() {
+
+        if (
+            currentIndex < questions.length - 1 &&
+            sessionAnswers[currentIndex].submitted
+        ) {
+
+            currentIndex++;
+
+            displayQuestion();
+
+        }
+
+    }
 
 
-                if (error) {
-                    result.textContent =
-                        "Submission failed: " + error.message;
+    // FINISH REVISION
 
-                    submitButton.disabled = false;
-                    return;
-                }
+    function finishRevision() {
 
+        const unanswered =
+            sessionAnswers.filter(
+                item => !item.submitted
+            ).length;
 
-                // DISPLAY RESULT AND EXPLANATION
+        if (unanswered > 0) {
 
-                if (question.question_type === "multiple_choice") {
+            result.textContent =
+                "Please submit your answers to all questions before finishing.";
 
-                    if (data && data.is_correct === true) {
-                        result.textContent = "Correct! Well done.";
-                    } else {
-                        result.textContent =
-                            "Incorrect. Keep practising.";
-                    }
+            result.className =
+                "result incorrect-text";
 
-                } else {
-
-                    result.textContent =
-                        "Your written answer has been submitted for marking.";
-
-                }
+            return;
+        }
 
 
-                // DISPLAY EXPLANATION AFTER SUBMISSION
+        showSessionSummary();
 
-                if (data && data.explanation) {
+    }
 
-                    explanationBox.textContent =
-                        "Explanation: " + data.explanation;
 
-                    explanationBox.style.display = "block";
+    // DISPLAY FINAL SESSION SUMMARY
 
-                } else {
+    function showSessionSummary() {
 
-                    explanationBox.textContent =
-                        "No explanation has been provided for this question.";
+        const total =
+            sessionAnswers.length;
 
-                    explanationBox.style.display = "block";
+        const correct =
+            sessionAnswers.filter(
+                item => item.isCorrect === true
+            ).length;
 
-                }
+        const incorrect =
+            sessionAnswers.filter(
+                item => item.isCorrect === false
+            ).length;
 
-            });
+        const pending =
+            sessionAnswers.filter(
+                item => item.isCorrect === null
+            ).length;
+
+        const marked =
+            correct + incorrect;
+
+        const accuracy =
+            marked > 0
+                ? Math.round((correct / marked) * 100)
+                : 0;
+
+
+        document.getElementById("totalCount").textContent =
+            total;
+
+        document.getElementById("correctCount").textContent =
+            correct;
+
+        document.getElementById("incorrectCount").textContent =
+            incorrect;
+
+        document.getElementById("pendingCount").textContent =
+            pending;
+
+        document.getElementById("accuracyCount").textContent =
+            accuracy + "%";
+
+
+        document.getElementById("summaryMessage").textContent =
+            "You have completed all " + total +
+            " revision questions. Your answers have been submitted.";
+
+
+        // BUILD ANSWER REVIEW
+
+        const reviewList =
+            document.getElementById("reviewList");
+
+        reviewList.innerHTML = "";
+
+
+        questions.forEach((question, index) => {
+
+            const answer =
+                sessionAnswers[index];
+
+            const card =
+                document.createElement("div");
+
+            card.className = "review-card";
+
+
+            const heading =
+                document.createElement("h3");
+
+            heading.textContent =
+                (index + 1) + ". " +
+                (question.question_title || "Revision Question");
+
+
+            const subject =
+                document.createElement("p");
+
+            subject.textContent =
+                "Subject: " + (question.subject_name || "General");
+
+
+            const questionContent =
+                document.createElement("p");
+
+            questionContent.textContent =
+                question.question_text || "";
+
+
+            const studentAnswer =
+                document.createElement("p");
+
+            studentAnswer.textContent =
+                "Your answer: " + answer.answer;
+
+
+            const status =
+                document.createElement("p");
+
+
+            if (answer.isCorrect === true) {
+
+                status.textContent = "Correct";
+
+                status.className = "correct-text";
+
+            } else if (answer.isCorrect === false) {
+
+                status.textContent = "Incorrect";
+
+                status.className = "incorrect-text";
+
+            } else {
+
+                status.textContent = "Awaiting marking";
+
+                status.className = "pending-text";
+
+            }
 
 
             card.append(
-                submitButton,
-                result,
-                explanationBox
+                heading,
+                subject,
+                questionContent,
+                studentAnswer,
+                status
             );
 
-            questionsList.appendChild(card);
 
+            if (answer.explanation) {
+
+                const explanationText =
+                    document.createElement("p");
+
+                explanationText.textContent =
+                    "Explanation: " + answer.explanation;
+
+                card.appendChild(explanationText);
+
+            }
+
+            reviewList.appendChild(card);
+
+        });
+
+
+        progressPanel.classList.add("hidden");
+
+        questionArea.classList.add("hidden");
+
+        summaryArea.classList.remove("hidden");
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
         });
 
     }
 
 
+    // BUTTON EVENTS
+
+    submitButton.addEventListener(
+        "click",
+        submitCurrentAnswer
+    );
+
+    previousButton.addEventListener(
+        "click",
+        showPreviousQuestion
+    );
+
+    nextButton.addEventListener(
+        "click",
+        showNextQuestion
+    );
+
+    finishButton.addEventListener(
+        "click",
+        finishRevision
+    );
+
+
+    // START PAGE
+
     loadStudentQuestions().catch(error => {
-        console.error("Revision page error:", error);
+
+        console.error(
+            "Revision page error:",
+            error
+        );
 
         message.textContent =
             "Something went wrong: " + error.message;
+
     });
 
 </script>
