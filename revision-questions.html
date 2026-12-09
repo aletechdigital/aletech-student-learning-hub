@@ -86,6 +86,20 @@
             opacity: 0.6;
             cursor: not-allowed;
         }
+
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .explanation {
+            background: #eef6ff;
+            border-left: 4px solid #176b9b;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
     </style>
 </head>
 
@@ -228,8 +242,6 @@
 
             card.append(title, subject, questionText);
 
-
-            // Answer box must be declared before the question type check.
             let answerBox = null;
 
 
@@ -293,7 +305,11 @@
             submitButton.style.cursor = "pointer";
 
             const result = document.createElement("p");
-            result.style.marginTop = "12px";
+            result.className = "result";
+
+            const explanationBox = document.createElement("div");
+            explanationBox.className = "explanation";
+            explanationBox.style.display = "none";
 
 
             // SUBMIT STUDENT ANSWER
@@ -332,7 +348,7 @@
 
 
                 const { data, error } = await client.rpc(
-                    "submit_revision_answer",
+                    "submit_revision_answer_with_explanation",
                     {
                         p_question_id: question.id,
                         p_student_answer: answer
@@ -349,13 +365,16 @@
                 }
 
 
-                // DISPLAY RESULT
+                // DISPLAY RESULT AND EXPLANATION
 
                 if (question.question_type === "multiple_choice") {
 
-                    result.textContent = data
-                        ? "Correct! Well done."
-                        : "Incorrect. Keep practising.";
+                    if (data && data.is_correct === true) {
+                        result.textContent = "Correct! Well done.";
+                    } else {
+                        result.textContent =
+                            "Incorrect. Keep practising.";
+                    }
 
                 } else {
 
@@ -364,10 +383,33 @@
 
                 }
 
+
+                // DISPLAY EXPLANATION AFTER SUBMISSION
+
+                if (data && data.explanation) {
+
+                    explanationBox.textContent =
+                        "Explanation: " + data.explanation;
+
+                    explanationBox.style.display = "block";
+
+                } else {
+
+                    explanationBox.textContent =
+                        "No explanation has been provided for this question.";
+
+                    explanationBox.style.display = "block";
+
+                }
+
             });
 
 
-            card.append(submitButton, result);
+            card.append(
+                submitButton,
+                result,
+                explanationBox
+            );
 
             questionsList.appendChild(card);
 
