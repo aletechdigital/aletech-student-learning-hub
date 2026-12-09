@@ -1,97 +1,185 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Assignments - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Assignments - ALETECH</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+header {
+    background: #15345b;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
+nav {
+    background: #102947;
+    padding: 15px;
+    text-align: right;
+}
 
-        .container {
-            padding: 35px 7%;
-        }
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 12px;
+}
 
-        .assignment-form {
-            background: white;
-            padding: 25px;
-            max-width: 650px;
-            margin-top: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+.container {
+    padding: 30px 7%;
+}
 
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
+.assignment-form,
+.assignment-list {
+    background: white;
+    padding: 25px;
+    max-width: 850px;
+    margin: 25px auto;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
 
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            margin-top: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
+label {
+    display: block;
+    margin-top: 16px;
+    font-weight: bold;
+}
 
-        textarea {
-            min-height: 120px;
-        }
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
 
-        button {
-            background: #15345b;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            margin-top: 20px;
-            cursor: pointer;
-        }
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
 
-        .notice {
-            margin-top: 20px;
-            color: #765b19;
-            line-height: 1.5;
-        }
+button {
+    background: #15345b;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    margin-top: 20px;
+    cursor: pointer;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-    </style>
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.assignment-card {
+    border: 1px solid #ddd;
+    padding: 18px;
+    margin-top: 18px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.assignment-card h3 {
+    color: #15345b;
+    margin-bottom: 10px;
+}
+
+.assignment-card p {
+    margin: 8px 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 5px;
+    background: #fff1c9;
+    color: #765b19;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.status.approved {
+    background: #d9f5e2;
+    color: #176b35;
+}
+
+.status.rejected {
+    background: #ffe0e0;
+    color: #a12626;
+}
+
+.notice {
+    margin-top: 18px;
+    line-height: 1.6;
+    color: #765b19;
+}
+
+.message {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 5px;
+    display: none;
+    line-height: 1.5;
+}
+
+.success {
+    background: #d9f5e2;
+    color: #176b35;
+}
+
+.error {
+    background: #ffe0e0;
+    color: #a12626;
+}
+
+.empty {
+    margin-top: 15px;
+    color: #666;
+}
+
+footer {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 20px 4%;
+    }
+
+    nav {
+        text-align: center;
+    }
+
+    nav a {
+        display: inline-block;
+        margin: 6px;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -109,54 +197,97 @@
 <section class="container">
 
     <h2>Create a Student Assignment</h2>
-    <p>Prepare assignments for students in your assigned classes.</p>
+    <p>Prepare assignments for students in your classes.</p>
+
+    <div id="accountMessage" class="message"></div>
 
     <div class="assignment-form">
 
-        <form onsubmit="event.preventDefault(); alert('Assignment creation will be activated when the secure system is connected.');">
+        <h3>Assignment Details</h3>
 
-            <label>Assignment Title</label>
-            <input type="text" placeholder="Enter assignment title" required>
+        <form id="assignmentForm">
 
-            <label>Subject</label>
-            <select required>
-                <option value="">Select Subject</option>
-                <option>Mathematics</option>
-                <option>English</option>
-                <option>Kiswahili</option>
-                <option>Biology</option>
-                <option>Chemistry</option>
-                <option>Physics</option>
-            </select>
+            <label for="assignmentTitle">Assignment Title</label>
+            <input
+                type="text"
+                id="assignmentTitle"
+                placeholder="Enter assignment title"
+                required
+            >
 
-            <label>Class / Grade</label>
-            <select required>
-                <option value="">Select Class</option>
-                <option>Grade 10</option>
-                <option>Grade 11</option>
-                <option>Grade 12</option>
-                <option>Form 1</option>
-                <option>Form 2</option>
-                <option>Form 3</option>
-                <option>Form 4</option>
-            </select>
+            <label for="subjectName">Subject</label>
+            <input
+                type="text"
+                id="subjectName"
+                placeholder="Example: Mathematics"
+                required
+            >
 
-            <label>Assignment Instructions</label>
-            <textarea placeholder="Enter assignment questions and instructions" required></textarea>
+            <label for="curriculum">Curriculum</label>
+            <input
+                type="text"
+                id="curriculum"
+                placeholder="Example: Kenyan 8-4-4 Curriculum"
+                required
+            >
 
-            <label>Submission Deadline</label>
-            <input type="date" required>
+            <label for="gradeOrForm">Class / Grade</label>
+            <input
+                type="text"
+                id="gradeOrForm"
+                placeholder="Example: Form 4"
+                required
+            >
 
-            <label>Attach Supporting File (Optional)</label>
-            <input type="file" accept=".pdf,.doc,.docx">
+            <label for="instructions">Assignment Instructions</label>
+            <textarea
+                id="instructions"
+                placeholder="Enter assignment questions and instructions"
+                required
+            ></textarea>
 
-            <button type="submit">Create Assignment</button>
+            <label for="deadline">Submission Deadline</label>
+            <input
+                type="datetime-local"
+                id="deadline"
+                required
+            >
+
+            <label for="fileUrl">Supporting Document Link (Optional)</label>
+            <input
+                type="url"
+                id="fileUrl"
+                placeholder="Paste a document link if available"
+            >
+
+            <button type="submit" id="submitButton">
+                Create Assignment
+            </button>
 
         </form>
 
+        <div id="formMessage" class="message"></div>
+
         <p class="notice">
-            Note: Assignments will not be saved or sent to students until the secure system is connected.
+            Important: Newly created assignments are saved as PENDING.
+            Students will only see them after an administrator approves them.
+            The document field accepts a link; it does not upload files.
         </p>
+
+    </div>
+
+    <div class="assignment-list">
+
+        <h2>My Assignments</h2>
+        <p>View the assignments you have created and their approval status.</p>
+
+        <div id="assignmentList">
+            <p class="empty">Loading your assignments...</p>
+        </div>
+
+        <button type="button" id="refreshButton">
+            Refresh Assignments
+        </button>
 
     </div>
 
@@ -166,6 +297,313 @@
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+
+const form = document.getElementById("assignmentForm");
+const submitButton = document.getElementById("submitButton");
+const formMessage = document.getElementById("formMessage");
+const accountMessage = document.getElementById("accountMessage");
+const assignmentList = document.getElementById("assignmentList");
+
+function showMessage(element, message, type) {
+    element.textContent = message;
+    element.className = "message " + type;
+    element.style.display = "block";
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
+
+function formatDate(value) {
+    if (!value) return "Not specified";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "Not specified";
+
+    return date.toLocaleString();
+}
+
+function getStatusClass(status) {
+    const value = String(status || "").toLowerCase();
+
+    if (value === "approved") return "approved";
+    if (value === "rejected") return "rejected";
+
+    return "";
+}
+
+async function checkTeacherAccount() {
+
+    const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        window.location.href = "login.html";
+        return false;
+    }
+
+    currentUser = sessionData.session.user;
+
+    const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("full_name,email,role")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (error) {
+        showMessage(
+            accountMessage,
+            "Unable to verify your account: " + error.message,
+            "error"
+        );
+        form.style.display = "none";
+        return false;
+    }
+
+    if (!profile || profile.role !== "teacher") {
+        showMessage(
+            accountMessage,
+            "Access denied. This page is only available to teacher accounts.",
+            "error"
+        );
+        form.style.display = "none";
+        return false;
+    }
+
+    showMessage(
+        accountMessage,
+        "Logged in as teacher: " + (profile.full_name || profile.email),
+        "success"
+    );
+
+    return true;
+}
+
+async function loadAssignments() {
+
+    assignmentList.innerHTML =
+        '<p class="empty">Loading your assignments...</p>';
+
+    const { data, error } = await supabaseClient
+        .from("assignments")
+        .select(`
+            id,
+            assignment_title,
+            subject_name,
+            curriculum,
+            grade_or_form,
+            instructions,
+            deadline,
+            file_url,
+            created_at,
+            status
+        `)
+        .eq("created_by", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        assignmentList.innerHTML =
+            '<p class="empty">Unable to load assignments: ' +
+            escapeHTML(error.message) + '</p>';
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        assignmentList.innerHTML =
+            '<p class="empty">You have not created any assignments yet.</p>';
+        return;
+    }
+
+    assignmentList.innerHTML = data.map(function(item) {
+
+        const status = item.status || "pending";
+
+        const fileLink = item.file_url
+            ? '<p>Document: <a href="' +
+              escapeHTML(item.file_url) +
+              '" target="_blank" rel="noopener noreferrer">Open document</a></p>'
+            : "";
+
+        return `
+            <div class="assignment-card">
+
+                <h3>${escapeHTML(item.assignment_title)}</h3>
+
+                <p><strong>Subject:</strong>
+                    ${escapeHTML(item.subject_name)}
+                </p>
+
+                <p><strong>Curriculum:</strong>
+                    ${escapeHTML(item.curriculum)}
+                </p>
+
+                <p><strong>Class:</strong>
+                    ${escapeHTML(item.grade_or_form)}
+                </p>
+
+                <p><strong>Instructions:</strong>
+                    ${escapeHTML(item.instructions)}
+                </p>
+
+                <p><strong>Deadline:</strong>
+                    ${escapeHTML(formatDate(item.deadline))}
+                </p>
+
+                ${fileLink}
+
+                <p><strong>Created:</strong>
+                    ${escapeHTML(formatDate(item.created_at))}
+                </p>
+
+                <span class="status ${getStatusClass(status)}">
+                    ${escapeHTML(status.toUpperCase())}
+                </span>
+
+            </div>
+        `;
+    }).join("");
+}
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!currentUser) {
+        showMessage(
+            formMessage,
+            "Your session has expired. Please log in again.",
+            "error"
+        );
+        return;
+    }
+
+    const title = document.getElementById("assignmentTitle").value.trim();
+    const subject = document.getElementById("subjectName").value.trim();
+    const curriculum = document.getElementById("curriculum").value.trim();
+    const grade = document.getElementById("gradeOrForm").value.trim();
+    const instructions = document.getElementById("instructions").value.trim();
+    const deadlineValue = document.getElementById("deadline").value;
+    const fileUrl = document.getElementById("fileUrl").value.trim();
+
+    if (!title || !subject || !curriculum || !grade ||
+        !instructions || !deadlineValue) {
+
+        showMessage(
+            formMessage,
+            "Please complete all required fields.",
+            "error"
+        );
+        return;
+    }
+
+    const deadlineDate = new Date(deadlineValue);
+
+    if (isNaN(deadlineDate.getTime())) {
+        showMessage(
+            formMessage,
+            "Please enter a valid deadline.",
+            "error"
+        );
+        return;
+    }
+
+    if (fileUrl) {
+        try {
+            const parsedUrl = new URL(fileUrl);
+
+            if (parsedUrl.protocol !== "https:" &&
+                parsedUrl.protocol !== "http:") {
+                throw new Error("Invalid link");
+            }
+        } catch {
+            showMessage(
+                formMessage,
+                "Please enter a valid document link.",
+                "error"
+            );
+            return;
+        }
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving Assignment...";
+
+    const assignmentData = {
+        assignment_title: title,
+        subject_name: subject,
+        curriculum: curriculum,
+        grade_or_form: grade,
+        instructions: instructions,
+        deadline: deadlineDate.toISOString(),
+        file_url: fileUrl || null,
+        created_by: currentUser.id,
+        status: "pending"
+    };
+
+    const { error } = await supabaseClient
+        .from("assignments")
+        .insert([assignmentData]);
+
+    if (error) {
+
+        showMessage(
+            formMessage,
+            "Assignment could not be saved: " + error.message,
+            "error"
+        );
+
+    } else {
+
+        showMessage(
+            formMessage,
+            "Assignment created successfully! It is now waiting for administrator approval.",
+            "success"
+        );
+
+        form.reset();
+
+        await loadAssignments();
+    }
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Create Assignment";
+});
+
+document.getElementById("refreshButton")
+    .addEventListener("click", loadAssignments);
+
+async function initializePage() {
+
+    const allowed = await checkTeacherAccount();
+
+    if (allowed) {
+        await loadAssignments();
+    }
+}
+
+initializePage();
+</script>
 
 </body>
 </html>
