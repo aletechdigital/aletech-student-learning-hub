@@ -1,67 +1,240 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assignments - ALETECH</title>
+    <title>My Assignments - ALETECH</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body {
             font-family: Arial, sans-serif;
             background: #f4f7fb;
             color: #263445;
+            line-height: 1.6;
         }
 
         header {
             background: #15345b;
             color: white;
-            padding: 25px;
+            padding: 25px 15px;
             text-align: center;
+        }
+
+        header h1 {
+            font-size: 25px;
         }
 
         nav {
             background: #102947;
-            padding: 15px;
-            text-align: right;
+            padding: 14px 7%;
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
         }
 
         nav a {
             color: white;
             text-decoration: none;
-            margin-right: 20px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
         }
 
         .container {
-            padding: 35px 7%;
+            width: 86%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .welcome {
+            margin-bottom: 22px;
+        }
+
+        .welcome h2 {
+            color: #15345b;
+            margin-bottom: 5px;
+        }
+
+        .student-info {
+            background: white;
+            padding: 15px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 7px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .info {
+            background: #dbeafe;
+            color: #1e40af;
         }
 
         .assignment {
             background: white;
-            padding: 25px;
-            margin-top: 20px;
+            padding: 23px;
+            margin: 20px 0;
             border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            border-left: 5px solid #15345b;
         }
 
         .assignment h3 {
             color: #15345b;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
         }
 
-        .assignment p {
-            margin-bottom: 10px;
-            line-height: 1.5;
+        .details {
+            margin: 12px 0;
+            color: #475569;
+        }
+
+        .details p {
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .instructions {
+            background: #f8fafc;
+            padding: 13px;
+            border-radius: 7px;
+            margin: 12px 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
         .status {
-            color: #b7791f;
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 13px;
             font-weight: bold;
+            background: #e0f2fe;
+            color: #075985;
+            margin: 8px 0;
+        }
+
+        .overdue {
+            color: #b91c1c;
+            font-weight: bold;
+        }
+
+        .completed {
+            color: #047857;
+            font-weight: bold;
+        }
+
+        .submission-box {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 20px;
+            padding-top: 18px;
+        }
+
+        .submission-box h4 {
+            color: #15345b;
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 12px 0 6px;
+        }
+
+        textarea,
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            background: #15345b;
+            color: white;
+            border: none;
+            padding: 12px 19px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        button:hover {
+            background: #24558b;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .attachment {
+            display: inline-block;
+            margin-top: 10px;
+            color: #1d4ed8;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .history {
+            background: #f8fafc;
+            border-radius: 7px;
+            padding: 13px;
+            margin-top: 12px;
+        }
+
+        .history p {
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .empty {
+            background: white;
+            text-align: center;
+            padding: 35px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .empty h3 {
+            color: #15345b;
+            margin-bottom: 8px;
         }
 
         footer {
@@ -69,7 +242,25 @@
             color: white;
             text-align: center;
             padding: 20px;
-            margin-top: 40px;
+            margin-top: 45px;
+        }
+
+        @media(max-width: 650px) {
+            .container {
+                width: 92%;
+            }
+
+            nav {
+                justify-content: center;
+            }
+
+            header h1 {
+                font-size: 21px;
+            }
+
+            .assignment {
+                padding: 17px;
+            }
         }
     </style>
 </head>
@@ -82,42 +273,395 @@
 </header>
 
 <nav>
-    <a href="student-dashboard.html">Dashboard</a>
     <a href="index.html">Home</a>
+    <a href="student-dashboard.html">Dashboard</a>
 </nav>
 
-<section class="container">
+<main class="container">
 
-    <h2>My Assignments</h2>
-    <p>View assignments provided by your teachers.</p>
+    <section class="welcome">
+        <h2>My Assignments</h2>
+        <p>View your assignments, complete your work and submit it to your teachers.</p>
+    </section>
 
-    <div class="assignment">
-        <h3>Mathematics</h3>
-        <p>Assignment: To be announced</p>
-        <p>Due Date: To be announced</p>
-        <p class="status">Status: No assignment available yet</p>
+    <div class="student-info" id="studentInfo">
+        Loading your student information...
     </div>
 
-    <div class="assignment">
-        <h3>English</h3>
-        <p>Assignment: To be announced</p>
-        <p>Due Date: To be announced</p>
-        <p class="status">Status: No assignment available yet</p>
+    <div id="message" class="message"></div>
+
+    <div id="assignmentList">
+        <div class="empty">
+            Loading assignments...
+        </div>
     </div>
 
-    <div class="assignment">
-        <h3>Biology</h3>
-        <p>Assignment: To be announced</p>
-        <p>Due Date: To be announced</p>
-        <p class="status">Status: No assignment available yet</p>
-    </div>
-
-</section>
+</main>
 
 <footer>
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script>
+    const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+    const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+    const client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const studentInfo = document.getElementById("studentInfo");
+    const assignmentList = document.getElementById("assignmentList");
+    const messageBox = document.getElementById("message");
+
+    let currentUser = null;
+    let studentProfile = null;
+    let assignments = [];
+    let submissions = [];
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    function showMessage(message, type) {
+        messageBox.textContent = message;
+        messageBox.className = "message " + type;
+        messageBox.style.display = "block";
+    }
+
+    function hideMessage() {
+        messageBox.style.display = "none";
+    }
+
+    function formatDate(dateValue) {
+        if (!dateValue) return "Not specified";
+
+        const date = new Date(dateValue);
+
+        if (isNaN(date.getTime())) return "Not specified";
+
+        return date.toLocaleString();
+    }
+
+    function isOverdue(deadline) {
+        if (!deadline) return false;
+
+        return new Date(deadline).getTime() < Date.now();
+    }
+
+    function getLatestSubmission(assignmentId) {
+        const matching = submissions
+            .filter(item => Number(item.assignment_id) === Number(assignmentId))
+            .sort((a, b) => {
+                return new Date(b.submitted_at || 0) -
+                       new Date(a.submitted_at || 0);
+            });
+
+        return matching.length ? matching[0] : null;
+    }
+
+    async function loadStudent() {
+        const { data: sessionData, error: sessionError } =
+            await client.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const session = sessionData.session;
+
+        if (!session) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        currentUser = session.user;
+
+        const { data: profile, error } = await client
+            .from("students")
+            .select("user_id, curriculum, grade_or_form")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!profile) {
+            throw new Error("Your student profile was not found. Please contact the administrator.");
+        }
+
+        studentProfile = profile;
+
+        studentInfo.innerHTML = `
+            <p><strong>Student:</strong> ${escapeHTML(currentUser.email)}</p>
+            <p><strong>Curriculum:</strong> ${escapeHTML(profile.curriculum)}</p>
+            <p><strong>Class:</strong> ${escapeHTML(profile.grade_or_form)}</p>
+        `;
+
+        await loadAssignments();
+    }
+
+    async function loadAssignments() {
+        const { data: assignmentData, error: assignmentError } =
+            await client
+                .from("assignments")
+                .select("*")
+                .eq("status", "approved")
+                .eq("curriculum", studentProfile.curriculum)
+                .eq("grade_or_form", studentProfile.grade_or_form)
+                .order("deadline", { ascending: true, nullsFirst: false });
+
+        if (assignmentError) throw assignmentError;
+
+        assignments = assignmentData || [];
+
+        const { data: submissionData, error: submissionError } =
+            await client
+                .from("assignment_submissions")
+                .select("*")
+                .eq("user_id", currentUser.id)
+                .order("submitted_at", { ascending: false });
+
+        if (submissionError) throw submissionError;
+
+        submissions = submissionData || [];
+
+        displayAssignments();
+    }
+
+    function displayAssignments() {
+        if (!assignments.length) {
+            assignmentList.innerHTML = `
+                <div class="empty">
+                    <h3>No Assignments Available</h3>
+                    <p>There are currently no approved assignments for your class.</p>
+                    <p>Check again later for new assignments from your teachers.</p>
+                </div>
+            `;
+            return;
+        }
+
+        assignmentList.innerHTML = assignments.map(assignment => {
+            const latest = getLatestSubmission(assignment.id);
+            const overdue = isOverdue(assignment.deadline);
+
+            let submissionStatus = "Not submitted";
+
+            if (latest) {
+                submissionStatus = latest.submission_status || "Submitted";
+            }
+
+            const attachment = assignment.file_url
+                ? `<p><a class="attachment"
+                       href="${escapeHTML(assignment.file_url)}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                       Open Assignment Attachment
+                   </a></p>`
+                : "";
+
+            const deadlineText = assignment.deadline
+                ? formatDate(assignment.deadline)
+                : "No deadline specified";
+
+            let deadlineStatus = "";
+
+            if (overdue && !latest) {
+                deadlineStatus = `<p class="overdue">Deadline has passed.</p>`;
+            } else if (overdue && latest) {
+                deadlineStatus = `<p class="completed">Submission recorded.</p>`;
+            }
+
+            let historyHTML = "";
+
+            if (latest) {
+                historyHTML = `
+                    <div class="history">
+                        <h4>Your Latest Submission</h4>
+                        <p><strong>Status:</strong> ${escapeHTML(latest.submission_status || "Submitted")}</p>
+                        <p><strong>Submitted:</strong> ${escapeHTML(formatDate(latest.submitted_at))}</p>
+                        ${latest.submission_text
+                            ? `<p><strong>Your Answer:</strong><br>${escapeHTML(latest.submission_text)}</p>`
+                            : ""}
+                        ${latest.submission_url
+                            ? `<p><strong>Your Submission Link:</strong>
+                               <a href="${escapeHTML(latest.submission_url)}"
+                                  target="_blank"
+                                  rel="noopener noreferrer">Open submission</a></p>`
+                            : ""}
+                    </div>
+                `;
+            }
+
+            const submissionDisabled = overdue
+                ? "disabled"
+                : "";
+
+            return `
+                <article class="assignment">
+                    <h3>${escapeHTML(assignment.assignment_title)}</h3>
+
+                    <div class="details">
+                        <p><strong>Subject:</strong> ${escapeHTML(assignment.subject_name || "Not specified")}</p>
+                        <p><strong>Deadline:</strong> ${escapeHTML(deadlineText)}</p>
+                    </div>
+
+                    ${deadlineStatus}
+
+                    <span class="status">
+                        Submission status: ${escapeHTML(submissionStatus)}
+                    </span>
+
+                    <h4>Instructions</h4>
+
+                    <div class="instructions">${escapeHTML(assignment.instructions || "No additional instructions provided.")}</div>
+
+                    ${attachment}
+
+                    ${historyHTML}
+
+                    <div class="submission-box">
+                        <h4>${latest ? "Submit Again" : "Submit Your Assignment"}</h4>
+
+                        <p>You may provide a written answer, a link to your work, or both.</p>
+
+                        <form class="submissionForm"
+                              data-assignment-id="${Number(assignment.id)}">
+
+                            <label>Written Answer</label>
+
+                            <textarea
+                                name="submission_text"
+                                placeholder="Write your answer here..."
+                                ${submissionDisabled}></textarea>
+
+                            <label>Submission Link (Optional)</label>
+
+                            <input
+                                type="url"
+                                name="submission_url"
+                                placeholder="https://..."
+                                ${submissionDisabled}>
+
+                            <button type="submit" ${submissionDisabled}>
+                                Submit Assignment
+                            </button>
+
+                        </form>
+                    </div>
+                </article>
+            `;
+        }).join("");
+
+        document.querySelectorAll(".submissionForm").forEach(form => {
+            form.addEventListener("submit", submitAssignment);
+        });
+    }
+
+    async function submitAssignment(event) {
+        event.preventDefault();
+        hideMessage();
+
+        const form = event.currentTarget;
+        const assignmentId = Number(form.dataset.assignmentId);
+
+        const textAnswer = form.elements["submission_text"].value.trim();
+        const submissionURL = form.elements["submission_url"].value.trim();
+
+        if (!textAnswer && !submissionURL) {
+            showMessage("Please enter a written answer or a submission link.", "error");
+            return;
+        }
+
+        if (submissionURL) {
+            try {
+                const parsedURL = new URL(submissionURL);
+
+                if (!["http:", "https:"].includes(parsedURL.protocol)) {
+                    throw new Error();
+                }
+            } catch {
+                showMessage("Please enter a valid link beginning with https:// or http://.", "error");
+                return;
+            }
+        }
+
+        const assignment = assignments.find(
+            item => Number(item.id) === assignmentId
+        );
+
+        if (!assignment) {
+            showMessage("Assignment could not be found. Please refresh the page.", "error");
+            return;
+        }
+
+        if (isOverdue(assignment.deadline)) {
+            showMessage("The deadline for this assignment has passed.", "error");
+            return;
+        }
+
+        const button = form.querySelector("button");
+        button.disabled = true;
+        button.textContent = "Submitting...";
+
+        try {
+            const { error } = await client
+                .from("assignment_submissions")
+                .insert({
+                    studebt_email: currentUser.email,
+                    assignment_id: assignmentId,
+                    submission_text: textAnswer || null,
+                    submission_url: submissionURL || null,
+                    submission_status: "submitted",
+                    user_id: currentUser.id
+                });
+
+            if (error) throw error;
+
+            showMessage("Your assignment has been submitted successfully.", "success");
+
+            await loadAssignments();
+
+        } catch (error) {
+            console.error(error);
+
+            showMessage(
+                error.message || "Your assignment could not be submitted. Please try again.",
+                "error"
+            );
+
+            button.disabled = false;
+            button.textContent = "Submit Assignment";
+        }
+    }
+
+    async function startPage() {
+        try {
+            await loadStudent();
+        } catch (error) {
+            console.error(error);
+
+            studentInfo.textContent = "Unable to load student information.";
+
+            assignmentList.innerHTML = `
+                <div class="empty">
+                    <h3>Unable to Load Assignments</h3>
+                    <p>${escapeHTML(error.message || "Please refresh the page or contact the administrator.")}</p>
+                </div>
+            `;
+        }
+    }
+
+    startPage();
+</script>
 
 </body>
 </html>
