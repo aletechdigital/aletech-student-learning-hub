@@ -26,9 +26,7 @@
             text-align: center;
         }
 
-        header h1 {
-            margin-bottom: 8px;
-        }
+        header h1 { margin-bottom: 8px; }
 
         nav {
             background: #102947;
@@ -44,22 +42,16 @@
             text-decoration: none;
         }
 
-        nav a:hover {
-            text-decoration: underline;
-        }
+        nav a:hover { text-decoration: underline; }
 
-        .welcome {
-            padding: 30px 7% 20px;
-        }
+        .welcome { padding: 30px 7% 20px; }
 
         .welcome h2 {
             color: #15345b;
             margin-bottom: 10px;
         }
 
-        .welcome p {
-            line-height: 1.6;
-        }
+        .welcome p { line-height: 1.6; }
 
         .refresh-area {
             padding: 0 7% 20px;
@@ -79,9 +71,7 @@
             font-weight: bold;
         }
 
-        .refresh-button:hover {
-            background: #245184;
-        }
+        .refresh-button:hover { background: #245184; }
 
         .refresh-button:disabled {
             opacity: 0.6;
@@ -198,9 +188,7 @@
             line-height: 1.5;
         }
 
-        .activity-item:last-child {
-            border-bottom: none;
-        }
+        .activity-item:last-child { border-bottom: none; }
 
         .subscription {
             margin: 0 7% 35px;
@@ -244,9 +232,7 @@
             gap: 12px;
         }
 
-        .card h3 {
-            color: #15345b;
-        }
+        .card h3 { color: #15345b; }
 
         .card p {
             line-height: 1.5;
@@ -289,13 +275,9 @@
                 padding: 15px 5%;
             }
 
-            .welcome {
-                padding: 25px 5%;
-            }
+            .welcome { padding: 25px 5%; }
 
-            .refresh-area {
-                padding: 0 5% 20px;
-            }
+            .refresh-area { padding: 0 5% 20px; }
 
             .section-title {
                 margin-left: 5%;
@@ -308,17 +290,11 @@
                 padding: 20px;
             }
 
-            .subscription {
-                margin: 0 5% 30px;
-            }
+            .subscription { margin: 0 5% 30px; }
 
-            .dashboard {
-                padding: 10px 5% 30px;
-            }
+            .dashboard { padding: 10px 5% 30px; }
 
-            .progress-heading {
-                font-size: 14px;
-            }
+            .progress-heading { font-size: 14px; }
         }
     </style>
 </head>
@@ -436,10 +412,6 @@
         </div>
 
     </div>
-
-    <a class="assignment-link" href="assignments.html">
-        View Assignments &amp; Results
-    </a>
 
 </section>
 
@@ -600,12 +572,9 @@
                 .eq("student_id", user.id)
                 .order("submitted_at", { ascending: false });
 
-            if (attemptsError) {
-                throw attemptsError;
-            }
+            if (attemptsError) throw attemptsError;
 
             const records = attempts || [];
-
             const total = records.length;
 
             const marked = records.filter(
@@ -662,9 +631,7 @@
                 .select("id, question_title, subject_name")
                 .in("id", questionIds);
 
-            if (questionsError) {
-                throw questionsError;
-            }
+            if (questionsError) throw questionsError;
 
             const questionMap = {};
 
@@ -741,16 +708,13 @@
                 .eq("user_id", user.id)
                 .maybeSingle();
 
-            if (studentError) {
-                throw studentError;
-            }
+            if (studentError) throw studentError;
 
             if (!student || !student.curriculum || !student.grade_or_form) {
                 setText(
                     "assignmentMessage",
                     "Your class information is not available. Please contact the administrator."
                 );
-
                 return;
             }
 
@@ -761,9 +725,7 @@
                 .eq("curriculum", student.curriculum)
                 .eq("grade_or_form", student.grade_or_form);
 
-            if (assignmentsError) {
-                throw assignmentsError;
-            }
+            if (assignmentsError) throw assignmentsError;
 
             const available = assignments || [];
             const assignmentIds = available.map(item => item.id);
@@ -789,13 +751,9 @@
                 .in("assignment_id", assignmentIds)
                 .order("submitted_at", { ascending: false });
 
-            if (submissionsError) {
-                throw submissionsError;
-            }
+            if (submissionsError) throw submissionsError;
 
             const records = submissions || [];
-
-            // Keep only the latest submission for each assignment.
             const latestByAssignment = new Map();
 
             records.forEach(record => {
@@ -812,7 +770,6 @@
 
             const awaiting = latestSubmissions.filter(record => {
                 const status = (record.submission_status || "").toLowerCase();
-
                 return !record.reviewed_at && status !== "reviewed";
             }).length;
 
@@ -828,7 +785,7 @@
 
             setText(
                 "assignmentMessage",
-                "Unable to load your assignment overview. Please use the Assignments & Results button to check your work."
+                "Unable to load your assignment overview. Please use the Assignments & Results section below to check your work."
             );
 
             console.error("Assignment overview error:", error);
@@ -879,9 +836,7 @@
                 const today = new Date();
                 const expiry = new Date(data.end_date + "T23:59:59");
 
-                if (expiry < today) {
-                    status = "expired";
-                }
+                if (expiry < today) status = "expired";
             }
 
             statusElement.textContent =
@@ -925,9 +880,7 @@
         const button = document.getElementById("refreshButton");
         const message = document.getElementById("refreshMessage");
 
-        if (!currentUser) {
-            return;
-        }
+        if (!currentUser) return;
 
         button.disabled = true;
         button.textContent = "Refreshing...";
@@ -985,9 +938,7 @@
 
         currentUser = await checkStudentLogin();
 
-        if (!currentUser) {
-            return;
-        }
+        if (!currentUser) return;
 
         await refreshDashboard();
     }
