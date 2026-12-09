@@ -60,13 +60,14 @@ label {
     font-weight: bold;
 }
 
-input, textarea {
+input, select, textarea {
     width: 100%;
     padding: 12px;
     margin-top: 8px;
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 15px;
+    background: white;
 }
 
 textarea {
@@ -94,7 +95,7 @@ button:disabled {
     padding: 18px;
     margin-top: 18px;
     border-radius: 8px;
-    background: #fff;
+    background: white;
 }
 
 .assignment-card h3 {
@@ -128,12 +129,6 @@ button:disabled {
     color: #a12626;
 }
 
-.notice {
-    margin-top: 18px;
-    line-height: 1.6;
-    color: #765b19;
-}
-
 .message {
     margin-top: 15px;
     padding: 12px;
@@ -152,8 +147,9 @@ button:disabled {
     color: #a12626;
 }
 
-.empty {
+.notice, .empty {
     margin-top: 15px;
+    line-height: 1.6;
     color: #666;
 }
 
@@ -201,7 +197,7 @@ footer {
 
     <div id="accountMessage" class="message"></div>
 
-    <div class="assignment-form">
+    <div class="assignment-form" id="formContainer">
 
         <h3>Assignment Details</h3>
 
@@ -215,29 +211,26 @@ footer {
                 required
             >
 
-            <label for="subjectName">Subject</label>
-            <input
-                type="text"
-                id="subjectName"
-                placeholder="Example: Mathematics"
-                required
-            >
-
             <label for="curriculum">Curriculum</label>
-            <input
-                type="text"
-                id="curriculum"
-                placeholder="Example: Kenyan 8-4-4 Curriculum"
-                required
-            >
+            <select id="curriculum" required>
+                <option value="">Select Curriculum</option>
+                <option value="Kenyan 8-4-4 Curriculum">
+                    Kenyan 8-4-4 Curriculum
+                </option>
+                <option value="CBC">
+                    CBC (Competency-Based Curriculum)
+                </option>
+            </select>
 
             <label for="gradeOrForm">Class / Grade</label>
-            <input
-                type="text"
-                id="gradeOrForm"
-                placeholder="Example: Form 4"
-                required
-            >
+            <select id="gradeOrForm" required disabled>
+                <option value="">Select Curriculum First</option>
+            </select>
+
+            <label for="subjectName">Subject</label>
+            <select id="subjectName" required disabled>
+                <option value="">Select Curriculum First</option>
+            </select>
 
             <label for="instructions">Assignment Instructions</label>
             <textarea
@@ -269,9 +262,9 @@ footer {
         <div id="formMessage" class="message"></div>
 
         <p class="notice">
-            Important: Newly created assignments are saved as PENDING.
-            Students will only see them after an administrator approves them.
-            The document field accepts a link; it does not upload files.
+            New assignments are saved as PENDING. Students can only
+            access assignments after an administrator approves them.
+            The document field accepts a link and does not upload files.
         </p>
 
     </div>
@@ -279,7 +272,7 @@ footer {
     <div class="assignment-list">
 
         <h2>My Assignments</h2>
-        <p>View the assignments you have created and their approval status.</p>
+        <p>View assignments you have created and their approval status.</p>
 
         <div id="assignmentList">
             <p class="empty">Loading your assignments...</p>
@@ -311,10 +304,68 @@ const supabaseClient = window.supabase.createClient(
 let currentUser = null;
 
 const form = document.getElementById("assignmentForm");
+const formContainer = document.getElementById("formContainer");
 const submitButton = document.getElementById("submitButton");
+
+const curriculumSelect = document.getElementById("curriculum");
+const classSelect = document.getElementById("gradeOrForm");
+const subjectSelect = document.getElementById("subjectName");
+
 const formMessage = document.getElementById("formMessage");
 const accountMessage = document.getElementById("accountMessage");
 const assignmentList = document.getElementById("assignmentList");
+
+const curriculumOptions = {
+    "Kenyan 8-4-4 Curriculum": {
+        classes: ["Form 1", "Form 2", "Form 3", "Form 4"],
+        subjects: [
+            "Mathematics",
+            "English",
+            "Kiswahili",
+            "Biology",
+            "Chemistry",
+            "Physics",
+            "Geography",
+            "History",
+            "CRE",
+            "IRE",
+            "Agriculture",
+            "Business Studies",
+            "Computer Studies",
+            "Home Science",
+            "Art and Design",
+            "Music",
+            "French",
+            "German",
+            "Arabic"
+        ]
+    },
+
+    "CBC": {
+        classes: ["Grade 10", "Grade 11", "Grade 12"],
+        subjects: [
+            "English",
+            "Kiswahili",
+            "Mathematics",
+            "Biology",
+            "Chemistry",
+            "Physics",
+            "Geography",
+            "History",
+            "CRE",
+            "IRE",
+            "Agriculture",
+            "Business Studies",
+            "Computer Studies",
+            "Home Science",
+            "Art and Design",
+            "Music",
+            "French",
+            "Physical Education",
+            "Environmental Studies"
+        ]
+    }
+};
 
 function showMessage(element, message, type) {
     element.textContent = message;
@@ -343,6 +394,53 @@ function formatDate(value) {
 
     return date.toLocaleString();
 }
+
+function updateDropdowns() {
+
+    const selectedCurriculum = curriculumSelect.value;
+    const options = curriculumOptions[selectedCurriculum];
+
+    classSelect.innerHTML = "";
+    subjectSelect.innerHTML = "";
+
+    if (!options) {
+        classSelect.disabled = true;
+        subjectSelect.disabled = true;
+
+        classSelect.innerHTML =
+            '<option value="">Select Curriculum First</option>';
+
+        subjectSelect.innerHTML =
+            '<option value="">Select Curriculum First</option>';
+
+        return;
+    }
+
+    classSelect.disabled = false;
+    subjectSelect.disabled = false;
+
+    classSelect.innerHTML =
+        '<option value="">Select Class / Grade</option>';
+
+    subjectSelect.innerHTML =
+        '<option value="">Select Subject</option>';
+
+    options.classes.forEach(function(item) {
+        const option = document.createElement("option");
+        option.value = item;
+        option.textContent = item;
+        classSelect.appendChild(option);
+    });
+
+    options.subjects.forEach(function(item) {
+        const option = document.createElement("option");
+        option.value = item;
+        option.textContent = item;
+        subjectSelect.appendChild(option);
+    });
+}
+
+curriculumSelect.addEventListener("change", updateDropdowns);
 
 function getStatusClass(status) {
     const value = String(status || "").toLowerCase();
@@ -377,7 +475,7 @@ async function checkTeacherAccount() {
             "Unable to verify your account: " + error.message,
             "error"
         );
-        form.style.display = "none";
+        formContainer.style.display = "none";
         return false;
     }
 
@@ -387,7 +485,7 @@ async function checkTeacherAccount() {
             "Access denied. This page is only available to teacher accounts.",
             "error"
         );
-        form.style.display = "none";
+        formContainer.style.display = "none";
         return false;
     }
 
@@ -499,9 +597,9 @@ form.addEventListener("submit", async function(event) {
     }
 
     const title = document.getElementById("assignmentTitle").value.trim();
-    const subject = document.getElementById("subjectName").value.trim();
-    const curriculum = document.getElementById("curriculum").value.trim();
-    const grade = document.getElementById("gradeOrForm").value.trim();
+    const subject = subjectSelect.value;
+    const curriculum = curriculumSelect.value;
+    const grade = classSelect.value;
     const instructions = document.getElementById("instructions").value.trim();
     const deadlineValue = document.getElementById("deadline").value;
     const fileUrl = document.getElementById("fileUrl").value.trim();
@@ -523,6 +621,15 @@ form.addEventListener("submit", async function(event) {
         showMessage(
             formMessage,
             "Please enter a valid deadline.",
+            "error"
+        );
+        return;
+    }
+
+    if (deadlineDate.getTime() <= Date.now()) {
+        showMessage(
+            formMessage,
+            "Please select a future submission deadline.",
             "error"
         );
         return;
@@ -582,6 +689,7 @@ form.addEventListener("submit", async function(event) {
         );
 
         form.reset();
+        updateDropdowns();
 
         await loadAssignments();
     }
