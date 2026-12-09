@@ -1,9 +1,10 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Teacher Dashboard - ALETECH</title>
 
     <style>
@@ -26,8 +27,24 @@
             text-align: center;
         }
 
+        nav {
+            background: #102947;
+            padding: 15px 7%;
+            text-align: right;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
         .welcome {
-            padding: 35px 7%;
+            padding: 35px 7% 20px;
         }
 
         .welcome h2 {
@@ -35,8 +52,17 @@
             margin-bottom: 10px;
         }
 
+        .welcome p {
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            color: #15345b;
+            padding: 20px 7% 10px;
+        }
+
         .dashboard {
-            padding: 10px 7% 40px;
+            padding: 10px 7% 20px;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
             gap: 20px;
@@ -47,6 +73,11 @@
             padding: 25px;
             border-radius: 10px;
             box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
         }
 
         .card h3 {
@@ -72,11 +103,21 @@
             background: #287044;
         }
 
+        .notice {
+            background: #fff4d6;
+            border-left: 5px solid #e0a12b;
+            padding: 18px;
+            margin: 20px 7% 35px;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
+
         footer {
             background: #15345b;
             color: white;
             text-align: center;
             padding: 20px;
+            line-height: 1.7;
         }
 
         @media(max-width: 600px) {
@@ -84,8 +125,26 @@
                 padding: 25px 5%;
             }
 
+            .section-heading {
+                padding-left: 5%;
+                padding-right: 5%;
+            }
+
             .dashboard {
-                padding: 10px 5% 30px;
+                padding: 10px 5% 20px;
+            }
+
+            .notice {
+                margin-left: 5%;
+                margin-right: 5%;
+            }
+
+            nav {
+                text-align: center;
+            }
+
+            nav a {
+                margin: 0 10px;
             }
         }
     </style>
@@ -98,79 +157,163 @@
     <p>Teacher Dashboard</p>
 </header>
 
-<nav style="background: #102947; padding: 15px; text-align: right;">
-    <a href="index.html" style="color: white; margin-right: 20px; text-decoration: none;">Home</a>
-    <a href="login.html" style="color: white; text-decoration: none;">Logout</a>
+<nav>
+    <a href="index.html">Home</a>
+    <a href="login.html" id="logoutLink">Logout</a>
 </nav>
 
 <section class="welcome">
     <h2>Welcome, Teacher!</h2>
-    <p>Manage your lessons and support student learning.</p>
+    <p>
+        Manage your subjects, courses, learning materials,
+        lessons and student activities from one place.
+    </p>
 </section>
+
+<!-- ACADEMIC MANAGEMENT -->
+
+<h2 class="section-heading">Academic Management</h2>
 
 <section class="dashboard">
 
     <div class="card">
         <h3>My Subjects</h3>
-        <p>View and manage your assigned subjects.</p>
+        <p>
+            View and manage your assigned teaching subjects.
+        </p>
         <a href="teacher-subjects.html">Manage Subjects</a>
     </div>
 
     <div class="card">
-        <h3>Teacher Content</h3>
-        <p>Create and submit lessons, notes, assignments and other course materials for administrator approval.</p>
+        <h3>My Course Content</h3>
+        <p>
+            Create and submit lessons, notes and other
+            learning materials for administrator approval.
+        </p>
         <a href="teacher-content.html">Manage Course Content</a>
     </div>
 
-    <div class="card">
-        <h3>Schedule Live Lessons</h3>
-        <p>Organise online classes for your students.</p>
-        <a href="schedule-live-lessons.html">Schedule Lesson</a>
-    </div>
+</section>
 
-    <div class="card">
-        <h3>Recorded Lessons</h3>
-        <p>Upload recorded lessons for students.</p>
-        <a href="upload-recorded-lessons.html">Upload Videos</a>
-    </div>
+<!-- LEARNING MATERIALS -->
+
+<h2 class="section-heading">Learning Materials</h2>
+
+<section class="dashboard">
 
     <div class="card">
         <h3>Learning Notes</h3>
-        <p>Prepare and upload learning materials.</p>
+        <p>
+            Prepare and upload notes to support student learning.
+        </p>
         <a href="upload-notes.html">Upload Notes</a>
     </div>
 
     <div class="card">
-        <h3>Revision Questions</h3>
-        <p>Prepare and upload revision questions for students.</p>
-        <a href="upload-revision.html">Upload Revision Questions</a>
+        <h3>Recorded Lessons</h3>
+        <p>
+            Upload recorded lessons for students to access.
+        </p>
+        <a href="upload-recorded-lessons.html">Upload Videos</a>
     </div>
 
     <div class="card">
-        <h3>Assignments</h3>
-        <p>Create assignments and review student submissions.</p>
+        <h3>Revision Questions</h3>
+        <p>
+            Prepare and upload revision questions for students.
+        </p>
+        <a href="upload-revision.html">Upload Questions</a>
+    </div>
+
+    <div class="card">
+        <h3>Learning Materials</h3>
+        <p>
+            View learning materials and resources available
+            through the platform.
+        </p>
+        <a href="learning-notes.html">View Materials</a>
+    </div>
+
+</section>
+
+<!-- TEACHING ACTIVITIES -->
+
+<h2 class="section-heading">Teaching Activities</h2>
+
+<section class="dashboard">
+
+    <div class="card">
+        <h3>Schedule Live Lessons</h3>
+        <p>
+            Organise and schedule online lessons for students.
+        </p>
+        <a href="schedule-live-lessons.html">Schedule Lesson</a>
+    </div>
+
+    <div class="card">
+        <h3>Manage Assignments</h3>
+        <p>
+            Create assignments and review student submissions.
+        </p>
         <a href="manage-assignments.html">Manage Assignments</a>
     </div>
 
     <div class="card">
-        <h3>Examinations & Quizzes</h3>
-        <p>Create revision tests and examinations.</p>
+        <h3>Examinations and Quizzes</h3>
+        <p>
+            Create revision tests, quizzes and examinations.
+        </p>
         <a href="create-quizzes.html">Create Quiz</a>
     </div>
 
     <div class="card">
+        <h3>Recorded Lessons</h3>
+        <p>
+            Access recorded lesson resources.
+        </p>
+        <a href="recorded-lessons.html">View Lessons</a>
+    </div>
+
+</section>
+
+<!-- STUDENT SUPPORT -->
+
+<h2 class="section-heading">Student Support</h2>
+
+<section class="dashboard">
+
+    <div class="card">
         <h3>Student Performance</h3>
-        <p>Review student progress and examination results.</p>
+        <p>
+            Review student progress and examination results.
+        </p>
         <a href="student-performance.html">View Performance</a>
     </div>
 
     <div class="card">
         <h3>Student Questions</h3>
-        <p>Respond to questions from your students.</p>
+        <p>
+            View and respond to questions submitted by students.
+        </p>
         <a href="student-questions.html">View Questions</a>
     </div>
 
+    <div class="card">
+        <h3>Teacher Support</h3>
+        <p>
+            Access teacher support and assistance.
+        </p>
+        <a href="teacher-support.html">Teacher Support</a>
+    </div>
+
 </section>
+
+<div class="notice">
+    <strong>Important Notice:</strong>
+    Courses and learning materials submitted by teachers
+    may require administrator approval before students
+    can access them.
+</div>
 
 <footer>
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
@@ -180,7 +323,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
 const client = window.supabase.createClient(
@@ -211,19 +356,35 @@ async function checkTeacherAccess() {
     }
 
     if (profile.role === "student") {
+
         window.location.href = "student-dashboard.html";
 
     } else if (profile.role === "administrator") {
+
         window.location.href = "admin-dashboard.html";
 
     } else if (profile.role !== "teacher") {
+
         await client.auth.signOut();
         window.location.href = "login.html";
+
     }
 }
 
+document.getElementById("logoutLink").addEventListener("click", async function(event) {
+
+    event.preventDefault();
+
+    await client.auth.signOut();
+
+    window.location.href = "login.html";
+
+});
+
 checkTeacherAccess();
+
 </script>
 
 </body>
 </html>
+```
