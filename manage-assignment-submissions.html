@@ -1,0 +1,1022 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Assignment Submissions - ALETECH</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #123b65;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 5px;
+        }
+
+        nav {
+            background: #092b4c;
+            padding: 12px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 5px 12px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 25px auto;
+        }
+
+        .welcome {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 7px rgba(0,0,0,0.06);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #1769aa;
+            box-shadow: 0 2px 7px rgba(0,0,0,0.06);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            font-size: 27px;
+            font-weight: bold;
+            color: #123b65;
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 7px rgba(0,0,0,0.06);
+        }
+
+        .panel h2 {
+            color: #123b65;
+            margin-bottom: 15px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+            background: white;
+        }
+
+        button {
+            border: none;
+            padding: 11px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .primary-btn {
+            background: #1769aa;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #0d4f85;
+        }
+
+        .copy-btn {
+            background: #555;
+            color: white;
+        }
+
+        .submission-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 15px;
+            background: #fff;
+        }
+
+        .submission-card h3 {
+            color: #123b65;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .submission-card p {
+            margin: 7px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .answer-box {
+            background: #f4f6f9;
+            border: 1px solid #ddd;
+            padding: 13px;
+            border-radius: 5px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #e4edf7;
+            color: #123b65;
+        }
+
+        .status.submitted {
+            background: #d9f2df;
+            color: #17652d;
+        }
+
+        .status.other {
+            background: #fff0ce;
+            color: #805600;
+        }
+
+        .submission-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #1769aa;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px 15px;
+            color: #666;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            background: #ffe1e1;
+            color: #9b1c1c;
+        }
+
+        .success {
+            background: #dff5e4;
+            color: #17652d;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .pagination span {
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 22px;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .panel {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH COMPUTER COLLEGE</h1>
+    <p>Assignment Submissions Management</p>
+</header>
+
+<nav>
+    <a href="admin-dashboard.html">Dashboard</a>
+    <a href="index.html">Home</a>
+    <a href="#" id="logoutLink">Logout</a>
+</nav>
+
+<div class="container">
+
+    <section class="welcome">
+        <h2>Student Assignment Submissions</h2>
+        <p>
+            View and monitor assignments submitted by students.
+            You can search submissions and review student answers.
+        </p>
+        <p id="adminEmail" style="margin-top:8px;color:#555;"></p>
+    </section>
+
+    <div id="errorMessage" class="message error"></div>
+    <div id="successMessage" class="message success"></div>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>Total Submissions</h3>
+            <p id="totalCount">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Submitted</h3>
+            <p id="submittedCount">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Other Statuses</h3>
+            <p id="otherCount">0</p>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="toolbar">
+            <h2>Submission Records</h2>
+            <button class="primary-btn" id="refreshButton">
+                Refresh Submissions
+            </button>
+        </div>
+
+        <div class="filters">
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search student, assignment or subject..."
+            >
+
+            <select id="statusFilter">
+                <option value="all">All Statuses</option>
+                <option value="submitted">Submitted</option>
+                <option value="other">Other Statuses</option>
+            </select>
+
+            <select id="subjectFilter">
+                <option value="all">All Subjects</option>
+            </select>
+
+        </div>
+
+        <p id="recordCount" style="margin-bottom:12px;color:#555;">
+            Loading submissions...
+        </p>
+
+        <div id="submissionsList">
+            <div class="empty">Loading submissions...</div>
+        </div>
+
+        <div class="pagination" id="pagination" style="display:none;">
+            <button class="primary-btn" id="previousButton">
+                Previous
+            </button>
+
+            <span id="pageNumber">Page 1</span>
+
+            <button class="primary-btn" id="nextButton">
+                Next
+            </button>
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    <p>&copy; 2026 ALETECH COMPUTER COLLEGE. All rights reserved.</p>
+</footer>
+
+<script>
+    // SUPABASE CONNECTION
+
+    const SUPABASE_URL =
+        "https://pshincksginxlcgyqhrg.supabase.co";
+
+    const SUPABASE_KEY =
+        "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+    const db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    // PAGE ELEMENTS
+
+    const submissionsList =
+        document.getElementById("submissionsList");
+
+    const errorMessage =
+        document.getElementById("errorMessage");
+
+    const successMessage =
+        document.getElementById("successMessage");
+
+    const searchInput =
+        document.getElementById("searchInput");
+
+    const statusFilter =
+        document.getElementById("statusFilter");
+
+    const subjectFilter =
+        document.getElementById("subjectFilter");
+
+    const refreshButton =
+        document.getElementById("refreshButton");
+
+    const PAGE_SIZE = 10;
+
+    let allSubmissions = [];
+    let filteredSubmissions = [];
+    let assignmentDetails = {};
+    let currentPage = 1;
+
+    // SAFE TEXT DISPLAY
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(character) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[character];
+        });
+    }
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+        successMessage.style.display = "none";
+    }
+
+    function showSuccess(message) {
+        successMessage.textContent = message;
+        successMessage.style.display = "block";
+        errorMessage.style.display = "none";
+
+        setTimeout(function() {
+            successMessage.style.display = "none";
+        }, 3500);
+    }
+
+    function hideMessages() {
+        errorMessage.style.display = "none";
+        successMessage.style.display = "none";
+    }
+
+    // FORMAT DATE
+
+    function formatDate(value) {
+        if (!value) {
+            return "Date not available";
+        }
+
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) {
+            return "Date not available";
+        }
+
+        return date.toLocaleString();
+    }
+
+    // VERIFY ADMINISTRATOR
+
+    async function checkAdministrator() {
+
+        const {
+            data: { session },
+            error: sessionError
+        } = await db.auth.getSession();
+
+        if (sessionError) {
+            throw sessionError;
+        }
+
+        if (!session) {
+            window.location.href = "admin-login.html";
+            return false;
+        }
+
+        const user = session.user;
+
+        const { data: profile, error } = await db
+            .from("profiles")
+            .select("role,email")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (error) {
+            throw error;
+        }
+
+        if (!profile || profile.role !== "administrator") {
+            alert("Access denied. Administrator account required.");
+            window.location.href = "index.html";
+            return false;
+        }
+
+        document.getElementById("adminEmail").textContent =
+            "Logged in as: " + (profile.email || user.email);
+
+        return true;
+    }
+
+    // LOAD ASSIGNMENT INFORMATION
+
+    async function loadAssignmentDetails(submissions) {
+
+        assignmentDetails = {};
+
+        const assignmentIds = [
+            ...new Set(
+                submissions
+                    .map(item => item.assignment_id)
+                    .filter(id => id !== null && id !== undefined)
+                    .map(Number)
+            )
+        ];
+
+        if (assignmentIds.length === 0) {
+            return;
+        }
+
+        const { data, error } = await db
+            .from("assignments")
+            .select(
+                "id, assignment_title, subject_name, curriculum, grade_or_form"
+            )
+            .in("id", assignmentIds);
+
+        if (error) {
+            throw error;
+        }
+
+        (data || []).forEach(function(assignment) {
+            assignmentDetails[String(assignment.id)] = assignment;
+        });
+    }
+
+    // LOAD SUBMISSIONS
+
+    async function loadSubmissions() {
+
+        hideMessages();
+
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Loading...";
+
+        submissionsList.innerHTML =
+            '<div class="empty">Loading submissions...</div>';
+
+        try {
+
+            const { data, error } = await db
+                .from("assignment_submissions")
+                .select("*")
+                .order("submitted_at", { ascending: false });
+
+            if (error) {
+                throw error;
+            }
+
+            allSubmissions = data || [];
+
+            await loadAssignmentDetails(allSubmissions);
+
+            updateStatistics();
+            populateSubjectFilter();
+            applyFilters();
+
+            if (allSubmissions.length === 0) {
+                submissionsList.innerHTML =
+                    '<div class="empty">No student submissions have been received yet.</div>';
+            }
+
+        } catch (error) {
+
+            console.error("Submission loading error:", error);
+
+            showError(
+                "Could not load submissions. " +
+                (error.message || "Please check your connection and permissions.")
+            );
+
+            submissionsList.innerHTML =
+                '<div class="empty">Unable to load submissions.</div>';
+
+        } finally {
+
+            refreshButton.disabled = false;
+            refreshButton.textContent = "Refresh Submissions";
+
+        }
+    }
+
+    // UPDATE STATISTICS
+
+    function updateStatistics() {
+
+        const submitted = allSubmissions.filter(function(item) {
+            return String(item.submission_status || "").toLowerCase()
+                === "submitted";
+        }).length;
+
+        document.getElementById("totalCount").textContent =
+            allSubmissions.length;
+
+        document.getElementById("submittedCount").textContent =
+            submitted;
+
+        document.getElementById("otherCount").textContent =
+            allSubmissions.length - submitted;
+    }
+
+    // POPULATE SUBJECT FILTER
+
+    function populateSubjectFilter() {
+
+        const previousValue = subjectFilter.value;
+
+        const subjects = [
+            ...new Set(
+                Object.values(assignmentDetails)
+                    .map(item => item.subject_name)
+                    .filter(Boolean)
+            )
+        ].sort();
+
+        subjectFilter.innerHTML =
+            '<option value="all">All Subjects</option>';
+
+        subjects.forEach(function(subject) {
+
+            const option = document.createElement("option");
+
+            option.value = subject;
+            option.textContent = subject;
+
+            subjectFilter.appendChild(option);
+
+        });
+
+        if (subjects.includes(previousValue)) {
+            subjectFilter.value = previousValue;
+        }
+    }
+
+    // SEARCH AND FILTER
+
+    function applyFilters() {
+
+        const search = searchInput.value.trim().toLowerCase();
+        const status = statusFilter.value;
+        const subject = subjectFilter.value;
+
+        filteredSubmissions = allSubmissions.filter(function(item) {
+
+            const assignment =
+                assignmentDetails[String(item.assignment_id)] || {};
+
+            const studentEmail =
+                String(item.studebt_email || "").toLowerCase();
+
+            const title =
+                String(assignment.assignment_title || "").toLowerCase();
+
+            const subjectName =
+                String(assignment.subject_name || "").toLowerCase();
+
+            const curriculum =
+                String(assignment.curriculum || "").toLowerCase();
+
+            const grade =
+                String(assignment.grade_or_form || "").toLowerCase();
+
+            const answer =
+                String(item.submission_text || "").toLowerCase();
+
+            const matchesSearch =
+                !search ||
+                studentEmail.includes(search) ||
+                title.includes(search) ||
+                subjectName.includes(search) ||
+                curriculum.includes(search) ||
+                grade.includes(search) ||
+                answer.includes(search);
+
+            const itemStatus =
+                String(item.submission_status || "").toLowerCase();
+
+            const matchesStatus =
+                status === "all" ||
+                (status === "submitted" && itemStatus === "submitted") ||
+                (status === "other" && itemStatus !== "submitted");
+
+            const matchesSubject =
+                subject === "all" ||
+                assignment.subject_name === subject;
+
+            return matchesSearch && matchesStatus && matchesSubject;
+
+        });
+
+        currentPage = 1;
+        renderSubmissions();
+    }
+
+    // SAFE EXTERNAL LINK
+
+    function safeExternalLink(value) {
+
+        if (!value) {
+            return "";
+        }
+
+        try {
+
+            const url = new URL(value);
+
+            if (url.protocol !== "https:" && url.protocol !== "http:") {
+                return "";
+            }
+
+            return url.href;
+
+        } catch (error) {
+            return "";
+        }
+    }
+
+    // RENDER SUBMISSIONS
+
+    function renderSubmissions() {
+
+        const total = filteredSubmissions.length;
+
+        document.getElementById("recordCount").textContent =
+            "Showing " + total + " matching submission(s).";
+
+        if (total === 0) {
+
+            submissionsList.innerHTML =
+                '<div class="empty">No submissions match your search or filters.</div>';
+
+            document.getElementById("pagination").style.display = "none";
+
+            return;
+        }
+
+        const totalPages = Math.ceil(total / PAGE_SIZE);
+
+        if (currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filteredSubmissions.slice(
+            start,
+            start + PAGE_SIZE
+        );
+
+        submissionsList.innerHTML = pageItems.map(function(item) {
+
+            const assignment =
+                assignmentDetails[String(item.assignment_id)] || {};
+
+            const title =
+                assignment.assignment_title || "Assignment information unavailable";
+
+            const subject =
+                assignment.subject_name || "Not available";
+
+            const curriculum =
+                assignment.curriculum || "Not available";
+
+            const grade =
+                assignment.grade_or_form || "Not available";
+
+            const email =
+                item.studebt_email || "Email not available";
+
+            const answer =
+                item.submission_text || "No written answer provided.";
+
+            const status =
+                String(item.submission_status || "Unknown");
+
+            const statusClass =
+                status.toLowerCase() === "submitted"
+                    ? "submitted"
+                    : "other";
+
+            const safeUrl = safeExternalLink(item.submission_url);
+
+            return `
+                <article class="submission-card">
+
+                    <h3>${escapeHTML(title)}</h3>
+
+                    <p>
+                        <strong>Student Email:</strong>
+                        ${escapeHTML(email)}
+                    </p>
+
+                    <p>
+                        <strong>Subject:</strong>
+                        ${escapeHTML(subject)}
+                    </p>
+
+                    <p>
+                        <strong>Curriculum:</strong>
+                        ${escapeHTML(curriculum)}
+                    </p>
+
+                    <p>
+                        <strong>Class:</strong>
+                        ${escapeHTML(grade)}
+                    </p>
+
+                    <p>
+                        <strong>Submitted:</strong>
+                        ${escapeHTML(formatDate(item.submitted_at))}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="status ${statusClass}">
+                            ${escapeHTML(status)}
+                        </span>
+                    </p>
+
+                    <p><strong>Student Answer:</strong></p>
+
+                    <div class="answer-box" id="answer-${Number(item.id)}">${escapeHTML(answer)}</div>
+
+                    <button
+                        class="copy-btn"
+                        type="button"
+                        data-copy-id="${Number(item.id)}"
+                        style="margin-top:10px;"
+                    >
+                        Copy Student Answer
+                    </button>
+
+                    ${
+                        safeUrl
+                            ? `
+                                <p>
+                                    <strong>Submission Link:</strong><br>
+                                    <a
+                                        class="submission-link"
+                                        href="${escapeHTML(safeUrl)}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Open Student Submission
+                                    </a>
+                                </p>
+                            `
+                            : `
+                                <p>
+                                    <strong>Submission Link:</strong>
+                                    No valid external link provided.
+                                </p>
+                            `
+                    }
+
+                    <p style="color:#777;font-size:12px;margin-top:12px;">
+                        Submission Record ID: ${Number(item.id)}
+                    </p>
+
+                </article>
+            `;
+
+        }).join("");
+
+        document.getElementById("pagination").style.display =
+            totalPages > 1 ? "flex" : "none";
+
+        document.getElementById("pageNumber").textContent =
+            "Page " + currentPage + " of " + totalPages;
+
+        document.getElementById("previousButton").disabled =
+            currentPage === 1;
+
+        document.getElementById("nextButton").disabled =
+            currentPage === totalPages;
+    }
+
+    // COPY STUDENT ANSWER
+
+    submissionsList.addEventListener("click", async function(event) {
+
+        const button = event.target.closest("[data-copy-id]");
+
+        if (!button) {
+            return;
+        }
+
+        const id = button.dataset.copyId;
+
+        const answerElement =
+            document.getElementById("answer-" + id);
+
+        if (!answerElement) {
+            return;
+        }
+
+        try {
+
+            await navigator.clipboard.writeText(
+                answerElement.textContent
+            );
+
+            showSuccess("Student answer copied successfully.");
+
+        } catch (error) {
+
+            showError("Could not copy the answer. Please select and copy it manually.");
+
+        }
+    });
+
+    // LOGOUT
+
+    async function logout() {
+
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+            showError("Could not log out: " + error.message);
+            return;
+        }
+
+        window.location.href = "admin-login.html";
+    }
+
+    // BUTTON EVENTS
+
+    refreshButton.addEventListener("click", loadSubmissions);
+
+    searchInput.addEventListener("input", applyFilters);
+
+    statusFilter.addEventListener("change", applyFilters);
+
+    subjectFilter.addEventListener("change", applyFilters);
+
+    document.getElementById("previousButton")
+        .addEventListener("click", function() {
+
+            if (currentPage > 1) {
+                currentPage--;
+                renderSubmissions();
+            }
+
+        });
+
+    document.getElementById("nextButton")
+        .addEventListener("click", function() {
+
+            const totalPages = Math.ceil(
+                filteredSubmissions.length / PAGE_SIZE
+            );
+
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderSubmissions();
+            }
+
+        });
+
+    document.getElementById("logoutLink")
+        .addEventListener("click", function(event) {
+
+            event.preventDefault();
+            logout();
+
+        });
+
+    // START PAGE
+
+    async function startPage() {
+
+        try {
+
+            const allowed = await checkAdministrator();
+
+            if (!allowed) {
+                return;
+            }
+
+            await loadSubmissions();
+
+        } catch (error) {
+
+            console.error(error);
+
+            showError(
+                "Page setup failed: " +
+                (error.message || "Please try again.")
+            );
+
+        }
+    }
+
+    startPage();
+
+</script>
+
+</body>
+</html>
