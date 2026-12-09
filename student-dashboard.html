@@ -61,12 +61,45 @@
             line-height: 1.6;
         }
 
+        .refresh-area {
+            padding: 0 7% 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .refresh-button {
+            background: #15345b;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .refresh-button:hover {
+            background: #245184;
+        }
+
+        .refresh-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #refreshMessage {
+            color: #52647a;
+            font-size: 14px;
+        }
+
         .section-title {
             color: #15345b;
             margin: 20px 7% 15px;
         }
 
-        .performance {
+        .performance,
+        .assignment-overview {
             margin: 0 7% 30px;
             background: white;
             padding: 25px;
@@ -74,12 +107,14 @@
             box-shadow: 0 3px 12px rgba(0,0,0,0.08);
         }
 
-        .performance h3 {
+        .performance h3,
+        .assignment-overview h3 {
             color: #15345b;
             margin-bottom: 10px;
         }
 
-        .performance-intro {
+        .performance-intro,
+        .assignment-intro {
             margin-bottom: 20px;
             line-height: 1.5;
         }
@@ -135,7 +170,8 @@
             transition: width 0.4s ease;
         }
 
-        .performance-link {
+        .performance-link,
+        .assignment-link {
             display: inline-block;
             margin-top: 20px;
             background: #15345b;
@@ -229,6 +265,7 @@
 
         .card a:hover,
         .performance-link:hover,
+        .assignment-link:hover,
         .subscription a:hover {
             background: #245184;
         }
@@ -256,12 +293,17 @@
                 padding: 25px 5%;
             }
 
+            .refresh-area {
+                padding: 0 5% 20px;
+            }
+
             .section-title {
                 margin-left: 5%;
                 margin-right: 5%;
             }
 
-            .performance {
+            .performance,
+            .assignment-overview {
                 margin: 0 5% 25px;
                 padding: 20px;
             }
@@ -297,6 +339,13 @@
     <h2 id="welcomeMessage">Welcome, Student!</h2>
     <p>Your learning journey starts here. Learn, practise and excel.</p>
 </section>
+
+<div class="refresh-area">
+    <button type="button" class="refresh-button" id="refreshButton">
+        Refresh Dashboard
+    </button>
+    <span id="refreshMessage">Your latest learning information will appear here.</span>
+</div>
 
 <h3 class="section-title">My Revision Performance</h3>
 
@@ -359,6 +408,41 @@
 
 </section>
 
+<h3 class="section-title">My Assignment Overview</h3>
+
+<section class="assignment-overview">
+
+    <h3>Assignments Summary</h3>
+
+    <p class="assignment-intro" id="assignmentMessage">
+        Loading your assignment information...
+    </p>
+
+    <div class="stats">
+
+        <div class="stat-box">
+            <h4>Available Assignments</h4>
+            <p id="availableAssignments">0</p>
+        </div>
+
+        <div class="stat-box">
+            <h4>Assignments Submitted</h4>
+            <p id="submittedAssignments">0</p>
+        </div>
+
+        <div class="stat-box">
+            <h4>Awaiting Marking</h4>
+            <p id="assignmentsAwaitingMarking">0</p>
+        </div>
+
+    </div>
+
+    <a class="assignment-link" href="assignments.html">
+        View Assignments &amp; Results
+    </a>
+
+</section>
+
 <section class="subscription">
 
     <h3>My Subscription</h3>
@@ -414,9 +498,9 @@
     </div>
 
     <div class="card">
-        <h3>Assignments</h3>
-        <p>View and complete assignments from your teachers.</p>
-        <a href="assignments.html">View Assignments</a>
+        <h3>Assignments &amp; Results</h3>
+        <p>View assignments, submit your work, check marks awarded, percentages and teacher feedback.</p>
+        <a href="assignments.html">View Assignments &amp; Results</a>
     </div>
 
     <div class="card">
@@ -455,6 +539,8 @@
         SUPABASE_URL,
         SUPABASE_KEY
     );
+
+    let currentUser = null;
 
     function setText(id, value) {
         document.getElementById(id).textContent = value;
@@ -640,6 +726,115 @@
         }
     }
 
+    async function loadAssignmentOverview(user) {
+
+        try {
+
+            setText(
+                "assignmentMessage",
+                "Loading your assignment information..."
+            );
+
+            const { data: student, error: studentError } = await client
+                .from("students")
+                .select("curriculum, grade_or_form")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+            if (studentError) {
+                throw studentError;
+            }
+
+            if (!student || !student.curriculum || !student.grade_or_form) {
+                setText(
+                    "assignmentMessage",
+                    "Your class information is not available. Please contact the administrator."
+                );
+
+                return;
+            }
+
+            const { data: assignments, error: assignmentsError } = await client
+                .from("assignments")
+                .select("id")
+                .eq("status", "approved")
+                .eq("curriculum", student.curriculum)
+                .eq("grade_or_form", student.grade_or_form);
+
+            if (assignmentsError) {
+                throw assignmentsError;
+            }
+
+            const available = assignments || [];
+            const assignmentIds = available.map(item => item.id);
+
+            setText("availableAssignments", available.length);
+
+            if (assignmentIds.length === 0) {
+                setText("submittedAssignments", 0);
+                setText("assignmentsAwaitingMarking", 0);
+
+                setText(
+                    "assignmentMessage",
+                    "There are currently no approved assignments for your class."
+                );
+
+                return;
+            }
+
+            const { data: submissions, error: submissionsError } = await client
+                .from("assignment_submissions")
+                .select("id, assignment_id, submission_status, reviewed_at, submitted_at")
+                .eq("user_id", user.id)
+                .in("assignment_id", assignmentIds)
+                .order("submitted_at", { ascending: false });
+
+            if (submissionsError) {
+                throw submissionsError;
+            }
+
+            const records = submissions || [];
+
+            // Keep only the latest submission for each assignment.
+            const latestByAssignment = new Map();
+
+            records.forEach(record => {
+                if (!latestByAssignment.has(record.assignment_id)) {
+                    latestByAssignment.set(record.assignment_id, record);
+                }
+            });
+
+            const latestSubmissions = Array.from(
+                latestByAssignment.values()
+            );
+
+            const submitted = latestSubmissions.length;
+
+            const awaiting = latestSubmissions.filter(record => {
+                const status = (record.submission_status || "").toLowerCase();
+
+                return !record.reviewed_at && status !== "reviewed";
+            }).length;
+
+            setText("submittedAssignments", submitted);
+            setText("assignmentsAwaitingMarking", awaiting);
+
+            setText(
+                "assignmentMessage",
+                "Here is the latest summary of assignments available to your class and your submissions."
+            );
+
+        } catch (error) {
+
+            setText(
+                "assignmentMessage",
+                "Unable to load your assignment overview. Please use the Assignments & Results button to check your work."
+            );
+
+            console.error("Assignment overview error:", error);
+        }
+    }
+
     async function loadSubscription(user) {
 
         const statusElement =
@@ -666,6 +861,11 @@
             if (!data) {
                 statusElement.textContent =
                     "No subscription record found. Please submit your payment for administrator verification.";
+
+                setText("subscriptionAmount", "");
+                setText("subscriptionPeriod", "");
+                setText("subscriptionStart", "");
+                setText("subscriptionEnd", "");
 
                 return;
             }
@@ -720,6 +920,49 @@
         }
     }
 
+    async function refreshDashboard() {
+
+        const button = document.getElementById("refreshButton");
+        const message = document.getElementById("refreshMessage");
+
+        if (!currentUser) {
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Refreshing...";
+        message.textContent = "Updating your dashboard...";
+
+        try {
+
+            await Promise.all([
+                loadRevisionPerformance(currentUser),
+                loadAssignmentOverview(currentUser),
+                loadSubscription(currentUser)
+            ]);
+
+            message.textContent =
+                "Dashboard information refreshed successfully.";
+
+        } catch (error) {
+
+            message.textContent =
+                "Some information could not be refreshed. Please try again.";
+
+            console.error("Dashboard refresh error:", error);
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Refresh Dashboard";
+        }
+    }
+
+    document.getElementById("refreshButton").addEventListener(
+        "click",
+        refreshDashboard
+    );
+
     document.getElementById("logoutButton").addEventListener(
         "click",
         async function(event) {
@@ -740,16 +983,13 @@
 
     async function loadDashboard() {
 
-        const user = await checkStudentLogin();
+        currentUser = await checkStudentLogin();
 
-        if (!user) {
+        if (!currentUser) {
             return;
         }
 
-        await Promise.all([
-            loadRevisionPerformance(user),
-            loadSubscription(user)
-        ]);
+        await refreshDashboard();
     }
 
     loadDashboard();
