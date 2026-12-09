@@ -26,6 +26,23 @@
             text-align: center;
         }
 
+        nav {
+            background: #102947;
+            padding: 15px;
+            text-align: right;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 20px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
         .container {
             max-width: 1100px;
             margin: 30px auto;
@@ -121,6 +138,10 @@
             .question-card {
                 padding: 15px;
             }
+
+            nav {
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -131,6 +152,11 @@
     <h1>ALETECH STUDENT LEARNING HUB</h1>
     <p>Revision Questions Management</p>
 </header>
+
+<nav>
+    <a href="administrator-dashboard.html">Administrator Dashboard</a>
+    <a href="index.html">Home</a>
+</nav>
 
 <div class="container">
 
@@ -229,22 +255,24 @@ async function loadQuestions() {
             "No revision questions found in this category.";
         return;
     }
-const questionIds = data.map(question => question.id);
 
-const { data: answerData, error: answerError } = await client
-    .from("revision_question_answers")
-    .select("question_id, correct_answer, explanation")
-    .in("question_id", questionIds);
+    const questionIds = data.map(question => question.id);
 
-if (answerError) {
-    questionsList.textContent =
-        "Could not load answers: " + answerError.message;
-    return;
-}
+    const { data: answerData, error: answerError } = await client
+        .from("revision_question_answers")
+        .select("question_id, correct_answer, explanation")
+        .in("question_id", questionIds);
 
-const answerMap = new Map(
-    (answerData || []).map(item => [item.question_id, item])
-);
+    if (answerError) {
+        questionsList.textContent =
+            "Could not load answers: " + answerError.message;
+        return;
+    }
+
+    const answerMap = new Map(
+        (answerData || []).map(item => [item.question_id, item])
+    );
+
     data.forEach(question => {
 
         const card = document.createElement("div");
@@ -282,14 +310,14 @@ const answerMap = new Map(
 
         const savedAnswer = answerMap.get(question.id);
 
-const answer = document.createElement("p");
-answer.textContent =
-    "Correct answer / Suggested answer: " +
-    (savedAnswer?.correct_answer || "Not provided");
+        const answer = document.createElement("p");
+        answer.textContent =
+            "Correct answer / Suggested answer: " +
+            (savedAnswer?.correct_answer || "Not provided");
 
-const explanation = document.createElement("p");
-explanation.textContent =
-    "Explanation: " + (savedAnswer?.explanation || "None provided");
+        const explanation = document.createElement("p");
+        explanation.textContent =
+            "Explanation: " + (savedAnswer?.explanation || "None provided");
 
         const status = document.createElement("p");
         status.className = "status " + question.status;
