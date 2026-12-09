@@ -185,6 +185,14 @@
     </div>
 
     <div class="card">
+        <h3>Submit New Course</h3>
+        <p>
+            Propose new courses for administrator review and approval.
+        </p>
+        <a href="teacher-submit-course.html">Submit Course</a>
+    </div>
+
+    <div class="card">
         <h3>My Course Content</h3>
         <p>
             Create and submit lessons, notes and other
@@ -371,7 +379,11 @@ async function checkTeacherAccess() {
     }
 }
 
-document.getElementById("logoutLink").addEventListener("click", async function(event) {
+
+// LOGOUT
+
+document.getElementById("logoutLink")
+.addEventListener("click", async function(event) {
 
     event.preventDefault();
 
