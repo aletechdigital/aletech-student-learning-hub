@@ -1,0 +1,602 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Submit Course - ALETECH</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        header {
+            background: #15345b;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        nav {
+            background: #102947;
+            padding: 15px 7%;
+            text-align: right;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .form-card, .courses-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #15345b;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            background: #15345b;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #287044;
+        }
+
+        button:disabled {
+            background: #888;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .course-item {
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .course-item h3 {
+            color: #15345b;
+            margin-bottom: 8px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 10px;
+            text-transform: capitalize;
+        }
+
+        .pending {
+            background: #fff0c2;
+            color: #8a6100;
+        }
+
+        .approved {
+            background: #d7f5df;
+            color: #176b32;
+        }
+
+        .rejected {
+            background: #ffe0e0;
+            color: #a00000;
+        }
+
+        .empty {
+            color: #777;
+            line-height: 1.6;
+        }
+
+        footer {
+            background: #15345b;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            line-height: 1.7;
+        }
+
+        @media(max-width: 600px) {
+            nav {
+                text-align: center;
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+
+            .form-card, .courses-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>Teacher Course Submission</p>
+</header>
+
+<nav>
+    <a href="teacher-dashboard.html">Dashboard</a>
+    <a href="login.html" id="logoutLink">Logout</a>
+</nav>
+
+<div class="container">
+
+    <section class="form-card">
+
+        <h2>Submit a New Course</h2>
+
+        <p style="margin-bottom:20px; line-height:1.6;">
+            Complete the form below to propose a new course.
+            Your submission will be sent to the administrator
+            for approval.
+        </p>
+
+        <form id="courseForm">
+
+            <div class="form-group">
+                <label for="curriculum">Curriculum</label>
+
+                <select id="curriculum" required>
+                    <option value="">Select Curriculum</option>
+                    <option value="CBC Senior School">CBC Senior School</option>
+                    <option value="Kenyan 8-4-4 Curriculum">
+                        Kenyan 8-4-4 Curriculum
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="educationLevel">Education Level</label>
+
+                <select id="educationLevel" required>
+                    <option value="">Select Education Level</option>
+                    <option value="Senior School">Senior School</option>
+                    <option value="Secondary School">Secondary School</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="className">Class / Grade</label>
+
+                <select id="className" required>
+                    <option value="">Select Class / Grade</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject</label>
+
+                <input
+                    type="text"
+                    id="subject"
+                    placeholder="Example: Mathematics"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="courseTitle">Course Title</label>
+
+                <input
+                    type="text"
+                    id="courseTitle"
+                    placeholder="Example: Form 4 Mathematics - Linear Equations"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="description">Course Description</label>
+
+                <textarea
+                    id="description"
+                    placeholder="Describe what students will learn in this course."
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" id="submitButton">
+                Submit Course for Approval
+            </button>
+
+            <p id="message"></p>
+
+        </form>
+
+    </section>
+
+    <section class="courses-card">
+
+        <h2>My Submitted Courses</h2>
+
+        <div id="myCourses">
+            <p class="empty">Loading your submitted courses...</p>
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
+    <p>Learn • Connect • Excel</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+
+const curriculum = document.getElementById("curriculum");
+const educationLevel = document.getElementById("educationLevel");
+const className = document.getElementById("className");
+const courseForm = document.getElementById("courseForm");
+const message = document.getElementById("message");
+const submitButton = document.getElementById("submitButton");
+const myCourses = document.getElementById("myCourses");
+
+
+// LOAD CLASSES BASED ON CURRICULUM
+
+curriculum.addEventListener("change", function() {
+
+    className.innerHTML =
+        '<option value="">Select Class / Grade</option>';
+
+    if (curriculum.value === "CBC Senior School") {
+
+        educationLevel.value = "Senior School";
+
+        educationLevel.disabled = true;
+
+        ["Grade 10", "Grade 11", "Grade 12"].forEach(function(item) {
+
+            const option = document.createElement("option");
+            option.value = item;
+            option.textContent = item;
+
+            className.appendChild(option);
+
+        });
+
+    } else if (curriculum.value === "Kenyan 8-4-4 Curriculum") {
+
+        educationLevel.value = "Secondary School";
+
+        educationLevel.disabled = true;
+
+        ["Form 1", "Form 2", "Form 3", "Form 4"].forEach(function(item) {
+
+            const option = document.createElement("option");
+            option.value = item;
+            option.textContent = item;
+
+            className.appendChild(option);
+
+        });
+
+    } else {
+
+        educationLevel.disabled = false;
+
+    }
+
+});
+
+
+// CHECK TEACHER ACCESS
+
+async function checkTeacherAccess() {
+
+    const { data: { user }, error } =
+        await client.auth.getUser();
+
+    if (error || !user) {
+
+        window.location.href = "login.html";
+        return;
+
+    }
+
+    currentUser = user;
+
+    const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("role")
+        .eq("user_id", user.id)
+        .single();
+
+    if (profileError || !profile) {
+
+        await client.auth.signOut();
+        window.location.href = "login.html";
+        return;
+
+    }
+
+    if (profile.role !== "teacher") {
+
+        if (profile.role === "administrator") {
+            window.location.href = "admin-dashboard.html";
+        } else if (profile.role === "student") {
+            window.location.href = "student-dashboard.html";
+        } else {
+            await client.auth.signOut();
+            window.location.href = "login.html";
+        }
+
+        return;
+
+    }
+
+    loadMyCourses();
+
+}
+
+
+// SUBMIT NEW COURSE
+
+courseForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!currentUser) {
+        message.textContent = "Please log in again.";
+        return;
+    }
+
+    const selectedCurriculum = curriculum.value;
+    const selectedLevel = educationLevel.value;
+    const selectedClass = className.value;
+    const selectedSubject = document.getElementById("subject").value.trim();
+    const selectedTitle = document.getElementById("courseTitle").value.trim();
+    const selectedDescription = document.getElementById("description").value.trim();
+
+    if (
+        !selectedCurriculum ||
+        !selectedLevel ||
+        !selectedClass ||
+        !selectedSubject ||
+        !selectedTitle ||
+        !selectedDescription
+    ) {
+
+        message.style.color = "red";
+        message.textContent = "Please complete all fields.";
+        return;
+
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    message.textContent = "";
+
+    const courseData = {
+
+        teacher_id: currentUser.id,
+
+        teacher_email: currentUser.email,
+
+        curriculum: selectedCurriculum,
+
+        education_level: selectedLevel,
+
+        class_name: selectedClass,
+
+        subject: selectedSubject,
+
+        course_title: selectedTitle,
+
+        description: selectedDescription,
+
+        approval_status: "pending"
+
+    };
+
+    const { error } = await client
+        .from("courses")
+        .insert([courseData]);
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Submit Course for Approval";
+
+    if (error) {
+
+        console.error(error);
+
+        message.style.color = "red";
+        message.textContent =
+            "Course submission failed: " + error.message;
+
+        return;
+
+    }
+
+    message.style.color = "green";
+
+    message.textContent =
+        "Your course has been submitted successfully and is awaiting administrator approval.";
+
+    courseForm.reset();
+
+    className.innerHTML =
+        '<option value="">Select Class / Grade</option>';
+
+    educationLevel.disabled = false;
+
+    loadMyCourses();
+
+});
+
+
+// LOAD TEACHER'S SUBMITTED COURSES
+
+async function loadMyCourses() {
+
+    myCourses.innerHTML =
+        '<p class="empty">Loading courses...</p>';
+
+    const { data, error } = await client
+        .from("courses")
+        .select("*")
+        .eq("teacher_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        myCourses.innerHTML =
+            '<p class="empty">Unable to load your courses: ' +
+            error.message + '</p>';
+
+        return;
+
+    }
+
+    if (!data || data.length === 0) {
+
+        myCourses.innerHTML =
+            '<p class="empty">You have not submitted any courses yet.</p>';
+
+        return;
+
+    }
+
+    myCourses.innerHTML = "";
+
+    data.forEach(function(course) {
+
+        const item = document.createElement("div");
+        item.className = "course-item";
+
+        const title = document.createElement("h3");
+        title.textContent = course.course_title;
+
+        const details = document.createElement("p");
+        details.textContent =
+            course.curriculum + " | " +
+            course.class_name + " | " +
+            course.subject;
+
+        const description = document.createElement("p");
+        description.textContent = course.description;
+
+        const status = document.createElement("span");
+
+        const approvalStatus = course.approval_status || "pending";
+
+        status.className =
+            "status " + approvalStatus.toLowerCase();
+
+        status.textContent = approvalStatus;
+
+        item.appendChild(title);
+        item.appendChild(details);
+        item.appendChild(description);
+        item.appendChild(status);
+
+        myCourses.appendChild(item);
+
+    });
+
+}
+
+
+// LOGOUT
+
+document.getElementById("logoutLink")
+.addEventListener("click", async function(event) {
+
+    event.preventDefault();
+
+    await client.auth.signOut();
+
+    window.location.href = "login.html";
+
+});
+
+
+// START PAGE
+
+checkTeacherAccess();
+
+</script>
+
+</body>
+</html>
+```
