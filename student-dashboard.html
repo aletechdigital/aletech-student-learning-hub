@@ -160,25 +160,6 @@
             transition: width 0.4s ease;
         }
 
-        .recent-activity {
-            margin-top: 25px;
-            border-top: 1px solid #e1e7ef;
-            padding-top: 18px;
-        }
-
-        .recent-activity h4 {
-            color: #15345b;
-            margin-bottom: 12px;
-        }
-
-        .activity-item {
-            padding: 12px 0;
-            border-bottom: 1px solid #edf0f4;
-            line-height: 1.5;
-        }
-
-        .activity-item:last-child { border-bottom: none; }
-
         .subscription {
             margin: 0 7% 35px;
             background: #e3efff;
@@ -243,6 +224,34 @@
             background: #245184;
         }
 
+        .card-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 5px 0;
+        }
+
+        .card-summary-item {
+            background: #f1f5fb;
+            padding: 12px 5px;
+            border-radius: 7px;
+            text-align: center;
+        }
+
+        .card-summary-item strong {
+            display: block;
+            color: #15345b;
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .card-summary-item span {
+            display: block;
+            color: #52647a;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+
         .message {
             color: #52647a;
             line-height: 1.6;
@@ -282,6 +291,18 @@
             .dashboard { padding: 10px 5% 30px; }
 
             .progress-heading { font-size: 14px; }
+
+            .card-summary-item {
+                padding: 10px 3px;
+            }
+
+            .card-summary-item strong {
+                font-size: 19px;
+            }
+
+            .card-summary-item span {
+                font-size: 10px;
+            }
         }
     </style>
 </head>
@@ -356,13 +377,6 @@
 
     <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
-    </div>
-
-    <div class="recent-activity">
-        <h4>Recent Revision Activity</h4>
-        <div id="recentActivity">
-            <p class="message">Loading recent activity...</p>
-        </div>
     </div>
 
 </section>
@@ -455,12 +469,48 @@
     <div class="card">
         <h3>Revision Results</h3>
         <p>View your revision answers, marking status and performance results.</p>
+
+        <div class="card-summary">
+            <div class="card-summary-item">
+                <strong id="cardRevisionAttempts">0</strong>
+                <span>Attempts</span>
+            </div>
+
+            <div class="card-summary-item">
+                <strong id="cardRevisionCorrect">0</strong>
+                <span>Correct</span>
+            </div>
+
+            <div class="card-summary-item">
+                <strong id="cardRevisionAccuracy">0%</strong>
+                <span>Accuracy</span>
+            </div>
+        </div>
+
         <a href="student-revision-results.html">View Revision Results</a>
     </div>
 
     <div class="card">
         <h3>Assignments &amp; Results</h3>
         <p>View assignments, submit your work, check marks awarded, percentages and teacher feedback.</p>
+
+        <div class="card-summary">
+            <div class="card-summary-item">
+                <strong id="cardAvailableAssignments">0</strong>
+                <span>Available</span>
+            </div>
+
+            <div class="card-summary-item">
+                <strong id="cardSubmittedAssignments">0</strong>
+                <span>Submitted</span>
+            </div>
+
+            <div class="card-summary-item">
+                <strong id="cardAwaitingMarking">0</strong>
+                <span>Awaiting Marking</span>
+            </div>
+        </div>
+
         <a href="assignments.html">View Assignments &amp; Results</a>
     </div>
 
@@ -551,8 +601,6 @@
 
     async function loadRevisionPerformance(user) {
 
-        const activityElement = document.getElementById("recentActivity");
-
         try {
 
             const { data: attempts, error: attemptsError } = await client
@@ -591,6 +639,10 @@
             setText("awaitingMarking", awaiting);
             setText("progressPercentage", accuracy + "%");
 
+            setText("cardRevisionAttempts", total);
+            setText("cardRevisionCorrect", correct);
+            setText("cardRevisionAccuracy", accuracy + "%");
+
             document.getElementById("progressFill").style.width =
                 accuracy + "%";
 
@@ -599,74 +651,12 @@
                     "performanceMessage",
                     "You have not submitted any revision answers yet. Start practising to track your progress."
                 );
-
-                activityElement.textContent =
-                    "No revision activity yet. Start revision to see your activity here.";
-
-                return;
+            } else {
+                setText(
+                    "performanceMessage",
+                    "Here is a summary of your revision attempts and learning progress."
+                );
             }
-
-            setText(
-                "performanceMessage",
-                "Here is a summary of your revision attempts and learning progress."
-            );
-
-            const questionIds = [
-                ...new Set(records.map(item => item.question_id))
-            ];
-
-            const { data: questions, error: questionsError } = await client
-                .from("revision_questions")
-                .select("id, question_title, subject_name")
-                .in("id", questionIds);
-
-            if (questionsError) throw questionsError;
-
-            const questionMap = {};
-
-            (questions || []).forEach(question => {
-                questionMap[question.id] = question;
-            });
-
-            activityElement.replaceChildren();
-
-            records.slice(0, 5).forEach(attempt => {
-
-                const question = questionMap[attempt.question_id];
-
-                const title = question?.question_title ||
-                    "Revision Question";
-
-                const subject = question?.subject_name ||
-                    "Subject not available";
-
-                let result = "Awaiting marking";
-
-                if (attempt.is_correct === true) {
-                    result = "Correct";
-                } else if (attempt.is_correct === false) {
-                    result = "Incorrect";
-                }
-
-                const date = attempt.submitted_at
-                    ? new Date(attempt.submitted_at).toLocaleDateString("en-KE")
-                    : "Date unavailable";
-
-                const item = document.createElement("div");
-                item.className = "activity-item";
-
-                const heading = document.createElement("strong");
-                heading.textContent = title;
-
-                const details = document.createElement("p");
-                details.textContent =
-                    subject + " | " + result + " | " + date;
-
-                item.appendChild(heading);
-                item.appendChild(details);
-
-                activityElement.appendChild(item);
-            });
 
         } catch (error) {
 
@@ -674,9 +664,6 @@
                 "performanceMessage",
                 "Unable to load your revision performance. Please try again later."
             );
-
-            activityElement.textContent =
-                "Unable to load recent revision activity.";
 
             console.error("Revision performance error:", error);
         }
@@ -720,10 +707,15 @@
             const assignmentIds = available.map(item => item.id);
 
             setText("availableAssignments", available.length);
+            setText("cardAvailableAssignments", available.length);
 
             if (assignmentIds.length === 0) {
+
                 setText("submittedAssignments", 0);
                 setText("assignmentsAwaitingMarking", 0);
+
+                setText("cardSubmittedAssignments", 0);
+                setText("cardAwaitingMarking", 0);
 
                 setText(
                     "assignmentMessage",
@@ -764,6 +756,9 @@
 
             setText("submittedAssignments", submitted);
             setText("assignmentsAwaitingMarking", awaiting);
+
+            setText("cardSubmittedAssignments", submitted);
+            setText("cardAwaitingMarking", awaiting);
 
             setText(
                 "assignmentMessage",
