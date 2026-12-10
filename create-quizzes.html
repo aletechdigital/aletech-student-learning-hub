@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create Examination | ALETECH</title>
 
+<!-- ALETECH EXAMINATION FORM VERSION: 2026-12-10-REDEPLOY -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -178,12 +180,8 @@ footer {
     <form id="examForm" style="display:none;">
 
         <label for="examTitle">Examination Title</label>
-        <input
-            type="text"
-            id="examTitle"
-            placeholder="Enter examination title"
-            required
-        >
+        <input type="text" id="examTitle"
+            placeholder="Enter examination title" required>
 
         <label for="subject">Subject</label>
         <select id="subject" required>
@@ -222,34 +220,18 @@ footer {
         </select>
 
         <label for="instructions">Examination Instructions</label>
-        <textarea
-            id="instructions"
-            placeholder="Enter instructions for students"
-        ></textarea>
+        <textarea id="instructions"
+            placeholder="Enter instructions for students"></textarea>
 
         <label for="opensAt">Examination Opening Date and Time</label>
-        <input
-            type="datetime-local"
-            id="opensAt"
-            required
-        >
+        <input type="datetime-local" id="opensAt" required>
 
         <label for="closesAt">Examination Closing Date and Time</label>
-        <input
-            type="datetime-local"
-            id="closesAt"
-            required
-        >
+        <input type="datetime-local" id="closesAt" required>
 
         <label for="duration">Time Allowed (Minutes)</label>
-        <input
-            type="number"
-            id="duration"
-            min="1"
-            step="1"
-            placeholder="For example: 120"
-            required
-        >
+        <input type="number" id="duration" min="1" step="1"
+            placeholder="For example: 120" required>
 
         <div class="notice">
             <strong>Important:</strong> After submission, the examination
@@ -381,8 +363,8 @@ examForm.addEventListener("submit", async function(event) {
         Number(document.getElementById("duration").value);
 
     if (!examTitle || !subject || !grade || !examType ||
-        !opensValue || !closesValue || !Number.isInteger(duration) ||
-        duration <= 0) {
+        !opensValue || !closesValue ||
+        !Number.isInteger(duration) || duration <= 0) {
 
         resultMessage.textContent =
             "Please complete all required fields correctly.";
@@ -439,7 +421,6 @@ examForm.addEventListener("submit", async function(event) {
             "<br><strong>Status:</strong> Pending approval.";
 
         resultMessage.className = "message success";
-
         examForm.reset();
 
     } catch (error) {
