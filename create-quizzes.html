@@ -1,180 +1,477 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Quizzes - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Examination | ALETECH</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    color: #263238;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+header {
+    background: #12345a;
+    color: white;
+    padding: 22px 15px;
+    text-align: center;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
 
-        .container {
-            padding: 35px 7%;
-        }
+header p {
+    margin: 8px 0 0;
+}
 
-        .quiz-form {
-            background: white;
-            padding: 25px;
-            max-width: 650px;
-            margin-top: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+.container {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
 
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
+h2 {
+    color: #12345a;
+    margin-top: 0;
+}
 
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            margin-top: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
+.description {
+    color: #64748b;
+    line-height: 1.5;
+}
 
-        textarea {
-            min-height: 120px;
-        }
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 17px;
+    margin-bottom: 7px;
+}
 
-        button {
-            background: #15345b;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            margin-top: 20px;
-            cursor: pointer;
-        }
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    background: white;
+}
 
-        .notice {
-            margin-top: 20px;
-            color: #765b19;
-            line-height: 1.5;
-        }
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-    </style>
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 6px;
+    background: #12345a;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4d7d;
+}
+
+button:disabled {
+    background: #8292a5;
+    cursor: not-allowed;
+}
+
+.notice {
+    background: #eef5ff;
+    border-left: 4px solid #2563eb;
+    padding: 12px;
+    margin-top: 20px;
+    line-height: 1.5;
+}
+
+.message {
+    display: none;
+    padding: 13px;
+    border-radius: 6px;
+    margin-top: 18px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #12345a;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .container {
+        margin: 15px;
+        padding: 18px;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-    <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Examinations and Quizzes</p>
+    <h1>ALETECH COMPUTER COLLEGE</h1>
+    <p>Teacher Examination Management</p>
 </header>
 
-<nav>
-    <a href="teacher-dashboard.html">Dashboard</a>
-    <a href="index.html">Home</a>
-</nav>
+<div class="container">
 
-<section class="container">
+    <a href="teacher-dashboard.html" class="back-link">
+        ← Back to Teacher Dashboard
+    </a>
 
-    <h2>Create a Quiz or Examination</h2>
-    <p>Prepare assessments for your students.</p>
+    <h2>Create Examination</h2>
 
-    <div class="quiz-form">
+    <p class="description">
+        Complete the examination details below. Your examination
+        will be submitted to the administrator for approval.
+    </p>
 
-        <form onsubmit="event.preventDefault(); alert('Quiz creation will be activated when the secure system is connected.');">
-
-            <label>Quiz / Examination Title</label>
-            <input type="text" placeholder="Enter assessment title" required>
-
-            <label>Subject</label>
-            <select required>
-                <option value="">Select Subject</option>
-                <option>Mathematics</option>
-                <option>English</option>
-                <option>Kiswahili</option>
-                <option>Biology</option>
-                <option>Chemistry</option>
-                <option>Physics</option>
-            </select>
-
-            <label>Class / Grade</label>
-            <select required>
-                <option value="">Select Class</option>
-                <option>Grade 10</option>
-                <option>Grade 11</option>
-                <option>Grade 12</option>
-                <option>Form 1</option>
-                <option>Form 2</option>
-                <option>Form 3</option>
-                <option>Form 4</option>
-            </select>
-
-            <label>Assessment Type</label>
-            <select required>
-                <option value="">Select Type</option>
-                <option>Practice Quiz</option>
-                <option>Topic Test</option>
-                <option>Mid-Term Examination</option>
-                <option>End-Term Examination</option>
-            </select>
-
-            <label>Assessment Instructions</label>
-            <textarea placeholder="Enter instructions for students"></textarea>
-
-            <label>Assessment Date</label>
-            <input type="date" required>
-
-            <label>Time Allowed (Minutes)</label>
-            <input type="number" min="1" placeholder="e.g. 60" required>
-
-            <button type="submit">Create Assessment</button>
-
-        </form>
-
-        <p class="notice">
-            Note: Creating, saving and marking online assessments will be activated when the secure system is connected.
-        </p>
-
+    <div id="accessMessage" class="message">
+        Checking your teacher account...
     </div>
 
-</section>
+    <form id="examForm" style="display:none;">
+
+        <label for="examTitle">Examination Title</label>
+        <input
+            type="text"
+            id="examTitle"
+            placeholder="Enter examination title"
+            required
+        >
+
+        <label for="subject">Subject</label>
+        <select id="subject" required>
+            <option value="">Select Subject</option>
+            <option>Mathematics</option>
+            <option>English</option>
+            <option>Kiswahili</option>
+            <option>Biology</option>
+            <option>Chemistry</option>
+            <option>Physics</option>
+        </select>
+
+        <label for="curriculum">Curriculum</label>
+        <select id="curriculum" required>
+            <option value="Kenyan 8-4-4 Curriculum">
+                Kenyan 8-4-4 Curriculum
+            </option>
+        </select>
+
+        <label for="grade">Class / Form</label>
+        <select id="grade" required>
+            <option value="">Select Class</option>
+            <option>Form 1</option>
+            <option>Form 2</option>
+            <option>Form 3</option>
+            <option>Form 4</option>
+        </select>
+
+        <label for="examType">Examination Type</label>
+        <select id="examType" required>
+            <option value="">Select Examination Type</option>
+            <option>Practice Quiz</option>
+            <option>Topic Test</option>
+            <option>Mid-Term Examination</option>
+            <option>End-Term Examination</option>
+        </select>
+
+        <label for="instructions">Examination Instructions</label>
+        <textarea
+            id="instructions"
+            placeholder="Enter instructions for students"
+        ></textarea>
+
+        <label for="opensAt">Examination Opening Date and Time</label>
+        <input
+            type="datetime-local"
+            id="opensAt"
+            required
+        >
+
+        <label for="closesAt">Examination Closing Date and Time</label>
+        <input
+            type="datetime-local"
+            id="closesAt"
+            required
+        >
+
+        <label for="duration">Time Allowed (Minutes)</label>
+        <input
+            type="number"
+            id="duration"
+            min="1"
+            step="1"
+            placeholder="For example: 120"
+            required
+        >
+
+        <div class="notice">
+            <strong>Important:</strong> After submission, the examination
+            will have Pending status. Students will not be able to access
+            it until the administrator approves it.
+        </div>
+
+        <button type="submit" id="submitButton">
+            Submit Examination for Approval
+        </button>
+
+    </form>
+
+    <div id="resultMessage" class="message"></div>
+
+</div>
 
 <footer>
-    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
+    © ALETECH COMPUTER COLLEGE
 </footer>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const examForm = document.getElementById("examForm");
+const accessMessage = document.getElementById("accessMessage");
+const resultMessage = document.getElementById("resultMessage");
+const submitButton = document.getElementById("submitButton");
+
+let currentTeacher = null;
+
+function showAccessError(message) {
+    accessMessage.textContent = message;
+    accessMessage.className = "message error";
+    examForm.style.display = "none";
+}
+
+async function checkTeacherAccess() {
+    try {
+        const { data: userData, error: userError } =
+            await client.auth.getUser();
+
+        if (userError || !userData.user) {
+            showAccessError(
+                "Please log in using your teacher account before creating an examination."
+            );
+            return;
+        }
+
+        const user = userData.user;
+
+        const { data: profile, error: profileError } =
+            await client
+                .from("profiles")
+                .select("role")
+                .eq("user_id", user.id)
+                .single();
+
+        if (profileError || !profile) {
+            showAccessError(
+                "Your account profile could not be verified. Please contact the administrator."
+            );
+            return;
+        }
+
+        if (profile.role !== "teacher") {
+            showAccessError(
+                "Access denied. Only teacher accounts can create examinations."
+            );
+            return;
+        }
+
+        currentTeacher = user;
+
+        accessMessage.style.display = "none";
+        examForm.style.display = "block";
+
+    } catch (error) {
+        showAccessError(
+            "Unable to verify your account. Please refresh the page and try again."
+        );
+    }
+}
+
+examForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    resultMessage.className = "message";
+    resultMessage.textContent = "";
+
+    if (!currentTeacher) {
+        resultMessage.textContent =
+            "Your teacher account has not been verified. Please refresh the page.";
+        resultMessage.className = "message error";
+        return;
+    }
+
+    const examTitle =
+        document.getElementById("examTitle").value.trim();
+
+    const subject =
+        document.getElementById("subject").value;
+
+    const curriculum =
+        document.getElementById("curriculum").value;
+
+    const grade =
+        document.getElementById("grade").value;
+
+    const examType =
+        document.getElementById("examType").value;
+
+    const instructions =
+        document.getElementById("instructions").value.trim();
+
+    const opensValue =
+        document.getElementById("opensAt").value;
+
+    const closesValue =
+        document.getElementById("closesAt").value;
+
+    const duration =
+        Number(document.getElementById("duration").value);
+
+    if (!examTitle || !subject || !grade || !examType ||
+        !opensValue || !closesValue || !Number.isInteger(duration) ||
+        duration <= 0) {
+
+        resultMessage.textContent =
+            "Please complete all required fields correctly.";
+        resultMessage.className = "message error";
+        return;
+    }
+
+    const opensDate = new Date(opensValue);
+    const closesDate = new Date(closesValue);
+
+    if (Number.isNaN(opensDate.getTime()) ||
+        Number.isNaN(closesDate.getTime()) ||
+        closesDate <= opensDate) {
+
+        resultMessage.textContent =
+            "The closing date and time must be later than the opening date and time.";
+        resultMessage.className = "message error";
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    try {
+        const { data, error } = await client
+            .from("examinations")
+            .insert([{
+                exam_title: examTitle,
+                subject_name: subject,
+                curriculum: curriculum,
+                grade_or_form: grade,
+                exam_type: examType,
+                instructions: instructions,
+                duration_minutes: duration,
+                scheduled_at: opensDate.toISOString(),
+                opens_at: opensDate.toISOString(),
+                closes_at: closesDate.toISOString(),
+                created_by: currentTeacher.id,
+                status: "pending"
+            }])
+            .select("id, exam_title, status")
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        resultMessage.innerHTML =
+            "Examination submitted successfully.<br><br>" +
+            "<strong>Examination:</strong> " +
+            escapeHTML(data.exam_title) +
+            "<br><strong>Examination ID:</strong> " +
+            escapeHTML(String(data.id)) +
+            "<br><strong>Status:</strong> Pending approval.";
+
+        resultMessage.className = "message success";
+
+        examForm.reset();
+
+    } catch (error) {
+        console.error("Examination submission error:", error);
+
+        resultMessage.textContent =
+            "The examination could not be saved: " +
+            (error.message || "Unknown error. Please try again.");
+
+        resultMessage.className = "message error";
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent =
+            "Submit Examination for Approval";
+    }
+});
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
+
+checkTeacherAccess();
+</script>
 
 </body>
 </html>
