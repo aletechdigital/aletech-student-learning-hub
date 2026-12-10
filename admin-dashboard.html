@@ -2,345 +2,383 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrator Dashboard - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrator Dashboard - ALETECH</title>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+header {
+    background: #15345b;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px 7%;
-            text-align: right;
-        }
+nav {
+    background: #102947;
+    padding: 15px 7%;
+    text-align: right;
+}
 
-        nav a {
-            color: white;
-            margin-left: 20px;
-            text-decoration: none;
-        }
+nav a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+}
 
-        .welcome {
-            padding: 30px 7% 20px;
-        }
+.welcome {
+    padding: 30px 7% 20px;
+}
 
-        .welcome h2 {
-            color: #15345b;
-            margin-bottom: 10px;
-        }
+.welcome h2 {
+    color: #15345b;
+    margin-bottom: 10px;
+}
 
-        .section-title {
-            color: #15345b;
-            padding: 15px 7%;
-        }
+.section-title {
+    color: #15345b;
+    padding: 15px 7%;
+}
 
-        .statistics {
-            padding: 10px 7% 30px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-        }
+.statistics {
+    padding: 10px 7% 30px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
 
-        .stat-card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            border-left: 5px solid #15345b;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    border-left: 5px solid #15345b;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
 
-        .stat-card h3 {
-            color: #526477;
-            font-size: 15px;
-            margin-bottom: 15px;
-        }
+.stat-card h3 {
+    color: #526477;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
 
-        .stat-card .number {
-            font-size: 30px;
-            font-weight: bold;
-            color: #15345b;
-        }
+.stat-card .number {
+    font-size: 30px;
+    font-weight: bold;
+    color: #15345b;
+}
 
-        .dashboard {
-            padding: 10px 7% 40px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 20px;
-        }
+.dashboard {
+    padding: 10px 7% 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+}
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-            transition: transform 0.2s;
-        }
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    transition: transform 0.2s;
+}
 
-        .card:hover {
-            transform: translateY(-4px);
-        }
+.card:hover {
+    transform: translateY(-4px);
+}
 
-        .card h3 {
-            color: #15345b;
-            margin-bottom: 12px;
-        }
+.card h3 {
+    color: #15345b;
+    margin-bottom: 12px;
+}
 
-        .card p {
-            line-height: 1.5;
-            margin-bottom: 18px;
-        }
+.card p {
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
 
-        .card a {
-            display: inline-block;
-            background: #15345b;
-            color: white;
-            padding: 10px 16px;
-            text-decoration: none;
-            border-radius: 5px;
-        }
+.card a {
+    display: inline-block;
+    background: #15345b;
+    color: white;
+    padding: 10px 16px;
+    text-decoration: none;
+    border-radius: 5px;
+}
 
-        .card a:hover {
-            background: #24558b;
-        }
+.card a:hover {
+    background: #24558b;
+}
 
-        .activity {
-            background: white;
-            margin: 10px 7% 40px;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+.activity,
+.assignment-section,
+.exam-section {
+    background: white;
+    margin: 10px 7% 35px;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
 
-        .activity h2 {
-            color: #15345b;
-            margin-bottom: 15px;
-        }
+.activity h2,
+.assignment-section h2,
+.exam-section h2 {
+    color: #15345b;
+    margin-bottom: 12px;
+}
 
-        .activity-item {
-            padding: 15px 0;
-            border-bottom: 1px solid #eeeeee;
-        }
+.activity-item {
+    padding: 15px 0;
+    border-bottom: 1px solid #eeeeee;
+}
 
-        .activity-item p {
-            font-weight: bold;
-            color: #333333;
-            margin-bottom: 5px;
-        }
+.activity-item p {
+    font-weight: bold;
+    color: #333333;
+    margin-bottom: 5px;
+}
 
-        .activity-item span {
-            color: #777777;
-            font-size: 13px;
-        }
+.activity-item span {
+    color: #777777;
+    font-size: 13px;
+}
 
-        .notice {
-            background: #fff4d6;
-            padding: 15px;
-            margin: 0 7% 35px;
-            border-radius: 5px;
-            line-height: 1.5;
-        }
+.notice {
+    background: #fff4d6;
+    padding: 15px;
+    margin: 0 7% 35px;
+    border-radius: 5px;
+    line-height: 1.5;
+}
 
-        .assignment-section {
-            background: white;
-            margin: 10px 7% 35px;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+.assignment-tabs,
+.exam-tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
 
-        .assignment-section h2 {
-            color: #15345b;
-            margin-bottom: 12px;
-        }
+.assignment-tabs button,
+.exam-tabs button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    background: #e7edf5;
+    color: #15345b;
+    cursor: pointer;
+    font-weight: bold;
+}
 
-        .assignment-tabs {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin: 20px 0;
-        }
+.assignment-tabs button.active,
+.exam-tabs button.active {
+    background: #15345b;
+    color: white;
+}
 
-        .assignment-tabs button {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 5px;
-            background: #e7edf5;
-            color: #15345b;
-            cursor: pointer;
-            font-weight: bold;
-        }
+.assignment-card,
+.exam-card {
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 15px;
+    background: #fbfcfe;
+}
 
-        .assignment-tabs button.active {
-            background: #15345b;
-            color: white;
-        }
+.assignment-card h3,
+.exam-card h3 {
+    color: #15345b;
+    margin-bottom: 12px;
+}
 
-        .assignment-card {
-            border: 1px solid #dce3ec;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 15px;
-            background: #fbfcfe;
-        }
+.assignment-card p,
+.exam-card p {
+    line-height: 1.6;
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+}
 
-        .assignment-card h3 {
-            color: #15345b;
-            margin-bottom: 12px;
-        }
+.assignment-status,
+.exam-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 10px;
+}
 
-        .assignment-card p {
-            line-height: 1.6;
-            margin: 7px 0;
-            overflow-wrap: anywhere;
-        }
+.status-pending {
+    background: #fff0c2;
+    color: #805b00;
+}
 
-        .assignment-status {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 5px;
-            font-size: 13px;
-            font-weight: bold;
-            margin-top: 10px;
-        }
+.status-approved {
+    background: #d8f3df;
+    color: #176b32;
+}
 
-        .status-pending {
-            background: #fff0c2;
-            color: #805b00;
-        }
+.status-rejected {
+    background: #ffe0e0;
+    color: #a12626;
+}
 
-        .status-approved {
-            background: #d8f3df;
-            color: #176b32;
-        }
+.assignment-actions,
+.exam-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
 
-        .status-rejected {
-            background: #ffe0e0;
-            color: #a12626;
-        }
+.assignment-actions button,
+.exam-actions button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
 
-        .assignment-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 18px;
-        }
+.approve-btn {
+    background: #198754;
+}
 
-        .assignment-actions button {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 5px;
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-        }
+.reject-btn {
+    background: #c0392b;
+}
 
-        .approve-btn {
-            background: #198754;
-        }
+.assignment-actions button:disabled,
+.exam-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 
-        .reject-btn {
-            background: #c0392b;
-        }
+.assignment-message,
+.exam-message {
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
 
-        .assignment-actions button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+.message-error {
+    background: #ffe0e0;
+    color: #a12626;
+}
 
-        .assignment-message {
-            padding: 12px;
-            margin: 12px 0;
-            border-radius: 5px;
-            line-height: 1.5;
-        }
+.message-success {
+    background: #d8f3df;
+    color: #176b32;
+}
 
-        .message-error {
-            background: #ffe0e0;
-            color: #a12626;
-        }
+.empty-message {
+    padding: 20px 0;
+    color: #68788a;
+    line-height: 1.6;
+}
 
-        .message-success {
-            background: #d8f3df;
-            color: #176b32;
-        }
+.refresh-btn {
+    background: #15345b;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px 0 15px;
+}
 
-        .empty-message {
-            padding: 20px 0;
-            color: #68788a;
-            line-height: 1.6;
-        }
+.detail-box {
+    background: #eef3f8;
+    border-radius: 6px;
+    padding: 14px;
+    margin-top: 15px;
+}
 
-        .refresh-btn {
-            background: #15345b;
-            color: white;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
+.detail-box h4 {
+    color: #15345b;
+    margin-bottom: 10px;
+}
 
-        .assignment-section a {
-            color: #24558b;
-            overflow-wrap: anywhere;
-        }
+.question-review {
+    background: white;
+    border: 1px solid #dce3ec;
+    border-radius: 6px;
+    padding: 13px;
+    margin: 10px 0;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-        }
+.question-review p {
+    margin: 7px 0;
+}
 
-        @media(max-width: 600px) {
-            .welcome {
-                padding: 25px 5%;
-            }
+.answer-key {
+    background: #eaf6ed;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
 
-            .statistics, .dashboard {
-                padding-left: 5%;
-                padding-right: 5%;
-            }
+.assignment-section a {
+    color: #24558b;
+    overflow-wrap: anywhere;
+}
 
-            .section-title {
-                padding-left: 5%;
-            }
+footer {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
 
-            .activity,
-            .assignment-section {
-                margin-left: 5%;
-                margin-right: 5%;
-            }
+@media(max-width: 600px) {
+    .welcome {
+        padding: 25px 5%;
+    }
 
-            .notice {
-                margin-left: 5%;
-                margin-right: 5%;
-            }
+    .statistics,
+    .dashboard {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
 
-            nav {
-                text-align: center;
-            }
-        }
-    </style>
+    .section-title {
+        padding-left: 5%;
+    }
+
+    .activity,
+    .assignment-section,
+    .exam-section {
+        margin-left: 5%;
+        margin-right: 5%;
+    }
+
+    .notice {
+        margin-left: 5%;
+        margin-right: 5%;
+    }
+
+    nav {
+        text-align: center;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -386,6 +424,51 @@
 
 </section>
 
+<!-- EXAMINATION MANAGEMENT -->
+
+<h2 class="section-title">Examination Management</h2>
+
+<section class="exam-section">
+
+    <h2>Manage Teacher Examinations</h2>
+
+    <p>
+        Review examinations submitted by teachers, inspect their questions
+        and marking guides, and approve or reject them.
+    </p>
+
+    <div id="examMessage" aria-live="polite"></div>
+
+    <div class="exam-tabs">
+
+        <button class="active" data-exam-status="pending">
+            Pending (<span id="examPendingCount">0</span>)
+        </button>
+
+        <button data-exam-status="approved">
+            Approved (<span id="examApprovedCount">0</span>)
+        </button>
+
+        <button data-exam-status="rejected">
+            Rejected (<span id="examRejectedCount">0</span>)
+        </button>
+
+        <button data-exam-status="all">
+            All Examinations
+        </button>
+
+    </div>
+
+    <button class="refresh-btn" id="refreshExams">
+        Refresh Examinations
+    </button>
+
+    <div id="examinationsList">
+        <p class="empty-message">Loading examinations...</p>
+    </div>
+
+</section>
+
 <!-- TEACHER ASSIGNMENT APPROVALS -->
 
 <h2 class="section-title">Teacher Assignment Approvals</h2>
@@ -394,11 +477,15 @@
 
     <h2>Manage Teacher Assignments</h2>
 
-    <p>Review assignments submitted by teachers before making them available to students.</p>
+    <p>
+        Review assignments submitted by teachers before making them
+        available to students.
+    </p>
 
     <div id="assignmentMessage" aria-live="polite"></div>
 
     <div class="assignment-tabs">
+
         <button class="active" data-status="pending">
             Pending (<span id="pendingCount">0</span>)
         </button>
@@ -412,6 +499,7 @@
         </button>
 
         <button data-status="all">All Assignments</button>
+
     </div>
 
     <button class="refresh-btn" id="refreshAssignments">
@@ -429,6 +517,7 @@
 <section class="activity">
 
     <h2>Recent Platform Activity</h2>
+
     <p>Stay updated on the latest activities across ALETECH Learning Hub.</p>
 
     <div class="activity-item">
@@ -523,8 +612,6 @@
         <a href="manage-revision.html">Manage Revision Questions</a>
     </div>
 
-    <!-- NEW ASSIGNMENT SUBMISSIONS CARD -->
-
     <div class="card">
         <h3>Assignment Submissions</h3>
         <p>View student assignment answers, submission dates, student details and submitted links.</p>
@@ -541,7 +628,8 @@
 
 <div class="notice">
     <strong>Administrator Notice:</strong>
-    Statistics and activity records will display actual information after secure database and payment integration.
+    Statistics and activity records will display actual information after
+    secure database and payment integration.
 </div>
 
 <footer>
@@ -558,25 +646,10 @@ const client = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-let currentStatus = "pending";
-let allAssignments = [];
-
-function showAssignmentMessage(message, type) {
-    const box = document.getElementById("assignmentMessage");
-
-    box.className = "assignment-message " +
-        (type === "error" ? "message-error" : "message-success");
-
-    box.textContent = message;
-}
-
-function clearAssignmentMessage() {
-    const box = document.getElementById("assignmentMessage");
-    box.textContent = "";
-    box.className = "";
-}
+/* ADMINISTRATOR ACCESS */
 
 async function checkAdminAccess() {
+
     const { data: { user }, error: userError } =
         await client.auth.getUser();
 
@@ -598,6 +671,7 @@ async function checkAdminAccess() {
     }
 
     if (profile.role !== "administrator") {
+
         if (profile.role === "student") {
             window.location.href = "student-dashboard.html";
         } else if (profile.role === "teacher") {
@@ -613,10 +687,513 @@ async function checkAdminAccess() {
     return true;
 }
 
+/* EXAMINATION MANAGEMENT */
+
+let allExaminations = [];
+let currentExamStatus = "pending";
+
+function showExamMessage(message, type) {
+
+    const box = document.getElementById("examMessage");
+
+    box.className = "exam-message " +
+        (type === "error" ? "message-error" : "message-success");
+
+    box.textContent = message;
+}
+
+function clearExamMessage() {
+
+    const box = document.getElementById("examMessage");
+
+    box.textContent = "";
+    box.className = "";
+}
+
+async function loadExaminations() {
+
+    const list = document.getElementById("examinationsList");
+
+    list.innerHTML =
+        '<p class="empty-message">Loading examinations...</p>';
+
+    clearExamMessage();
+
+    const { data, error } = await client
+        .from("examinations")
+        .select("*")
+        .order("id", { ascending: false });
+
+    if (error) {
+
+        list.innerHTML = "";
+
+        showExamMessage(
+            "Unable to load examinations: " + error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    allExaminations = data || [];
+
+    updateExamCounts();
+    displayExaminations();
+}
+
+function updateExamCounts() {
+
+    const pending = allExaminations.filter(
+        exam => exam.status === "pending"
+    ).length;
+
+    const approved = allExaminations.filter(
+        exam => exam.status === "approved"
+    ).length;
+
+    const rejected = allExaminations.filter(
+        exam => exam.status === "rejected"
+    ).length;
+
+    document.getElementById("examPendingCount").textContent = pending;
+    document.getElementById("examApprovedCount").textContent = approved;
+    document.getElementById("examRejectedCount").textContent = rejected;
+}
+
+function addExamDetail(container, label, value) {
+
+    const paragraph = document.createElement("p");
+
+    const strong = document.createElement("strong");
+    strong.textContent = label + ": ";
+
+    paragraph.appendChild(strong);
+
+    paragraph.appendChild(
+        document.createTextNode(
+            value === null || value === undefined || value === ""
+                ? "Not provided"
+                : String(value)
+        )
+    );
+
+    container.appendChild(paragraph);
+}
+
+function displayExaminations() {
+
+    const list = document.getElementById("examinationsList");
+
+    let filtered = allExaminations;
+
+    if (currentExamStatus !== "all") {
+        filtered = allExaminations.filter(
+            exam => exam.status === currentExamStatus
+        );
+    }
+
+    if (filtered.length === 0) {
+
+        list.innerHTML =
+            '<p class="empty-message">No ' +
+            (currentExamStatus === "all" ? "" : currentExamStatus + " ") +
+            'examinations found.</p>';
+
+        return;
+    }
+
+    list.innerHTML = "";
+
+    filtered.forEach(exam => {
+
+        const card = document.createElement("div");
+        card.className = "exam-card";
+
+        const title = document.createElement("h3");
+        title.textContent = exam.exam_title || "Untitled Examination";
+
+        card.appendChild(title);
+
+        addExamDetail(card, "Examination ID", exam.id);
+        addExamDetail(card, "Subject", exam.subject_name);
+        addExamDetail(card, "Curriculum", exam.curriculum);
+        addExamDetail(card, "Class / Form", exam.grade_or_form);
+        addExamDetail(card, "Examination Type", exam.exam_type);
+        addExamDetail(card, "Instructions", exam.instructions);
+        addExamDetail(card, "Duration (Minutes)", exam.duration_minutes);
+
+        addExamDetail(
+            card,
+            "Opening Date and Time",
+            exam.opens_at
+                ? new Date(exam.opens_at).toLocaleString()
+                : "Not provided"
+        );
+
+        addExamDetail(
+            card,
+            "Closing Date and Time",
+            exam.closes_at
+                ? new Date(exam.closes_at).toLocaleString()
+                : "Not provided"
+        );
+
+        addExamDetail(
+            card,
+            "Submitted",
+            exam.created_at
+                ? new Date(exam.created_at).toLocaleString()
+                : "Not available"
+        );
+
+        const status = document.createElement("span");
+
+        status.className = "exam-status status-" +
+            (exam.status || "pending");
+
+        status.textContent =
+            (exam.status || "pending").toUpperCase();
+
+        card.appendChild(status);
+
+        const reviewButton = document.createElement("button");
+
+        reviewButton.className = "refresh-btn";
+        reviewButton.textContent = "View Questions and Answers";
+
+        const reviewArea = document.createElement("div");
+        reviewArea.className = "detail-box";
+        reviewArea.style.display = "none";
+
+        let reviewLoaded = false;
+
+        reviewButton.addEventListener("click", async function() {
+
+            if (reviewArea.style.display === "none") {
+
+                reviewArea.style.display = "block";
+
+                if (!reviewLoaded) {
+                    await loadExamQuestions(exam.id, reviewArea);
+                    reviewLoaded = true;
+                }
+
+                reviewButton.textContent = "Hide Questions and Answers";
+
+            } else {
+
+                reviewArea.style.display = "none";
+                reviewButton.textContent = "View Questions and Answers";
+            }
+        });
+
+        card.appendChild(reviewButton);
+        card.appendChild(reviewArea);
+
+        if (exam.status === "pending") {
+
+            const actions = document.createElement("div");
+            actions.className = "exam-actions";
+
+            const approveButton = document.createElement("button");
+            approveButton.className = "approve-btn";
+            approveButton.textContent = "Approve Examination";
+
+            const rejectButton = document.createElement("button");
+            rejectButton.className = "reject-btn";
+            rejectButton.textContent = "Reject Examination";
+
+            approveButton.addEventListener("click", function() {
+                updateExamStatus(
+                    exam.id,
+                    "approved",
+                    approveButton,
+                    rejectButton
+                );
+            });
+
+            rejectButton.addEventListener("click", function() {
+                updateExamStatus(
+                    exam.id,
+                    "rejected",
+                    approveButton,
+                    rejectButton
+                );
+            });
+
+            actions.appendChild(approveButton);
+            actions.appendChild(rejectButton);
+
+            card.appendChild(actions);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+/* LOAD QUESTIONS AND SEPARATE ANSWER KEYS */
+
+async function loadExamQuestions(examId, reviewArea) {
+
+    reviewArea.innerHTML =
+        "<h4>Examination Questions and Marking Guides</h4>" +
+        "<p>Loading questions...</p>";
+
+    const { data: questions, error } = await client
+        .from("exam_questions")
+        .select("*")
+        .eq("exam_id", examId)
+        .order("question_order", { ascending: true });
+
+    if (error) {
+
+        reviewArea.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.textContent =
+            "Unable to load questions: " + error.message;
+
+        reviewArea.appendChild(message);
+        return;
+    }
+
+    reviewArea.innerHTML = "";
+
+    const heading = document.createElement("h4");
+    heading.textContent = "Examination Questions and Marking Guides";
+
+    reviewArea.appendChild(heading);
+
+    if (!questions || questions.length === 0) {
+
+        const empty = document.createElement("p");
+        empty.textContent =
+            "No questions have been added to this examination yet.";
+
+        reviewArea.appendChild(empty);
+        return;
+    }
+
+    const questionIds = questions.map(question => question.id);
+
+    const { data: answerKeys, error: answerError } = await client
+        .from("exam_question_answers")
+        .select("question_id, correct_answer, explanation")
+        .in("question_id", questionIds);
+
+    if (answerError) {
+
+        const message = document.createElement("p");
+        message.textContent =
+            "Questions loaded, but answer keys could not be retrieved: " +
+            answerError.message;
+
+        reviewArea.appendChild(message);
+        return;
+    }
+
+    questions.forEach((question, index) => {
+
+        const answerKey = (answerKeys || []).find(
+            item => item.question_id === question.id
+        );
+
+        const box = document.createElement("div");
+        box.className = "question-review";
+
+        const heading = document.createElement("strong");
+
+        heading.textContent =
+            "Question " + (index + 1) +
+            " (" + question.marks + " marks)";
+
+        box.appendChild(heading);
+
+        const questionText = document.createElement("p");
+        questionText.textContent = question.question_text;
+
+        box.appendChild(questionText);
+
+        const type = document.createElement("p");
+        type.textContent =
+            "Question type: " +
+            (question.question_type === "multiple_choice"
+                ? "Multiple Choice"
+                : "Written Answer");
+
+        box.appendChild(type);
+
+        if (question.question_type === "multiple_choice") {
+
+            addExamDetail(box, "Option A", question.option_a);
+            addExamDetail(box, "Option B", question.option_b);
+            addExamDetail(box, "Option C", question.option_c);
+            addExamDetail(box, "Option D", question.option_d);
+        }
+
+        const answerBox = document.createElement("div");
+        answerBox.className = "answer-key";
+
+        const answerHeading = document.createElement("strong");
+        answerHeading.textContent = "Correct Answer / Marking Guide: ";
+
+        answerBox.appendChild(answerHeading);
+
+        const answerText = document.createElement("span");
+
+        answerText.textContent = answerKey
+            ? answerKey.correct_answer
+            : "No answer key has been saved.";
+
+        answerBox.appendChild(answerText);
+
+        if (answerKey && answerKey.explanation) {
+
+            const explanation = document.createElement("p");
+            explanation.textContent =
+                "Explanation: " + answerKey.explanation;
+
+            answerBox.appendChild(explanation);
+        }
+
+        box.appendChild(answerBox);
+        reviewArea.appendChild(box);
+    });
+
+    const totalMarks = questions.reduce(
+        (total, question) => total + Number(question.marks || 0),
+        0
+    );
+
+    const total = document.createElement("p");
+    total.style.fontWeight = "bold";
+    total.style.marginTop = "12px";
+
+    total.textContent =
+        "Number of Questions: " + questions.length +
+        " | Total Marks: " + totalMarks;
+
+    reviewArea.appendChild(total);
+}
+
+/* APPROVE OR REJECT EXAMINATION */
+
+async function updateExamStatus(
+    examId,
+    newStatus,
+    approveButton,
+    rejectButton
+) {
+
+    const action = newStatus === "approved" ? "approve" : "reject";
+
+    if (!confirm(
+        "Are you sure you want to " + action +
+        " examination ID " + examId + "?"
+    )) {
+        return;
+    }
+
+    approveButton.disabled = true;
+    rejectButton.disabled = true;
+
+    clearExamMessage();
+
+    const { data, error } = await client
+        .from("examinations")
+        .update({ status: newStatus })
+        .eq("id", examId)
+        .eq("status", "pending")
+        .select("id, status");
+
+    if (error) {
+
+        approveButton.disabled = false;
+        rejectButton.disabled = false;
+
+        showExamMessage(
+            "Could not update examination: " + error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    if (!data || data.length === 0) {
+
+        approveButton.disabled = false;
+        rejectButton.disabled = false;
+
+        showExamMessage(
+            "No examination was updated. It may already have been reviewed, or your account may not have permission.",
+            "error"
+        );
+
+        return;
+    }
+
+    showExamMessage(
+        "Examination ID " + examId +
+        " has been successfully " + newStatus + ".",
+        "success"
+    );
+
+    await loadExaminations();
+}
+
+/* EXAMINATION TABS */
+
+document.querySelectorAll(".exam-tabs button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".exam-tabs button").forEach(tab => {
+            tab.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        currentExamStatus = button.dataset.examStatus;
+
+        displayExaminations();
+    });
+});
+
+document.getElementById("refreshExams").addEventListener(
+    "click",
+    loadExaminations
+);
+
+/* EXISTING TEACHER ASSIGNMENT MANAGEMENT */
+
+let currentStatus = "pending";
+let allAssignments = [];
+
+function showAssignmentMessage(message, type) {
+
+    const box = document.getElementById("assignmentMessage");
+
+    box.className = "assignment-message " +
+        (type === "error" ? "message-error" : "message-success");
+
+    box.textContent = message;
+}
+
+function clearAssignmentMessage() {
+
+    const box = document.getElementById("assignmentMessage");
+
+    box.textContent = "";
+    box.className = "";
+}
+
 async function loadAssignments() {
+
     const list = document.getElementById("assignmentsList");
 
-    list.innerHTML = '<p class="empty-message">Loading assignments...</p>';
+    list.innerHTML =
+        '<p class="empty-message">Loading assignments...</p>';
 
     clearAssignmentMessage();
 
@@ -626,6 +1203,7 @@ async function loadAssignments() {
         .order("created_at", { ascending: false });
 
     if (error) {
+
         list.innerHTML = "";
 
         showAssignmentMessage(
@@ -643,6 +1221,7 @@ async function loadAssignments() {
 }
 
 function updateAssignmentCounts() {
+
     const pending = allAssignments.filter(
         item => item.status === "pending"
     ).length;
@@ -661,6 +1240,7 @@ function updateAssignmentCounts() {
 }
 
 function displayAssignments() {
+
     const list = document.getElementById("assignmentsList");
 
     let filtered = allAssignments;
@@ -672,6 +1252,7 @@ function displayAssignments() {
     }
 
     if (filtered.length === 0) {
+
         list.innerHTML =
             '<p class="empty-message">No ' +
             (currentStatus === "all" ? "" : currentStatus + " ") +
@@ -683,11 +1264,14 @@ function displayAssignments() {
     list.innerHTML = "";
 
     filtered.forEach(assignment => {
+
         const card = document.createElement("div");
         card.className = "assignment-card";
 
         const title = document.createElement("h3");
-        title.textContent = assignment.assignment_title || "Untitled Assignment";
+        title.textContent =
+            assignment.assignment_title || "Untitled Assignment";
+
         card.appendChild(title);
 
         addAssignmentDetail(card, "Subject", assignment.subject_name);
@@ -712,20 +1296,24 @@ function displayAssignments() {
         addAssignmentDetail(card, "Created", created);
 
         const status = document.createElement("span");
+
         status.className = "assignment-status status-" +
             (assignment.status || "pending");
 
-        status.textContent = (assignment.status || "pending").toUpperCase();
+        status.textContent =
+            (assignment.status || "pending").toUpperCase();
 
         card.appendChild(status);
 
         if (assignment.file_url) {
+
             const fileParagraph = document.createElement("p");
             fileParagraph.textContent = "Attachment: ";
 
             const fileLink = document.createElement("a");
 
             try {
+
                 const attachmentURL = new URL(assignment.file_url);
 
                 if (
@@ -736,18 +1324,25 @@ function displayAssignments() {
                     fileLink.target = "_blank";
                     fileLink.rel = "noopener noreferrer";
                     fileLink.textContent = "Open attachment";
+
                     fileParagraph.appendChild(fileLink);
+
                 } else {
-                    fileParagraph.textContent = "Attachment link is invalid.";
+                    fileParagraph.textContent =
+                        "Attachment link is invalid.";
                 }
+
             } catch (error) {
-                fileParagraph.textContent = "Attachment link is invalid.";
+
+                fileParagraph.textContent =
+                    "Attachment link is invalid.";
             }
 
             card.appendChild(fileParagraph);
         }
 
         if (assignment.status === "pending") {
+
             const actions = document.createElement("div");
             actions.className = "assignment-actions";
 
@@ -788,9 +1383,10 @@ function displayAssignments() {
 }
 
 function addAssignmentDetail(container, label, value) {
-    const paragraph = document.createElement("p");
-    const strong = document.createElement("strong");
 
+    const paragraph = document.createElement("p");
+
+    const strong = document.createElement("strong");
     strong.textContent = label + ": ";
 
     paragraph.appendChild(strong);
@@ -812,9 +1408,12 @@ async function updateAssignmentStatus(
     approveButton,
     rejectButton
 ) {
+
     const action = newStatus === "approved" ? "approve" : "reject";
 
-    if (!confirm("Are you sure you want to " + action + " this assignment?")) {
+    if (!confirm(
+        "Are you sure you want to " + action + " this assignment?"
+    )) {
         return;
     }
 
@@ -829,6 +1428,7 @@ async function updateAssignmentStatus(
         .eq("id", assignmentId);
 
     if (error) {
+
         approveButton.disabled = false;
         rejectButton.disabled = false;
 
@@ -849,7 +1449,9 @@ async function updateAssignmentStatus(
 }
 
 document.querySelectorAll(".assignment-tabs button").forEach(button => {
+
     button.addEventListener("click", () => {
+
         document.querySelectorAll(".assignment-tabs button").forEach(tab => {
             tab.classList.remove("active");
         });
@@ -867,9 +1469,12 @@ document.getElementById("refreshAssignments").addEventListener(
     loadAssignments
 );
 
+/* LOGOUT */
+
 document.getElementById("logoutLink").addEventListener(
     "click",
     async function(event) {
+
         event.preventDefault();
 
         await client.auth.signOut();
@@ -878,20 +1483,28 @@ document.getElementById("logoutLink").addEventListener(
     }
 );
 
+/* START DASHBOARD */
+
 async function startAdminDashboard() {
+
     try {
+
         const authorized = await checkAdminAccess();
 
         if (!authorized) {
             return;
         }
 
-        await loadAssignments();
+        await Promise.all([
+            loadExaminations(),
+            loadAssignments()
+        ]);
 
     } catch (error) {
+
         console.error("Dashboard error:", error);
 
-        showAssignmentMessage(
+        showExamMessage(
             "Dashboard could not load: " + error.message,
             "error"
         );
@@ -899,6 +1512,7 @@ async function startAdminDashboard() {
 }
 
 startAdminDashboard();
+
 </script>
 
 </body>
