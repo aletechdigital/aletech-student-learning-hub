@@ -6,14 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create Examination | ALETECH</title>
 
-<!-- ALETECH EXAMINATION FORM VERSION: 2026-12-10-REDEPLOY -->
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -34,12 +30,10 @@ header h1 {
     font-size: 25px;
 }
 
-header p {
-    margin: 8px 0 0;
-}
+header p { margin: 8px 0 0; }
 
 .container {
-    max-width: 750px;
+    max-width: 800px;
     margin: 30px auto;
     padding: 25px;
     background: white;
@@ -47,10 +41,9 @@ header p {
     box-shadow: 0 2px 12px rgba(0,0,0,0.08);
 }
 
-h2 {
-    color: #12345a;
-    margin-top: 0;
-}
+h2, h3 { color: #12345a; }
+
+h2 { margin-top: 0; }
 
 .description {
     color: #64748b;
@@ -81,7 +74,7 @@ textarea {
 button {
     width: 100%;
     padding: 14px;
-    margin-top: 25px;
+    margin-top: 20px;
     border: none;
     border-radius: 6px;
     background: #12345a;
@@ -91,14 +84,18 @@ button {
     cursor: pointer;
 }
 
-button:hover {
-    background: #1d4d7d;
-}
+button:hover { background: #1d4d7d; }
 
 button:disabled {
     background: #8292a5;
     cursor: not-allowed;
 }
+
+.secondary-button {
+    background: #475569;
+}
+
+.secondary-button:hover { background: #334155; }
 
 .notice {
     background: #eef5ff;
@@ -137,6 +134,37 @@ button:disabled {
     font-weight: bold;
 }
 
+.section {
+    border: 1px solid #dbe3ed;
+    border-radius: 8px;
+    padding: 18px;
+    margin-top: 22px;
+}
+
+.question-card {
+    background: #f8fafc;
+    border: 1px solid #dbe3ed;
+    border-radius: 7px;
+    padding: 14px;
+    margin-top: 12px;
+}
+
+.question-card p {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.question-number {
+    font-weight: bold;
+    color: #12345a;
+}
+
+.small-note {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
 footer {
     text-align: center;
     color: #64748b;
@@ -169,14 +197,15 @@ footer {
     <h2>Create Examination</h2>
 
     <p class="description">
-        Complete the examination details below. Your examination
-        will be submitted to the administrator for approval.
+        First enter the examination details. Then add the actual
+        examination questions and answers.
     </p>
 
     <div id="accessMessage" class="message">
         Checking your teacher account...
     </div>
 
+    <!-- EXAMINATION DETAILS -->
     <form id="examForm" style="display:none;">
 
         <label for="examTitle">Examination Title</label>
@@ -234,18 +263,130 @@ footer {
             placeholder="For example: 120" required>
 
         <div class="notice">
-            <strong>Important:</strong> After submission, the examination
-            will have Pending status. Students will not be able to access
-            it until the administrator approves it.
+            <strong>Important:</strong> Your examination will remain
+            pending approval. Add all questions before asking the
+            administrator to approve it.
         </div>
 
         <button type="submit" id="submitButton">
-            Submit Examination for Approval
+            Save Examination Details and Continue
         </button>
 
     </form>
 
     <div id="resultMessage" class="message"></div>
+
+    <!-- QUESTION ENTRY SECTION -->
+    <div id="questionSection" style="display:none;">
+
+        <div class="section">
+            <h2>Add Examination Questions</h2>
+
+            <p class="description">
+                Enter each question below. Save one question at a time.
+                You can add as many questions as your examination needs.
+            </p>
+
+            <div class="notice">
+                <strong>Examination ID:</strong>
+                <span id="savedExamId"></span>
+                <br>
+                <strong>Saved Questions:</strong>
+                <span id="questionCount">0</span>
+            </div>
+
+            <form id="questionForm">
+
+                <label for="questionType">Question Type</label>
+                <select id="questionType" required>
+                    <option value="multiple_choice">Multiple Choice</option>
+                    <option value="written">Written Answer</option>
+                </select>
+
+                <label for="questionText">Question</label>
+                <textarea id="questionText"
+                    placeholder="Type the examination question here"
+                    required></textarea>
+
+                <div id="mcqFields">
+
+                    <label for="optionA">Option A</label>
+                    <input type="text" id="optionA"
+                        placeholder="Enter option A">
+
+                    <label for="optionB">Option B</label>
+                    <input type="text" id="optionB"
+                        placeholder="Enter option B">
+
+                    <label for="optionC">Option C</label>
+                    <input type="text" id="optionC"
+                        placeholder="Enter option C">
+
+                    <label for="optionD">Option D</label>
+                    <input type="text" id="optionD"
+                        placeholder="Enter option D">
+
+                    <label for="correctOption">Correct Answer</label>
+                    <select id="correctOption">
+                        <option value="">Select correct option</option>
+                        <option value="A">Option A</option>
+                        <option value="B">Option B</option>
+                        <option value="C">Option C</option>
+                        <option value="D">Option D</option>
+                    </select>
+
+                </div>
+
+                <div id="writtenFields" style="display:none;">
+
+                    <label for="writtenAnswer">
+                        Expected Answer / Marking Guide
+                    </label>
+
+                    <textarea id="writtenAnswer"
+                        placeholder="Enter the expected answer or marking guide"></textarea>
+
+                </div>
+
+                <label for="marks">Marks</label>
+                <input type="number" id="marks"
+                    min="0.01" step="0.01"
+                    placeholder="For example: 5"
+                    required>
+
+                <label for="explanation">
+                    Explanation (Optional)
+                </label>
+
+                <textarea id="explanation"
+                    placeholder="Enter an explanation or marking guidance"></textarea>
+
+                <button type="submit" id="saveQuestionButton">
+                    Save Question
+                </button>
+
+            </form>
+
+            <div id="questionMessage" class="message"></div>
+
+        </div>
+
+        <div class="section">
+            <h3>Questions Saved for This Examination</h3>
+
+            <div id="savedQuestions">
+                No questions have been saved yet.
+            </div>
+
+            <button type="button" id="finishButton"
+                class="secondary-button">
+                Finish Adding Questions
+            </button>
+
+            <div id="finishMessage" class="message"></div>
+        </div>
+
+    </div>
 
 </div>
 
@@ -267,7 +408,14 @@ const accessMessage = document.getElementById("accessMessage");
 const resultMessage = document.getElementById("resultMessage");
 const submitButton = document.getElementById("submitButton");
 
+const questionSection = document.getElementById("questionSection");
+const questionForm = document.getElementById("questionForm");
+const questionMessage = document.getElementById("questionMessage");
+const saveQuestionButton = document.getElementById("saveQuestionButton");
+
 let currentTeacher = null;
+let currentExamId = null;
+let questionCount = 0;
 
 function showAccessError(message) {
     accessMessage.textContent = message;
@@ -322,6 +470,7 @@ async function checkTeacherAccess() {
     }
 }
 
+// SAVE EXAMINATION DETAILS
 examForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -386,7 +535,7 @@ examForm.addEventListener("submit", async function(event) {
     }
 
     submitButton.disabled = true;
-    submitButton.textContent = "Submitting...";
+    submitButton.textContent = "Saving Examination...";
 
     try {
         const { data, error } = await client
@@ -408,20 +557,22 @@ examForm.addEventListener("submit", async function(event) {
             .select("id, exam_title, status")
             .single();
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
-        resultMessage.innerHTML =
-            "Examination submitted successfully.<br><br>" +
-            "<strong>Examination:</strong> " +
-            escapeHTML(data.exam_title) +
-            "<br><strong>Examination ID:</strong> " +
-            escapeHTML(String(data.id)) +
-            "<br><strong>Status:</strong> Pending approval.";
+        currentExamId = data.id;
+
+        document.getElementById("savedExamId").textContent =
+            String(currentExamId);
+
+        examForm.style.display = "none";
+        questionSection.style.display = "block";
+
+        resultMessage.textContent =
+            "Examination details saved successfully. You can now add the actual questions below.";
 
         resultMessage.className = "message success";
-        examForm.reset();
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
 
     } catch (error) {
         console.error("Examination submission error:", error);
@@ -435,21 +586,267 @@ examForm.addEventListener("submit", async function(event) {
     } finally {
         submitButton.disabled = false;
         submitButton.textContent =
-            "Submit Examination for Approval";
+            "Save Examination Details and Continue";
     }
 });
 
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, function(character) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        }[character];
-    });
+// CHANGE QUESTION FIELDS BASED ON QUESTION TYPE
+document.getElementById("questionType").addEventListener(
+    "change",
+    function() {
+
+        const type = this.value;
+
+        document.getElementById("mcqFields").style.display =
+            type === "multiple_choice" ? "block" : "none";
+
+        document.getElementById("writtenFields").style.display =
+            type === "written" ? "block" : "none";
+
+        document.getElementById("optionA").required =
+            type === "multiple_choice";
+
+        document.getElementById("optionB").required =
+            type === "multiple_choice";
+
+        document.getElementById("optionC").required =
+            type === "multiple_choice";
+
+        document.getElementById("optionD").required =
+            type === "multiple_choice";
+
+        document.getElementById("correctOption").required =
+            type === "multiple_choice";
+
+        document.getElementById("writtenAnswer").required =
+            type === "written";
+    }
+);
+
+// SAVE EACH QUESTION AND ITS SEPARATE ANSWER KEY
+questionForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    questionMessage.className = "message";
+    questionMessage.textContent = "";
+
+    if (!currentExamId || !currentTeacher) {
+        questionMessage.textContent =
+            "Examination information is missing. Please refresh and check your account.";
+        questionMessage.className = "message error";
+        return;
+    }
+
+    const type = document.getElementById("questionType").value;
+    const questionText =
+        document.getElementById("questionText").value.trim();
+
+    const marks = Number(document.getElementById("marks").value);
+
+    const explanation =
+        document.getElementById("explanation").value.trim();
+
+    if (!questionText || !Number.isFinite(marks) || marks <= 0) {
+        questionMessage.textContent =
+            "Enter the question and a valid mark value.";
+        questionMessage.className = "message error";
+        return;
+    }
+
+    let optionA = null;
+    let optionB = null;
+    let optionC = null;
+    let optionD = null;
+    let correctAnswer = "";
+
+    if (type === "multiple_choice") {
+        optionA = document.getElementById("optionA").value.trim();
+        optionB = document.getElementById("optionB").value.trim();
+        optionC = document.getElementById("optionC").value.trim();
+        optionD = document.getElementById("optionD").value.trim();
+
+        const correctOption =
+            document.getElementById("correctOption").value;
+
+        const options = {
+            A: optionA,
+            B: optionB,
+            C: optionC,
+            D: optionD
+        };
+
+        if (!optionA || !optionB || !optionC || !optionD ||
+            !correctOption) {
+
+            questionMessage.textContent =
+                "Enter all four options and select the correct answer.";
+            questionMessage.className = "message error";
+            return;
+        }
+
+        // Store the correct option text in the separate answer-key table.
+        correctAnswer = options[correctOption];
+
+    } else {
+        correctAnswer =
+            document.getElementById("writtenAnswer").value.trim();
+
+        if (!correctAnswer) {
+            questionMessage.textContent =
+                "Enter the expected answer or marking guide.";
+            questionMessage.className = "message error";
+            return;
+        }
+    }
+
+    saveQuestionButton.disabled = true;
+    saveQuestionButton.textContent = "Saving Question...";
+
+    let insertedQuestionId = null;
+
+    try {
+        const { data: question, error: questionError } =
+            await client
+                .from("exam_questions")
+                .insert([{
+                    exam_id: currentExamId,
+                    question_text: questionText,
+                    question_type: type,
+                    option_a: optionA,
+                    option_b: optionB,
+                    option_c: optionC,
+                    option_d: optionD,
+                    marks: marks,
+                    question_order: questionCount + 1
+                }])
+                .select("id")
+                .single();
+
+        if (questionError) throw questionError;
+
+        insertedQuestionId = question.id;
+
+        const { error: answerError } = await client
+            .from("exam_question_answers")
+            .insert([{
+                question_id: insertedQuestionId,
+                correct_answer: correctAnswer,
+                explanation: explanation || null
+            }]);
+
+        if (answerError) {
+            // Avoid leaving a question without its answer key.
+            await client
+                .from("exam_questions")
+                .delete()
+                .eq("id", insertedQuestionId);
+
+            throw answerError;
+        }
+
+        questionCount++;
+
+        document.getElementById("questionCount").textContent =
+            String(questionCount);
+
+        addQuestionToList(
+            questionCount,
+            questionText,
+            type,
+            marks
+        );
+
+        questionForm.reset();
+
+        document.getElementById("questionType").value =
+            "multiple_choice";
+
+        document.getElementById("questionType").dispatchEvent(
+            new Event("change")
+        );
+
+        questionMessage.textContent =
+            "Question " + questionCount +
+            " and its answer key have been saved successfully.";
+
+        questionMessage.className = "message success";
+
+    } catch (error) {
+        console.error("Question saving error:", error);
+
+        questionMessage.textContent =
+            "The question could not be saved: " +
+            (error.message || "Unknown error. Please try again.");
+
+        questionMessage.className = "message error";
+
+    } finally {
+        saveQuestionButton.disabled = false;
+        saveQuestionButton.textContent = "Save Question";
+    }
+});
+
+// SHOW SAVED QUESTIONS ON THE PAGE
+function addQuestionToList(number, text, type, marks) {
+    const list = document.getElementById("savedQuestions");
+
+    if (number === 1) {
+        list.innerHTML = "";
+    }
+
+    const card = document.createElement("div");
+    card.className = "question-card";
+
+    const heading = document.createElement("div");
+    heading.className = "question-number";
+    heading.textContent = "Question " + number;
+
+    const question = document.createElement("p");
+    question.textContent = text;
+
+    const details = document.createElement("p");
+    details.className = "small-note";
+    details.textContent =
+        (type === "multiple_choice" ? "Multiple Choice" : "Written Answer") +
+        " | " + marks + " mark(s)";
+
+    card.appendChild(heading);
+    card.appendChild(question);
+    card.appendChild(details);
+
+    list.appendChild(card);
 }
+
+// FINISH ADDING QUESTIONS
+document.getElementById("finishButton").addEventListener(
+    "click",
+    function() {
+
+        const finishMessage =
+            document.getElementById("finishMessage");
+
+        if (questionCount === 0) {
+            finishMessage.textContent =
+                "Please add at least one question before finishing.";
+
+            finishMessage.className = "message error";
+            return;
+        }
+
+        finishMessage.textContent =
+            questionCount +
+            " question(s) have been saved for examination ID " +
+            currentExamId +
+            ". The examination is still pending administrator approval.";
+
+        finishMessage.className = "message success";
+
+        window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: "smooth"
+        });
+    }
+);
 
 checkTeacherAccess();
 </script>
