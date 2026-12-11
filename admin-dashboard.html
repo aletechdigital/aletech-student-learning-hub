@@ -663,8 +663,6 @@ footer {
         <a href="manage-exam-marking.html">Mark Examination Answers</a>
     </div>
 
-    <!-- NEW EXAMINATION SESSION MANAGEMENT CARD -->
-
     <div class="card">
         <h3>Examination Session Management</h3>
         <p>
@@ -1223,6 +1221,7 @@ document.getElementById("refreshExams").addEventListener(
     loadExaminations
 );
 
+
 /* EXAMINATION RESULTS MANAGEMENT */
 
 function showResultsMessage(message, type) {
@@ -1252,9 +1251,11 @@ async function loadExaminationResults() {
 
     clearResultsMessage();
 
+    // Load submitted attempts, including their session IDs.
+
     const { data: submissions, error: submissionError } = await client
         .from("exam_submissions")
-        .select("id, student_id, submission_status, exam_id")
+        .select("id, student_id, submission_status, exam_id, session_id")
         .eq("submission_status", "submitted")
         .order("id", { ascending: false });
 
@@ -1283,7 +1284,17 @@ async function loadExaminationResults() {
         submissions.map(item => item.exam_id)
     )];
 
+    const sessionIds = [...new Set(
+        submissions.map(item => item.session_id)
+    )];
+
+    const studentIds = [...new Set(
+        submissions.map(item => item.student_id)
+    )];
+
     const submissionIds = submissions.map(item => item.id);
+
+    // Load examination details.
 
     const { data: exams, error: examError } = await client
         .from("examinations")
@@ -1303,9 +1314,53 @@ async function loadExaminationResults() {
         return;
     }
 
+    // Load session names.
+
+    const { data: sessions, error: sessionError } = await client
+        .from("exam_sessions")
+        .select("id, exam_id, session_name")
+        .in("id", sessionIds);
+
+    if (sessionError) {
+
+        list.innerHTML = "";
+
+        showResultsMessage(
+            "Unable to retrieve examination session details: " +
+            sessionError.message,
+            "error"
+        );
+
+        return;
+    }
+
+    // Load student profiles.
+
+    const { data: students, error: studentError } = await client
+        .from("profiles")
+        .select("user_id, full_name, email")
+        .in("user_id", studentIds);
+
+    if (studentError) {
+
+        list.innerHTML = "";
+
+        showResultsMessage(
+            "Unable to retrieve student details: " +
+            studentError.message,
+            "error"
+        );
+
+        return;
+    }
+
+    // Load results for the individual submissions.
+
     const { data: results, error: resultError } = await client
         .from("exam_results")
-        .select("id, submission_id, total_marks, maximum_marks, result_status, released_at")
+        .select(
+            "id, submission_id, total_marks, maximum_marks, result_status, released_at"
+        )
         .in("submission_id", submissionIds);
 
     if (resultError) {
@@ -1324,11 +1379,22 @@ async function loadExaminationResults() {
     displayExaminationResults(
         submissions,
         exams || [],
+        sessions || [],
+        students || [],
         results || []
     );
 }
 
-function displayExaminationResults(submissions, exams, results) {
+
+/* DISPLAY RESULTS SEPARATELY FOR EACH SESSION */
+
+function displayExaminationResults(
+    submissions,
+    exams,
+    sessions,
+    students,
+    results
+) {
 
     const list = document.getElementById("resultsList");
 
@@ -1338,6 +1404,14 @@ function displayExaminationResults(submissions, exams, results) {
 
         const exam = exams.find(
             item => Number(item.id) === Number(submission.exam_id)
+        );
+
+        const session = sessions.find(
+            item => Number(item.id) === Number(submission.session_id)
+        );
+
+        const student = students.find(
+            item => item.user_id === submission.student_id
         );
 
         const result = results.find(
@@ -1355,15 +1429,95 @@ function displayExaminationResults(submissions, exams, results) {
 
         card.appendChild(title);
 
-        addExamDetail(card, "Submission ID", submission.id);
-        addExamDetail(card, "Student ID", submission.student_id);
-        addExamDetail(card, "Subject", exam ? exam.subject_name : "Not available");
-        addExamDetail(card, "Submission Status", submission.submission_status);
+        // Student information.
+
+        addExamDetail(
+            card,
+            "Student Name",
+            student && student.full_name
+                ? student.full_name
+                : "Name not available"
+        );
+
+        addExamDetail(
+            card,
+            "Student Email",
+            student && student.email
+                ? student.email
+                : "Email not available"
+        );
+
+        addExamDetail(
+            card,
+            "Student ID",
+            submission.student_id
+        );
+
+        // Examination information.
+
+        addExamDetail(
+            card,
+            "Examination ID",
+            submission.exam_id
+        );
+
+        addExamDetail(
+            card,
+            "Examination",
+            exam ? exam.exam_title : "Not available"
+        );
+
+        addExamDetail(
+            card,
+            "Subject",
+            exam ? exam.subject_name : "Not available"
+        );
+
+        // Session information.
+
+        addExamDetail(
+            card,
+            "Session Name",
+            session
+                ? session.session_name
+                : "Session " + submission.session_id
+        );
+
+        addExamDetail(
+            card,
+            "Session ID",
+            submission.session_id
+        );
+
+        // Individual attempt information.
+
+        addExamDetail(
+            card,
+            "Submission ID",
+            submission.id
+        );
+
+        addExamDetail(
+            card,
+            "Submission Status",
+            submission.submission_status
+        );
+
+        // Marks and result information.
 
         if (result) {
 
-            addExamDetail(card, "Total Marks", result.total_marks);
-            addExamDetail(card, "Maximum Marks", result.maximum_marks);
+            addExamDetail(
+                card,
+                "Total Marks",
+                result.total_marks
+            );
+
+            addExamDetail(
+                card,
+                "Maximum Marks",
+                result.maximum_marks
+            );
 
             if (Number(result.maximum_marks) > 0) {
 
@@ -1385,10 +1539,17 @@ function displayExaminationResults(submissions, exams, results) {
                     ? new Date(result.released_at).toLocaleString()
                     : "Not released"
             );
+
         } else {
 
-            addExamDetail(card, "Result", "Not calculated yet");
+            addExamDetail(
+                card,
+                "Result",
+                "Not calculated yet"
+            );
         }
+
+        // Result status.
 
         const resultStatus = document.createElement("span");
 
@@ -1403,9 +1564,11 @@ function displayExaminationResults(submissions, exams, results) {
                 : "status-pending");
 
         resultStatus.textContent =
-            statusValue.replace("-", " ").toUpperCase();
+            String(statusValue).replace(/-/g, " ").toUpperCase();
 
         card.appendChild(resultStatus);
+
+        // Actions for this submission only.
 
         const actions = document.createElement("div");
         actions.className = "result-actions";
@@ -1415,15 +1578,18 @@ function displayExaminationResults(submissions, exams, results) {
             const calculateButton = document.createElement("button");
 
             calculateButton.className = "calculate-btn";
+
             calculateButton.textContent = result
                 ? "Recalculate Result"
                 : "Calculate Result";
 
             calculateButton.addEventListener("click", () => {
+
                 calculateStudentResult(
                     submission.id,
                     calculateButton
                 );
+
             });
 
             actions.appendChild(calculateButton);
@@ -1436,19 +1602,24 @@ function displayExaminationResults(submissions, exams, results) {
                 releaseButton.textContent = "Release Result";
 
                 releaseButton.addEventListener("click", () => {
+
                     releaseStudentResult(
                         submission.id,
                         releaseButton
                     );
+
                 });
 
                 actions.appendChild(releaseButton);
             }
+
         } else {
 
             const releasedText = document.createElement("p");
+
             releasedText.style.color = "#176b32";
             releasedText.style.fontWeight = "bold";
+
             releasedText.textContent =
                 "This result has already been released to the student.";
 
@@ -1459,6 +1630,7 @@ function displayExaminationResults(submissions, exams, results) {
         list.appendChild(card);
     });
 }
+
 
 /* CALCULATE RESULT */
 
@@ -1507,6 +1679,7 @@ async function calculateStudentResult(submissionId, button) {
     await loadExaminationResults();
 }
 
+
 /* RELEASE RESULT */
 
 async function releaseStudentResult(submissionId, button) {
@@ -1554,10 +1727,14 @@ async function releaseStudentResult(submissionId, button) {
     await loadExaminationResults();
 }
 
+
+/* REFRESH RESULTS */
+
 document.getElementById("refreshResults").addEventListener(
     "click",
     loadExaminationResults
 );
+
 
 /* TEACHER ASSIGNMENT MANAGEMENT */
 
@@ -1843,6 +2020,7 @@ document.getElementById("refreshAssignments").addEventListener(
     loadAssignments
 );
 
+
 /* LOGOUT */
 
 document.getElementById("logoutLink").addEventListener(
@@ -1856,6 +2034,7 @@ document.getElementById("logoutLink").addEventListener(
         window.location.href = "login.html";
     }
 );
+
 
 /* START DASHBOARD */
 
