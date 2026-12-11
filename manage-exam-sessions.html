@@ -81,6 +81,14 @@ button:disabled {
     cursor: not-allowed;
 }
 
+.cancel-button {
+    background: #b42318;
+}
+
+.cancel-button:hover {
+    background: #861b13;
+}
+
 .session {
     border: 1px solid #dce5ef;
     background: #f8fafc;
@@ -124,6 +132,11 @@ button:disabled {
 .muted {
     color: #64748b;
     font-size: 13px;
+}
+
+.cancelled-text {
+    color: #b42318;
+    font-weight: bold;
 }
 
 @media(max-width:600px) {
@@ -447,8 +460,58 @@ function displaySessions() {
             (session.is_original ? " (Original session)" : "");
         card.appendChild(status);
 
+        if (session.status === "cancelled") {
+            status.className = "cancelled-text";
+        } else {
+            const cancelButton = document.createElement("button");
+            cancelButton.type = "button";
+            cancelButton.className = "cancel-button";
+            cancelButton.textContent = "Cancel Session";
+
+            cancelButton.addEventListener("click", function() {
+                cancelSession(session, cancelButton);
+            });
+
+            card.appendChild(cancelButton);
+        }
+
         sessionsList.appendChild(card);
     });
+}
+
+async function cancelSession(session, button) {
+    const confirmed = confirm(
+        "Are you sure you want to cancel the session '" +
+        session.session_name +
+        "'?\n\nStudents will no longer be able to start this session. Existing submissions and results will not be deleted."
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Cancelling...";
+
+    const { data, error } = await db.rpc("cancel_exam_session", {
+        p_session_id: session.id
+    });
+
+    if (error) {
+        alert("Session cancellation failed: " + error.message);
+        button.disabled = false;
+        button.textContent = "Cancel Session";
+        return;
+    }
+
+    if (data && data.success === false) {
+        alert(data.message || "The session could not be cancelled.");
+        button.disabled = false;
+        button.textContent = "Cancel Session";
+        return;
+    }
+
+    alert("Examination session cancelled successfully.");
+
+    await loadSessions();
 }
 
 document.getElementById("sessionForm").addEventListener(
@@ -506,7 +569,7 @@ document.getElementById("sessionForm").addEventListener(
         button.disabled = true;
         button.textContent = "Creating session...";
 
-        const { data, error } = await db.rpc("create_exam_session", {
+        const { error } = await db.rpc("create_exam_session", {
             p_exam_id: Number(examId),
             p_session_name: sessionName,
             p_opens_at: opensAt.toISOString(),
