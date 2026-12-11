@@ -165,6 +165,38 @@ button:disabled {
     line-height: 1.5;
 }
 
+.session-card {
+    background: #f8fafc;
+    border: 1px solid #dbe3ed;
+    border-radius: 7px;
+    padding: 15px;
+    margin-top: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.session-card h3 {
+    margin-top: 0;
+}
+
+.session-status {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #334155;
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.empty-message {
+    color: #64748b;
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 6px;
+    line-height: 1.5;
+}
+
 footer {
     text-align: center;
     color: #64748b;
@@ -388,6 +420,87 @@ footer {
 
     </div>
 
+    <!-- REUSABLE EXAMINATION SESSIONS -->
+    <div class="section" id="sessionSection" style="display:none;">
+
+        <h2>Schedule Another Examination Session</h2>
+
+        <p class="description">
+            Select an examination that has already been approved.
+            You can reuse its existing questions and answer keys
+            without creating the examination again.
+        </p>
+
+        <div class="notice">
+            <strong>Example:</strong> The same examination can have
+            a January session, February session, March session
+            or sessions in other terms and years.
+
+            Each session has its own schedule, student attempts
+            and results.
+        </div>
+
+        <div id="sessionMessage" class="message"></div>
+
+        <form id="sessionForm">
+
+            <label for="sessionExam">
+                Select Approved Examination
+            </label>
+
+            <select id="sessionExam" required>
+                <option value="">Loading examinations...</option>
+            </select>
+
+            <label for="sessionName">Session Name</label>
+
+            <input type="text" id="sessionName"
+                placeholder="For example: January 2027 Session"
+                required>
+
+            <label for="sessionOpens">
+                Session Opening Date and Time
+            </label>
+
+            <input type="datetime-local" id="sessionOpens" required>
+
+            <label for="sessionCloses">
+                Session Closing Date and Time
+            </label>
+
+            <input type="datetime-local" id="sessionCloses" required>
+
+            <label for="sessionDuration">
+                Time Allowed (Minutes)
+            </label>
+
+            <input type="number" id="sessionDuration"
+                min="1" step="1"
+                placeholder="For example: 120" required>
+
+            <button type="submit" id="createSessionButton">
+                Create Examination Session
+            </button>
+
+        </form>
+
+        <hr style="border:0;border-top:1px solid #dbe3ed;margin:25px 0;">
+
+        <h3>My Examination Sessions</h3>
+
+        <button type="button" id="refreshSessionsButton"
+            class="secondary-button">
+            Refresh Sessions
+        </button>
+
+        <div id="sessionsList">
+            <p class="empty-message">
+                Your examination sessions will appear here.
+            </p>
+        </div>
+
+    </div>
+
 </div>
 
 <footer>
@@ -413,14 +526,28 @@ const questionForm = document.getElementById("questionForm");
 const questionMessage = document.getElementById("questionMessage");
 const saveQuestionButton = document.getElementById("saveQuestionButton");
 
+const sessionSection = document.getElementById("sessionSection");
+const sessionForm = document.getElementById("sessionForm");
+const sessionMessage = document.getElementById("sessionMessage");
+const sessionExam = document.getElementById("sessionExam");
+const sessionsList = document.getElementById("sessionsList");
+const createSessionButton = document.getElementById("createSessionButton");
+
 let currentTeacher = null;
 let currentExamId = null;
 let questionCount = 0;
+let approvedExaminations = [];
 
 function showAccessError(message) {
     accessMessage.textContent = message;
     accessMessage.className = "message error";
     examForm.style.display = "none";
+    sessionSection.style.display = "none";
+}
+
+function showMessage(element, message, type) {
+    element.textContent = message;
+    element.className = "message " + type;
 }
 
 async function checkTeacherAccess() {
@@ -453,7 +580,7 @@ async function checkTeacherAccess() {
 
         if (profile.role !== "teacher") {
             showAccessError(
-                "Access denied. Only teacher accounts can create examinations."
+                "Access denied. Only teacher accounts can use this page."
             );
             return;
         }
@@ -462,8 +589,13 @@ async function checkTeacherAccess() {
 
         accessMessage.style.display = "none";
         examForm.style.display = "block";
+        sessionSection.style.display = "block";
+
+        await loadApprovedExaminations();
 
     } catch (error) {
+        console.error("Teacher access error:", error);
+
         showAccessError(
             "Unable to verify your account. Please refresh the page and try again."
         );
@@ -478,9 +610,11 @@ examForm.addEventListener("submit", async function(event) {
     resultMessage.textContent = "";
 
     if (!currentTeacher) {
-        resultMessage.textContent =
-            "Your teacher account has not been verified. Please refresh the page.";
-        resultMessage.className = "message error";
+        showMessage(
+            resultMessage,
+            "Your teacher account has not been verified. Please refresh the page.",
+            "error"
+        );
         return;
     }
 
@@ -515,9 +649,11 @@ examForm.addEventListener("submit", async function(event) {
         !opensValue || !closesValue ||
         !Number.isInteger(duration) || duration <= 0) {
 
-        resultMessage.textContent =
-            "Please complete all required fields correctly.";
-        resultMessage.className = "message error";
+        showMessage(
+            resultMessage,
+            "Please complete all required fields correctly.",
+            "error"
+        );
         return;
     }
 
@@ -528,9 +664,11 @@ examForm.addEventListener("submit", async function(event) {
         Number.isNaN(closesDate.getTime()) ||
         closesDate <= opensDate) {
 
-        resultMessage.textContent =
-            "The closing date and time must be later than the opening date and time.";
-        resultMessage.className = "message error";
+        showMessage(
+            resultMessage,
+            "The closing date and time must be later than the opening date and time.",
+            "error"
+        );
         return;
     }
 
@@ -567,21 +705,23 @@ examForm.addEventListener("submit", async function(event) {
         examForm.style.display = "none";
         questionSection.style.display = "block";
 
-        resultMessage.textContent =
-            "Examination details saved successfully. You can now add the actual questions below.";
-
-        resultMessage.className = "message success";
+        showMessage(
+            resultMessage,
+            "Examination details saved successfully. You can now add the actual questions below.",
+            "success"
+        );
 
         window.scrollTo({ top: 0, behavior: "smooth" });
 
     } catch (error) {
         console.error("Examination submission error:", error);
 
-        resultMessage.textContent =
+        showMessage(
+            resultMessage,
             "The examination could not be saved: " +
-            (error.message || "Unknown error. Please try again.");
-
-        resultMessage.className = "message error";
+            (error.message || "Unknown error. Please try again."),
+            "error"
+        );
 
     } finally {
         submitButton.disabled = false;
@@ -631,13 +771,16 @@ questionForm.addEventListener("submit", async function(event) {
     questionMessage.textContent = "";
 
     if (!currentExamId || !currentTeacher) {
-        questionMessage.textContent =
-            "Examination information is missing. Please refresh and check your account.";
-        questionMessage.className = "message error";
+        showMessage(
+            questionMessage,
+            "Examination information is missing. Please refresh and check your account.",
+            "error"
+        );
         return;
     }
 
     const type = document.getElementById("questionType").value;
+
     const questionText =
         document.getElementById("questionText").value.trim();
 
@@ -647,9 +790,11 @@ questionForm.addEventListener("submit", async function(event) {
         document.getElementById("explanation").value.trim();
 
     if (!questionText || !Number.isFinite(marks) || marks <= 0) {
-        questionMessage.textContent =
-            "Enter the question and a valid mark value.";
-        questionMessage.className = "message error";
+        showMessage(
+            questionMessage,
+            "Enter the question and a valid mark value.",
+            "error"
+        );
         return;
     }
 
@@ -678,13 +823,14 @@ questionForm.addEventListener("submit", async function(event) {
         if (!optionA || !optionB || !optionC || !optionD ||
             !correctOption) {
 
-            questionMessage.textContent =
-                "Enter all four options and select the correct answer.";
-            questionMessage.className = "message error";
+            showMessage(
+                questionMessage,
+                "Enter all four options and select the correct answer.",
+                "error"
+            );
             return;
         }
 
-        // Store the correct option text in the separate answer-key table.
         correctAnswer = options[correctOption];
 
     } else {
@@ -692,9 +838,11 @@ questionForm.addEventListener("submit", async function(event) {
             document.getElementById("writtenAnswer").value.trim();
 
         if (!correctAnswer) {
-            questionMessage.textContent =
-                "Enter the expected answer or marking guide.";
-            questionMessage.className = "message error";
+            showMessage(
+                questionMessage,
+                "Enter the expected answer or marking guide.",
+                "error"
+            );
             return;
         }
     }
@@ -735,7 +883,6 @@ questionForm.addEventListener("submit", async function(event) {
             }]);
 
         if (answerError) {
-            // Avoid leaving a question without its answer key.
             await client
                 .from("exam_questions")
                 .delete()
@@ -765,20 +912,22 @@ questionForm.addEventListener("submit", async function(event) {
             new Event("change")
         );
 
-        questionMessage.textContent =
+        showMessage(
+            questionMessage,
             "Question " + questionCount +
-            " and its answer key have been saved successfully.";
-
-        questionMessage.className = "message success";
+            " and its answer key have been saved successfully.",
+            "success"
+        );
 
     } catch (error) {
         console.error("Question saving error:", error);
 
-        questionMessage.textContent =
+        showMessage(
+            questionMessage,
             "The question could not be saved: " +
-            (error.message || "Unknown error. Please try again.");
-
-        questionMessage.className = "message error";
+            (error.message || "Unknown error. Please try again."),
+            "error"
+        );
 
     } finally {
         saveQuestionButton.disabled = false;
@@ -826,20 +975,22 @@ document.getElementById("finishButton").addEventListener(
             document.getElementById("finishMessage");
 
         if (questionCount === 0) {
-            finishMessage.textContent =
-                "Please add at least one question before finishing.";
-
-            finishMessage.className = "message error";
+            showMessage(
+                finishMessage,
+                "Please add at least one question before finishing.",
+                "error"
+            );
             return;
         }
 
-        finishMessage.textContent =
+        showMessage(
+            finishMessage,
             questionCount +
             " question(s) have been saved for examination ID " +
             currentExamId +
-            ". The examination is still pending administrator approval.";
-
-        finishMessage.className = "message success";
+            ". The examination is still pending administrator approval.",
+            "success"
+        );
 
         window.scrollTo({
             top: document.body.scrollHeight,
@@ -847,6 +998,279 @@ document.getElementById("finishButton").addEventListener(
         });
     }
 );
+
+// LOAD APPROVED EXAMINATIONS BELONGING TO THIS TEACHER
+async function loadApprovedExaminations() {
+    sessionExam.innerHTML =
+        '<option value="">Loading approved examinations...</option>';
+
+    try {
+        const { data, error } = await client
+            .from("examinations")
+            .select("id, exam_title, subject_name, curriculum, grade_or_form")
+            .eq("created_by", currentTeacher.id)
+            .eq("status", "approved")
+            .order("id", { ascending: false });
+
+        if (error) throw error;
+
+        approvedExaminations = data || [];
+
+        sessionExam.innerHTML =
+            '<option value="">Select an approved examination</option>';
+
+        if (approvedExaminations.length === 0) {
+            sessionExam.innerHTML =
+                '<option value="">No approved examinations available</option>';
+
+            sessionsList.innerHTML =
+                '<p class="empty-message">You currently have no approved examinations available for additional sessions.</p>';
+
+            return;
+        }
+
+        approvedExaminations.forEach(function(exam) {
+            const option = document.createElement("option");
+
+            option.value = exam.id;
+            option.textContent =
+                exam.exam_title + " - " +
+                (exam.subject_name || "Subject not specified") +
+                " - " + (exam.grade_or_form || "Class not specified");
+
+            sessionExam.appendChild(option);
+        });
+
+        await loadMySessions();
+
+    } catch (error) {
+        console.error("Approved examination loading error:", error);
+
+        sessionExam.innerHTML =
+            '<option value="">Unable to load examinations</option>';
+
+        showMessage(
+            sessionMessage,
+            "Could not load approved examinations: " +
+            (error.message || "Unknown error."),
+            "error"
+        );
+    }
+}
+
+// CREATE AN ADDITIONAL SESSION
+sessionForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    sessionMessage.className = "message";
+    sessionMessage.textContent = "";
+
+    const examId = sessionExam.value;
+
+    const sessionName =
+        document.getElementById("sessionName").value.trim();
+
+    const opensValue =
+        document.getElementById("sessionOpens").value;
+
+    const closesValue =
+        document.getElementById("sessionCloses").value;
+
+    const duration =
+        Number(document.getElementById("sessionDuration").value);
+
+    if (!examId || !sessionName || !opensValue || !closesValue ||
+        !Number.isInteger(duration) || duration <= 0) {
+
+        showMessage(
+            sessionMessage,
+            "Please complete all session details correctly.",
+            "error"
+        );
+        return;
+    }
+
+    const opensDate = new Date(opensValue);
+    const closesDate = new Date(closesValue);
+
+    if (Number.isNaN(opensDate.getTime()) ||
+        Number.isNaN(closesDate.getTime()) ||
+        closesDate <= opensDate) {
+
+        showMessage(
+            sessionMessage,
+            "The closing date and time must be later than the opening date and time.",
+            "error"
+        );
+        return;
+    }
+
+    createSessionButton.disabled = true;
+    createSessionButton.textContent = "Creating Session...";
+
+    try {
+        const { data, error } = await client.rpc(
+            "create_exam_session",
+            {
+                p_exam_id: Number(examId),
+                p_session_name: sessionName,
+                p_opens_at: opensDate.toISOString(),
+                p_closes_at: closesDate.toISOString(),
+                p_duration_minutes: duration
+            }
+        );
+
+        if (error) throw error;
+
+        showMessage(
+            sessionMessage,
+            "The examination session was created successfully.",
+            "success"
+        );
+
+        sessionForm.reset();
+
+        await loadMySessions();
+
+    } catch (error) {
+        console.error("Session creation error:", error);
+
+        showMessage(
+            sessionMessage,
+            "The session could not be created: " +
+            (error.message || "Unknown error. Please try again."),
+            "error"
+        );
+
+    } finally {
+        createSessionButton.disabled = false;
+        createSessionButton.textContent =
+            "Create Examination Session";
+    }
+});
+
+// DISPLAY THE TEACHER'S EXAMINATION SESSIONS
+async function loadMySessions() {
+    if (!currentTeacher || approvedExaminations.length === 0) {
+        return;
+    }
+
+    sessionsList.innerHTML =
+        '<p class="empty-message">Loading your examination sessions...</p>';
+
+    try {
+        const examIds = approvedExaminations.map(function(exam) {
+            return exam.id;
+        });
+
+        const { data, error } = await client
+            .from("exam_sessions")
+            .select("id, exam_id, session_name, opens_at, closes_at, duration_minutes, status, is_original")
+            .in("exam_id", examIds)
+            .order("opens_at", { ascending: true });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            sessionsList.innerHTML =
+                '<p class="empty-message">No examination sessions were found.</p>';
+            return;
+        }
+
+        sessionsList.innerHTML = "";
+
+        data.forEach(function(session) {
+            const exam = approvedExaminations.find(function(item) {
+                return Number(item.id) === Number(session.exam_id);
+            });
+
+            const card = document.createElement("div");
+            card.className = "session-card";
+
+            const title = document.createElement("h3");
+            title.textContent = exam
+                ? exam.exam_title
+                : "Examination";
+
+            const name = document.createElement("p");
+            name.textContent = "Session: " + session.session_name;
+
+            const subject = document.createElement("p");
+            subject.textContent =
+                "Subject: " +
+                (exam ? exam.subject_name || "Not specified" : "Not specified");
+
+            const opens = document.createElement("p");
+            opens.textContent =
+                "Opens: " + formatDate(session.opens_at);
+
+            const closes = document.createElement("p");
+            closes.textContent =
+                "Closes: " + formatDate(session.closes_at);
+
+            const duration = document.createElement("p");
+            duration.textContent =
+                "Duration: " + session.duration_minutes + " minutes";
+
+            const type = document.createElement("p");
+            type.textContent = session.is_original
+                ? "Session type: Original Schedule"
+                : "Session type: Additional Session";
+
+            const status = document.createElement("span");
+            status.className = "session-status";
+            status.textContent = session.status;
+
+            card.appendChild(title);
+            card.appendChild(name);
+            card.appendChild(subject);
+            card.appendChild(opens);
+            card.appendChild(closes);
+            card.appendChild(duration);
+            card.appendChild(type);
+            card.appendChild(status);
+
+            sessionsList.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Session loading error:", error);
+
+        sessionsList.innerHTML =
+            '<p class="empty-message">Unable to load sessions: ' +
+            escapeHTML(error.message) + '</p>';
+    }
+}
+
+function formatDate(value) {
+    if (!value) return "Not specified";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Invalid date";
+    }
+
+    return date.toLocaleString();
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
+
+// REFRESH THE SESSION LIST
+document.getElementById("refreshSessionsButton")
+    .addEventListener("click", async function() {
+        await loadApprovedExaminations();
+    });
 
 checkTeacherAccess();
 </script>
