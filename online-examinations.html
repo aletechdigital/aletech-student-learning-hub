@@ -1,9 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Online Examinations - ALETECH</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         * {
@@ -39,6 +42,12 @@
 
         .container {
             padding: 35px 7%;
+            min-height: 400px;
+        }
+
+        .container > p {
+            margin-top: 10px;
+            line-height: 1.6;
         }
 
         .exam {
@@ -60,8 +69,51 @@
         }
 
         .status {
-            color: #b7791f;
             font-weight: bold;
+        }
+
+        .upcoming {
+            color: #b7791f;
+        }
+
+        .open {
+            color: #16803c;
+        }
+
+        .closed {
+            color: #c0392b;
+        }
+
+        .exam button {
+            background: #15345b;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 10px;
+        }
+
+        .exam button:hover {
+            background: #24558c;
+        }
+
+        .exam button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .message {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .error {
+            color: #b42318;
         }
 
         footer {
@@ -89,30 +141,10 @@
 <section class="container">
 
     <h2>My Online Examinations</h2>
-    <p>Practise and assess your understanding of different subjects.</p>
+    <p>View and take examinations assigned to your class.</p>
 
-    <div class="exam">
-        <h3>Mathematics</h3>
-        <p>Assessment: Practice examination</p>
-        <p class="status">Status: Coming soon</p>
-    </div>
-
-    <div class="exam">
-        <h3>English</h3>
-        <p>Assessment: Practice examination</p>
-        <p class="status">Status: Coming soon</p>
-    </div>
-
-    <div class="exam">
-        <h3>Biology</h3>
-        <p>Assessment: Practice examination</p>
-        <p class="status">Status: Coming soon</p>
-    </div>
-
-    <div class="exam">
-        <h3>Chemistry</h3>
-        <p>Assessment: Practice examination</p>
-        <p class="status">Status: Coming soon</p>
+    <div id="examList">
+        <div class="message">Loading your examinations...</div>
     </div>
 
 </section>
@@ -121,6 +153,264 @@
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const examList = document.getElementById("examList");
+
+function showMessage(message, isError = false) {
+    examList.innerHTML = `
+        <div class="message ${isError ? "error" : ""}">
+            ${message}
+        </div>
+    `;
+}
+
+function formatDate(dateValue) {
+    if (!dateValue) return "Not configured";
+
+    return new Date(dateValue).toLocaleString("en-KE", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+}
+
+async function loadExaminations() {
+
+    try {
+
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !userData.user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const user = userData.user;
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("role")
+                .eq("user_id", user.id)
+                .single();
+
+        if (profileError || !profile || profile.role !== "student") {
+            showMessage("You must log in using a student account.", true);
+            return;
+        }
+
+        const { data: student, error: studentError } =
+            await supabaseClient
+                .from("students")
+                .select("curriculum, grade_or_form")
+                .eq("user_id", user.id)
+                .single();
+
+        if (studentError || !student ||
+            !student.curriculum || !student.grade_or_form) {
+
+            showMessage(
+                "Your student class information is incomplete. " +
+                "Please contact the administrator to update your curriculum and class.",
+                true
+            );
+
+            return;
+        }
+
+        const { data: examinations, error: examError } =
+            await supabaseClient
+                .from("examinations")
+                .select(`
+                    id,
+                    exam_title,
+                    subject_name,
+                    curriculum,
+                    grade_or_form,
+                    exam_type,
+                    instructions,
+                    duration_minutes,
+                    opens_at,
+                    closes_at,
+                    status
+                `)
+                .eq("status", "approved")
+                .eq("curriculum", student.curriculum)
+                .eq("grade_or_form", student.grade_or_form)
+                .order("opens_at", { ascending: true });
+
+        if (examError) {
+            throw examError;
+        }
+
+        if (!examinations || examinations.length === 0) {
+            showMessage(
+                "There are currently no approved examinations available for your class."
+            );
+            return;
+        }
+
+        displayExaminations(examinations);
+
+    } catch (error) {
+
+        console.error("Examination loading error:", error);
+
+        showMessage(
+            "Unable to load examinations. " +
+            "Please refresh the page. Error: " + error.message,
+            true
+        );
+    }
+}
+
+function displayExaminations(examinations) {
+
+    examList.innerHTML = "";
+
+    examinations.forEach(exam => {
+
+        const now = new Date();
+        const opensAt = exam.opens_at ? new Date(exam.opens_at) : null;
+        const closesAt = exam.closes_at ? new Date(exam.closes_at) : null;
+
+        let statusText = "Schedule not configured";
+        let statusClass = "closed";
+        let canStart = false;
+
+        if (opensAt && closesAt &&
+            !isNaN(opensAt.getTime()) &&
+            !isNaN(closesAt.getTime())) {
+
+            if (now < opensAt) {
+                statusText = "Upcoming";
+                statusClass = "upcoming";
+            } else if (now >= closesAt) {
+                statusText = "Closed";
+                statusClass = "closed";
+            } else {
+                statusText = "Open - You can start";
+                statusClass = "open";
+                canStart = true;
+            }
+        }
+
+        const card = document.createElement("div");
+        card.className = "exam";
+
+        const title = document.createElement("h3");
+        title.textContent = exam.exam_title || "Untitled Examination";
+        card.appendChild(title);
+
+        const details = [
+            ["Subject", exam.subject_name || "Not specified"],
+            ["Examination type", exam.exam_type || "Not specified"],
+            ["Class", exam.grade_or_form],
+            ["Duration", exam.duration_minutes
+                ? exam.duration_minutes + " minutes"
+                : "Not configured"],
+            ["Opens", formatDate(exam.opens_at)],
+            ["Closes", formatDate(exam.closes_at)]
+        ];
+
+        details.forEach(([label, value]) => {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = label + ": " + value;
+            card.appendChild(paragraph);
+        });
+
+        if (exam.instructions) {
+            const instructions = document.createElement("p");
+            instructions.textContent = "Instructions: " + exam.instructions;
+            card.appendChild(instructions);
+        }
+
+        const status = document.createElement("p");
+        status.className = "status " + statusClass;
+        status.textContent = "Status: " + statusText;
+        card.appendChild(status);
+
+        if (canStart) {
+
+            const button = document.createElement("button");
+            button.textContent = "Start Examination";
+
+            button.addEventListener("click", () => {
+                startExamination(exam.id, button);
+            });
+
+            card.appendChild(button);
+        }
+
+        examList.appendChild(card);
+    });
+}
+
+async function startExamination(examId, button) {
+
+    if (!confirm("Are you ready to start this examination?")) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Starting...";
+
+    try {
+
+        const { data, error } = await supabaseClient.rpc(
+            "start_exam",
+            {
+                p_exam_id: examId
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.success !== true || !data.submission_id) {
+            throw new Error(
+                data?.message || "Unable to start this examination."
+            );
+        }
+
+        sessionStorage.setItem(
+            "aletech_exam_submission_id",
+            data.submission_id
+        );
+
+        sessionStorage.setItem(
+            "aletech_exam_deadline",
+            data.deadline_at
+        );
+
+        window.location.href =
+            "take-exam.html?submission_id=" +
+            encodeURIComponent(data.submission_id);
+
+    } catch (error) {
+
+        console.error("Start examination error:", error);
+
+        alert(error.message || "Unable to start the examination.");
+
+        button.disabled = false;
+        button.textContent = "Start Examination";
+    }
+}
+
+loadExaminations();
+</script>
 
 </body>
 </html>
