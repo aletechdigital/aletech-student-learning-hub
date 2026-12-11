@@ -369,7 +369,8 @@ async function loadExaminations() {
             (exam.subject_name || "No subject") +
             " (" +
             (exam.grade_or_form || "No class") +
-            ")";
+            ") - EXAM ID: " +
+            exam.id;
 
         const option = document.createElement("option");
         option.value = exam.id;
@@ -434,6 +435,14 @@ function displaySessions() {
             "Examination: " +
             (exam ? exam.exam_title : "Examination #" + session.exam_id);
         card.appendChild(examTitle);
+
+        const examId = document.createElement("div");
+        examId.textContent = "Examination ID: " + session.exam_id;
+        card.appendChild(examId);
+
+        const sessionId = document.createElement("div");
+        sessionId.textContent = "Session ID: " + session.id;
+        card.appendChild(sessionId);
 
         const subject = document.createElement("div");
         subject.textContent =
