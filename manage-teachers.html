@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Teachers - ALETECH</title>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
         * {
             box-sizing: border-box;
@@ -53,6 +55,7 @@
             border-radius: 10px;
             margin-top: 20px;
             box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            overflow-x: auto;
         }
 
         .card p {
@@ -79,8 +82,21 @@
             padding: 12px 20px;
             border: none;
             border-radius: 5px;
-            margin-top: 18px;
+            margin: 8px 5px 8px 0;
             cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .deactivate {
+            background: #b42318;
+        }
+
+        .activate {
+            background: #16803c;
         }
 
         .notice {
@@ -91,12 +107,80 @@
             line-height: 1.5;
         }
 
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 5px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .success {
+            display: block;
+            background: #e5f7eb;
+            color: #176b35;
+        }
+
+        .error {
+            display: block;
+            background: #fde8e7;
+            color: #a32119;
+        }
+
+        .info {
+            display: block;
+            background: #e8f1ff;
+            color: #15345b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #15345b;
+            color: white;
+        }
+
+        .status-active {
+            color: #16803c;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            color: #b42318;
+            font-weight: bold;
+        }
+
         footer {
             background: #15345b;
             color: white;
             text-align: center;
             padding: 20px;
             margin-top: 40px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 20px 4%;
+            }
+
+            header {
+                padding: 20px 10px;
+            }
+
+            nav {
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -116,37 +200,64 @@
 <div class="container">
 
     <h2>Manage Teachers</h2>
-    <p>Review teacher applications and manage teacher accounts.</p>
+    <p>Review registered teachers and manage their accounts.</p>
 
     <div class="card">
         <h3>Search Teacher</h3>
 
-        <form onsubmit="event.preventDefault(); alert('Teacher search will be activated when the database is connected.');">
+        <label for="searchEmail">Teacher Email</label>
+        <input
+            type="email"
+            id="searchEmail"
+            placeholder="Enter teacher email"
+        >
 
-            <label>Teacher Email</label>
-            <input type="email" placeholder="Enter teacher email">
+        <label for="statusFilter">Account Status</label>
+        <select id="statusFilter">
+            <option value="">All Teachers</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+        </select>
 
-            <label>Account Status</label>
-            <select>
-                <option value="">Select Status</option>
-                <option>Pending Approval</option>
-                <option>Approved</option>
-                <option>Suspended</option>
-            </select>
+        <button type="button" id="searchButton">Search Teacher</button>
+        <button type="button" id="refreshButton">Refresh List</button>
 
-            <button type="submit">Search Teacher</button>
-
-        </form>
+        <div id="message" class="message"></div>
     </div>
 
     <div class="card">
         <h3>Teacher Account Management</h3>
-        <p>Approve new teachers, review their details and manage their access to the learning platform.</p>
+        <p>Registered teacher accounts will appear below.</p>
+
+        <div id="teacherCount">Loading teacher records...</div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Teacher Name</th>
+                    <th>Email</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="teacherTable">
+                <tr>
+                    <td colspan="5">Loading teachers...</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
     <div class="notice">
-        <strong>Note:</strong> Teacher records, approvals and account management will become active after secure database and authentication integration.
+        <strong>Important:</strong>
+        Deactivating a teacher changes their account status in the database.
+        Login and dashboard access must also check this status before the
+        deactivation fully prevents access.
     </div>
+
+    <button type="button" id="logoutButton">Logout</button>
 
 </div>
 
@@ -154,6 +265,251 @@
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script>
+    const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+    const SUPABASE_KEY =
+        "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+    const db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    let allTeachers = [];
+
+    const teacherTable = document.getElementById("teacherTable");
+    const teacherCount = document.getElementById("teacherCount");
+    const messageBox = document.getElementById("message");
+
+    function showMessage(message, type) {
+        messageBox.textContent = message;
+        messageBox.className = "message " + type;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    async function verifyAdministrator() {
+        const { data: sessionData, error: sessionError } =
+            await db.auth.getSession();
+
+        if (sessionError || !sessionData.session) {
+            showMessage(
+                "Please log in using your administrator account.",
+                "error"
+            );
+            teacherTable.innerHTML =
+                '<tr><td colspan="5">Administrator login required.</td></tr>';
+            return false;
+        }
+
+        const user = sessionData.session.user;
+
+        const { data: profile, error } = await db
+            .from("profiles")
+            .select("role")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (error || !profile || profile.role !== "admin") {
+            showMessage(
+                "Access denied. Only administrators can manage teachers.",
+                "error"
+            );
+
+            teacherTable.innerHTML =
+                '<tr><td colspan="5">Administrator access required.</td></tr>';
+
+            return false;
+        }
+
+        return true;
+    }
+
+    async function loadTeachers() {
+        teacherTable.innerHTML =
+            '<tr><td colspan="5">Loading teachers...</td></tr>';
+
+        const { data, error } = await db
+            .from("profiles")
+            .select("user_id, full_name, email, created_at, account_status")
+            .eq("role", "teacher")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            teacherTable.innerHTML =
+                '<tr><td colspan="5">Could not load teacher records.</td></tr>';
+
+            showMessage(error.message, "error");
+            return;
+        }
+
+        allTeachers = data || [];
+
+        displayTeachers(allTeachers);
+    }
+
+    function displayTeachers(teachers) {
+        teacherCount.textContent =
+            "Total registered teachers: " + teachers.length;
+
+        if (teachers.length === 0) {
+            teacherTable.innerHTML =
+                '<tr><td colspan="5">No matching teachers found.</td></tr>';
+            return;
+        }
+
+        teacherTable.innerHTML = teachers.map(function(teacher) {
+            const status = teacher.account_status || "active";
+
+            const registrationDate = teacher.created_at
+                ? new Date(teacher.created_at).toLocaleDateString()
+                : "Not available";
+
+            const statusClass =
+                status === "active" ? "status-active" : "status-inactive";
+
+            const actionButton =
+                status === "active"
+                ? `<button class="deactivate" data-user-id="${escapeHTML(teacher.user_id)}" data-action="deactivate">Deactivate</button>`
+                : `<button class="activate" data-user-id="${escapeHTML(teacher.user_id)}" data-action="activate">Activate</button>`;
+
+            return `
+                <tr>
+                    <td>${escapeHTML(teacher.full_name || "Name not provided")}</td>
+                    <td>${escapeHTML(teacher.email || "No email")}</td>
+                    <td>${escapeHTML(registrationDate)}</td>
+                    <td class="${statusClass}">
+                        ${escapeHTML(status.toUpperCase())}
+                    </td>
+                    <td>${actionButton}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function searchTeachers() {
+        const email = document
+            .getElementById("searchEmail")
+            .value.trim()
+            .toLowerCase();
+
+        const status = document
+            .getElementById("statusFilter")
+            .value;
+
+        const filtered = allTeachers.filter(function(teacher) {
+            const matchesEmail =
+                !email || (teacher.email || "").toLowerCase().includes(email);
+
+            const matchesStatus =
+                !status || (teacher.account_status || "active") === status;
+
+            return matchesEmail && matchesStatus;
+        });
+
+        displayTeachers(filtered);
+
+        showMessage(
+            filtered.length + " matching teacher(s) found.",
+            "info"
+        );
+    }
+
+    async function changeTeacherStatus(userId, action) {
+        const newStatus = action === "deactivate" ? "inactive" : "active";
+
+        const confirmation = confirm(
+            "Are you sure you want to " +
+            action +
+            " this teacher account?"
+        );
+
+        if (!confirmation) return;
+
+        const buttons = teacherTable.querySelectorAll("button");
+        buttons.forEach(button => button.disabled = true);
+
+        const { data, error } = await db
+            .from("profiles")
+            .update({ account_status: newStatus })
+            .eq("user_id", userId)
+            .eq("role", "teacher")
+            .select("user_id, account_status");
+
+        if (error) {
+            showMessage(
+                "Could not update teacher account: " + error.message,
+                "error"
+            );
+
+            buttons.forEach(button => button.disabled = false);
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            showMessage(
+                "No teacher account was updated. Check administrator permissions and database policies.",
+                "error"
+            );
+
+            buttons.forEach(button => button.disabled = false);
+            return;
+        }
+
+        showMessage(
+            "Teacher account status successfully changed to " +
+            newStatus.toUpperCase() + ".",
+            "success"
+        );
+
+        await loadTeachers();
+    }
+
+    teacherTable.addEventListener("click", function(event) {
+        const button = event.target.closest("button[data-action]");
+
+        if (!button) return;
+
+        changeTeacherStatus(
+            button.dataset.userId,
+            button.dataset.action
+        );
+    });
+
+    document.getElementById("searchButton")
+        .addEventListener("click", searchTeachers);
+
+    document.getElementById("refreshButton")
+        .addEventListener("click", loadTeachers);
+
+    document.getElementById("logoutButton")
+        .addEventListener("click", async function() {
+            await db.auth.signOut();
+            window.location.href = "index.html";
+        });
+
+    async function startPage() {
+        const isAdmin = await verifyAdministrator();
+
+        if (isAdmin) {
+            await loadTeachers();
+        }
+    }
+
+    startPage();
+</script>
 
 </body>
 </html>
