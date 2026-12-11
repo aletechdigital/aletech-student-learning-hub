@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Marking | ALETECH</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #243447;
+}
+
+header {
+    background: #15345b;
+    color: white;
+    padding: 20px;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 23px;
+}
+
+nav {
+    margin-top: 15px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 18px;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1050px;
+    margin: 25px auto;
+    padding: 0 15px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #15345b;
+    margin-top: 0;
+}
+
+.message {
+    padding: 12px;
+    border-radius: 6px;
+    margin: 12px 0;
+    display: none;
+}
+
+.success {
+    display: block;
+    background: #e6f6eb;
+    color: #176b35;
+}
+
+.error {
+    display: block;
+    background: #fdeaea;
+    color: #a32121;
+}
+
+.info {
+    display: block;
+    background: #e9f2fc;
+    color: #174b80;
+}
+
+.answer-card {
+    background: white;
+    border: 1px solid #dce3eb;
+    border-radius: 9px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.answer-card h3 {
+    color: #15345b;
+    margin-top: 0;
+}
+
+.detail {
+    margin: 7px 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.question {
+    background: #f1f5fa;
+    padding: 13px;
+    border-radius: 6px;
+    margin: 15px 0;
+    line-height: 1.5;
+}
+
+.student-answer {
+    background: #fff9e8;
+    border-left: 4px solid #e5a900;
+    padding: 15px;
+    border-radius: 5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 7px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+button {
+    background: #15345b;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+button:hover {
+    background: #214d7e;
+}
+
+button:disabled {
+    background: #8292a5;
+    cursor: not-allowed;
+}
+
+.refresh {
+    background: #28734b;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #667085;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #667085;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH COMPUTER COLLEGE</h1>
+    <div>Administrator Examination Marking</div>
+
+    <nav>
+        <a href="admin-dashboard.html">Administrator Dashboard</a>
+        <a href="student-dashboard.html">Student Dashboard</a>
+        <a href="#" id="logoutLink">Logout</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="panel">
+        <h2>Written Answer Marking</h2>
+        <p>Review students' submitted written answers, award marks and provide feedback.</p>
+
+        <div id="pageMessage" class="message"></div>
+
+        <button class="refresh" id="refreshButton" onclick="loadPendingAnswers()">
+            Refresh Answers
+        </button>
+    </section>
+
+    <section class="panel">
+        <h2>Answers Awaiting Review</h2>
+        <div id="answersList">
+            <div class="empty">Loading answers...</div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    © ALETECH COMPUTER COLLEGE | Student Learning Hub
+</footer>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const pageMessage = document.getElementById("pageMessage");
+const answersList = document.getElementById("answersList");
+const refreshButton = document.getElementById("refreshButton");
+
+function showMessage(message, type = "info") {
+    pageMessage.textContent = message;
+    pageMessage.className = "message " + type;
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
+
+async function checkAdminAccess() {
+    const { data: authData, error: authError } =
+        await client.auth.getUser();
+
+    if (authError || !authData.user) {
+        window.location.href = "login.html";
+        return false;
+    }
+
+    const { data: profile, error } = await client
+        .from("profiles")
+        .select("role")
+        .eq("user_id", authData.user.id)
+        .single();
+
+    if (error || !profile || profile.role !== "administrator") {
+        alert("Administrator access only.");
+
+        if (profile && profile.role === "teacher") {
+            window.location.href = "teacher-dashboard.html";
+        } else if (profile && profile.role === "student") {
+            window.location.href = "student-dashboard.html";
+        } else {
+            window.location.href = "login.html";
+        }
+
+        return false;
+    }
+
+    return true;
+}
+
+async function loadPendingAnswers() {
+    refreshButton.disabled = true;
+    answersList.innerHTML = '<div class="empty">Loading answers...</div>';
+
+    try {
+        const { data: answers, error: answerError } = await client
+            .from("exam_answers")
+            .select("id, submission_id, question_id, student_answer, marks_awarded, marking_status, marking_feedback, created_at")
+            .eq("marking_status", "awaiting_review")
+            .order("created_at", { ascending: true });
+
+        if (answerError) throw answerError;
+
+        if (!answers || answers.length === 0) {
+            answersList.innerHTML =
+                '<div class="empty">There are currently no written answers awaiting review.</div>';
+            showMessage("All submitted written answers have been checked, or no answers have been submitted yet.", "info");
+            return;
+        }
+
+        const submissionIds = [...new Set(
+            answers.map(answer => answer.submission_id)
+        )];
+
+        const questionIds = [...new Set(
+            answers.map(answer => answer.question_id)
+        )];
+
+        const { data: submissions, error: submissionError } = await client
+            .from("exam_submissions")
+            .select("id, exam_id, student_id, submission_status")
+            .in("id", submissionIds);
+
+        if (submissionError) throw submissionError;
+
+        const submitted = (submissions || []).filter(
+            submission => submission.submission_status === "submitted"
+        );
+
+        if (submitted.length === 0) {
+            answersList.innerHTML =
+                '<div class="empty">No submitted answers are currently available for marking.</div>';
+            return;
+        }
+
+        const validSubmissionIds = new Set(
+            submitted.map(submission => submission.id)
+        );
+
+        const visibleAnswers = answers.filter(
+            answer => validSubmissionIds.has(answer.submission_id)
+        );
+
+        const { data: questions, error: questionError } = await client
+            .from("exam_questions")
+            .select("id, exam_id, question_text, question_type, marks")
+            .in("id", questionIds);
+
+        if (questionError) throw questionError;
+
+        const writtenQuestions = (questions || []).filter(
+            question => question.question_type === "written"
+        );
+
+        const questionMap = new Map(
+            writtenQuestions.map(question => [question.id, question])
+        );
+
+        const relevantAnswers = visibleAnswers.filter(
+            answer => questionMap.has(answer.question_id)
+        );
+
+        if (relevantAnswers.length === 0) {
+            answersList.innerHTML =
+                '<div class="empty">No written answers are awaiting review.</div>';
+            return;
+        }
+
+        const examIds = [...new Set(
+            relevantAnswers.map(answer => {
+                const submission = submitted.find(
+                    item => item.id === answer.submission_id
+                );
+                return submission ? submission.exam_id : null;
+            }).filter(id => id !== null)
+        )];
+
+        const { data: exams, error: examError } = await client
+            .from("examinations")
+            .select("id, exam_title, subject_name")
+            .in("id", examIds);
+
+        if (examError) throw examError;
+
+        const examMap = new Map(
+            (exams || []).map(exam => [exam.id, exam])
+        );
+
+        const submissionMap = new Map(
+            submitted.map(submission => [submission.id, submission])
+        );
+
+        answersList.innerHTML = "";
+
+        relevantAnswers.forEach(answer => {
+            const question = questionMap.get(answer.question_id);
+            const submission = submissionMap.get(answer.submission_id);
+
+            if (!question || !submission) return;
+
+            const exam = examMap.get(submission.exam_id);
+            const examTitle = exam ? exam.exam_title : "Examination";
+            const subject = exam && exam.subject_name
+                ? exam.subject_name
+                : "Not specified";
+
+            const card = document.createElement("div");
+            card.className = "answer-card";
+
+            card.innerHTML = `
+                <h3>${escapeHTML(examTitle)}</h3>
+
+                <div class="detail"><strong>Subject:</strong> ${escapeHTML(subject)}</div>
+                <div class="detail"><strong>Submission ID:</strong> ${escapeHTML(submission.id)}</div>
+                <div class="detail"><strong>Answer ID:</strong> ${escapeHTML(answer.id)}</div>
+                <div class="detail"><strong>Student ID:</strong> ${escapeHTML(submission.student_id)}</div>
+
+                <div class="question">
+                    <strong>Question:</strong><br>
+                    ${escapeHTML(question.question_text)}
+                </div>
+
+                <p><strong>Student's Answer:</strong></p>
+
+                <div class="student-answer">${escapeHTML(answer.student_answer || "No answer provided")}</div>
+
+                <div class="detail">
+                    <strong>Maximum marks:</strong> ${escapeHTML(question.marks)}
+                </div>
+
+                <label for="marks-${answer.id}">Marks Awarded</label>
+                <input
+                    type="number"
+                    id="marks-${answer.id}"
+                    min="0"
+                    max="${Number(question.marks)}"
+                    step="0.01"
+                    placeholder="Enter marks"
+                >
+
+                <label for="feedback-${answer.id}">Feedback to Student</label>
+                <textarea
+                    id="feedback-${answer.id}"
+                    placeholder="Write feedback for the student..."
+                ></textarea>
+
+                <button id="save-${answer.id}">
+                    Save Marks
+                </button>
+            `;
+
+            answersList.appendChild(card);
+
+            document.getElementById(`save-${answer.id}`)
+                .addEventListener("click", function() {
+                    saveMarks(
+                        answer.id,
+                        Number(question.marks)
+                    );
+                });
+        });
+
+        showMessage(
+            relevantAnswers.length + " written answer(s) awaiting review.",
+            "info"
+        );
+
+    } catch (error) {
+        console.error(error);
+        answersList.innerHTML =
+            '<div class="empty">Could not load answers. Check your access and database permissions.</div>';
+
+        showMessage(
+            error.message || "An error occurred while loading answers.",
+            "error"
+        );
+
+    } finally {
+        refreshButton.disabled = false;
+    }
+}
+
+async function saveMarks(answerId, maximumMarks) {
+    const marksInput = document.getElementById("marks-" + answerId);
+    const feedbackInput = document.getElementById("feedback-" + answerId);
+    const saveButton = document.getElementById("save-" + answerId);
+
+    const marks = Number(marksInput.value);
+    const feedback = feedbackInput.value.trim();
+
+    if (marksInput.value.trim() === "" || !Number.isFinite(marks)) {
+        showMessage("Please enter the marks awarded.", "error");
+        marksInput.focus();
+        return;
+    }
+
+    if (marks < 0 || marks > maximumMarks) {
+        showMessage(
+            "Marks must be between 0 and " + maximumMarks + ".",
+            "error"
+        );
+        marksInput.focus();
+        return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+        const { data, error } = await client.rpc(
+            "mark_exam_written_answer",
+            {
+                p_answer_id: answerId,
+                p_marks_awarded: marks,
+                p_feedback: feedback || null
+            }
+        );
+
+        if (error) throw error;
+
+        if (data && data.success === false) {
+            throw new Error(data.message || "The marks could not be saved.");
+        }
+
+        showMessage(
+            "Marks saved successfully for answer ID " + answerId + ".",
+            "success"
+        );
+
+        await loadPendingAnswers();
+
+    } catch (error) {
+        console.error(error);
+
+        showMessage(
+            error.message || "Could not save marks. Please try again.",
+            "error"
+        );
+
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Marks";
+    }
+}
+
+document.getElementById("logoutLink").addEventListener("click", async function(event) {
+    event.preventDefault();
+
+    await client.auth.signOut();
+    window.location.href = "login.html";
+});
+
+async function startPage() {
+    const allowed = await checkAdminAccess();
+
+    if (allowed) {
+        await loadPendingAnswers();
+    }
+}
+
+startPage();
+</script>
+
+</body>
+</html>
