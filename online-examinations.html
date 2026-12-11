@@ -2,128 +2,138 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Examinations - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Examinations | ALETECH</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
-
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
-
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
-
-        .container {
-            padding: 35px 7%;
-            min-height: 400px;
-        }
-
-        .container > p {
-            margin-top: 10px;
-            line-height: 1.6;
-        }
-
-        .exam {
-            background: white;
-            padding: 25px;
-            margin-top: 20px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
-
-        .exam h3 {
-            color: #15345b;
-            margin-bottom: 12px;
-        }
-
-        .exam p {
-            margin-bottom: 10px;
-            line-height: 1.5;
-        }
-
-        .status {
-            font-weight: bold;
-        }
-
-        .upcoming {
-            color: #b7791f;
-        }
-
-        .open {
-            color: #16803c;
-        }
-
-        .closed {
-            color: #c0392b;
-        }
-
-        .exam button {
-            background: #15345b;
-            color: white;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 15px;
-            margin-top: 10px;
-        }
-
-        .exam button:hover {
-            background: #24558c;
-        }
-
-        .exam button:disabled {
-            background: #999;
-            cursor: not-allowed;
-        }
-
-        .message {
-            background: white;
-            padding: 20px;
-            margin-top: 20px;
-            border-radius: 8px;
-            line-height: 1.6;
-        }
-
-        .error {
-            color: #b42318;
-        }
-
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-    </style>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #243247;
+}
+header {
+    background: #0756a5;
+    color: white;
+    padding: 22px 16px;
+    text-align: center;
+}
+header h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+header p {
+    margin: 0;
+}
+.container {
+    width: 94%;
+    max-width: 950px;
+    margin: 25px auto;
+}
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+button, .back-link {
+    border: none;
+    border-radius: 6px;
+    padding: 11px 16px;
+    background: #0756a5;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+}
+button:hover, .back-link:hover {
+    background: #06427e;
+}
+button:disabled {
+    background: #9aa9b8;
+    cursor: not-allowed;
+}
+.exam-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-left: 5px solid #0756a5;
+}
+.exam-card h2 {
+    margin: 0 0 8px;
+    color: #0756a5;
+    font-size: 20px;
+}
+.session-card {
+    background: #f7f9fc;
+    border: 1px solid #dce5ef;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 14px;
+}
+.session-card h3 {
+    margin: 0 0 10px;
+    color: #243247;
+    font-size: 17px;
+}
+.details {
+    line-height: 1.8;
+    font-size: 14px;
+}
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 5px 0 10px;
+}
+.available {
+    background: #d9f5e4;
+    color: #176b37;
+}
+.upcoming {
+    background: #fff0c9;
+    color: #805900;
+}
+.closed {
+    background: #f8dada;
+    color: #9b2525;
+}
+.message {
+    background: white;
+    padding: 18px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+.error {
+    color: #a32020;
+}
+footer {
+    text-align: center;
+    padding: 22px;
+    color: #667;
+    font-size: 13px;
+}
+@media(max-width:600px) {
+    .topbar {
+        align-items: stretch;
+    }
+    .topbar button, .topbar a {
+        text-align: center;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -133,280 +143,302 @@
     <p>Online Examinations</p>
 </header>
 
-<nav>
-    <a href="student-dashboard.html">Dashboard</a>
-    <a href="index.html">Home</a>
-</nav>
+<div class="container">
 
-<section class="container">
-
-    <h2>My Online Examinations</h2>
-    <p>View and take examinations assigned to your class.</p>
-
-    <div id="examList">
-        <div class="message">Loading your examinations...</div>
+    <div class="topbar">
+        <h2>Available Examinations</h2>
+        <a class="back-link" href="student-dashboard.html">Back to Dashboard</a>
     </div>
 
-</section>
+    <div id="message" class="message">Loading your examinations...</div>
+    <div id="examList"></div>
+
+</div>
 
 <footer>
-    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
+    &copy; 2026 ALETECH COMPUTER COLLEGE
 </footer>
 
 <script>
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-const supabaseClient = window.supabase.createClient(
+const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
+const messageBox = document.getElementById("message");
 const examList = document.getElementById("examList");
 
 function showMessage(message, isError = false) {
-    examList.innerHTML = `
-        <div class="message ${isError ? "error" : ""}">
-            ${message}
-        </div>
-    `;
+    messageBox.textContent = message;
+    messageBox.className = isError ? "message error" : "message";
+    messageBox.style.display = "block";
 }
 
-function formatDate(dateValue) {
-    if (!dateValue) return "Not configured";
+function formatDate(value) {
+    if (!value) return "Not specified";
 
-    return new Date(dateValue).toLocaleString("en-KE", {
-        dateStyle: "medium",
-        timeStyle: "short"
+    return new Date(value).toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
     });
 }
 
-async function loadExaminations() {
+function getSessionStatus(session) {
+    const now = new Date();
+    const opens = session.opens_at ? new Date(session.opens_at) : null;
+    const closes = session.closes_at ? new Date(session.closes_at) : null;
 
-    try {
-
-        const { data: userData, error: userError } =
-            await supabaseClient.auth.getUser();
-
-        if (userError || !userData.user) {
-            window.location.href = "login.html";
-            return;
-        }
-
-        const user = userData.user;
-
-        const { data: profile, error: profileError } =
-            await supabaseClient
-                .from("profiles")
-                .select("role")
-                .eq("user_id", user.id)
-                .single();
-
-        if (profileError || !profile || profile.role !== "student") {
-            showMessage("You must log in using a student account.", true);
-            return;
-        }
-
-        const { data: student, error: studentError } =
-            await supabaseClient
-                .from("students")
-                .select("curriculum, grade_or_form")
-                .eq("user_id", user.id)
-                .single();
-
-        if (studentError || !student ||
-            !student.curriculum || !student.grade_or_form) {
-
-            showMessage(
-                "Your student class information is incomplete. " +
-                "Please contact the administrator to update your curriculum and class.",
-                true
-            );
-
-            return;
-        }
-
-        const { data: examinations, error: examError } =
-            await supabaseClient
-                .from("examinations")
-                .select(`
-                    id,
-                    exam_title,
-                    subject_name,
-                    curriculum,
-                    grade_or_form,
-                    exam_type,
-                    instructions,
-                    duration_minutes,
-                    opens_at,
-                    closes_at,
-                    status
-                `)
-                .eq("status", "approved")
-                .eq("curriculum", student.curriculum)
-                .eq("grade_or_form", student.grade_or_form)
-                .order("opens_at", { ascending: true });
-
-        if (examError) {
-            throw examError;
-        }
-
-        if (!examinations || examinations.length === 0) {
-            showMessage(
-                "There are currently no approved examinations available for your class."
-            );
-            return;
-        }
-
-        displayExaminations(examinations);
-
-    } catch (error) {
-
-        console.error("Examination loading error:", error);
-
-        showMessage(
-            "Unable to load examinations. " +
-            "Please refresh the page. Error: " + error.message,
-            true
-        );
+    if (session.status === "cancelled") {
+        return {
+            text: "Cancelled",
+            className: "closed",
+            canStart: false
+        };
     }
+
+    if (opens && now < opens) {
+        return {
+            text: "Upcoming",
+            className: "upcoming",
+            canStart: false
+        };
+    }
+
+    if (closes && now > closes) {
+        return {
+            text: "Closed",
+            className: "closed",
+            canStart: false
+        };
+    }
+
+    if (!opens || !closes) {
+        return {
+            text: "Schedule not available",
+            className: "closed",
+            canStart: false
+        };
+    }
+
+    return {
+        text: "Available",
+        className: "available",
+        canStart: true
+    };
 }
 
-function displayExaminations(examinations) {
-
+async function loadExaminations() {
     examList.innerHTML = "";
 
+    const { data: authData, error: authError } = await db.auth.getUser();
+
+    if (authError || !authData.user) {
+        showMessage("Please log in to view examinations.", true);
+        return;
+    }
+
+    const user = authData.user;
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("role")
+        .eq("user_id", user.id)
+        .single();
+
+    if (profileError || !profile || profile.role !== "student") {
+        showMessage("Your account is not registered as a student.", true);
+        return;
+    }
+
+    const { data: student, error: studentError } = await db
+        .from("students")
+        .select("curriculum, grade_or_form")
+        .eq("user_id", user.id)
+        .single();
+
+    if (studentError || !student) {
+        showMessage("Your student class information could not be found. Please contact the administrator.", true);
+        return;
+    }
+
+    const { data: examinations, error: examError } = await db
+        .from("examinations")
+        .select("id, exam_title, subject_name, curriculum, grade_or_form, exam_type, instructions, status")
+        .eq("status", "approved")
+        .eq("curriculum", student.curriculum)
+        .eq("grade_or_form", student.grade_or_form)
+        .order("id", { ascending: false });
+
+    if (examError) {
+        showMessage("Could not load examinations: " + examError.message, true);
+        return;
+    }
+
+    if (!examinations || examinations.length === 0) {
+        showMessage("There are currently no approved examinations for your class.");
+        return;
+    }
+
+    const examIds = examinations.map(exam => exam.id);
+
+    const { data: sessions, error: sessionError } = await db
+        .from("exam_sessions")
+        .select("id, exam_id, session_name, opens_at, closes_at, duration_minutes, status, is_original")
+        .in("exam_id", examIds)
+        .order("opens_at", { ascending: true });
+
+    if (sessionError) {
+        showMessage("Could not load examination sessions: " + sessionError.message, true);
+        return;
+    }
+
+    messageBox.style.display = "none";
+
+    let displayedCount = 0;
+
     examinations.forEach(exam => {
+        const examSessions = (sessions || []).filter(
+            session => Number(session.exam_id) === Number(exam.id)
+        );
 
-        const now = new Date();
-        const opensAt = exam.opens_at ? new Date(exam.opens_at) : null;
-        const closesAt = exam.closes_at ? new Date(exam.closes_at) : null;
+        if (examSessions.length === 0) return;
 
-        let statusText = "Schedule not configured";
-        let statusClass = "closed";
-        let canStart = false;
+        const examCard = document.createElement("div");
+        examCard.className = "exam-card";
 
-        if (opensAt && closesAt &&
-            !isNaN(opensAt.getTime()) &&
-            !isNaN(closesAt.getTime())) {
-
-            if (now < opensAt) {
-                statusText = "Upcoming";
-                statusClass = "upcoming";
-            } else if (now >= closesAt) {
-                statusText = "Closed";
-                statusClass = "closed";
-            } else {
-                statusText = "Open - You can start";
-                statusClass = "open";
-                canStart = true;
-            }
-        }
-
-        const card = document.createElement("div");
-        card.className = "exam";
-
-        const title = document.createElement("h3");
+        const title = document.createElement("h2");
         title.textContent = exam.exam_title || "Untitled Examination";
-        card.appendChild(title);
+        examCard.appendChild(title);
 
-        const details = [
-            ["Subject", exam.subject_name || "Not specified"],
-            ["Examination type", exam.exam_type || "Not specified"],
-            ["Class", exam.grade_or_form],
-            ["Duration", exam.duration_minutes
-                ? exam.duration_minutes + " minutes"
-                : "Not configured"],
-            ["Opens", formatDate(exam.opens_at)],
-            ["Closes", formatDate(exam.closes_at)]
-        ];
+        const subject = document.createElement("p");
+        subject.textContent = "Subject: " + (exam.subject_name || "Not specified");
+        examCard.appendChild(subject);
 
-        details.forEach(([label, value]) => {
-            const paragraph = document.createElement("p");
-            paragraph.textContent = label + ": " + value;
-            card.appendChild(paragraph);
-        });
+        const classInfo = document.createElement("p");
+        classInfo.textContent = "Class: " +
+            (exam.curriculum || "") + " - " +
+            (exam.grade_or_form || "");
+        examCard.appendChild(classInfo);
+
+        if (exam.exam_type) {
+            const type = document.createElement("p");
+            type.textContent = "Examination type: " + exam.exam_type;
+            examCard.appendChild(type);
+        }
 
         if (exam.instructions) {
             const instructions = document.createElement("p");
             instructions.textContent = "Instructions: " + exam.instructions;
-            card.appendChild(instructions);
+            examCard.appendChild(instructions);
         }
 
-        const status = document.createElement("p");
-        status.className = "status " + statusClass;
-        status.textContent = "Status: " + statusText;
-        card.appendChild(status);
+        const sessionHeading = document.createElement("h3");
+        sessionHeading.textContent = "Examination Sessions";
+        examCard.appendChild(sessionHeading);
 
-        if (canStart) {
+        examSessions.forEach(session => {
+            displayedCount++;
 
-            const button = document.createElement("button");
-            button.textContent = "Start Examination";
+            const sessionCard = document.createElement("div");
+            sessionCard.className = "session-card";
 
-            button.addEventListener("click", () => {
-                startExamination(exam.id, button);
+            const sessionTitle = document.createElement("h3");
+            sessionTitle.textContent = session.session_name;
+            sessionCard.appendChild(sessionTitle);
+
+            const status = getSessionStatus(session);
+
+            const statusLabel = document.createElement("span");
+            statusLabel.className = "status " + status.className;
+            statusLabel.textContent = status.text;
+            sessionCard.appendChild(statusLabel);
+
+            const details = document.createElement("div");
+            details.className = "details";
+
+            details.innerHTML =
+                "<strong>Opens:</strong> " + formatDate(session.opens_at) +
+                "<br><strong>Closes:</strong> " + formatDate(session.closes_at) +
+                "<br><strong>Duration:</strong> " +
+                (session.duration_minutes || "Not specified") + " minutes";
+
+            sessionCard.appendChild(details);
+
+            const startButton = document.createElement("button");
+            startButton.textContent = "Start Examination";
+            startButton.disabled = !status.canStart;
+
+            startButton.addEventListener("click", async function() {
+                await startSession(session, startButton);
             });
 
-            card.appendChild(button);
-        }
+            sessionCard.appendChild(startButton);
+            examCard.appendChild(sessionCard);
+        });
 
-        examList.appendChild(card);
+        examList.appendChild(examCard);
     });
+
+    if (displayedCount === 0) {
+        showMessage("No examination sessions are currently available for your class.");
+    }
 }
 
-async function startExamination(examId, button) {
-
-    if (!confirm("Are you ready to start this examination?")) {
-        return;
-    }
-
+async function startSession(session, button) {
     button.disabled = true;
     button.textContent = "Starting...";
 
-    try {
+    const { data, error } = await db.rpc("start_exam_session", {
+        p_session_id: session.id
+    });
 
-        const { data, error } = await supabaseClient.rpc(
-            "start_exam",
-            {
-                p_exam_id: examId
-            }
-        );
-
-        if (error) {
-            throw error;
-        }
-
-        if (!data || data.success !== true || !data.submission_id) {
-            throw new Error(
-                data?.message || "Unable to start this examination."
-            );
-        }
-
-        sessionStorage.setItem(
-            "aletech_exam_submission_id",
-            data.submission_id
-        );
-
-        sessionStorage.setItem(
-            "aletech_exam_deadline",
-            data.deadline_at
-        );
-
-        window.location.href =
-            "take-exam.html?submission_id=" +
-            encodeURIComponent(data.submission_id);
-
-    } catch (error) {
-
-        console.error("Start examination error:", error);
-
-        alert(error.message || "Unable to start the examination.");
-
+    if (error) {
+        alert("Unable to start examination: " + error.message);
         button.disabled = false;
         button.textContent = "Start Examination";
+        return;
     }
+
+    let result = data;
+
+    if (Array.isArray(result)) {
+        result = result[0];
+    }
+
+    if (typeof result === "string") {
+        try {
+            result = JSON.parse(result);
+        } catch (e) {
+            result = null;
+        }
+    }
+
+    if (!result || !result.submission_id || !result.deadline_at) {
+        alert("The examination could not be started because the server returned an unexpected response.");
+        button.disabled = false;
+        button.textContent = "Start Examination";
+        return;
+    }
+
+    sessionStorage.setItem(
+        "exam_submission_id",
+        result.submission_id
+    );
+
+    sessionStorage.setItem(
+        "exam_deadline_at",
+        result.deadline_at
+    );
+
+    window.location.href =
+        "take-exam.html?submission_id=" +
+        encodeURIComponent(result.submission_id);
 }
 
 loadExaminations();
