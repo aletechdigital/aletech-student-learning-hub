@@ -482,8 +482,6 @@ footer {
 
 </section>
 
-<!-- NEW EXAMINATION RESULTS MANAGEMENT -->
-
 <h2 class="section-title">Examination Results Management</h2>
 
 <section class="results-section">
@@ -663,6 +661,17 @@ footer {
         <h3>Examination Marking</h3>
         <p>Review students' written examination answers, award marks and provide feedback.</p>
         <a href="manage-exam-marking.html">Mark Examination Answers</a>
+    </div>
+
+    <!-- NEW EXAMINATION SESSION MANAGEMENT CARD -->
+
+    <div class="card">
+        <h3>Examination Session Management</h3>
+        <p>
+            Create and manage additional sessions for approved examinations.
+            Reuse the same questions for different months, terms and academic years.
+        </p>
+        <a href="manage-exam-sessions.html">Manage Examination Sessions</a>
     </div>
 
     <div class="card">
@@ -1214,7 +1223,7 @@ document.getElementById("refreshExams").addEventListener(
     loadExaminations
 );
 
-/* NEW: EXAMINATION RESULTS MANAGEMENT */
+/* EXAMINATION RESULTS MANAGEMENT */
 
 function showResultsMessage(message, type) {
 
@@ -1550,7 +1559,7 @@ document.getElementById("refreshResults").addEventListener(
     loadExaminationResults
 );
 
-/* EXISTING TEACHER ASSIGNMENT MANAGEMENT */
+/* TEACHER ASSIGNMENT MANAGEMENT */
 
 let currentStatus = "pending";
 let allAssignments = [];
