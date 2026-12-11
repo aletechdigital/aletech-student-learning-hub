@@ -126,17 +126,22 @@ label {
     margin: 15px 0 7px;
 }
 
-input, textarea {
+input, textarea, select {
     width: 100%;
     padding: 11px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 15px;
+    background: white;
 }
 
 textarea {
     min-height: 90px;
     resize: vertical;
+}
+
+.custom-feedback {
+    display: none;
 }
 
 button {
@@ -183,7 +188,6 @@ footer {
 <header>
     <h1>ALETECH COMPUTER COLLEGE</h1>
     <div>Administrator Examination Marking</div>
-
     <nav>
         <a href="admin-dashboard.html">Administrator Dashboard</a>
         <a href="student-dashboard.html">Student Dashboard</a>
@@ -295,7 +299,11 @@ async function loadPendingAnswers() {
         if (!answers || answers.length === 0) {
             answersList.innerHTML =
                 '<div class="empty">There are currently no written answers awaiting review.</div>';
-            showMessage("All submitted written answers have been checked, or no answers have been submitted yet.", "info");
+
+            showMessage(
+                "All submitted written answers have been checked, or no answers have been submitted yet.",
+                "info"
+            );
             return;
         }
 
@@ -391,6 +399,7 @@ async function loadPendingAnswers() {
 
             const exam = examMap.get(submission.exam_id);
             const examTitle = exam ? exam.exam_title : "Examination";
+
             const subject = exam && exam.subject_name
                 ? exam.subject_name
                 : "Not specified";
@@ -401,10 +410,21 @@ async function loadPendingAnswers() {
             card.innerHTML = `
                 <h3>${escapeHTML(examTitle)}</h3>
 
-                <div class="detail"><strong>Subject:</strong> ${escapeHTML(subject)}</div>
-                <div class="detail"><strong>Submission ID:</strong> ${escapeHTML(submission.id)}</div>
-                <div class="detail"><strong>Answer ID:</strong> ${escapeHTML(answer.id)}</div>
-                <div class="detail"><strong>Student ID:</strong> ${escapeHTML(submission.student_id)}</div>
+                <div class="detail">
+                    <strong>Subject:</strong> ${escapeHTML(subject)}
+                </div>
+
+                <div class="detail">
+                    <strong>Submission ID:</strong> ${escapeHTML(submission.id)}
+                </div>
+
+                <div class="detail">
+                    <strong>Answer ID:</strong> ${escapeHTML(answer.id)}
+                </div>
+
+                <div class="detail">
+                    <strong>Student ID:</strong> ${escapeHTML(submission.student_id)}
+                </div>
 
                 <div class="question">
                     <strong>Question:</strong><br>
@@ -413,13 +433,18 @@ async function loadPendingAnswers() {
 
                 <p><strong>Student's Answer:</strong></p>
 
-                <div class="student-answer">${escapeHTML(answer.student_answer || "No answer provided")}</div>
+                <div class="student-answer">
+                    ${escapeHTML(answer.student_answer || "No answer provided")}
+                </div>
 
                 <div class="detail">
                     <strong>Maximum marks:</strong> ${escapeHTML(question.marks)}
                 </div>
 
-                <label for="marks-${answer.id}">Marks Awarded</label>
+                <label for="marks-${answer.id}">
+                    Marks Awarded
+                </label>
+
                 <input
                     type="number"
                     id="marks-${answer.id}"
@@ -429,11 +454,49 @@ async function loadPendingAnswers() {
                     placeholder="Enter marks"
                 >
 
-                <label for="feedback-${answer.id}">Feedback to Student</label>
-                <textarea
-                    id="feedback-${answer.id}"
-                    placeholder="Write feedback for the student..."
-                ></textarea>
+                <label for="feedback-option-${answer.id}">
+                    Feedback to Student
+                </label>
+
+                <select id="feedback-option-${answer.id}">
+                    <option value="">Choose feedback...</option>
+                    <option value="Excellent – Correct and complete answer.">
+                        Excellent – Correct and complete answer
+                    </option>
+                    <option value="Very Good – Shows strong understanding.">
+                        Very Good – Shows strong understanding
+                    </option>
+                    <option value="Good – Mostly correct answer.">
+                        Good – Mostly correct answer
+                    </option>
+                    <option value="Fair – Some correct points included.">
+                        Fair – Some correct points included
+                    </option>
+                    <option value="Partially Correct – Some understanding demonstrated.">
+                        Partially Correct – Some understanding demonstrated
+                    </option>
+                    <option value="Needs Improvement – Important points are missing.">
+                        Needs Improvement – Important points are missing
+                    </option>
+                    <option value="Incorrect – Answer is not correct.">
+                        Incorrect – Answer is not correct
+                    </option>
+                    <option value="No Answer – Student did not provide an answer.">
+                        No Answer – Student did not provide an answer
+                    </option>
+                    <option value="custom">Custom Feedback</option>
+                </select>
+
+                <div class="custom-feedback" id="custom-feedback-box-${answer.id}">
+                    <label for="feedback-custom-${answer.id}">
+                        Write Custom Feedback
+                    </label>
+
+                    <textarea
+                        id="feedback-custom-${answer.id}"
+                        placeholder="Type your own feedback for this student..."
+                    ></textarea>
+                </div>
 
                 <button id="save-${answer.id}">
                     Save Marks
@@ -441,6 +504,22 @@ async function loadPendingAnswers() {
             `;
 
             answersList.appendChild(card);
+
+            const feedbackSelect = document.getElementById(
+                `feedback-option-${answer.id}`
+            );
+
+            const customFeedbackBox = document.getElementById(
+                `custom-feedback-box-${answer.id}`
+            );
+
+            feedbackSelect.addEventListener("change", function() {
+                if (this.value === "custom") {
+                    customFeedbackBox.style.display = "block";
+                } else {
+                    customFeedbackBox.style.display = "none";
+                }
+            });
 
             document.getElementById(`save-${answer.id}`)
                 .addEventListener("click", function() {
@@ -458,6 +537,7 @@ async function loadPendingAnswers() {
 
     } catch (error) {
         console.error(error);
+
         answersList.innerHTML =
             '<div class="empty">Could not load answers. Check your access and database permissions.</div>';
 
@@ -473,11 +553,44 @@ async function loadPendingAnswers() {
 
 async function saveMarks(answerId, maximumMarks) {
     const marksInput = document.getElementById("marks-" + answerId);
-    const feedbackInput = document.getElementById("feedback-" + answerId);
+
+    const feedbackSelect = document.getElementById(
+        "feedback-option-" + answerId
+    );
+
+    const customFeedbackInput = document.getElementById(
+        "feedback-custom-" + answerId
+    );
+
     const saveButton = document.getElementById("save-" + answerId);
 
     const marks = Number(marksInput.value);
-    const feedback = feedbackInput.value.trim();
+
+    let feedback = "";
+
+    if (feedbackSelect.value === "custom") {
+        feedback = customFeedbackInput.value.trim();
+
+        if (!feedback) {
+            showMessage(
+                "Please type your custom feedback.",
+                "error"
+            );
+            customFeedbackInput.focus();
+            return;
+        }
+
+    } else if (feedbackSelect.value) {
+        feedback = feedbackSelect.value;
+
+    } else {
+        showMessage(
+            "Please choose a feedback option.",
+            "error"
+        );
+        feedbackSelect.focus();
+        return;
+    }
 
     if (marksInput.value.trim() === "" || !Number.isFinite(marks)) {
         showMessage("Please enter the marks awarded.", "error");
@@ -510,11 +623,13 @@ async function saveMarks(answerId, maximumMarks) {
         if (error) throw error;
 
         if (data && data.success === false) {
-            throw new Error(data.message || "The marks could not be saved.");
+            throw new Error(
+                data.message || "The marks could not be saved."
+            );
         }
 
         showMessage(
-            "Marks saved successfully for answer ID " + answerId + ".",
+            "Marks and feedback saved successfully for answer ID " + answerId + ".",
             "success"
         );
 
