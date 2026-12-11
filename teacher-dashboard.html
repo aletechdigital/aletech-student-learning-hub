@@ -163,7 +163,7 @@
 </nav>
 
 <section class="welcome">
-    <h2>Welcome, Teacher!</h2>
+    <h2 id="welcomeHeading">Welcome, Teacher!</h2>
     <p>
         Manage your subjects, courses, learning materials,
         lessons and student activities from one place.
@@ -350,43 +350,83 @@ const client = window.supabase.createClient(
     SUPABASE_KEY
 );
 
+let accessVerified = false;
+
 async function checkTeacherAccess() {
 
-    const { data: { user }, error: userError } =
-        await client.auth.getUser();
+    const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
 
-    if (userError || !user) {
-        window.location.href = "login.html";
+    if (sessionError || !sessionData.session) {
+        window.location.replace("login.html");
         return;
     }
+
+    const user = sessionData.session.user;
 
     const { data: profile, error: profileError } = await client
         .from("profiles")
-        .select("role")
+        .select("role, full_name, account_status")
         .eq("user_id", user.id)
-        .single();
+        .maybeSingle();
 
     if (profileError || !profile) {
         await client.auth.signOut();
-        window.location.href = "login.html";
+        window.location.replace("login.html");
         return;
     }
 
+    // STUDENT ACCESS
+
     if (profile.role === "student") {
+        window.location.replace("student-dashboard.html");
+        return;
+    }
 
-        window.location.href = "student-dashboard.html";
+    // ADMINISTRATOR ACCESS
 
-    } else if (profile.role === "administrator") {
+    if (profile.role === "administrator") {
+        window.location.replace("admin-dashboard.html");
+        return;
+    }
 
-        window.location.href = "admin-dashboard.html";
+    // ONLY TEACHERS CAN CONTINUE
 
-    } else if (profile.role !== "teacher") {
+    if (profile.role !== "teacher") {
+        await client.auth.signOut();
+        window.location.replace("login.html");
+        return;
+    }
+
+    // CHECK TEACHER ACCOUNT STATUS
+
+    if (profile.account_status !== "active") {
 
         await client.auth.signOut();
-        window.location.href = "login.html";
 
+        alert(
+            "Your teacher account is currently inactive. " +
+            "Please contact the ALETECH administrator."
+        );
+
+        window.location.replace("login.html");
+        return;
     }
+
+    // ACTIVE TEACHER: ALLOW ACCESS
+
+    accessVerified = true;
+
+    document.getElementById("welcomeHeading").textContent =
+        "Welcome, " + (profile.full_name || "Teacher") + "!";
+
+    document.body.style.display = "block";
 }
+
+
+// PREVENT DASHBOARD DISPLAY BEFORE ACCESS CHECK
+
+document.body.style.display = "none";
 
 
 // LOGOUT
@@ -398,11 +438,25 @@ document.getElementById("logoutLink")
 
     await client.auth.signOut();
 
-    window.location.href = "login.html";
+    window.location.replace("login.html");
 
 });
 
+
+// INITIAL ACCESS CHECK
+
 checkTeacherAccess();
+
+
+// CHECK AGAIN IF THE AUTHENTICATION SESSION CHANGES
+
+client.auth.onAuthStateChange(function(event, session) {
+
+    if (event === "SIGNED_OUT" && accessVerified) {
+        window.location.replace("login.html");
+    }
+
+});
 
 </script>
 
