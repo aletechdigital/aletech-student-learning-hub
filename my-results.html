@@ -1,126 +1,436 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Results - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Examination Results | ALETECH</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f4f8;
+    color: #222;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+header {
+    background: #082b55;
+    color: white;
+    padding: 22px 15px;
+    text-align: center;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
 
-        .container {
-            padding: 35px 7%;
-        }
+header p {
+    margin: 8px 0 0;
+}
 
-        .result {
-            background: white;
-            padding: 25px;
-            margin-top: 20px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+nav {
+    background: #064078;
+    padding: 13px;
+    text-align: center;
+}
 
-        .result h3 {
-            color: #15345b;
-            margin-bottom: 12px;
-        }
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 12px;
+    font-size: 14px;
+}
 
-        .result p {
-            margin-bottom: 10px;
-            line-height: 1.5;
-        }
+nav a:hover {
+    text-decoration: underline;
+}
 
-        .status {
-            color: #b7791f;
-            font-weight: bold;
-        }
+.container {
+    width: 92%;
+    max-width: 950px;
+    margin: 30px auto;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-    </style>
+h2 {
+    color: #082b55;
+}
+
+.message {
+    background: white;
+    padding: 18px;
+    border-radius: 8px;
+    margin: 15px 0;
+    text-align: center;
+}
+
+.result {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 9px;
+    box-shadow: 0 2px 7px rgba(0,0,0,0.08);
+    border-left: 5px solid #087a45;
+}
+
+.result h3 {
+    color: #082b55;
+    margin-top: 0;
+}
+
+.result p {
+    line-height: 1.6;
+}
+
+.score {
+    font-size: 20px;
+    font-weight: bold;
+    color: #087a45;
+}
+
+.feedback {
+    background: #f2f6fb;
+    padding: 13px;
+    border-radius: 6px;
+    margin-top: 12px;
+}
+
+.feedback h4 {
+    margin: 0 0 8px;
+    color: #082b55;
+}
+
+.answer-item {
+    border-top: 1px solid #ddd;
+    padding: 12px 0;
+}
+
+button {
+    background: #082b55;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+button:hover {
+    background: #064078;
+}
+
+footer {
+    background: #082b55;
+    color: white;
+    text-align: center;
+    padding: 17px;
+    margin-top: 40px;
+}
+</style>
 </head>
 
 <body>
 
 <header>
-    <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>My Academic Results</p>
+    <h1>ALETECH COMPUTER COLLEGE</h1>
+    <p>Student Learning Hub</p>
 </header>
 
 <nav>
     <a href="student-dashboard.html">Dashboard</a>
-    <a href="index.html">Home</a>
+    <a href="online-examinations.html">Examinations</a>
+    <a href="my-results.html">My Results</a>
 </nav>
 
-<section class="container">
+<div class="container">
 
-    <h2>My Results</h2>
-    <p>Monitor your academic progress and examination performance.</p>
+    <h2>My Examination Results</h2>
 
-    <div class="result">
-        <h3>Mathematics</h3>
-        <p>Latest Score: Not available</p>
-        <p class="status">Status: Awaiting assessment</p>
+    <p>View your released examination marks and administrator feedback.</p>
+
+    <button onclick="loadResults()">Refresh Results</button>
+
+    <div id="results">
+        <div class="message">Loading your examination results...</div>
     </div>
 
-    <div class="result">
-        <h3>English</h3>
-        <p>Latest Score: Not available</p>
-        <p class="status">Status: Awaiting assessment</p>
-    </div>
-
-    <div class="result">
-        <h3>Biology</h3>
-        <p>Latest Score: Not available</p>
-        <p class="status">Status: Awaiting assessment</p>
-    </div>
-
-    <div class="result">
-        <h3>Chemistry</h3>
-        <p>Latest Score: Not available</p>
-        <p class="status">Status: Awaiting assessment</p>
-    </div>
-
-</section>
+</div>
 
 <footer>
-    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
+    &copy; 2026 ALETECH COMPUTER COLLEGE. All Rights Reserved.
 </footer>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const resultsContainer = document.getElementById("results");
+
+function safeText(value) {
+    return value === null || value === undefined || value === ""
+        ? "Not provided"
+        : String(value);
+}
+
+function addText(parent, tag, value, className) {
+    const element = document.createElement(tag);
+    element.textContent = value;
+
+    if (className) {
+        element.className = className;
+    }
+
+    parent.appendChild(element);
+    return element;
+}
+
+async function loadResults() {
+
+    resultsContainer.replaceChildren();
+
+    addText(
+        resultsContainer,
+        "div",
+        "Loading your examination results...",
+        "message"
+    );
+
+    try {
+
+        const { data: userData, error: userError } =
+            await db.auth.getUser();
+
+        if (userError || !userData.user) {
+
+            resultsContainer.replaceChildren();
+
+            addText(
+                resultsContainer,
+                "div",
+                "Please log in through the Student Login page to view your results.",
+                "message"
+            );
+
+            return;
+        }
+
+        const user = userData.user;
+
+        const { data: profile, error: profileError } =
+            await db
+                .from("profiles")
+                .select("role")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+        if (profileError) {
+            throw profileError;
+        }
+
+        if (!profile || profile.role !== "student") {
+
+            resultsContainer.replaceChildren();
+
+            addText(
+                resultsContainer,
+                "div",
+                "This page is available to student accounts only.",
+                "message"
+            );
+
+            return;
+        }
+
+        const { data, error } = await db
+            .from("exam_results")
+            .select(`
+                id,
+                total_marks,
+                maximum_marks,
+                result_status,
+                released_at,
+                exam_submissions!inner (
+                    id,
+                    student_id,
+                    examinations!inner (
+                        exam_title,
+                        subject_name,
+                        exam_type
+                    ),
+                    exam_answers (
+                        id,
+                        student_answer,
+                        marks_awarded,
+                        marking_status,
+                        marking_feedback,
+                        exam_questions!inner (
+                            question_text,
+                            marks,
+                            question_order
+                        )
+                    )
+                )
+            `)
+            .eq("result_status", "released")
+            .eq("exam_submissions.student_id", user.id)
+            .order("released_at", { ascending: false });
+
+        if (error) {
+            throw error;
+        }
+
+        resultsContainer.replaceChildren();
+
+        if (!data || data.length === 0) {
+
+            addText(
+                resultsContainer,
+                "div",
+                "No examination results have been released to your account yet. Please check again later.",
+                "message"
+            );
+
+            return;
+        }
+
+        data.forEach(result => {
+
+            const submission = result.exam_submissions;
+            const examination = submission.examinations;
+
+            const total = Number(result.total_marks || 0);
+            const maximum = Number(result.maximum_marks || 0);
+
+            const percentage = maximum > 0
+                ? ((total / maximum) * 100).toFixed(1)
+                : "0.0";
+
+            const card = document.createElement("div");
+            card.className = "result";
+
+            addText(card, "h3",
+                safeText(examination.exam_title));
+
+            addText(card, "p",
+                "Subject: " + safeText(examination.subject_name));
+
+            addText(card, "p",
+                "Examination Type: " + safeText(examination.exam_type));
+
+            addText(card, "p",
+                "Total Marks: " + total + " / " + maximum,
+                "score");
+
+            addText(card, "p",
+                "Percentage: " + percentage + "%");
+
+            addText(card, "p",
+                "Status: Result Released");
+
+            addText(card, "p",
+                "Released On: " +
+                (result.released_at
+                    ? new Date(result.released_at).toLocaleString()
+                    : "Not provided"));
+
+            const answers = submission.exam_answers || [];
+
+            if (answers.length > 0) {
+
+                const feedbackBox = document.createElement("div");
+                feedbackBox.className = "feedback";
+
+                addText(
+                    feedbackBox,
+                    "h4",
+                    "Question Marks and Administrator Feedback"
+                );
+
+                answers
+                    .sort((a, b) =>
+                        (a.exam_questions.question_order || 0) -
+                        (b.exam_questions.question_order || 0)
+                    )
+                    .forEach(answer => {
+
+                        const question = answer.exam_questions;
+
+                        const item = document.createElement("div");
+                        item.className = "answer-item";
+
+                        addText(
+                            item,
+                            "strong",
+                            "Question: " + safeText(question.question_text)
+                        );
+
+                        addText(
+                            item,
+                            "p",
+                            "Your Answer: " + safeText(answer.student_answer)
+                        );
+
+                        addText(
+                            item,
+                            "p",
+                            "Marks Awarded: " +
+                            safeText(answer.marks_awarded) +
+                            " / " + safeText(question.marks)
+                        );
+
+                        if (answer.marking_feedback) {
+
+                            addText(
+                                item,
+                                "p",
+                                "Administrator Feedback: " +
+                                answer.marking_feedback
+                            );
+
+                        }
+
+                        feedbackBox.appendChild(item);
+
+                    });
+
+                card.appendChild(feedbackBox);
+            }
+
+            resultsContainer.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Results loading error:", error);
+
+        resultsContainer.replaceChildren();
+
+        addText(
+            resultsContainer,
+            "div",
+            "Unable to load examination results. Please refresh the page or try again later.",
+            "message"
+        );
+
+    }
+}
+
+loadResults();
+</script>
 
 </body>
 </html>
