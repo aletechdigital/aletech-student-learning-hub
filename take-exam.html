@@ -197,6 +197,15 @@
             color: #16803c;
         }
 
+        .warning-message {
+            background: #fff4d6;
+            color: #805900;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
         footer {
             background: #15345b;
             color: white;
@@ -246,6 +255,10 @@
                 <span id="examSubject"></span>
             </p>
 
+            <p><strong>Session:</strong>
+                <span id="examSession">Loading...</span>
+            </p>
+
             <p><strong>Duration:</strong>
                 <span id="examDuration"></span>
             </p>
@@ -259,6 +272,9 @@
             </div>
 
         </section>
+
+        <div id="restoreWarning" style="display:none;"
+             class="warning-message"></div>
 
         <section id="questionsContainer"></section>
 
@@ -309,10 +325,12 @@ const params = new URLSearchParams(window.location.search);
 
 const submissionId =
     params.get("submission_id") ||
+    sessionStorage.getItem("exam_submission_id") ||
     sessionStorage.getItem("aletech_exam_submission_id");
 
 let currentSubmission = null;
 let currentExam = null;
+let currentSession = null;
 let examQuestions = [];
 let answerValues = {};
 let timerInterval = null;
@@ -408,6 +426,7 @@ async function loadExamination() {
                 .select(`
                     id,
                     exam_id,
+                    session_id,
                     student_id,
                     started_at,
                     deadline_at,
@@ -439,7 +458,11 @@ async function loadExamination() {
 
         const deadline = new Date(submission.deadline_at);
 
-        if (isNaN(deadline.getTime()) || deadline <= new Date()) {
+        if (isNaN(deadline.getTime())) {
+            throw new Error("The examination deadline is invalid.");
+        }
+
+        if (deadline <= new Date()) {
             await finishAutomatically();
             return;
         }
@@ -464,6 +487,23 @@ async function loadExamination() {
         }
 
         currentExam = exam;
+
+        // Load the session belonging to this exact submission.
+
+        const { data: session, error: sessionError } =
+            await supabaseClient
+                .from("exam_sessions")
+                .select("id, session_name, opens_at, closes_at, duration_minutes")
+                .eq("id", submission.session_id)
+                .maybeSingle();
+
+        if (sessionError) {
+            console.error("Session loading error:", sessionError);
+        }
+
+        currentSession = session;
+
+        // Load the examination questions.
 
         const { data: questions, error: questionsError } =
             await supabaseClient
@@ -496,16 +536,51 @@ async function loadExamination() {
 
         examQuestions = questions;
 
+        // Restore previously saved answers for this submission only.
+
+        const { data: savedAnswers, error: answersError } =
+            await supabaseClient
+                .from("exam_answers")
+                .select("question_id, student_answer")
+                .eq("submission_id", submission.id);
+
+        if (answersError) {
+
+            console.error("Saved answers loading error:", answersError);
+
+            document.getElementById("restoreWarning").style.display = "block";
+
+            document.getElementById("restoreWarning").textContent =
+                "We could not retrieve your previously saved answers. " +
+                "Your existing saved answers have not been deleted. " +
+                "Please contact your administrator if this message continues.";
+        } else {
+
+            answerValues = {};
+
+            (savedAnswers || []).forEach(answer => {
+                answerValues[answer.question_id] =
+                    answer.student_answer || "";
+            });
+        }
+
         document.getElementById("examTitle").textContent =
             exam.exam_title || "Online Examination";
 
         document.getElementById("examSubject").textContent =
             exam.subject_name || "Not specified";
 
+        document.getElementById("examSession").textContent =
+            session
+                ? session.session_name
+                : "Original examination session";
+
         document.getElementById("examDuration").textContent =
-            exam.duration_minutes
-                ? exam.duration_minutes + " minutes"
-                : "Not specified";
+            session && session.duration_minutes
+                ? session.duration_minutes + " minutes"
+                : exam.duration_minutes
+                    ? exam.duration_minutes + " minutes"
+                    : "Not specified";
 
         document.getElementById("examInstructions").textContent =
             exam.instructions || "Read each question carefully.";
@@ -561,6 +636,9 @@ function displayQuestions() {
 
         card.appendChild(questionText);
 
+        const savedAnswer =
+            answerValues[question.id] || "";
+
         if (question.question_type === "multiple_choice") {
 
             const options = [
@@ -581,6 +659,10 @@ function displayQuestions() {
                 radio.type = "radio";
                 radio.name = "question_" + question.id;
                 radio.value = letter;
+
+                if (savedAnswer === letter) {
+                    radio.checked = true;
+                }
 
                 radio.addEventListener("change", () => {
 
@@ -608,6 +690,8 @@ function displayQuestions() {
             textarea.placeholder =
                 "Type your answer here...";
 
+            textarea.value = savedAnswer;
+
             textarea.addEventListener("input", () => {
 
                 answerValues[question.id] = textarea.value;
@@ -633,7 +717,13 @@ function displayQuestions() {
 
         const status = document.createElement("p");
         status.className = "save-status";
-        status.textContent = "Not saved yet.";
+
+        if (savedAnswer.trim() !== "") {
+            status.textContent = "Previously saved answer restored.";
+            status.className = "save-status saved";
+        } else {
+            status.textContent = "Not saved yet.";
+        }
 
         card.appendChild(status);
 
@@ -709,8 +799,9 @@ async function saveSingleAnswer(question, card, button, status) {
 
 async function saveAllAnswers() {
 
-    for (const question of examQuestions) {
+    for (let index = 0; index < examQuestions.length; index++) {
 
+        const question = examQuestions[index];
         const answer = answerValues[question.id];
 
         if (answer === undefined || answer.trim() === "") {
@@ -729,7 +820,7 @@ async function saveAllAnswers() {
         if (error) {
             throw new Error(
                 "Could not save Question " +
-                (examQuestions.indexOf(question) + 1) +
+                (index + 1) +
                 ": " + error.message
             );
         }
