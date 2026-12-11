@@ -125,7 +125,8 @@ nav a {
 
 .activity,
 .assignment-section,
-.exam-section {
+.exam-section,
+.results-section {
     background: white;
     margin: 10px 7% 35px;
     padding: 25px;
@@ -135,7 +136,8 @@ nav a {
 
 .activity h2,
 .assignment-section h2,
-.exam-section h2 {
+.exam-section h2,
+.results-section h2 {
     color: #15345b;
     margin-bottom: 12px;
 }
@@ -190,7 +192,8 @@ nav a {
 }
 
 .assignment-card,
-.exam-card {
+.exam-card,
+.result-card {
     border: 1px solid #dce3ec;
     border-radius: 8px;
     padding: 20px;
@@ -199,20 +202,23 @@ nav a {
 }
 
 .assignment-card h3,
-.exam-card h3 {
+.exam-card h3,
+.result-card h3 {
     color: #15345b;
     margin-bottom: 12px;
 }
 
 .assignment-card p,
-.exam-card p {
+.exam-card p,
+.result-card p {
     line-height: 1.6;
     margin: 7px 0;
     overflow-wrap: anywhere;
 }
 
 .assignment-status,
-.exam-status {
+.exam-status,
+.result-status {
     display: inline-block;
     padding: 6px 10px;
     border-radius: 5px;
@@ -226,7 +232,8 @@ nav a {
     color: #805b00;
 }
 
-.status-approved {
+.status-approved,
+.status-released {
     background: #d8f3df;
     color: #176b32;
 }
@@ -237,7 +244,8 @@ nav a {
 }
 
 .assignment-actions,
-.exam-actions {
+.exam-actions,
+.result-actions {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
@@ -245,7 +253,8 @@ nav a {
 }
 
 .assignment-actions button,
-.exam-actions button {
+.exam-actions button,
+.result-actions button {
     padding: 10px 16px;
     border: none;
     border-radius: 5px;
@@ -254,7 +263,8 @@ nav a {
     font-weight: bold;
 }
 
-.approve-btn {
+.approve-btn,
+.calculate-btn {
     background: #198754;
 }
 
@@ -262,14 +272,20 @@ nav a {
     background: #c0392b;
 }
 
+.release-btn {
+    background: #24558b;
+}
+
 .assignment-actions button:disabled,
-.exam-actions button:disabled {
+.exam-actions button:disabled,
+.result-actions button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
 .assignment-message,
-.exam-message {
+.exam-message,
+.results-message {
     padding: 12px;
     margin: 12px 0;
     border-radius: 5px;
@@ -364,7 +380,8 @@ footer {
 
     .activity,
     .assignment-section,
-    .exam-section {
+    .exam-section,
+    .results-section {
         margin-left: 5%;
         margin-right: 5%;
     }
@@ -424,8 +441,6 @@ footer {
 
 </section>
 
-<!-- EXAMINATION MANAGEMENT -->
-
 <h2 class="section-title">Examination Management</h2>
 
 <section class="exam-section">
@@ -453,9 +468,7 @@ footer {
             Rejected (<span id="examRejectedCount">0</span>)
         </button>
 
-        <button data-exam-status="all">
-            All Examinations
-        </button>
+        <button data-exam-status="all">All Examinations</button>
 
     </div>
 
@@ -469,7 +482,35 @@ footer {
 
 </section>
 
-<!-- TEACHER ASSIGNMENT APPROVALS -->
+<!-- NEW EXAMINATION RESULTS MANAGEMENT -->
+
+<h2 class="section-title">Examination Results Management</h2>
+
+<section class="results-section">
+
+    <h2>Calculate and Release Student Results</h2>
+
+    <p>
+        View submitted examinations, calculate student marks, review the
+        calculated totals and release completed results to students.
+    </p>
+
+    <p style="margin-top:10px;">
+        <strong>Important:</strong> Results are not visible to students
+        until you select Release Result.
+    </p>
+
+    <div id="resultsMessage" aria-live="polite"></div>
+
+    <button class="refresh-btn" id="refreshResults">
+        Refresh Examination Results
+    </button>
+
+    <div id="resultsList">
+        <p class="empty-message">Loading submitted examinations...</p>
+    </div>
+
+</section>
 
 <h2 class="section-title">Teacher Assignment Approvals</h2>
 
@@ -618,8 +659,6 @@ footer {
         <a href="manage-assignment-submissions.html">View Assignment Submissions</a>
     </div>
 
-    <!-- NEW EXAMINATION MARKING CARD -->
-
     <div class="card">
         <h3>Examination Marking</h3>
         <p>Review students' written examination answers, award marks and provide feedback.</p>
@@ -695,6 +734,28 @@ async function checkAdminAccess() {
     return true;
 }
 
+/* SHARED DETAIL HELPER */
+
+function addExamDetail(container, label, value) {
+
+    const paragraph = document.createElement("p");
+
+    const strong = document.createElement("strong");
+    strong.textContent = label + ": ";
+
+    paragraph.appendChild(strong);
+
+    paragraph.appendChild(
+        document.createTextNode(
+            value === null || value === undefined || value === ""
+                ? "Not provided"
+                : String(value)
+        )
+    );
+
+    container.appendChild(paragraph);
+}
+
 /* EXAMINATION MANAGEMENT */
 
 let allExaminations = [];
@@ -767,26 +828,6 @@ function updateExamCounts() {
     document.getElementById("examPendingCount").textContent = pending;
     document.getElementById("examApprovedCount").textContent = approved;
     document.getElementById("examRejectedCount").textContent = rejected;
-}
-
-function addExamDetail(container, label, value) {
-
-    const paragraph = document.createElement("p");
-
-    const strong = document.createElement("strong");
-    strong.textContent = label + ": ";
-
-    paragraph.appendChild(strong);
-
-    paragraph.appendChild(
-        document.createTextNode(
-            value === null || value === undefined || value === ""
-                ? "Not provided"
-                : String(value)
-        )
-    );
-
-    container.appendChild(paragraph);
 }
 
 function displayExaminations() {
@@ -940,7 +981,7 @@ function displayExaminations() {
     });
 }
 
-/* LOAD QUESTIONS AND SEPARATE ANSWER KEYS */
+/* LOAD QUESTIONS AND ANSWER KEYS */
 
 async function loadExamQuestions(examId, reviewArea) {
 
@@ -1173,6 +1214,342 @@ document.getElementById("refreshExams").addEventListener(
     loadExaminations
 );
 
+/* NEW: EXAMINATION RESULTS MANAGEMENT */
+
+function showResultsMessage(message, type) {
+
+    const box = document.getElementById("resultsMessage");
+
+    box.className = "results-message " +
+        (type === "error" ? "message-error" : "message-success");
+
+    box.textContent = message;
+}
+
+function clearResultsMessage() {
+
+    const box = document.getElementById("resultsMessage");
+
+    box.textContent = "";
+    box.className = "";
+}
+
+async function loadExaminationResults() {
+
+    const list = document.getElementById("resultsList");
+
+    list.innerHTML =
+        '<p class="empty-message">Loading submitted examinations...</p>';
+
+    clearResultsMessage();
+
+    const { data: submissions, error: submissionError } = await client
+        .from("exam_submissions")
+        .select("id, student_id, submission_status, exam_id")
+        .eq("submission_status", "submitted")
+        .order("id", { ascending: false });
+
+    if (submissionError) {
+
+        list.innerHTML = "";
+
+        showResultsMessage(
+            "Unable to load submitted examinations: " +
+            submissionError.message,
+            "error"
+        );
+
+        return;
+    }
+
+    if (!submissions || submissions.length === 0) {
+
+        list.innerHTML =
+            '<p class="empty-message">There are currently no submitted examinations.</p>';
+
+        return;
+    }
+
+    const examIds = [...new Set(
+        submissions.map(item => item.exam_id)
+    )];
+
+    const submissionIds = submissions.map(item => item.id);
+
+    const { data: exams, error: examError } = await client
+        .from("examinations")
+        .select("id, exam_title, subject_name")
+        .in("id", examIds);
+
+    if (examError) {
+
+        list.innerHTML = "";
+
+        showResultsMessage(
+            "Unable to retrieve examination details: " +
+            examError.message,
+            "error"
+        );
+
+        return;
+    }
+
+    const { data: results, error: resultError } = await client
+        .from("exam_results")
+        .select("id, submission_id, total_marks, maximum_marks, result_status, released_at")
+        .in("submission_id", submissionIds);
+
+    if (resultError) {
+
+        list.innerHTML = "";
+
+        showResultsMessage(
+            "Unable to retrieve result records: " +
+            resultError.message,
+            "error"
+        );
+
+        return;
+    }
+
+    displayExaminationResults(
+        submissions,
+        exams || [],
+        results || []
+    );
+}
+
+function displayExaminationResults(submissions, exams, results) {
+
+    const list = document.getElementById("resultsList");
+
+    list.innerHTML = "";
+
+    submissions.forEach(submission => {
+
+        const exam = exams.find(
+            item => Number(item.id) === Number(submission.exam_id)
+        );
+
+        const result = results.find(
+            item => Number(item.submission_id) === Number(submission.id)
+        );
+
+        const card = document.createElement("div");
+        card.className = "result-card";
+
+        const title = document.createElement("h3");
+
+        title.textContent = exam
+            ? exam.exam_title
+            : "Examination " + submission.exam_id;
+
+        card.appendChild(title);
+
+        addExamDetail(card, "Submission ID", submission.id);
+        addExamDetail(card, "Student ID", submission.student_id);
+        addExamDetail(card, "Subject", exam ? exam.subject_name : "Not available");
+        addExamDetail(card, "Submission Status", submission.submission_status);
+
+        if (result) {
+
+            addExamDetail(card, "Total Marks", result.total_marks);
+            addExamDetail(card, "Maximum Marks", result.maximum_marks);
+
+            if (Number(result.maximum_marks) > 0) {
+
+                const percentage =
+                    (Number(result.total_marks) /
+                    Number(result.maximum_marks)) * 100;
+
+                addExamDetail(
+                    card,
+                    "Percentage",
+                    percentage.toFixed(2) + "%"
+                );
+            }
+
+            addExamDetail(
+                card,
+                "Released Date",
+                result.released_at
+                    ? new Date(result.released_at).toLocaleString()
+                    : "Not released"
+            );
+        } else {
+
+            addExamDetail(card, "Result", "Not calculated yet");
+        }
+
+        const resultStatus = document.createElement("span");
+
+        const statusValue = result
+            ? result.result_status
+            : "not-calculated";
+
+        resultStatus.className =
+            "result-status " +
+            (statusValue === "released"
+                ? "status-released"
+                : "status-pending");
+
+        resultStatus.textContent =
+            statusValue.replace("-", " ").toUpperCase();
+
+        card.appendChild(resultStatus);
+
+        const actions = document.createElement("div");
+        actions.className = "result-actions";
+
+        if (!result || result.result_status !== "released") {
+
+            const calculateButton = document.createElement("button");
+
+            calculateButton.className = "calculate-btn";
+            calculateButton.textContent = result
+                ? "Recalculate Result"
+                : "Calculate Result";
+
+            calculateButton.addEventListener("click", () => {
+                calculateStudentResult(
+                    submission.id,
+                    calculateButton
+                );
+            });
+
+            actions.appendChild(calculateButton);
+
+            if (result && result.result_status === "pending") {
+
+                const releaseButton = document.createElement("button");
+
+                releaseButton.className = "release-btn";
+                releaseButton.textContent = "Release Result";
+
+                releaseButton.addEventListener("click", () => {
+                    releaseStudentResult(
+                        submission.id,
+                        releaseButton
+                    );
+                });
+
+                actions.appendChild(releaseButton);
+            }
+        } else {
+
+            const releasedText = document.createElement("p");
+            releasedText.style.color = "#176b32";
+            releasedText.style.fontWeight = "bold";
+            releasedText.textContent =
+                "This result has already been released to the student.";
+
+            actions.appendChild(releasedText);
+        }
+
+        card.appendChild(actions);
+        list.appendChild(card);
+    });
+}
+
+/* CALCULATE RESULT */
+
+async function calculateStudentResult(submissionId, button) {
+
+    if (!confirm(
+        "Calculate the result for submission ID " +
+        submissionId + "?"
+    )) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Calculating...";
+
+    clearResultsMessage();
+
+    const { data, error } = await client.rpc(
+        "calculate_exam_result",
+        {
+            p_submission_id: submissionId
+        }
+    );
+
+    if (error) {
+
+        showResultsMessage(
+            "Result calculation failed: " + error.message,
+            "error"
+        );
+
+        button.disabled = false;
+        button.textContent = "Calculate Result";
+
+        return;
+    }
+
+    showResultsMessage(
+        "Result calculated successfully. Total marks: " +
+        data.total_marks + " out of " +
+        data.maximum_marks +
+        ". The result is still pending and has NOT been released.",
+        "success"
+    );
+
+    await loadExaminationResults();
+}
+
+/* RELEASE RESULT */
+
+async function releaseStudentResult(submissionId, button) {
+
+    if (!confirm(
+        "Are you sure you want to RELEASE the result for submission ID " +
+        submissionId +
+        "? The student will be able to view the released result."
+    )) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Releasing...";
+
+    clearResultsMessage();
+
+    const { data, error } = await client.rpc(
+        "release_exam_result",
+        {
+            p_submission_id: submissionId
+        }
+    );
+
+    if (error) {
+
+        showResultsMessage(
+            "Result release failed: " + error.message,
+            "error"
+        );
+
+        button.disabled = false;
+        button.textContent = "Release Result";
+
+        return;
+    }
+
+    showResultsMessage(
+        "Result successfully released. Final marks: " +
+        data.total_marks + " out of " +
+        data.maximum_marks + ".",
+        "success"
+    );
+
+    await loadExaminationResults();
+}
+
+document.getElementById("refreshResults").addEventListener(
+    "click",
+    loadExaminationResults
+);
+
 /* EXISTING TEACHER ASSIGNMENT MANAGEMENT */
 
 let currentStatus = "pending";
@@ -1282,10 +1659,10 @@ function displayAssignments() {
 
         card.appendChild(title);
 
-        addAssignmentDetail(card, "Subject", assignment.subject_name);
-        addAssignmentDetail(card, "Curriculum", assignment.curriculum);
-        addAssignmentDetail(card, "Class", assignment.grade_or_form);
-        addAssignmentDetail(card, "Instructions", assignment.instructions);
+        addExamDetail(card, "Subject", assignment.subject_name);
+        addExamDetail(card, "Curriculum", assignment.curriculum);
+        addExamDetail(card, "Class", assignment.grade_or_form);
+        addExamDetail(card, "Instructions", assignment.instructions);
 
         let deadline = "Not specified";
 
@@ -1293,7 +1670,7 @@ function displayAssignments() {
             deadline = new Date(assignment.deadline).toLocaleString();
         }
 
-        addAssignmentDetail(card, "Deadline", deadline);
+        addExamDetail(card, "Deadline", deadline);
 
         let created = "Not available";
 
@@ -1301,7 +1678,7 @@ function displayAssignments() {
             created = new Date(assignment.created_at).toLocaleString();
         }
 
-        addAssignmentDetail(card, "Created", created);
+        addExamDetail(card, "Created", created);
 
         const status = document.createElement("span");
 
@@ -1388,26 +1765,6 @@ function displayAssignments() {
 
         list.appendChild(card);
     });
-}
-
-function addAssignmentDetail(container, label, value) {
-
-    const paragraph = document.createElement("p");
-
-    const strong = document.createElement("strong");
-    strong.textContent = label + ": ";
-
-    paragraph.appendChild(strong);
-
-    paragraph.appendChild(
-        document.createTextNode(
-            value === null || value === undefined || value === ""
-                ? "Not provided"
-                : String(value)
-        )
-    );
-
-    container.appendChild(paragraph);
 }
 
 async function updateAssignmentStatus(
@@ -1505,7 +1862,8 @@ async function startAdminDashboard() {
 
         await Promise.all([
             loadExaminations(),
-            loadAssignments()
+            loadAssignments(),
+            loadExaminationResults()
         ]);
 
     } catch (error) {
@@ -1514,6 +1872,11 @@ async function startAdminDashboard() {
 
         showExamMessage(
             "Dashboard could not load: " + error.message,
+            "error"
+        );
+
+        showResultsMessage(
+            "Results section could not load: " + error.message,
             "error"
         );
     }
