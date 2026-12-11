@@ -1,0 +1,898 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Take Examination - ALETECH</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        header {
+            background: #15345b;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        nav {
+            background: #102947;
+            padding: 14px;
+            text-align: right;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .exam-header,
+        .question-card,
+        .message {
+            background: white;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .exam-header h2 {
+            color: #15345b;
+            margin-bottom: 12px;
+        }
+
+        .exam-header p {
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .timer {
+            background: #15345b;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 18px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .timer.warning {
+            background: #b42318;
+        }
+
+        .question-card h3 {
+            color: #15345b;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            line-height: 1.7;
+            margin-bottom: 18px;
+            white-space: pre-wrap;
+        }
+
+        .question-meta {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+
+        .option {
+            display: block;
+            background: #f4f7fb;
+            border: 1px solid #d8e0eb;
+            border-radius: 7px;
+            padding: 13px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+
+        .option input {
+            margin-right: 9px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        button {
+            background: #15345b;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #24558c;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .save-button {
+            margin-top: 14px;
+        }
+
+        .save-status {
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .saved {
+            color: #16803c;
+        }
+
+        .not-saved {
+            color: #b42318;
+        }
+
+        .submit-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 25px 0;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .submit-section p {
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .submit-button {
+            background: #16803c;
+            padding: 14px 30px;
+            font-weight: bold;
+        }
+
+        .submit-button:hover {
+            background: #11632e;
+        }
+
+        .message {
+            line-height: 1.7;
+        }
+
+        .error {
+            color: #b42318;
+        }
+
+        .success {
+            color: #16803c;
+        }
+
+        footer {
+            background: #15345b;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                width: 94%;
+            }
+
+            .exam-header,
+            .question-card,
+            .message {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>Online Examination</p>
+</header>
+
+<nav>
+    <a href="student-dashboard.html">Dashboard</a>
+</nav>
+
+<main class="container">
+
+    <div id="loadingMessage" class="message">
+        Loading your examination...
+    </div>
+
+    <div id="examArea" style="display:none;">
+
+        <section class="exam-header">
+
+            <h2 id="examTitle">Examination</h2>
+
+            <p><strong>Subject:</strong>
+                <span id="examSubject"></span>
+            </p>
+
+            <p><strong>Duration:</strong>
+                <span id="examDuration"></span>
+            </p>
+
+            <p><strong>Instructions:</strong>
+                <span id="examInstructions"></span>
+            </p>
+
+            <div class="timer" id="examTimer">
+                Time remaining: --:--
+            </div>
+
+        </section>
+
+        <section id="questionsContainer"></section>
+
+        <section class="submit-section">
+
+            <h3>Submit Your Examination</h3>
+
+            <p>
+                Make sure you have saved your answers before submitting.
+                Once submitted, you cannot continue answering.
+            </p>
+
+            <button
+                type="button"
+                class="submit-button"
+                id="submitExamButton"
+                onclick="submitExamination()">
+                Submit Examination
+            </button>
+
+        </section>
+
+    </div>
+
+    <div id="resultMessage" class="message" style="display:none;"></div>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
+    <p>Learn • Connect • Excel</p>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+    "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const params = new URLSearchParams(window.location.search);
+
+const submissionId =
+    params.get("submission_id") ||
+    sessionStorage.getItem("aletech_exam_submission_id");
+
+let currentSubmission = null;
+let currentExam = null;
+let examQuestions = [];
+let answerValues = {};
+let timerInterval = null;
+let savingInProgress = false;
+let submissionInProgress = false;
+
+const loadingMessage =
+    document.getElementById("loadingMessage");
+
+const examArea =
+    document.getElementById("examArea");
+
+const resultMessage =
+    document.getElementById("resultMessage");
+
+
+function showError(message) {
+
+    loadingMessage.style.display = "none";
+    examArea.style.display = "none";
+    resultMessage.style.display = "block";
+
+    resultMessage.className = "message error";
+    resultMessage.textContent = message;
+}
+
+
+function showResult(message, isSuccess = true) {
+
+    examArea.style.display = "none";
+    loadingMessage.style.display = "none";
+    resultMessage.style.display = "block";
+
+    resultMessage.className =
+        "message " + (isSuccess ? "success" : "error");
+
+    resultMessage.textContent = message;
+
+    if (timerInterval) {
+        clearInterval(timerInterval);
+    }
+}
+
+
+function formatTime(seconds) {
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return String(minutes).padStart(2, "0") +
+        ":" +
+        String(remainingSeconds).padStart(2, "0");
+}
+
+
+async function loadExamination() {
+
+    try {
+
+        if (!submissionId || !/^\d+$/.test(submissionId)) {
+            showError(
+                "Examination submission ID is missing or invalid. " +
+                "Please return to the examinations page."
+            );
+            return;
+        }
+
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError || !userData.user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const user = userData.user;
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("role")
+                .eq("user_id", user.id)
+                .single();
+
+        if (profileError || !profile || profile.role !== "student") {
+            showError("Only logged-in students can take examinations.");
+            return;
+        }
+
+        const { data: submission, error: submissionError } =
+            await supabaseClient
+                .from("exam_submissions")
+                .select(`
+                    id,
+                    exam_id,
+                    student_id,
+                    started_at,
+                    deadline_at,
+                    submission_status
+                `)
+                .eq("id", submissionId)
+                .eq("student_id", user.id)
+                .single();
+
+        if (submissionError || !submission) {
+            throw new Error(
+                "Your examination attempt could not be found."
+            );
+        }
+
+        currentSubmission = submission;
+
+        if (submission.submission_status !== "in_progress") {
+            showResult(
+                "This examination has already been submitted. " +
+                "You cannot continue answering it."
+            );
+            return;
+        }
+
+        if (!submission.deadline_at) {
+            throw new Error("The examination deadline is missing.");
+        }
+
+        const deadline = new Date(submission.deadline_at);
+
+        if (isNaN(deadline.getTime()) || deadline <= new Date()) {
+            await finishAutomatically();
+            return;
+        }
+
+        const { data: exam, error: examError } =
+            await supabaseClient
+                .from("examinations")
+                .select(`
+                    id,
+                    exam_title,
+                    subject_name,
+                    duration_minutes,
+                    instructions,
+                    status
+                `)
+                .eq("id", submission.exam_id)
+                .eq("status", "approved")
+                .single();
+
+        if (examError || !exam) {
+            throw new Error("The examination could not be found.");
+        }
+
+        currentExam = exam;
+
+        const { data: questions, error: questionsError } =
+            await supabaseClient
+                .from("exam_questions")
+                .select(`
+                    id,
+                    exam_id,
+                    question_text,
+                    question_type,
+                    option_a,
+                    option_b,
+                    option_c,
+                    option_d,
+                    marks,
+                    question_order
+                `)
+                .eq("exam_id", exam.id)
+                .order("question_order", { ascending: true });
+
+        if (questionsError) {
+            throw questionsError;
+        }
+
+        if (!questions || questions.length === 0) {
+            throw new Error(
+                "There are no questions available in this examination yet. " +
+                "Please contact your teacher or administrator."
+            );
+        }
+
+        examQuestions = questions;
+
+        document.getElementById("examTitle").textContent =
+            exam.exam_title || "Online Examination";
+
+        document.getElementById("examSubject").textContent =
+            exam.subject_name || "Not specified";
+
+        document.getElementById("examDuration").textContent =
+            exam.duration_minutes
+                ? exam.duration_minutes + " minutes"
+                : "Not specified";
+
+        document.getElementById("examInstructions").textContent =
+            exam.instructions || "Read each question carefully.";
+
+        displayQuestions();
+
+        loadingMessage.style.display = "none";
+        examArea.style.display = "block";
+
+        startTimer(deadline);
+
+    } catch (error) {
+
+        console.error("Examination loading error:", error);
+
+        showError(error.message || "Unable to load your examination.");
+    }
+}
+
+
+function displayQuestions() {
+
+    const container =
+        document.getElementById("questionsContainer");
+
+    container.innerHTML = "";
+
+    examQuestions.forEach((question, index) => {
+
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Question " + (index + 1);
+
+        card.appendChild(heading);
+
+        const meta = document.createElement("p");
+        meta.className = "question-meta";
+
+        meta.textContent =
+            "Marks: " + question.marks +
+            " | Type: " +
+            (question.question_type === "multiple_choice"
+                ? "Multiple choice"
+                : "Written answer");
+
+        card.appendChild(meta);
+
+        const questionText = document.createElement("p");
+        questionText.className = "question-text";
+        questionText.textContent = question.question_text;
+
+        card.appendChild(questionText);
+
+        if (question.question_type === "multiple_choice") {
+
+            const options = [
+                ["A", question.option_a],
+                ["B", question.option_b],
+                ["C", question.option_c],
+                ["D", question.option_d]
+            ];
+
+            options.forEach(([letter, optionText]) => {
+
+                if (!optionText) return;
+
+                const label = document.createElement("label");
+                label.className = "option";
+
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = "question_" + question.id;
+                radio.value = letter;
+
+                radio.addEventListener("change", () => {
+
+                    answerValues[question.id] = letter;
+
+                    status.textContent = "Answer changed. Please save.";
+                    status.className = "save-status not-saved";
+                });
+
+                label.appendChild(radio);
+
+                label.appendChild(
+                    document.createTextNode(
+                        letter + ". " + optionText
+                    )
+                );
+
+                card.appendChild(label);
+            });
+
+        } else {
+
+            const textarea = document.createElement("textarea");
+
+            textarea.placeholder =
+                "Type your answer here...";
+
+            textarea.addEventListener("input", () => {
+
+                answerValues[question.id] = textarea.value;
+
+                status.textContent = "Answer changed. Please save.";
+                status.className = "save-status not-saved";
+            });
+
+            card.appendChild(textarea);
+        }
+
+        const saveButton = document.createElement("button");
+
+        saveButton.type = "button";
+        saveButton.className = "save-button";
+        saveButton.textContent = "Save Answer";
+
+        saveButton.addEventListener("click", () => {
+            saveSingleAnswer(question, card, saveButton, status);
+        });
+
+        card.appendChild(saveButton);
+
+        const status = document.createElement("p");
+        status.className = "save-status";
+        status.textContent = "Not saved yet.";
+
+        card.appendChild(status);
+
+        container.appendChild(card);
+    });
+}
+
+
+async function saveSingleAnswer(question, card, button, status) {
+
+    if (savingInProgress || submissionInProgress) {
+        return;
+    }
+
+    const answer = answerValues[question.id];
+
+    if (answer === undefined || answer.trim() === "") {
+
+        status.textContent = "Please enter or select an answer first.";
+        status.className = "save-status not-saved";
+
+        return;
+    }
+
+    if (new Date(currentSubmission.deadline_at) <= new Date()) {
+        status.textContent = "The examination time has expired.";
+        status.className = "save-status not-saved";
+        await finishAutomatically();
+        return;
+    }
+
+    savingInProgress = true;
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        const { error } = await supabaseClient.rpc(
+            "submit_exam_answer",
+            {
+                p_submission_id: Number(submissionId),
+                p_question_id: question.id,
+                p_student_answer: answer
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        status.textContent = "Answer saved successfully.";
+        status.className = "save-status saved";
+
+    } catch (error) {
+
+        console.error("Answer saving error:", error);
+
+        status.textContent =
+            "Could not save: " + error.message;
+
+        status.className = "save-status not-saved";
+
+    } finally {
+
+        savingInProgress = false;
+
+        button.disabled = false;
+        button.textContent = "Save Answer";
+    }
+}
+
+
+async function saveAllAnswers() {
+
+    for (const question of examQuestions) {
+
+        const answer = answerValues[question.id];
+
+        if (answer === undefined || answer.trim() === "") {
+            continue;
+        }
+
+        const { error } = await supabaseClient.rpc(
+            "submit_exam_answer",
+            {
+                p_submission_id: Number(submissionId),
+                p_question_id: question.id,
+                p_student_answer: answer
+            }
+        );
+
+        if (error) {
+            throw new Error(
+                "Could not save Question " +
+                (examQuestions.indexOf(question) + 1) +
+                ": " + error.message
+            );
+        }
+    }
+}
+
+
+async function finishAutomatically() {
+
+    if (submissionInProgress) return;
+
+    submissionInProgress = true;
+
+    if (timerInterval) {
+        clearInterval(timerInterval);
+    }
+
+    try {
+
+        await saveAllAnswers();
+
+        const { error } = await supabaseClient.rpc(
+            "finish_exam",
+            {
+                p_submission_id: Number(submissionId)
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        showResult(
+            "Your examination time has ended and your submission has been closed."
+        );
+
+    } catch (error) {
+
+        console.error("Automatic submission error:", error);
+
+        submissionInProgress = false;
+
+        showError(
+            "The examination time has ended, but submission needs attention. " +
+            error.message
+        );
+    }
+}
+
+
+async function submitExamination() {
+
+    if (submissionInProgress || savingInProgress) {
+        alert("Please wait while your answers are being saved.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to submit your examination? " +
+        "You will not be able to continue after submission."
+    );
+
+    if (!confirmed) return;
+
+    submissionInProgress = true;
+
+    const submitButton =
+        document.getElementById("submitExamButton");
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    if (timerInterval) {
+        clearInterval(timerInterval);
+    }
+
+    try {
+
+        await saveAllAnswers();
+
+        const { error } = await supabaseClient.rpc(
+            "finish_exam",
+            {
+                p_submission_id: Number(submissionId)
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        showResult(
+            "Your examination has been submitted successfully. " +
+            "Thank you for completing your examination."
+        );
+
+    } catch (error) {
+
+        console.error("Submission error:", error);
+
+        submissionInProgress = false;
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Examination";
+
+        alert(
+            "Your examination could not be submitted: " +
+            error.message +
+            ". Please try again."
+        );
+
+        if (currentSubmission && currentSubmission.deadline_at) {
+            startTimer(new Date(currentSubmission.deadline_at));
+        }
+    }
+}
+
+
+function startTimer(deadline) {
+
+    if (timerInterval) {
+        clearInterval(timerInterval);
+    }
+
+    const timerDisplay =
+        document.getElementById("examTimer");
+
+    function updateTimer() {
+
+        const remaining = Math.floor(
+            (deadline.getTime() - Date.now()) / 1000
+        );
+
+        if (remaining <= 0) {
+
+            timerDisplay.textContent = "Time expired";
+
+            timerDisplay.classList.add("warning");
+
+            clearInterval(timerInterval);
+
+            finishAutomatically();
+
+            return;
+        }
+
+        timerDisplay.textContent =
+            "Time remaining: " + formatTime(remaining);
+
+        if (remaining <= 300) {
+            timerDisplay.classList.add("warning");
+        }
+    }
+
+    updateTimer();
+
+    timerInterval = setInterval(updateTimer, 1000);
+}
+
+
+loadExamination();
+
+</script>
+
+</body>
+</html>
