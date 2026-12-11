@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Examination Sessions | ALETECH</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #243247;
+}
+
+header {
+    background: #0756a5;
+    color: white;
+    text-align: center;
+    padding: 22px 15px;
+}
+
+header h1 { margin: 0 0 8px; }
+
+.container {
+    width: 94%;
+    max-width: 950px;
+    margin: 25px auto;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+h2 {
+    color: #0756a5;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin: 14px 0 6px;
+    font-weight: bold;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+button, .back-link {
+    display: inline-block;
+    background: #0756a5;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    margin-top: 16px;
+    font-size: 14px;
+}
+
+button:hover, .back-link:hover {
+    background: #06427e;
+}
+
+button:disabled {
+    background: #9aa9b8;
+    cursor: not-allowed;
+}
+
+.session {
+    border: 1px solid #dce5ef;
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    line-height: 1.7;
+}
+
+.session h3 {
+    margin: 0 0 8px;
+    color: #0756a5;
+}
+
+.message {
+    padding: 12px;
+    border-radius: 6px;
+    margin: 12px 0;
+    display: none;
+    line-height: 1.5;
+}
+
+.success {
+    display: block;
+    background: #d9f5e4;
+    color: #176b37;
+}
+
+.error {
+    display: block;
+    background: #f8dada;
+    color: #9b2525;
+}
+
+.info {
+    display: block;
+    background: #e5f1ff;
+    color: #0756a5;
+}
+
+.muted {
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    .card { padding: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>Examination Session Management</p>
+</header>
+
+<div class="container">
+
+    <p>
+        <a href="teacher-dashboard.html" class="back-link" id="teacherBack">
+            Back to Teacher Dashboard
+        </a>
+        <a href="admin-dashboard.html" class="back-link" id="adminBack" style="display:none;">
+            Back to Administrator Dashboard
+        </a>
+    </p>
+
+    <div id="pageMessage" class="message info">
+        Checking your account...
+    </div>
+
+    <div id="mainContent" style="display:none;">
+
+        <div class="card">
+            <h2>Create a New Examination Session</h2>
+
+            <p class="muted">
+                Select an approved examination and create another session.
+                The original examination questions and answer keys will be reused.
+            </p>
+
+            <form id="sessionForm">
+
+                <label for="examSelect">Select Examination</label>
+                <select id="examSelect" required>
+                    <option value="">Loading examinations...</option>
+                </select>
+
+                <label for="sessionName">Session Name</label>
+                <input
+                    type="text"
+                    id="sessionName"
+                    placeholder="Example: January 2027, Term 2, November 2027"
+                    required
+                >
+
+                <label for="opensAt">Opening Date and Time</label>
+                <input type="datetime-local" id="opensAt" required>
+
+                <label for="closesAt">Closing Date and Time</label>
+                <input type="datetime-local" id="closesAt" required>
+
+                <label for="duration">Examination Duration (minutes)</label>
+                <input
+                    type="number"
+                    id="duration"
+                    min="1"
+                    max="1440"
+                    placeholder="Example: 60"
+                    required
+                >
+
+                <button type="submit" id="createButton">
+                    Create Examination Session
+                </button>
+
+            </form>
+
+            <div id="formMessage" class="message"></div>
+        </div>
+
+        <div class="card">
+            <h2>Existing Examination Sessions</h2>
+
+            <label for="filterExam">Filter by Examination</label>
+            <select id="filterExam">
+                <option value="">All examinations</option>
+            </select>
+
+            <div id="sessionsList">
+                Loading sessions...
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const pageMessage = document.getElementById("pageMessage");
+const mainContent = document.getElementById("mainContent");
+const formMessage = document.getElementById("formMessage");
+const examSelect = document.getElementById("examSelect");
+const filterExam = document.getElementById("filterExam");
+const sessionsList = document.getElementById("sessionsList");
+
+let currentUser = null;
+let currentRole = null;
+let examinations = [];
+let allSessions = [];
+
+function showPageMessage(message, type) {
+    pageMessage.textContent = message;
+    pageMessage.className = "message " + type;
+}
+
+function showFormMessage(message, type) {
+    formMessage.textContent = message;
+    formMessage.className = "message " + type;
+}
+
+function formatDate(value) {
+    if (!value) return "Not specified";
+
+    return new Date(value).toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+async function initializePage() {
+    const { data: authData, error: authError } =
+        await db.auth.getUser();
+
+    if (authError || !authData.user) {
+        showPageMessage(
+            "Please log in before managing examination sessions.",
+            "error"
+        );
+        return;
+    }
+
+    currentUser = authData.user;
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("role")
+        .eq("user_id", currentUser.id)
+        .single();
+
+    if (profileError || !profile) {
+        showPageMessage(
+            "Your account profile could not be found.",
+            "error"
+        );
+        return;
+    }
+
+    currentRole = profile.role;
+
+    if (
+        currentRole !== "teacher" &&
+        currentRole !== "administrator"
+    ) {
+        showPageMessage(
+            "Access denied. Only teachers and administrators can manage examination sessions.",
+            "error"
+        );
+        return;
+    }
+
+    if (currentRole === "administrator") {
+        document.getElementById("teacherBack").style.display = "none";
+        document.getElementById("adminBack").style.display = "inline-block";
+    }
+
+    await loadExaminations();
+
+    if (examinations.length === 0) {
+        showPageMessage(
+            "No approved examinations were found that your account can manage.",
+            "info"
+        );
+        return;
+    }
+
+    mainContent.style.display = "block";
+    pageMessage.style.display = "none";
+
+    await loadSessions();
+}
+
+async function loadExaminations() {
+    const { data, error } = await db
+        .from("examinations")
+        .select("id, exam_title, subject_name, curriculum, grade_or_form, status")
+        .eq("status", "approved")
+        .order("id", { ascending: false });
+
+    if (error) {
+        showPageMessage(
+            "Could not load examinations: " + error.message,
+            "error"
+        );
+        return;
+    }
+
+    examinations = data || [];
+
+    examSelect.innerHTML =
+        '<option value="">Choose an examination</option>';
+
+    filterExam.innerHTML =
+        '<option value="">All examinations</option>';
+
+    examinations.forEach(exam => {
+        const label =
+            exam.exam_title +
+            " - " +
+            (exam.subject_name || "No subject") +
+            " (" +
+            (exam.grade_or_form || "No class") +
+            ")";
+
+        const option = document.createElement("option");
+        option.value = exam.id;
+        option.textContent = label;
+        examSelect.appendChild(option);
+
+        const filterOption = document.createElement("option");
+        filterOption.value = exam.id;
+        filterOption.textContent = label;
+        filterExam.appendChild(filterOption);
+    });
+}
+
+async function loadSessions() {
+    sessionsList.textContent = "Loading sessions...";
+
+    const { data, error } = await db
+        .from("exam_sessions")
+        .select("id, exam_id, session_name, opens_at, closes_at, duration_minutes, status, is_original, created_at")
+        .order("opens_at", { ascending: false });
+
+    if (error) {
+        sessionsList.textContent =
+            "Could not load sessions: " + error.message;
+        return;
+    }
+
+    allSessions = data || [];
+    displaySessions();
+}
+
+function displaySessions() {
+    sessionsList.innerHTML = "";
+
+    const selectedExam = filterExam.value;
+
+    const filteredSessions = allSessions.filter(session => {
+        return !selectedExam ||
+            String(session.exam_id) === String(selectedExam);
+    });
+
+    if (filteredSessions.length === 0) {
+        sessionsList.textContent =
+            "No sessions found for this selection.";
+        return;
+    }
+
+    filteredSessions.forEach(session => {
+        const exam = examinations.find(
+            item => Number(item.id) === Number(session.exam_id)
+        );
+
+        const card = document.createElement("div");
+        card.className = "session";
+
+        const title = document.createElement("h3");
+        title.textContent = session.session_name;
+        card.appendChild(title);
+
+        const examTitle = document.createElement("div");
+        examTitle.textContent =
+            "Examination: " +
+            (exam ? exam.exam_title : "Examination #" + session.exam_id);
+        card.appendChild(examTitle);
+
+        const subject = document.createElement("div");
+        subject.textContent =
+            "Subject: " + (exam ? exam.subject_name || "Not specified" : "Not available");
+        card.appendChild(subject);
+
+        const opening = document.createElement("div");
+        opening.textContent = "Opens: " + formatDate(session.opens_at);
+        card.appendChild(opening);
+
+        const closing = document.createElement("div");
+        closing.textContent = "Closes: " + formatDate(session.closes_at);
+        card.appendChild(closing);
+
+        const duration = document.createElement("div");
+        duration.textContent =
+            "Duration: " + (session.duration_minutes || "Not specified") + " minutes";
+        card.appendChild(duration);
+
+        const status = document.createElement("div");
+        status.textContent =
+            "Status: " +
+            (session.status === "cancelled" ? "Cancelled" : "Scheduled") +
+            (session.is_original ? " (Original session)" : "");
+        card.appendChild(status);
+
+        sessionsList.appendChild(card);
+    });
+}
+
+document.getElementById("sessionForm").addEventListener(
+    "submit",
+    async function(event) {
+        event.preventDefault();
+
+        const examId = examSelect.value;
+        const sessionName =
+            document.getElementById("sessionName").value.trim();
+
+        const opensValue = document.getElementById("opensAt").value;
+        const closesValue = document.getElementById("closesAt").value;
+
+        const duration = Number(
+            document.getElementById("duration").value
+        );
+
+        if (!examId || !sessionName || !opensValue || !closesValue) {
+            showFormMessage(
+                "Please complete all the required fields.",
+                "error"
+            );
+            return;
+        }
+
+        const opensAt = new Date(opensValue);
+        const closesAt = new Date(closesValue);
+
+        if (
+            Number.isNaN(opensAt.getTime()) ||
+            Number.isNaN(closesAt.getTime()) ||
+            closesAt <= opensAt
+        ) {
+            showFormMessage(
+                "The closing date and time must be later than the opening date and time.",
+                "error"
+            );
+            return;
+        }
+
+        if (
+            !Number.isInteger(duration) ||
+            duration < 1 ||
+            duration > 1440
+        ) {
+            showFormMessage(
+                "Enter a valid duration between 1 and 1440 minutes.",
+                "error"
+            );
+            return;
+        }
+
+        const button = document.getElementById("createButton");
+        button.disabled = true;
+        button.textContent = "Creating session...";
+
+        const { data, error } = await db.rpc("create_exam_session", {
+            p_exam_id: Number(examId),
+            p_session_name: sessionName,
+            p_opens_at: opensAt.toISOString(),
+            p_closes_at: closesAt.toISOString(),
+            p_duration_minutes: duration
+        });
+
+        button.disabled = false;
+        button.textContent = "Create Examination Session";
+
+        if (error) {
+            showFormMessage(
+                "Session creation failed: " + error.message,
+                "error"
+            );
+            return;
+        }
+
+        showFormMessage(
+            "New examination session created successfully.",
+            "success"
+        );
+
+        document.getElementById("sessionForm").reset();
+
+        await loadSessions();
+    }
+);
+
+filterExam.addEventListener("change", displaySessions);
+
+initializePage();
+</script>
+
+</body>
+</html>
