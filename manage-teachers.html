@@ -309,8 +309,10 @@
                 "Please log in using your administrator account.",
                 "error"
             );
+
             teacherTable.innerHTML =
                 '<tr><td colspan="5">Administrator login required.</td></tr>';
+
             return false;
         }
 
@@ -322,7 +324,7 @@
             .eq("user_id", user.id)
             .maybeSingle();
 
-        if (error || !profile || profile.role !== "admin") {
+        if (error || !profile || profile.role !== "administrator") {
             showMessage(
                 "Access denied. Only administrators can manage teachers.",
                 "error"
