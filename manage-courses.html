@@ -41,7 +41,7 @@ nav a {
 }
 
 .container {
-    max-width: 1000px;
+    max-width: 1100px;
     margin: 25px auto;
     padding: 20px;
 }
@@ -80,6 +80,7 @@ h2 {
 .status {
     font-weight: bold;
     margin-top: 12px;
+    text-transform: capitalize;
 }
 
 .pending {
@@ -104,7 +105,8 @@ button {
     font-size: 14px;
 }
 
-.approve-btn {
+.approve-btn,
+.save-btn {
     background: #16803c;
 }
 
@@ -117,9 +119,33 @@ button:disabled {
     cursor: not-allowed;
 }
 
+select {
+    width: 100%;
+    max-width: 420px;
+    padding: 11px;
+    margin-top: 8px;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+    background: white;
+    font-size: 14px;
+}
+
+.assignment {
+    border-top: 1px solid #ddd;
+    margin-top: 15px;
+    padding-top: 15px;
+}
+
+.assignment label {
+    display: block;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
 #message {
     margin-top: 12px;
     font-weight: bold;
+    line-height: 1.5;
 }
 
 #courseList {
@@ -143,7 +169,7 @@ button:disabled {
 
 <header>
     <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Administrator Course Approval</p>
+    <p>Administrator Course Approval and Teacher Assignment</p>
 </header>
 
 <nav>
@@ -156,7 +182,7 @@ button:disabled {
     <div class="card">
         <h2>Manage Teacher Courses</h2>
 
-        <p>Review courses submitted by teachers. You can approve or reject pending courses.</p>
+        <p>Review courses submitted by teachers, approve or reject them, and assign approved courses to registered teachers.</p>
 
         <p id="message"></p>
 
@@ -185,6 +211,7 @@ const courseList = document.getElementById("courseList");
 const message = document.getElementById("message");
 
 let adminUser = null;
+let activeTeachers = [];
 
 async function checkAdminAccess() {
 
@@ -210,7 +237,27 @@ async function checkAdminAccess() {
 
     adminUser = user;
 
-    loadCourses();
+    await loadTeachers();
+    await loadCourses();
+}
+
+async function loadTeachers() {
+
+    const { data, error } = await client
+        .from("profiles")
+        .select("user_id, full_name, email")
+        .eq("role", "teacher")
+        .eq("account_status", "active")
+        .order("full_name", { ascending: true });
+
+    if (error) {
+        message.textContent =
+            "Unable to load teachers: " + error.message;
+        activeTeachers = [];
+        return;
+    }
+
+    activeTeachers = data || [];
 }
 
 async function loadCourses() {
@@ -224,14 +271,16 @@ async function loadCourses() {
         .order("created_at", { ascending: false });
 
     if (error) {
-        courseList.textContent = "Unable to load courses: " + error.message;
+        courseList.textContent =
+            "Unable to load courses: " + error.message;
         return;
     }
 
     courseList.innerHTML = "";
 
     if (!data || data.length === 0) {
-        courseList.textContent = "No courses have been submitted yet.";
+        courseList.textContent =
+            "No courses have been submitted yet.";
         return;
     }
 
@@ -241,30 +290,37 @@ async function loadCourses() {
         card.className = "course";
 
         const title = document.createElement("h3");
-        title.textContent = course.course_title;
+        title.textContent = course.course_title || "Untitled Course";
 
         const teacher = document.createElement("p");
-        teacher.textContent = "Teacher: " + (course.teacher_email || "Not provided");
+        teacher.textContent =
+            "Teacher email: " + (course.teacher_email || "Not provided");
 
         const curriculum = document.createElement("p");
-        curriculum.textContent = "Curriculum: " + course.curriculum;
+        curriculum.textContent =
+            "Curriculum: " + (course.curriculum || "Not specified");
 
         const level = document.createElement("p");
-        level.textContent = "Education Level: " + course.education_level;
+        level.textContent =
+            "Education Level: " + (course.education_level || "Not specified");
 
         const className = document.createElement("p");
-        className.textContent = "Class: " + course.class_name;
+        className.textContent =
+            "Class: " + (course.class_name || "Not specified");
 
         const subject = document.createElement("p");
-        subject.textContent = "Subject: " + course.subject;
+        subject.textContent =
+            "Subject: " + (course.subject || "Not specified");
 
         const description = document.createElement("p");
-        description.textContent = "Description: " +
+        description.textContent =
+            "Description: " +
             (course.description || "No description provided.");
 
         const status = document.createElement("p");
         status.className = "status " + course.approval_status;
-        status.textContent = "Status: " + course.approval_status;
+        status.textContent =
+            "Status: " + (course.approval_status || "Unknown");
 
         card.append(
             title,
@@ -283,26 +339,104 @@ async function loadCourses() {
             approveBtn.textContent = "Approve Course";
             approveBtn.className = "approve-btn";
 
-            approveBtn.onclick = function() {
-                updateCourse(course.id, "approved", approveBtn, rejectBtn);
-            };
-
             const rejectBtn = document.createElement("button");
             rejectBtn.textContent = "Reject Course";
             rejectBtn.className = "reject-btn";
 
+            approveBtn.onclick = function() {
+                updateCourse(
+                    course.id,
+                    "approved",
+                    approveBtn,
+                    rejectBtn
+                );
+            };
+
             rejectBtn.onclick = function() {
-                updateCourse(course.id, "rejected", approveBtn, rejectBtn);
+                updateCourse(
+                    course.id,
+                    "rejected",
+                    approveBtn,
+                    rejectBtn
+                );
             };
 
             card.append(approveBtn, rejectBtn);
+        }
+
+        if (course.approval_status === "approved") {
+
+            const assignment = document.createElement("div");
+            assignment.className = "assignment";
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Teacher Assignment";
+
+            const label = document.createElement("label");
+            label.textContent = "Select active teacher:";
+
+            const teacherSelect = document.createElement("select");
+
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "-- Select a teacher --";
+
+            teacherSelect.appendChild(placeholder);
+
+            activeTeachers.forEach(item => {
+
+                const option = document.createElement("option");
+
+                option.value = item.user_id;
+                option.textContent =
+                    item.full_name + " (" + item.email + ")";
+
+                if (item.user_id === course.teacher_id) {
+                    option.selected = true;
+                }
+
+                teacherSelect.appendChild(option);
+            });
+
+            const saveBtn = document.createElement("button");
+            saveBtn.textContent = "Save Teacher Assignment";
+            saveBtn.className = "save-btn";
+
+            saveBtn.onclick = function() {
+                assignTeacher(
+                    course.id,
+                    teacherSelect.value,
+                    saveBtn
+                );
+            };
+
+            if (activeTeachers.length === 0) {
+                const warning = document.createElement("p");
+                warning.textContent =
+                    "No active teacher accounts are available.";
+                assignment.append(heading, warning);
+            } else {
+                assignment.append(
+                    heading,
+                    label,
+                    teacherSelect,
+                    saveBtn
+                );
+            }
+
+            card.appendChild(assignment);
         }
 
         courseList.appendChild(card);
     });
 }
 
-async function updateCourse(courseId, newStatus, approveBtn, rejectBtn) {
+async function updateCourse(
+    courseId,
+    newStatus,
+    approveBtn,
+    rejectBtn
+) {
 
     const confirmation = confirm(
         "Are you sure you want to " + newStatus + " this course?"
@@ -327,19 +461,86 @@ async function updateCourse(courseId, newStatus, approveBtn, rejectBtn) {
         .select("id");
 
     if (error) {
-        message.textContent = "Update failed: " + error.message;
+        message.textContent =
+            "Update failed: " + error.message;
+
         approveBtn.disabled = false;
         rejectBtn.disabled = false;
         return;
     }
 
     if (!data || data.length === 0) {
-        message.textContent = "Course was not updated. It may have already been reviewed.";
+        message.textContent =
+            "Course was not updated. It may already have been reviewed.";
         await loadCourses();
         return;
     }
 
-    message.textContent = "Course successfully " + newStatus + ".";
+    message.textContent =
+        "Course successfully " + newStatus + ".";
+
+    await loadCourses();
+}
+
+async function assignTeacher(courseId, teacherId, saveBtn) {
+
+    if (!teacherId) {
+        message.textContent = "Please select a teacher first.";
+        return;
+    }
+
+    const selectedTeacher = activeTeachers.find(
+        teacher => teacher.user_id === teacherId
+    );
+
+    if (!selectedTeacher) {
+        message.textContent =
+            "The selected teacher is not an active registered teacher.";
+        return;
+    }
+
+    const confirmation = confirm(
+        "Assign this course to " +
+        selectedTeacher.full_name +
+        "?"
+    );
+
+    if (!confirmation) {
+        return;
+    }
+
+    saveBtn.disabled = true;
+    message.textContent = "Saving teacher assignment...";
+
+    const { data, error } = await client
+        .from("courses")
+        .update({
+            teacher_id: teacherId,
+            teacher_email: selectedTeacher.email
+        })
+        .eq("id", courseId)
+        .eq("approval_status", "approved")
+        .select("id");
+
+    if (error) {
+        message.textContent =
+            "Assignment failed: " + error.message;
+
+        saveBtn.disabled = false;
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        message.textContent =
+            "Assignment was not saved. Check administrator permissions and course status.";
+        saveBtn.disabled = false;
+        return;
+    }
+
+    message.textContent =
+        "Course successfully assigned to " +
+        selectedTeacher.full_name + ".";
+
     await loadCourses();
 }
 
