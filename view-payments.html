@@ -9,382 +9,314 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f7fb;
-    color: #263445;
-}
-
-header {
-    background: #15345b;
-    color: white;
-    padding: 25px;
-    text-align: center;
-}
-
-nav {
-    background: #102947;
-    padding: 15px;
-    text-align: right;
-}
-
-nav a {
-    color: white;
-    margin-right: 20px;
-    text-decoration: none;
-}
-
-.container {
-    padding: 30px 7%;
-}
-
-h2 {
-    color: #15345b;
-    margin-bottom: 15px;
-}
-
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    margin-top: 20px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-}
-
-.card p {
-    line-height: 1.6;
-    margin: 12px 0;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-    min-width: 750px;
-}
-
-th, td {
-    padding: 12px;
-    border: 1px solid #ddd;
-    text-align: left;
-    overflow-wrap: anywhere;
-}
-
-th {
-    background: #15345b;
-    color: white;
-}
-
-.table-container {
-    overflow-x: auto;
-}
-
-button {
-    color: white;
-    padding: 9px 12px;
-    border: none;
-    border-radius: 5px;
-    margin: 3px;
-    cursor: pointer;
-}
-
-.verify {
-    background: #16834a;
-}
-
-.reject {
-    background: #c0392b;
-}
-
-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-#message {
-    margin-top: 15px;
-    font-weight: bold;
-}
-
-.notice {
-    background: #fff4d6;
-    padding: 15px;
-    border-radius: 5px;
-    margin-top: 20px;
-    line-height: 1.5;
-}
-
-footer {
-    background: #15345b;
-    color: white;
-    text-align: center;
-    padding: 20px;
-    margin-top: 40px;
-}
-
-@media(max-width: 700px) {
-    .container {
-        padding: 20px 4%;
-    }
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
+header{background:#15345b;color:white;padding:25px;text-align:center}
+nav{background:#102947;padding:15px;text-align:right}
+nav a{color:white;margin-right:20px;text-decoration:none}
+.container{padding:30px 5%;max-width:1500px;margin:auto}
+h2{color:#15345b;margin-bottom:15px}
+.card{background:white;padding:25px;border-radius:10px;margin-top:20px;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.card p{line-height:1.6;margin:12px 0}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-top:20px}
+.summary-box{background:#eef3f9;padding:18px;border-radius:8px}
+.summary-box h3{font-size:25px;color:#15345b;margin-top:8px}
+.table-container{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:20px;min-width:850px}
+th,td{padding:12px;border:1px solid #ddd;text-align:left;overflow-wrap:anywhere}
+th{background:#15345b;color:white}
+button{color:white;padding:9px 12px;border:none;border-radius:5px;margin:3px;cursor:pointer}
+.verify{background:#16834a}
+.reject{background:#c0392b}
+.refresh{background:#15345b;margin-top:15px}
+button:disabled{opacity:.6;cursor:not-allowed}
+#message{margin-top:15px;font-weight:bold;line-height:1.6}
+.notice{background:#fff4d6;padding:15px;border-radius:5px;margin-top:20px;line-height:1.6}
+.pending{color:#a36a00;font-weight:bold}
+.verified{color:#16834a;font-weight:bold}
+.rejected{color:#c0392b;font-weight:bold}
+footer{background:#15345b;color:white;text-align:center;padding:20px;margin-top:40px}
+@media(max-width:700px){.container{padding:20px 4%}}
 </style>
 </head>
 
 <body>
 
 <header>
-    <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>M-Pesa Payment Management</p>
+<h1>ALETECH STUDENT LEARNING HUB</h1>
+<p>M-Pesa Payment Management</p>
 </header>
 
 <nav>
-    <a href="admin-dashboard.html">Dashboard</a>
-    <a href="index.html">Home</a>
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="index.html">Home</a>
 </nav>
 
 <div class="container">
 
-    <h2>Monitor Student Payments</h2>
-    <p>Review payment submissions made by students.</p>
+<h2>Monitor Student Payments</h2>
+<p>Review payment submissions made by students.</p>
 
-    <div class="card">
-        <h3>Payment Overview</h3>
-        <p><strong>Payment Method:</strong> M-Pesa</p>
-        <p><strong>Monthly Subscription:</strong> KSh 1,500</p>
-        <p><strong>Payment Review:</strong> Administrator verification</p>
-        <p id="message">Checking administrator access...</p>
-    </div>
+<div class="summary">
+<div class="summary-box">Total Payments<h3 id="totalPayments">0</h3></div>
+<div class="summary-box">Pending Payments<h3 id="pendingPayments">0</h3></div>
+<div class="summary-box">Verified Payments<h3 id="verifiedPayments">0</h3></div>
+<div class="summary-box">Rejected Payments<h3 id="rejectedPayments">0</h3></div>
+</div>
 
-    <div class="card">
-        <h3>Student Payment Records</h3>
+<div class="card">
+<h3>Payment Overview</h3>
+<p><strong>Payment Method:</strong> M-Pesa Send Money</p>
+<p><strong>Monthly Subscription:</strong> KSh 1,500</p>
+<p><strong>Subscription Duration:</strong> 30 days</p>
+<p><strong>Review:</strong> Administrator verification</p>
+<p id="message">Checking administrator access...</p>
+</div>
 
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Student Email</th>
-                        <th>Amount</th>
-                        <th>Method</th>
-                        <th>Transaction Code</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
+<div class="card">
+<h3>Student Payment Records</h3>
 
-                <tbody id="paymentsList">
-                    <tr>
-                        <td colspan="7">Loading payment records...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>Student Email</th>
+<th>Amount</th>
+<th>Method</th>
+<th>Transaction Code</th>
+<th>Status</th>
+<th>Date</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="paymentsList">
+<tr><td colspan="7">Loading payment records...</td></tr>
+</tbody>
+</table>
+</div>
 
-        <button onclick="loadPayments()">Refresh Payments</button>
-    </div>
+<button class="refresh" type="button" onclick="loadPayments()">Refresh Payments</button>
+</div>
 
-    <div class="notice">
-        <strong>Important:</strong> Always confirm a transaction against
-        the official M-Pesa records before marking it as verified.
-        A submitted transaction code is not proof of payment.
-        Verification here does not automatically activate a subscription.
-    </div>
+<div class="notice">
+<strong>Important:</strong> Always confirm each transaction against official M-Pesa records before verification. A submitted transaction code is not proof of payment. A verified payment creates a 30-day subscription automatically.
+</div>
 
 </div>
 
 <footer>
-    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
+<p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
+<p>Learn • Connect • Excel</p>
 </footer>
 
 <script>
-const SUPABASE_URL =
-"https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-const SUPABASE_KEY =
-"sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+const supabaseClient=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
-let administratorChecked = false;
+let administratorChecked=false;
+let isLoading=false;
 
-async function checkAdministrator() {
+async function checkAdministrator(){
 
-    const message = document.getElementById("message");
+const message=document.getElementById("message");
 
-    const { data: { user }, error: authError } =
-        await supabaseClient.auth.getUser();
+const {data:{user},error:authError}=
+await supabaseClient.auth.getUser();
 
-    if (authError || !user) {
-        message.textContent = "Please log in first.";
-        return false;
-    }
-
-    const { data: profile, error: profileError } =
-        await supabaseClient
-        .from("profiles")
-        .select("role")
-        .eq("user_id", user.id)
-        .single();
-
-    if (profileError || !profile ||
-        profile.role !== "administrator") {
-
-        message.textContent =
-        "Access denied. Administrators only.";
-
-        return false;
-    }
-
-    administratorChecked = true;
-
-    message.textContent =
-    "Administrator access confirmed.";
-
-    return true;
+if(authError||!user){
+message.textContent="Please log in first.";
+administratorChecked=false;
+return false;
 }
 
-async function loadPayments() {
+const {data:profile,error:profileError}=
+await supabaseClient
+.from("profiles")
+.select("role,account_status")
+.eq("user_id",user.id)
+.single();
 
-    const list = document.getElementById("paymentsList");
-    const message = document.getElementById("message");
+if(profileError||!profile||
+profile.role!=="administrator"||
+profile.account_status!=="active"){
 
-    list.innerHTML =
-    '<tr><td colspan="7">Loading payments...</td></tr>';
-
-    const allowed = await checkAdministrator();
-
-    if (!allowed) {
-        list.innerHTML = "";
-        return;
-    }
-
-    const { data: payments, error } =
-        await supabaseClient
-        .from("payments")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        message.textContent =
-        "Could not load payments: " + error.message;
-
-        list.innerHTML = "";
-        return;
-    }
-
-    if (!payments || payments.length === 0) {
-        list.innerHTML =
-        '<tr><td colspan="7">No payment submissions found.</td></tr>';
-
-        return;
-    }
-
-    list.innerHTML = "";
-
-    payments.forEach(payment => {
-
-        const row = document.createElement("tr");
-
-        const values = [
-            payment.student_email || "",
-            "KSh " + payment.amount,
-            payment.payment_method || "",
-            payment.transaction_reference || "",
-            payment.payment_status || "pending",
-            payment.created_at
-                ? new Date(payment.created_at).toLocaleString()
-                : ""
-        ];
-
-        values.forEach(value => {
-
-            const cell = document.createElement("td");
-
-            cell.textContent = value;
-
-            row.appendChild(cell);
-        });
-
-        const actionCell = document.createElement("td");
-
-        if (payment.payment_status === "pending") {
-
-            const verifyButton =
-            document.createElement("button");
-
-            verifyButton.textContent = "Verify";
-            verifyButton.className = "verify";
-
-            verifyButton.onclick = function() {
-                updatePayment(payment.id, "verified");
-            };
-
-            const rejectButton =
-            document.createElement("button");
-
-            rejectButton.textContent = "Reject";
-            rejectButton.className = "reject";
-
-            rejectButton.onclick = function() {
-                updatePayment(payment.id, "rejected");
-            };
-
-            actionCell.appendChild(verifyButton);
-            actionCell.appendChild(rejectButton);
-
-        } else {
-
-            actionCell.textContent = "No action";
-
-        }
-
-        row.appendChild(actionCell);
-
-        list.appendChild(row);
-
-    });
+message.textContent="Access denied. Active administrators only.";
+administratorChecked=false;
+return false;
 }
 
-async function updatePayment(paymentId, newStatus) {
+administratorChecked=true;
+message.textContent="Administrator access confirmed.";
 
-    if (!administratorChecked) {
-        alert("Administrator access is required.");
-        return;
-    }
+return true;
+}
 
-    const confirmed = confirm(
-        "Have you independently checked the official M-Pesa records? " +
-        "Change this payment status to " + newStatus + "?"
-    );
+function updateSummary(payments){
 
-    if (!confirmed) return;
+document.getElementById("totalPayments").textContent=payments.length;
 
-    const { error } = await supabaseClient
-        .from("payments")
-        .update({
-            payment_status: newStatus
-        })
-        .eq("id", paymentId)
-        .eq("payment_status", "pending");
+document.getElementById("pendingPayments").textContent=
+payments.filter(p=>p.payment_status==="pending").length;
 
-    if (error) {
-        alert("Payment update failed: " + error.message);
-        return;
-    }
+document.getElementById("verifiedPayments").textContent=
+payments.filter(p=>p.payment_status==="verified").length;
 
-    alert("Payment status updated.");
+document.getElementById("rejectedPayments").textContent=
+payments.filter(p=>p.payment_status==="rejected").length;
+}
 
-    await loadPayments();
+async function loadPayments(){
+
+if(isLoading)return;
+isLoading=true;
+
+const list=document.getElementById("paymentsList");
+const message=document.getElementById("message");
+
+list.innerHTML='<tr><td colspan="7">Loading payments...</td></tr>';
+
+try{
+
+const allowed=await checkAdministrator();
+
+if(!allowed){
+list.innerHTML='<tr><td colspan="7">Administrator access required.</td></tr>';
+return;
+}
+
+const {data:payments,error}=await supabaseClient
+.from("payments")
+.select("id,student_email,amount,payment_method,transaction_reference,payment_status,created_at")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+updateSummary(payments||[]);
+
+if(!payments||payments.length===0){
+list.innerHTML='<tr><td colspan="7">No payment submissions found.</td></tr>';
+return;
+}
+
+list.innerHTML="";
+
+payments.forEach(payment=>{
+
+const row=document.createElement("tr");
+
+const values=[
+payment.student_email||"",
+"KSh "+Number(payment.amount||0).toLocaleString(),
+payment.payment_method||"",
+payment.transaction_reference||"",
+payment.payment_status||"pending",
+payment.created_at?
+new Date(payment.created_at).toLocaleString():""
+];
+
+values.forEach((value,index)=>{
+const cell=document.createElement("td");
+cell.textContent=value;
+
+if(index===4){
+cell.className=payment.payment_status||"pending";
+}
+
+row.appendChild(cell);
+});
+
+const actionCell=document.createElement("td");
+
+if(payment.payment_status==="pending"){
+
+const verifyButton=document.createElement("button");
+verifyButton.textContent="Verify";
+verifyButton.className="verify";
+
+verifyButton.addEventListener("click",()=>{
+reviewPayment(payment.id,"verified");
+});
+
+const rejectButton=document.createElement("button");
+rejectButton.textContent="Reject";
+rejectButton.className="reject";
+
+rejectButton.addEventListener("click",()=>{
+reviewPayment(payment.id,"rejected");
+});
+
+actionCell.append(verifyButton,rejectButton);
+
+}else{
+actionCell.textContent="Already reviewed";
+}
+
+row.appendChild(actionCell);
+list.appendChild(row);
+
+});
+
+}catch(error){
+
+message.textContent="Could not load payments: "+error.message;
+list.innerHTML='<tr><td colspan="7">Unable to load payment records.</td></tr>';
+
+}finally{
+isLoading=false;
+}
+}
+
+async function reviewPayment(paymentId,newStatus){
+
+if(!administratorChecked){
+alert("Administrator access is required.");
+return;
+}
+
+const action=newStatus==="verified"?"verify":"reject";
+
+const confirmed=confirm(
+"Are you sure you want to "+action+
+" this payment? Confirm that you have checked the official M-Pesa records."
+);
+
+if(!confirmed)return;
+
+const buttons=document.querySelectorAll("button");
+buttons.forEach(button=>button.disabled=true);
+
+const message=document.getElementById("message");
+
+try{
+
+const {data,error}=await supabaseClient.rpc(
+"admin_review_payment",
+{
+p_payment_id:paymentId,
+p_new_status:newStatus
+}
+);
+
+if(error)throw error;
+
+message.textContent=data||"Payment review completed successfully.";
+
+await loadPayments();
+
+}catch(error){
+
+message.textContent="Payment review failed: "+error.message;
+
+}finally{
+
+buttons.forEach(button=>button.disabled=false);
+
+}
 }
 
 loadPayments();
