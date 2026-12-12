@@ -2,302 +2,328 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ALETECH Subscription</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALETECH Student Learning Hub - Subscription</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
-
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
-
-        .container {
-            max-width: 650px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-
-        .subscription-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
-            text-align: center;
-        }
-
-        .price {
-            color: #15345b;
-            font-size: 36px;
-            font-weight: bold;
-            margin: 20px 0;
-        }
-
-        .details, .notice {
-            padding: 20px;
-            border-radius: 8px;
-            margin: 25px 0;
-            text-align: left;
-            line-height: 1.8;
-        }
-
-        .details {
-            background: #e3efff;
-        }
-
-        .notice {
-            background: #fff4d6;
-        }
-
-        .recipient {
-            background: #e8f5e9;
-            padding: 18px;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-
-        .recipient-number {
-            font-size: 25px;
-            font-weight: bold;
-            color: #15345b;
-            margin-top: 8px;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            margin: 12px 0;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 16px;
-        }
-
-        button, .button {
-            display: inline-block;
-            background: #15345b;
-            color: white;
-            padding: 13px 25px;
-            border: none;
-            border-radius: 6px;
-            text-decoration: none;
-            margin-top: 15px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        #message {
-            margin-top: 18px;
-            line-height: 1.6;
-            overflow-wrap: anywhere;
-        }
-
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                margin: 20px auto;
-                padding: 12px;
-            }
-
-            .subscription-card {
-                padding: 22px;
-            }
-
-            .price {
-                font-size: 32px;
-            }
-        }
-    </style>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
+header{background:#15345b;color:white;padding:25px;text-align:center}
+.container{max-width:750px;margin:35px auto;padding:15px}
+.subscription-card{background:white;padding:30px;border-radius:12px;box-shadow:0 3px 15px rgba(0,0,0,.08)}
+h2,h3{margin-bottom:12px}
+.price{color:#15345b;font-size:36px;font-weight:bold;margin:20px 0}
+.details,.notice,.recipient{padding:20px;border-radius:8px;margin:22px 0;line-height:1.8}
+.details{background:#e3efff}
+.notice{background:#fff4d6}
+.recipient{background:#e8f5e9;text-align:center}
+.recipient-number{font-size:25px;font-weight:bold;color:#15345b;margin-top:8px}
+input{width:100%;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:6px;font-size:16px}
+button,.button{display:inline-block;background:#15345b;color:white;padding:13px 22px;border:0;border-radius:6px;text-decoration:none;margin-top:12px;cursor:pointer;font-size:15px}
+button:disabled{opacity:.6;cursor:not-allowed}
+.secondary{background:#187443}
+#message{margin-top:18px;line-height:1.6;overflow-wrap:anywhere;font-weight:bold}
+.payment-list{margin-top:25px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px;margin-top:15px}
+th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}
+th{background:#15345b;color:white}
+.status{font-weight:bold}
+.pending{color:#a36a00}
+.verified{color:#187443}
+.rejected{color:#b3261e}
+footer{background:#15345b;color:white;text-align:center;padding:20px;margin-top:40px}
+@media(max-width:600px){
+.container{margin:15px auto;padding:10px}
+.subscription-card{padding:20px}
+.price{font-size:32px}
+}
+</style>
 </head>
 
 <body>
 
 <header>
-    <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Monthly Subscription</p>
+<h1>ALETECH STUDENT LEARNING HUB</h1>
+<p>Monthly Subscription</p>
 </header>
 
 <div class="container">
+<div class="subscription-card">
 
-    <div class="subscription-card">
+<h2>Student Subscription</h2>
+<p>Enjoy access to ALETECH learning services.</p>
 
-        <h2>Student Subscription</h2>
+<div class="price">KSh 1,500</div>
+<p>Monthly Subscription Fee</p>
 
-        <p>Enjoy access to ALETECH learning services.</p>
+<div class="details">
+<h3>Subscription Details</h3>
+<p><strong>Payment Method:</strong> M-Pesa Send Money</p>
+<p><strong>Duration:</strong> One Month</p>
+<p><strong>Subscription Fee:</strong> KSh 1,500</p>
+<p><strong>Verification:</strong> Administrator approval required</p>
+</div>
 
-        <div class="price">KSh 1,500</div>
+<div class="recipient">
+<h3>M-Pesa Payment Recipient</h3>
+<p>Send your subscription payment to:</p>
+<p class="recipient-number">0116454425</p>
+<p><strong>Amount: KSh 1,500</strong></p>
+</div>
 
-        <p>Monthly Subscription Fee</p>
+<div class="notice">
+<h3>How to Subscribe</h3>
+<p>1. Open M-Pesa and select Send Money.</p>
+<p>2. Enter recipient number: 0116454425.</p>
+<p>3. Send KSh 1,500.</p>
+<p>4. Keep your M-Pesa confirmation message.</p>
+<p>5. Enter the transaction code below.</p>
+<p>6. Submit your payment details.</p>
+<p>7. Wait for administrator verification.</p>
+</div>
 
-        <div class="details">
-            <h3>Subscription Details</h3>
-            <p><strong>Payment Method:</strong> M-Pesa Send Money</p>
-            <p><strong>Duration:</strong> One Month</p>
-            <p><strong>Subscription Fee:</strong> KSh 1,500</p>
-            <p><strong>Account Status:</strong> Awaiting Verification</p>
-        </div>
+<h3>Submit Payment Details</h3>
 
-        <div class="recipient">
-            <h3>M-Pesa Payment Recipient</h3>
-            <p>Send your subscription payment to:</p>
-            <p class="recipient-number">0116454425</p>
-            <p><strong>Amount:</strong> KSh 1,500</p>
-        </div>
+<form id="paymentForm">
+<label for="transactionReference">M-Pesa Transaction Code</label>
+<input
+type="text"
+id="transactionReference"
+placeholder="Enter M-Pesa transaction code"
+maxlength="50"
+required
+>
 
-        <div class="notice">
-            <h3>How to Subscribe</h3>
-            <p>1. Open M-Pesa and select Send Money.</p>
-            <p>2. Enter recipient number: 0116454425.</p>
-            <p>3. Send KSh 1,500.</p>
-            <p>4. Keep your M-Pesa confirmation message.</p>
-            <p>5. Enter your transaction code below.</p>
-            <p>6. Wait for administrator verification.</p>
-        </div>
+<button type="submit" id="submitButton">
+Submit Payment
+</button>
+</form>
 
-        <h3>Submit Payment Details</h3>
+<p id="message" role="status"></p>
 
-        <form id="paymentForm">
+<div class="payment-list">
+<h3>My Payment History</h3>
+<p>View your submitted payment records and their verification status.</p>
 
-            <input
-                type="text"
-                id="transactionReference"
-                placeholder="Enter M-Pesa transaction code"
-                required
-            >
+<button type="button" class="secondary" id="refreshButton">
+Refresh Payment History
+</button>
 
-            <button type="submit" id="submitButton">
-                Submit Payment
-            </button>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Amount</th>
+<th>Transaction Code</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="paymentHistory">
+<tr><td colspan="4">Loading payment history...</td></tr>
+</tbody>
+</table>
+</div>
 
-        </form>
+<br>
 
-        <p id="message" role="status"></p>
+<a href="student-dashboard.html" class="button">
+Back to Student Dashboard
+</a>
 
-        <a href="student-dashboard.html" class="button">
-            Back to Student Dashboard
-        </a>
-
-    </div>
-
+</div>
 </div>
 
 <footer>
-    <p>ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
-    <p>&copy; 2026 ALETECH. All Rights Reserved.</p>
+<p>ALETECH STUDENT LEARNING HUB</p>
+<p>Learn • Connect • Excel</p>
+<p>&copy; 2026 ALETECH. All Rights Reserved.</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-    const SUPABASE_URL =
-        "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-    const SUPABASE_KEY =
-        "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+const supabaseClient=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
-    const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
+const paymentForm=document.getElementById("paymentForm");
+const message=document.getElementById("message");
+const submitButton=document.getElementById("submitButton");
+const historyBody=document.getElementById("paymentHistory");
 
-    const paymentForm = document.getElementById("paymentForm");
-    const message = document.getElementById("message");
-    const submitButton = document.getElementById("submitButton");
+let currentUser=null;
 
-    paymentForm.addEventListener("submit", async function(event) {
+async function getStudent(){
+const {data,error}=await supabaseClient.auth.getUser();
 
-        event.preventDefault();
+if(error||!data.user){
+throw new Error("Please log in to your student account.");
+}
 
-        message.textContent = "";
-        submitButton.disabled = true;
-        submitButton.textContent = "Submitting...";
+currentUser=data.user;
 
-        try {
+const {data:profile,error:profileError}=await supabaseClient
+.from("profiles")
+.select("role,account_status")
+.eq("user_id",currentUser.id)
+.single();
 
-            const { data: { user }, error: userError } =
-                await supabaseClient.auth.getUser();
+if(profileError||!profile){
+throw new Error("Your student profile could not be verified.");
+}
 
-            if (userError || !user) {
-                throw new Error(
-                    "Please log in to your student account before submitting payment."
-                );
-            }
+if(profile.role!=="student"||profile.account_status!=="active"){
+throw new Error("Your student account must be active to submit payments.");
+}
 
-            if (!user.email) {
-                throw new Error(
-                    "Your account does not have an email address."
-                );
-            }
+return currentUser;
+}
 
-            const transactionReference =
-                document.getElementById("transactionReference")
-                .value.trim();
+async function loadPaymentHistory(){
+try{
+await getStudent();
 
-            if (!transactionReference) {
-                throw new Error(
-                    "Please enter your M-Pesa transaction code."
-                );
-            }
+const {data,error}=await supabaseClient
+.from("payments")
+.select("amount,payment_method,transaction_reference,payment_status,created_at")
+.eq("user_id",currentUser.id)
+.order("created_at",{ascending:false});
 
-            const { error } = await supabaseClient
-                .from("payments")
-                .insert({
-                    student_email: user.email,
-                    amount: 1500,
-                    payment_method: "M-Pesa Send Money",
-                    transaction_reference: transactionReference,
-                    user_id: user.id
-                });
+if(error)throw error;
 
-            if (error) {
-                throw error;
-            }
+historyBody.innerHTML="";
 
-            message.textContent =
-                "Payment details submitted successfully. Your payment is awaiting administrator verification.";
+if(!data||data.length===0){
+historyBody.innerHTML='<tr><td colspan="4">No payment records found.</td></tr>';
+return;
+}
 
-            message.style.color = "green";
-            paymentForm.reset();
+data.forEach(payment=>{
+const row=document.createElement("tr");
 
-        } catch (error) {
+const date=document.createElement("td");
+date.textContent=payment.created_at?
+new Date(payment.created_at).toLocaleDateString():"—";
 
-            message.textContent = error.message;
-            message.style.color = "red";
+const amount=document.createElement("td");
+amount.textContent="KSh "+Number(payment.amount||0).toLocaleString();
 
-        } finally {
+const reference=document.createElement("td");
+reference.textContent=payment.transaction_reference||"—";
 
-            submitButton.disabled = false;
-            submitButton.textContent = "Submit Payment";
+const status=document.createElement("td");
+const paymentStatus=(payment.payment_status||"pending").toLowerCase();
+status.textContent=paymentStatus.toUpperCase();
+status.className="status "+paymentStatus;
 
-        }
+row.append(date,amount,reference,status);
+historyBody.appendChild(row);
+});
 
-    });
+}catch(error){
+historyBody.innerHTML=
+'<tr><td colspan="4">Could not load payment history: '+
+escapeHtml(error.message)+'</td></tr>';
+}
+}
+
+function escapeHtml(value){
+return String(value).replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[char]);
+}
+
+paymentForm.addEventListener("submit",async function(event){
+event.preventDefault();
+
+message.textContent="";
+submitButton.disabled=true;
+submitButton.textContent="Submitting...";
+
+try{
+const user=await getStudent();
+
+const transactionReference=
+document.getElementById("transactionReference").value.trim().toUpperCase();
+
+if(!transactionReference){
+throw new Error("Please enter your M-Pesa transaction code.");
+}
+
+if(transactionReference.length<5){
+throw new Error("Please check your M-Pesa transaction code.");
+}
+
+// Check whether this transaction reference has already been submitted.
+const {data:existing,error:checkError}=await supabaseClient
+.from("payments")
+.select("id")
+.eq("transaction_reference",transactionReference)
+.limit(1);
+
+if(checkError)throw checkError;
+
+if(existing&&existing.length>0){
+throw new Error("This transaction code has already been submitted.");
+}
+
+const {error}=await supabaseClient
+.from("payments")
+.insert({
+student_email:user.email,
+amount:1500,
+payment_method:"M-Pesa Send Money",
+transaction_reference:transactionReference,
+user_id:user.id,
+payment_status:"pending"
+});
+
+if(error)throw error;
+
+message.textContent=
+"Payment submitted successfully. Your payment is now awaiting administrator verification.";
+
+message.style.color="green";
+paymentForm.reset();
+
+await loadPaymentHistory();
+
+}catch(error){
+message.textContent=error.message;
+message.style.color="red";
+
+}finally{
+submitButton.disabled=false;
+submitButton.textContent="Submit Payment";
+}
+});
+
+document.getElementById("refreshButton")
+.addEventListener("click",loadPaymentHistory);
+
+async function initializePage(){
+try{
+await getStudent();
+await loadPaymentHistory();
+}catch(error){
+message.textContent=error.message;
+message.style.color="red";
+historyBody.innerHTML=
+'<tr><td colspan="4">Please log in with an active student account.</td></tr>';
+submitButton.disabled=true;
+}
+}
+
+initializePage();
 </script>
 
 </body>
