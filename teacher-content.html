@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Content Management - ALETECH</title>
+    <title>Teacher Content Management - ALETECH STUDENT LEARNING HUB</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -176,7 +176,7 @@
     </a>
 
     <header>
-        <h1>ALETECH COMPUTER COLLEGE</h1>
+        <h1>ALETECH STUDENT LEARNING HUB</h1>
         <p>Teacher Content Management</p>
         <p>Submit lessons, notes, materials and assessments.</p>
     </header>
@@ -256,9 +256,15 @@
     </div>
 
     <div class="card">
-        <h2>My Submitted Content</h2>
+        <h2>Learning Content for My Assigned Courses</h2>
+        <p class="small-note">
+            This section includes existing resources belonging to your
+            currently assigned courses, even when another teacher originally
+            submitted them.
+        </p>
+
         <div id="myResources">
-            Loading your submissions...
+            Loading learning content...
         </div>
     </div>
 
@@ -298,12 +304,18 @@
         const { data: profile, error: profileError } =
             await supabaseClient
                 .from("profiles")
-                .select("role")
+                .select("role, account_status")
                 .eq("user_id", currentUser.id)
                 .single();
 
-        if (profileError || !profile || profile.role !== "teacher") {
-            alert("Access denied. This page is for teachers only.");
+        if (
+            profileError ||
+            !profile ||
+            profile.role !== "teacher" ||
+            profile.account_status !== "active"
+        ) {
+            alert("Access denied. Only active teacher accounts can access this page.");
+            await supabaseClient.auth.signOut();
             window.location.href = "index.html";
             return;
         }
@@ -357,21 +369,22 @@
     async function loadMyResources() {
         const container = document.getElementById("myResources");
 
+        container.textContent = "Loading learning content...";
+
         const { data, error } = await supabaseClient
             .from("course_resources")
             .select("id, course_id, resource_type, title, description, approval_status, created_at")
-            .eq("teacher_id", currentUser.id)
             .order("created_at", { ascending: false });
 
         if (error) {
             container.textContent =
-                "Could not load submissions: " + error.message;
+                "Could not load learning content: " + error.message;
             return;
         }
 
         if (!data || data.length === 0) {
             container.textContent =
-                "You have not submitted any learning content yet.";
+                "No learning content is available for your assigned courses yet.";
             return;
         }
 
@@ -396,10 +409,17 @@
             status.textContent =
                 "Status: " + item.approval_status.toUpperCase();
 
+            const date = document.createElement("p");
+            date.className = "small-note";
+            date.textContent = item.created_at
+                ? "Submitted: " + new Date(item.created_at).toLocaleDateString()
+                : "";
+
             div.appendChild(heading);
             div.appendChild(type);
             div.appendChild(description);
             div.appendChild(status);
+            div.appendChild(date);
 
             container.appendChild(div);
         });
@@ -449,6 +469,25 @@
                 if (!contentText && !file) {
                     throw new Error(
                         "Please enter learning content or select a document."
+                    );
+                }
+
+                const { data: assignedCourse, error: courseError } =
+                    await supabaseClient
+                        .from("courses")
+                        .select("id")
+                        .eq("id", Number(courseId))
+                        .eq("teacher_id", currentUser.id)
+                        .eq("approval_status", "approved")
+                        .maybeSingle();
+
+                if (courseError) {
+                    throw courseError;
+                }
+
+                if (!assignedCourse) {
+                    throw new Error(
+                        "This course is no longer assigned to your account."
                     );
                 }
 
@@ -516,10 +555,10 @@
                     error.message || "Something went wrong. Please try again.",
                     "error"
                 );
+            } finally {
+                button.disabled = false;
+                button.textContent = "Submit for Approval";
             }
-
-            button.disabled = false;
-            button.textContent = "Submit for Approval";
         }
     );
 
