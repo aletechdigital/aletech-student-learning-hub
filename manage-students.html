@@ -12,27 +12,32 @@ body{font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
 header{background:#15345b;color:white;padding:25px;text-align:center}
 nav{background:#102947;padding:15px;text-align:right}
 nav a{color:white;text-decoration:none;margin-right:20px}
-.container{padding:30px 5%;max-width:1500px;margin:auto}
+.container{padding:30px 5%;max-width:1600px;margin:auto}
 .student-card{background:white;padding:22px;margin-top:22px;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.08)}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-top:20px}
 .summary-box{background:#eef3f9;padding:18px;border-radius:8px}
 .summary-box h3{color:#15345b;font-size:25px;margin-top:8px}
 label{display:block;margin-top:15px;font-weight:bold}
-input,select{width:100%;padding:12px;margin-top:8px;border:1px solid #ccc;border-radius:5px}
+input,select,textarea{width:100%;padding:12px;margin-top:8px;border:1px solid #ccc;border-radius:5px;font-family:Arial,sans-serif}
+textarea{min-height:110px;resize:vertical}
 button{background:#15345b;color:white;padding:10px 15px;border:none;border-radius:5px;margin:5px 3px;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-.approve,.reactivate{background:#187443}
+.approve,.reactivate,.assign{background:#187443}
 .deactivate{background:#a33b35}
+.secondary{background:#53677e}
+.notice{margin-top:15px;line-height:1.6;background:#eef3f9;padding:12px;border-radius:6px}
+#message{margin-top:18px;line-height:1.5;font-weight:bold}
 .table-wrapper{width:100%;overflow-x:auto;margin-top:20px}
-table{width:100%;border-collapse:collapse;min-width:1450px}
+table{width:100%;border-collapse:collapse;min-width:1750px}
 th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
 th{background:#15345b;color:white}
 .status{font-weight:bold}
 .pending{color:#a36a00}
 .active{color:#187443}
 .deactivated{color:#a33b35}
-.notice{margin-top:15px;line-height:1.5}
-#message{margin-top:18px;line-height:1.5;font-weight:bold}
+.small-text{font-size:13px;color:#53677e;line-height:1.5;margin-top:8px}
+.selection-count{font-weight:bold;color:#15345b;margin-top:12px}
+.grid-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
 footer{background:#15345b;color:white;text-align:center;padding:20px;margin-top:40px}
 @media(max-width:600px){
 header{padding:18px 10px}
@@ -57,7 +62,7 @@ header{padding:18px 10px}
 <section class="container">
 
 <h2>Manage Students</h2>
-<p>View and manage student registrations, payments and subscriptions.</p>
+<p>Manage student registrations, subjects, payments and subscriptions.</p>
 
 <div class="summary">
 <div class="summary-box">Total Students<h3 id="totalStudents">0</h3></div>
@@ -69,41 +74,127 @@ header{padding:18px 10px}
 </div>
 
 <div class="student-card">
-<h3>Find a Student</h3>
+<h3>Find and Filter Students</h3>
 
 <label for="searchInput">Search by name, email or phone</label>
 <input type="text" id="searchInput" placeholder="Enter student details">
 
-<label for="statusFilter">Filter by Account Status</label>
+<div class="grid-two">
+
+<div>
+<label for="statusFilter">Account Status</label>
 <select id="statusFilter">
 <option value="">All Students</option>
 <option value="pending">Pending Approval</option>
 <option value="active">Active</option>
 <option value="deactivated">Deactivated</option>
 </select>
+</div>
 
-<label for="classFilter">Filter by Class / Form</label>
+<div>
+<label for="classFilter">Class / Form</label>
 <select id="classFilter">
 <option value="">All Classes</option>
 </select>
+</div>
+
+<div>
+<label for="subjectFilter">Subject</label>
+<select id="subjectFilter">
+<option value="">All Subjects</option>
+</select>
+</div>
+
+<div>
+<label for="paymentFilter">Latest Payment Status</label>
+<select id="paymentFilter">
+<option value="">All Payment Statuses</option>
+<option value="no payment">No Payment</option>
+<option value="pending">Pending</option>
+<option value="verified">Verified</option>
+<option value="rejected">Rejected</option>
+</select>
+</div>
+
+</div>
 
 <button type="button" onclick="loadStudents()">Refresh Students</button>
+<button type="button" class="secondary" onclick="clearFilters()">Clear Filters</button>
 
 <p id="message" role="status">Loading student records...</p>
 </div>
 
 <div class="student-card">
+<h3>Assign Subjects to Students</h3>
+
+<p class="small-text">
+Select one or more students from the student table below. Then choose a subject and assign it to the selected students.
+</p>
+
+<label for="assignmentSubject">Choose Subject</label>
+<select id="assignmentSubject">
+<option value="">Loading subjects...</option>
+</select>
+
+<button type="button" class="assign" id="assignButton" onclick="assignSubject()" disabled>
+Assign Subject to Selected Students
+</button>
+
+<button type="button" class="secondary" onclick="loadAssignments()">
+Refresh Subject Assignments
+</button>
+
+<p id="assignmentMessage" class="notice">
+Subject assignments will appear in the student table.
+</p>
+</div>
+
+<div class="student-card">
+<h3>Group Student Reminders</h3>
+
+<p class="small-text">
+Select students from the table and prepare a group reminder. The email application on your computer will open with the selected student addresses in BCC.
+</p>
+
+<label for="reminderSubject">Email Subject</label>
+<input type="text" id="reminderSubject" placeholder="Example: ALETECH Student Learning Hub Reminder">
+
+<label for="reminderMessage">Message</label>
+<textarea id="reminderMessage" placeholder="Write your reminder message here..."></textarea>
+
+<button type="button" onclick="prepareReminder()">Prepare Email to Selected Students</button>
+
+<p class="notice">
+This feature prepares an email using your computer's email application. It does not send the email automatically. Check the recipients and message before sending.
+</p>
+</div>
+
+<div class="student-card">
 <h3>Registered Students and Payment Information</h3>
+
+<div class="selection-count">
+Selected Students: <span id="selectedCount">0</span>
+</div>
+
+<button type="button" class="secondary" onclick="selectAllFiltered()">
+Select All Filtered Students
+</button>
+
+<button type="button" class="secondary" onclick="clearSelection()">
+Clear Selection
+</button>
 
 <div class="table-wrapper">
 <table>
 <thead>
 <tr>
+<th>Select</th>
 <th>Full Name</th>
 <th>Email</th>
 <th>Phone</th>
 <th>Curriculum</th>
 <th>Class / Form</th>
+<th>Subjects</th>
 <th>Date Joined</th>
 <th>Account Status</th>
 <th>Latest Payment</th>
@@ -115,16 +206,16 @@ header{padding:18px 10px}
 <th>Actions</th>
 </tr>
 </thead>
+
 <tbody id="studentsTable">
-<tr><td colspan="14">Loading students...</td></tr>
+<tr><td colspan="16">Loading students...</td></tr>
 </tbody>
 </table>
 </div>
 
 <p class="notice">
 Payment and subscription information is read from the existing database.
-A subscription is displayed as Active only when its payment status is
-verified and its dates include today.
+A subscription is displayed as Active only when its payment status is verified and its dates include today.
 </p>
 </div>
 
@@ -147,8 +238,11 @@ const supabaseClient = window.supabase.createClient(
 );
 
 let allStudents = [];
+let allSubjects = [];
+let allAssignments = [];
 let latestPayments = {};
 let latestSubscriptions = {};
+let selectedStudents = new Set();
 
 const message = document.getElementById("message");
 const tableBody = document.getElementById("studentsTable");
@@ -158,7 +252,7 @@ async function checkAdministrator() {
         await supabaseClient.auth.getUser();
 
     if(userError || !userData.user){
-        window.location.href="login.html";
+        window.location.href = "login.html";
         return false;
     }
 
@@ -169,10 +263,10 @@ async function checkAdministrator() {
         .single();
 
     if(error || !profile ||
-       profile.role!=="administrator" ||
-       profile.account_status!=="active"){
+       profile.role !== "administrator" ||
+       profile.account_status !== "active"){
         alert("Active administrator access is required.");
-        window.location.href="login.html";
+        window.location.href = "login.html";
         return false;
     }
 
@@ -180,145 +274,231 @@ async function checkAdministrator() {
 }
 
 async function loadStudents(){
-    message.textContent="Loading student, payment and subscription records...";
-    tableBody.innerHTML=
-        '<tr><td colspan="14">Loading records...</td></tr>';
+    message.textContent = "Loading student, payment and subscription records...";
+    tableBody.innerHTML =
+        '<tr><td colspan="16">Loading records...</td></tr>';
 
     try{
-        const allowed=await checkAdministrator();
+        const allowed = await checkAdministrator();
         if(!allowed)return;
 
-        const [studentResult,paymentResult,subscriptionResult]=
-            await Promise.all([
+        const [
+            studentResult,
+            paymentResult,
+            subscriptionResult,
+            subjectResult,
+            assignmentResult
+        ] = await Promise.all([
 
-                supabaseClient
-                    .from("profiles")
-                    .select(`
-                        user_id,
-                        full_name,
-                        email,
-                        phone,
-                        curriculum,
-                        education_level,
-                        class_name,
-                        account_status,
-                        created_at
-                    `)
-                    .eq("role","student")
-                    .order("created_at",{ascending:false}),
+            supabaseClient
+                .from("profiles")
+                .select(`
+                    user_id,
+                    full_name,
+                    email,
+                    phone,
+                    curriculum,
+                    education_level,
+                    class_name,
+                    account_status,
+                    created_at
+                `)
+                .eq("role","student")
+                .order("created_at",{ascending:false}),
 
-                supabaseClient
-                    .from("payments")
-                    .select(`
-                        user_id,
-                        amount,
-                        payment_method,
-                        payment_status,
-                        transaction_reference,
-                        created_at
-                    `)
-                    .order("created_at",{ascending:false}),
+            supabaseClient
+                .from("payments")
+                .select(`
+                    user_id,
+                    amount,
+                    payment_method,
+                    payment_status,
+                    transaction_reference,
+                    created_at
+                `)
+                .order("created_at",{ascending:false}),
 
-                supabaseClient
-                    .from("subscriptions")
-                    .select(`
-                        user_id,
-                        amount,
-                        subscription_period,
-                        payment_status,
-                        start_date,
-                        end_date,
-                        created_at
-                    `)
-                    .order("created_at",{ascending:false})
-            ]);
+            supabaseClient
+                .from("subscriptions")
+                .select(`
+                    user_id,
+                    amount,
+                    subscription_period,
+                    payment_status,
+                    start_date,
+                    end_date,
+                    created_at
+                `)
+                .order("created_at",{ascending:false}),
+
+            supabaseClient
+                .from("subjects")
+                .select(`
+                    id,
+                    subject_name,
+                    curriculum,
+                    education_level,
+                    class_name,
+                    grade_or_form
+                `)
+                .order("subject_name"),
+
+            supabaseClient
+                .from("student_subjects")
+                .select(`
+                    id,
+                    student_id,
+                    subject_id
+                `)
+        ]);
 
         if(studentResult.error)throw studentResult.error;
         if(paymentResult.error)throw paymentResult.error;
         if(subscriptionResult.error)throw subscriptionResult.error;
+        if(subjectResult.error)throw subjectResult.error;
+        if(assignmentResult.error)throw assignmentResult.error;
 
-        allStudents=studentResult.data||[];
+        allStudents = studentResult.data || [];
+        allSubjects = subjectResult.data || [];
+        allAssignments = assignmentResult.data || [];
 
-        latestPayments={};
-        latestSubscriptions={};
+        latestPayments = {};
+        latestSubscriptions = {};
 
-        // Results are ordered newest first.
-        // Keep only the latest record for each student.
-        (paymentResult.data||[]).forEach(payment=>{
+        (paymentResult.data || []).forEach(payment=>{
             if(payment.user_id && !latestPayments[payment.user_id]){
-                latestPayments[payment.user_id]=payment;
+                latestPayments[payment.user_id] = payment;
             }
         });
 
-        (subscriptionResult.data||[]).forEach(subscription=>{
+        (subscriptionResult.data || []).forEach(subscription=>{
             if(subscription.user_id && !latestSubscriptions[subscription.user_id]){
-                latestSubscriptions[subscription.user_id]=subscription;
+                latestSubscriptions[subscription.user_id] = subscription;
             }
         });
 
         updateSummary(
-            paymentResult.data||[],
-            subscriptionResult.data||[]
+            paymentResult.data || [],
+            subscriptionResult.data || []
         );
 
         populateClassFilter();
+        populateSubjectFilters();
+        populateAssignmentSubject();
+
+        // Remove selections for students no longer in the records.
+        const existingIds = new Set(allStudents.map(s=>s.user_id));
+        selectedStudents = new Set(
+            [...selectedStudents].filter(id=>existingIds.has(id))
+        );
+
         displayStudents();
 
-        message.textContent=
-            allStudents.length+" student(s), "+
-            paymentResult.data.length+" payment record(s), and "+
-            subscriptionResult.data.length+
-            " subscription record(s) loaded.";
+        message.textContent =
+            allStudents.length + " student(s), " +
+            paymentResult.data.length + " payment record(s), " +
+            subscriptionResult.data.length + " subscription record(s), and " +
+            allSubjects.length + " subject(s) loaded.";
 
     }catch(error){
-        message.textContent="Unable to load records: "+error.message;
-        tableBody.innerHTML=
-            '<tr><td colspan="14">Could not load records.</td></tr>';
+        message.textContent = "Unable to load records: " + error.message;
+        tableBody.innerHTML =
+            '<tr><td colspan="16">Could not load records.</td></tr>';
     }
 }
 
 function updateSummary(payments,subscriptions){
-    document.getElementById("totalStudents").textContent=allStudents.length;
+    document.getElementById("totalStudents").textContent = allStudents.length;
 
-    document.getElementById("pendingStudents").textContent=
+    document.getElementById("pendingStudents").textContent =
         allStudents.filter(s=>s.account_status==="pending").length;
 
-    document.getElementById("activeStudents").textContent=
+    document.getElementById("activeStudents").textContent =
         allStudents.filter(s=>s.account_status==="active").length;
 
-    document.getElementById("deactivatedStudents").textContent=
+    document.getElementById("deactivatedStudents").textContent =
         allStudents.filter(s=>s.account_status==="deactivated").length;
 
-    document.getElementById("totalPayments").textContent=payments.length;
+    document.getElementById("totalPayments").textContent = payments.length;
 
-    document.getElementById("totalSubscriptions").textContent=
+    document.getElementById("totalSubscriptions").textContent =
         subscriptions.length;
 }
 
 function populateClassFilter(){
-    const filter=document.getElementById("classFilter");
-    const currentValue=filter.value;
+    const filter = document.getElementById("classFilter");
+    const currentValue = filter.value;
 
-    const classes=[...new Set(
+    const classes = [...new Set(
         allStudents.map(s=>s.class_name).filter(Boolean)
     )].sort();
 
-    filter.innerHTML='<option value="">All Classes</option>';
+    filter.innerHTML = '<option value="">All Classes</option>';
 
     classes.forEach(className=>{
-        const option=document.createElement("option");
-        option.value=className;
-        option.textContent=className;
+        const option = document.createElement("option");
+        option.value = className;
+        option.textContent = className;
         filter.appendChild(option);
     });
 
-    filter.value=currentValue;
+    filter.value = currentValue;
+}
+
+function populateSubjectFilters(){
+    const filter = document.getElementById("subjectFilter");
+    const currentValue = filter.value;
+
+    filter.innerHTML = '<option value="">All Subjects</option>';
+
+    allSubjects.forEach(subject=>{
+        const option = document.createElement("option");
+        option.value = String(subject.id);
+        option.textContent = subject.subject_name;
+        filter.appendChild(option);
+    });
+
+    filter.value = currentValue;
+}
+
+function populateAssignmentSubject(){
+    const select = document.getElementById("assignmentSubject");
+
+    select.innerHTML = '<option value="">Choose a subject</option>';
+
+    allSubjects.forEach(subject=>{
+        const option = document.createElement("option");
+        option.value = String(subject.id);
+
+        let label = subject.subject_name;
+
+        const className = subject.class_name || subject.grade_or_form;
+        if(className)label += " - " + className;
+
+        if(subject.curriculum)label += " (" + subject.curriculum + ")";
+
+        option.textContent = label;
+        select.appendChild(option);
+    });
+
+    document.getElementById("assignButton").disabled =
+        allSubjects.length === 0;
+}
+
+function getStudentSubjects(userId){
+    const assignedIds = allAssignments
+        .filter(a=>a.student_id===userId)
+        .map(a=>String(a.subject_id));
+
+    return allSubjects.filter(subject=>
+        assignedIds.includes(String(subject.id))
+    );
 }
 
 function formatDate(value){
     if(!value)return "Not available";
 
-    const date=new Date(value+"T00:00:00");
+    const date = new Date(value.includes("T") ? value : value+"T00:00:00");
 
     return Number.isNaN(date.getTime())
         ? "Not available"
@@ -328,67 +508,109 @@ function formatDate(value){
 function subscriptionDisplay(subscription){
     if(!subscription)return "No Subscription";
 
-    const status=(subscription.payment_status||"unknown").toLowerCase();
+    const status = (subscription.payment_status || "unknown").toLowerCase();
 
-    if(status!=="verified"){
+    if(status !== "verified"){
         return status.toUpperCase();
     }
 
-    const today=new Date();
+    const today = new Date();
     today.setHours(0,0,0,0);
 
-    const start=new Date(subscription.start_date+"T00:00:00");
-    const end=new Date(subscription.end_date+"T00:00:00");
+    const start = new Date(subscription.start_date+"T00:00:00");
+    const end = new Date(subscription.end_date+"T00:00:00");
 
-    if(Number.isNaN(start.getTime())||Number.isNaN(end.getTime())){
+    if(Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())){
         return "Date unavailable";
     }
 
-    if(end<today)return "Expired";
-    if(start>today)return "Not Started";
+    if(end < today)return "Expired";
+    if(start > today)return "Not Started";
 
     return "Active";
 }
 
 function addCell(row,value){
-    const cell=document.createElement("td");
-    cell.textContent=value;
+    const cell = document.createElement("td");
+    cell.textContent = value;
     row.appendChild(cell);
     return cell;
 }
 
-function displayStudents(){
-    const search=document.getElementById("searchInput")
+function getFilteredStudents(){
+    const search = document.getElementById("searchInput")
         .value.trim().toLowerCase();
 
-    const status=document.getElementById("statusFilter").value;
-    const className=document.getElementById("classFilter").value;
+    const status = document.getElementById("statusFilter").value;
+    const className = document.getElementById("classFilter").value;
+    const subjectId = document.getElementById("subjectFilter").value;
+    const paymentStatus = document.getElementById("paymentFilter").value;
 
-    const filtered=allStudents.filter(student=>{
-        const matchesSearch=
-            (student.full_name||"").toLowerCase().includes(search)||
-            (student.email||"").toLowerCase().includes(search)||
+    return allStudents.filter(student=>{
+        const matchesSearch =
+            (student.full_name||"").toLowerCase().includes(search) ||
+            (student.email||"").toLowerCase().includes(search) ||
             (student.phone||"").toLowerCase().includes(search);
 
-        return matchesSearch&&
-            (!status||student.account_status===status)&&
-            (!className||student.class_name===className);
-    });
+        const payment = latestPayments[student.user_id];
 
-    tableBody.innerHTML="";
+        const currentPaymentStatus = payment
+            ? (payment.payment_status||"unknown").toLowerCase()
+            : "no payment";
+
+        const matchesSubject = !subjectId ||
+            allAssignments.some(a=>
+                a.student_id===student.user_id &&
+                String(a.subject_id)===subjectId
+            );
+
+        return matchesSearch &&
+            (!status || student.account_status===status) &&
+            (!className || student.class_name===className) &&
+            matchesSubject &&
+            (!paymentStatus || currentPaymentStatus===paymentStatus);
+    });
+}
+
+function displayStudents(){
+    const filtered = getFilteredStudents();
+
+    tableBody.innerHTML = "";
 
     if(filtered.length===0){
-        tableBody.innerHTML=
-            '<tr><td colspan="14">No matching students found.</td></tr>';
+        tableBody.innerHTML =
+            '<tr><td colspan="16">No matching students found.</td></tr>';
+        updateSelectionCount();
         return;
     }
 
     filtered.forEach(student=>{
-        const row=document.createElement("tr");
-        const userId=student.user_id;
+        const row = document.createElement("tr");
+        const userId = student.user_id;
 
-        const payment=latestPayments[userId];
-        const subscription=latestSubscriptions[userId];
+        const payment = latestPayments[userId];
+        const subscription = latestSubscriptions[userId];
+        const assignedSubjects = getStudentSubjects(userId);
+
+        const checkboxCell = document.createElement("td");
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.style.width = "18px";
+        checkbox.style.margin = "0";
+        checkbox.checked = selectedStudents.has(userId);
+
+        checkbox.addEventListener("change",()=>{
+            if(checkbox.checked){
+                selectedStudents.add(userId);
+            }else{
+                selectedStudents.delete(userId);
+            }
+            updateSelectionCount();
+        });
+
+        checkboxCell.appendChild(checkbox);
+        row.appendChild(checkboxCell);
 
         addCell(row,student.full_name||"Not provided");
         addCell(row,student.email||"Not provided");
@@ -398,53 +620,67 @@ function displayStudents(){
 
         addCell(
             row,
-            student.created_at?
-                new Date(student.created_at).toLocaleDateString():
-                "Not available"
+            assignedSubjects.length
+                ? assignedSubjects.map(s=>s.subject_name).join(", ")
+                : "No subjects assigned"
         );
 
-        const statusCell=addCell(row,student.account_status||"Unknown");
-        statusCell.className=
-            "status "+(student.account_status||"");
+        addCell(
+            row,
+            student.created_at
+                ? new Date(student.created_at).toLocaleDateString()
+                : "Not available"
+        );
 
-        const paymentStatus=payment?
-            (payment.payment_status||"Unknown").toUpperCase():
-            "No Payment";
+        const statusCell = addCell(row,student.account_status||"Unknown");
+        statusCell.className = "status "+(student.account_status||"");
 
-        addCell(row,paymentStatus);
-        addCell(row,payment?
-            "KSh "+Number(payment.amount||0).toLocaleString():
-            "—");
-        addCell(row,payment?
-            payment.payment_method||"Not provided":
-            "—");
+        const paymentStatus = payment
+            ? (payment.payment_status||"Unknown").toUpperCase()
+            : "No Payment";
 
-        const subStatus=subscriptionDisplay(subscription);
-        const subCell=addCell(row,subStatus);
+        const paymentCell = addCell(row,paymentStatus);
+
+        if(paymentStatus==="PENDING")paymentCell.className="status pending";
+        if(paymentStatus==="VERIFIED")paymentCell.className="status active";
+        if(paymentStatus==="REJECTED")paymentCell.className="status deactivated";
+
+        addCell(row,payment
+            ? "KSh "+Number(payment.amount||0).toLocaleString()
+            : "—");
+
+        addCell(row,payment
+            ? payment.payment_method||"Not provided"
+            : "—");
+
+        const subStatus = subscriptionDisplay(subscription);
+        const subCell = addCell(row,subStatus);
 
         if(subStatus==="Active")subCell.className="status active";
         if(subStatus==="Expired")subCell.className="status deactivated";
         if(subStatus==="PENDING")subCell.className="status pending";
 
-        addCell(row,subscription?
-            formatDate(subscription.start_date):"—");
+        addCell(row,subscription
+            ? formatDate(subscription.start_date)
+            : "—");
 
-        addCell(row,subscription?
-            formatDate(subscription.end_date):"—");
+        addCell(row,subscription
+            ? formatDate(subscription.end_date)
+            : "—");
 
-        const actionCell=document.createElement("td");
+        const actionCell = document.createElement("td");
 
         if(student.account_status==="pending"){
-            const approveButton=document.createElement("button");
-            approveButton.textContent="Approve";
-            approveButton.className="approve";
+            const approveButton = document.createElement("button");
+            approveButton.textContent = "Approve";
+            approveButton.className = "approve";
             approveButton.addEventListener("click",()=>{
                 approveStudent(userId);
             });
 
-            const deactivateButton=document.createElement("button");
-            deactivateButton.textContent="Deactivate";
-            deactivateButton.className="deactivate";
+            const deactivateButton = document.createElement("button");
+            deactivateButton.textContent = "Deactivate";
+            deactivateButton.className = "deactivate";
             deactivateButton.addEventListener("click",()=>{
                 updateStudentStatus(userId,"deactivated");
             });
@@ -452,9 +688,9 @@ function displayStudents(){
             actionCell.append(approveButton,deactivateButton);
 
         }else if(student.account_status==="active"){
-            const deactivateButton=document.createElement("button");
-            deactivateButton.textContent="Deactivate";
-            deactivateButton.className="deactivate";
+            const deactivateButton = document.createElement("button");
+            deactivateButton.textContent = "Deactivate";
+            deactivateButton.className = "deactivate";
             deactivateButton.addEventListener("click",()=>{
                 updateStudentStatus(userId,"deactivated");
             });
@@ -462,9 +698,9 @@ function displayStudents(){
             actionCell.appendChild(deactivateButton);
 
         }else if(student.account_status==="deactivated"){
-            const reactivateButton=document.createElement("button");
-            reactivateButton.textContent="Reactivate";
-            reactivateButton.className="reactivate";
+            const reactivateButton = document.createElement("button");
+            reactivateButton.textContent = "Reactivate";
+            reactivateButton.className = "reactivate";
             reactivateButton.addEventListener("click",()=>{
                 updateStudentStatus(userId,"active");
             });
@@ -472,12 +708,178 @@ function displayStudents(){
             actionCell.appendChild(reactivateButton);
 
         }else{
-            actionCell.textContent="No action available";
+            actionCell.textContent = "No action available";
         }
 
         row.appendChild(actionCell);
         tableBody.appendChild(row);
     });
+
+    updateSelectionCount();
+}
+
+function updateSelectionCount(){
+    document.getElementById("selectedCount").textContent =
+        selectedStudents.size;
+}
+
+function selectAllFiltered(){
+    getFilteredStudents().forEach(student=>{
+        selectedStudents.add(student.user_id);
+    });
+
+    displayStudents();
+    message.textContent = "All currently filtered students selected.";
+}
+
+function clearSelection(){
+    selectedStudents.clear();
+    displayStudents();
+    message.textContent = "Student selection cleared.";
+}
+
+function clearFilters(){
+    document.getElementById("searchInput").value = "";
+    document.getElementById("statusFilter").value = "";
+    document.getElementById("classFilter").value = "";
+    document.getElementById("subjectFilter").value = "";
+    document.getElementById("paymentFilter").value = "";
+
+    displayStudents();
+}
+
+async function loadAssignments(){
+    try{
+        const {data,error} = await supabaseClient
+            .from("student_subjects")
+            .select("id,student_id,subject_id");
+
+        if(error)throw error;
+
+        allAssignments = data || [];
+        displayStudents();
+
+        document.getElementById("assignmentMessage").textContent =
+            "Subject assignments refreshed successfully.";
+
+    }catch(error){
+        document.getElementById("assignmentMessage").textContent =
+            "Could not refresh assignments: "+error.message;
+    }
+}
+
+async function assignSubject(){
+    const subjectId = document.getElementById("assignmentSubject").value;
+
+    if(selectedStudents.size===0){
+        alert("Please select at least one student from the table.");
+        return;
+    }
+
+    if(!subjectId){
+        alert("Please choose a subject.");
+        return;
+    }
+
+    const studentIds = [...selectedStudents];
+
+    if(!confirm(
+        "Assign the selected subject to "+studentIds.length+" student(s)?"
+    )){
+        return;
+    }
+
+    const button = document.getElementById("assignButton");
+    button.disabled = true;
+
+    document.getElementById("assignmentMessage").textContent =
+        "Assigning subject...";
+
+    try{
+        const {data:userData,error:userError} =
+            await supabaseClient.auth.getUser();
+
+        if(userError || !userData.user){
+            throw new Error("Administrator session not found.");
+        }
+
+        const records = studentIds.map(studentId=>({
+            student_id:studentId,
+            subject_id:Number(subjectId),
+            assigned_by:userData.user.id
+        }));
+
+        const {error} = await supabaseClient
+            .from("student_subjects")
+            .upsert(records,{
+                onConflict:"student_id,subject_id",
+                ignoreDuplicates:true
+            });
+
+        if(error)throw error;
+
+        document.getElementById("assignmentMessage").textContent =
+            "Subject assignment completed for "+studentIds.length+" student(s).";
+
+        await loadAssignments();
+
+    }catch(error){
+        document.getElementById("assignmentMessage").textContent =
+            "Subject assignment failed: "+error.message;
+    }finally{
+        button.disabled = allSubjects.length===0;
+    }
+}
+
+function prepareReminder(){
+    const selected = allStudents.filter(student=>
+        selectedStudents.has(student.user_id)
+    );
+
+    if(selected.length===0){
+        alert("Please select at least one student.");
+        return;
+    }
+
+    const emails = selected
+        .map(student=>(student.email||"").trim())
+        .filter(email=>email && email.includes("@"));
+
+    if(emails.length===0){
+        alert("The selected students do not have usable email addresses.");
+        return;
+    }
+
+    const subject = document.getElementById("reminderSubject").value.trim();
+    const body = document.getElementById("reminderMessage").value.trim();
+
+    if(!subject || !body){
+        alert("Please enter both an email subject and message.");
+        return;
+    }
+
+    const bcc = encodeURIComponent(emails.join(","));
+    const encodedSubject = encodeURIComponent(subject);
+    const encodedBody = encodeURIComponent(body);
+
+    const mailto =
+        "mailto:?bcc="+bcc+
+        "&subject="+encodedSubject+
+        "&body="+encodedBody;
+
+    if(mailto.length>8000){
+        alert(
+            "The selected group is too large for one email link. " +
+            "Please select a smaller group."
+        );
+        return;
+    }
+
+    window.location.href = mailto;
+
+    message.textContent =
+        "Email draft prepared for "+emails.length+
+        " student(s). Check your email application before sending.";
 }
 
 async function approveStudent(userId){
@@ -485,36 +887,38 @@ async function approveStudent(userId){
         return;
     }
 
-    message.textContent="Checking email confirmation and approving student...";
+    message.textContent =
+        "Checking email confirmation and approving student...";
 
     try{
-        const {data,error}=await supabaseClient.rpc(
+        const {data,error} = await supabaseClient.rpc(
             "approve_student_if_email_confirmed",
             {p_student_id:userId}
         );
 
         if(error)throw error;
 
-        message.textContent=data||"Student approved successfully.";
+        message.textContent = data || "Student approved successfully.";
         await loadStudents();
 
     }catch(error){
-        message.textContent="Approval failed: "+error.message;
+        message.textContent = "Approval failed: "+error.message;
     }
 }
 
 async function updateStudentStatus(userId,newStatus){
-    const actionName=newStatus==="active"?
-        "reactivate this student":"deactivate this student";
+    const actionName = newStatus==="active"
+        ? "reactivate this student"
+        : "deactivate this student";
 
     if(!confirm("Are you sure you want to "+actionName+"?")){
         return;
     }
 
-    message.textContent="Updating student account...";
+    message.textContent = "Updating student account...";
 
     try{
-        const {error}=await supabaseClient
+        const {error} = await supabaseClient
             .from("profiles")
             .update({account_status:newStatus})
             .eq("user_id",userId)
@@ -522,11 +926,14 @@ async function updateStudentStatus(userId,newStatus){
 
         if(error)throw error;
 
-        message.textContent="Student account status updated successfully.";
+        message.textContent =
+            "Student account status updated successfully.";
+
         await loadStudents();
 
     }catch(error){
-        message.textContent="Could not update student account: "+error.message;
+        message.textContent =
+            "Could not update student account: "+error.message;
     }
 }
 
@@ -537,6 +944,12 @@ document.getElementById("statusFilter")
     .addEventListener("change",displayStudents);
 
 document.getElementById("classFilter")
+    .addEventListener("change",displayStudents);
+
+document.getElementById("subjectFilter")
+    .addEventListener("change",displayStudents);
+
+document.getElementById("paymentFilter")
     .addEventListener("change",displayStudents);
 
 loadStudents();
