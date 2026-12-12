@@ -12,7 +12,7 @@ body{font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
 header{background:#15345b;color:white;padding:25px;text-align:center}
 nav{background:#102947;padding:15px;text-align:right}
 nav a{color:white;text-decoration:none;margin-right:20px}
-.container{padding:30px 5%;max-width:1400px;margin:auto}
+.container{padding:30px 5%;max-width:1500px;margin:auto}
 .student-card{background:white;padding:22px;margin-top:22px;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.08)}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-top:20px}
 .summary-box{background:#eef3f9;padding:18px;border-radius:8px}
@@ -24,8 +24,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .approve,.reactivate{background:#187443}
 .deactivate{background:#a33b35}
 .table-wrapper{width:100%;overflow-x:auto;margin-top:20px}
-table{width:100%;border-collapse:collapse;min-width:850px}
-th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}
+table{width:100%;border-collapse:collapse;min-width:1450px}
+th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
 th{background:#15345b;color:white}
 .status{font-weight:bold}
 .pending{color:#a36a00}
@@ -57,13 +57,15 @@ header{padding:18px 10px}
 <section class="container">
 
 <h2>Manage Students</h2>
-<p>View and manage student registrations and account status.</p>
+<p>View and manage student registrations, payments and subscriptions.</p>
 
 <div class="summary">
 <div class="summary-box">Total Students<h3 id="totalStudents">0</h3></div>
 <div class="summary-box">Pending Approval<h3 id="pendingStudents">0</h3></div>
 <div class="summary-box">Active Students<h3 id="activeStudents">0</h3></div>
 <div class="summary-box">Deactivated<h3 id="deactivatedStudents">0</h3></div>
+<div class="summary-box">Payment Records<h3 id="totalPayments">0</h3></div>
+<div class="summary-box">Subscriptions<h3 id="totalSubscriptions">0</h3></div>
 </div>
 
 <div class="student-card">
@@ -91,7 +93,7 @@ header{padding:18px 10px}
 </div>
 
 <div class="student-card">
-<h3>Registered Students</h3>
+<h3>Registered Students and Payment Information</h3>
 
 <div class="table-wrapper">
 <table>
@@ -104,19 +106,25 @@ header{padding:18px 10px}
 <th>Class / Form</th>
 <th>Date Joined</th>
 <th>Account Status</th>
+<th>Latest Payment</th>
+<th>Amount</th>
+<th>Payment Method</th>
+<th>Subscription Status</th>
+<th>Start Date</th>
+<th>Expiry Date</th>
 <th>Actions</th>
 </tr>
 </thead>
 <tbody id="studentsTable">
-<tr><td colspan="8">Loading students...</td></tr>
+<tr><td colspan="14">Loading students...</td></tr>
 </tbody>
 </table>
 </div>
 
 <p class="notice">
-Approving a student requires a confirmed email address.
-Deactivation and reactivation do not delete student records,
-payments or examination history.
+Payment and subscription information is read from the existing database.
+A subscription is displayed as Active only when its payment status is
+verified and its dates include today.
 </p>
 </div>
 
@@ -139,6 +147,8 @@ const supabaseClient = window.supabase.createClient(
 );
 
 let allStudents = [];
+let latestPayments = {};
+let latestSubscriptions = {};
 
 const message = document.getElementById("message");
 const tableBody = document.getElementById("studentsTable");
@@ -170,48 +180,104 @@ async function checkAdministrator() {
 }
 
 async function loadStudents(){
-    message.textContent="Loading student records...";
+    message.textContent="Loading student, payment and subscription records...";
     tableBody.innerHTML=
-        '<tr><td colspan="8">Loading students...</td></tr>';
+        '<tr><td colspan="14">Loading records...</td></tr>';
 
     try{
         const allowed=await checkAdministrator();
         if(!allowed)return;
 
-        const {data,error}=await supabaseClient
-            .from("profiles")
-            .select(`
-                user_id,
-                full_name,
-                email,
-                phone,
-                curriculum,
-                education_level,
-                class_name,
-                account_status,
-                created_at
-            `)
-            .eq("role","student")
-            .order("created_at",{ascending:false});
+        const [studentResult,paymentResult,subscriptionResult]=
+            await Promise.all([
 
-        if(error)throw error;
+                supabaseClient
+                    .from("profiles")
+                    .select(`
+                        user_id,
+                        full_name,
+                        email,
+                        phone,
+                        curriculum,
+                        education_level,
+                        class_name,
+                        account_status,
+                        created_at
+                    `)
+                    .eq("role","student")
+                    .order("created_at",{ascending:false}),
 
-        allStudents=data||[];
-        updateSummary();
+                supabaseClient
+                    .from("payments")
+                    .select(`
+                        user_id,
+                        amount,
+                        payment_method,
+                        payment_status,
+                        transaction_reference,
+                        created_at
+                    `)
+                    .order("created_at",{ascending:false}),
+
+                supabaseClient
+                    .from("subscriptions")
+                    .select(`
+                        user_id,
+                        amount,
+                        subscription_period,
+                        payment_status,
+                        start_date,
+                        end_date,
+                        created_at
+                    `)
+                    .order("created_at",{ascending:false})
+            ]);
+
+        if(studentResult.error)throw studentResult.error;
+        if(paymentResult.error)throw paymentResult.error;
+        if(subscriptionResult.error)throw subscriptionResult.error;
+
+        allStudents=studentResult.data||[];
+
+        latestPayments={};
+        latestSubscriptions={};
+
+        // Results are ordered newest first.
+        // Keep only the latest record for each student.
+        (paymentResult.data||[]).forEach(payment=>{
+            if(payment.user_id && !latestPayments[payment.user_id]){
+                latestPayments[payment.user_id]=payment;
+            }
+        });
+
+        (subscriptionResult.data||[]).forEach(subscription=>{
+            if(subscription.user_id && !latestSubscriptions[subscription.user_id]){
+                latestSubscriptions[subscription.user_id]=subscription;
+            }
+        });
+
+        updateSummary(
+            paymentResult.data||[],
+            subscriptionResult.data||[]
+        );
+
         populateClassFilter();
         displayStudents();
 
         message.textContent=
-            allStudents.length+" student record(s) loaded successfully.";
+            allStudents.length+" student(s), "+
+            paymentResult.data.length+" payment record(s), and "+
+            subscriptionResult.data.length+
+            " subscription record(s) loaded.";
 
     }catch(error){
-        message.textContent="Unable to load students: "+error.message;
+        message.textContent="Unable to load records: "+error.message;
         tableBody.innerHTML=
-            '<tr><td colspan="8">Could not load student records.</td></tr>';
+            '<tr><td colspan="14">Could not load records.</td></tr>';
     }
 }
 
-function updateSummary(){
+function updateSummary(payments,subscriptions){
     document.getElementById("totalStudents").textContent=allStudents.length;
 
     document.getElementById("pendingStudents").textContent=
@@ -222,6 +288,11 @@ function updateSummary(){
 
     document.getElementById("deactivatedStudents").textContent=
         allStudents.filter(s=>s.account_status==="deactivated").length;
+
+    document.getElementById("totalPayments").textContent=payments.length;
+
+    document.getElementById("totalSubscriptions").textContent=
+        subscriptions.length;
 }
 
 function populateClassFilter(){
@@ -244,6 +315,48 @@ function populateClassFilter(){
     filter.value=currentValue;
 }
 
+function formatDate(value){
+    if(!value)return "Not available";
+
+    const date=new Date(value+"T00:00:00");
+
+    return Number.isNaN(date.getTime())
+        ? "Not available"
+        : date.toLocaleDateString();
+}
+
+function subscriptionDisplay(subscription){
+    if(!subscription)return "No Subscription";
+
+    const status=(subscription.payment_status||"unknown").toLowerCase();
+
+    if(status!=="verified"){
+        return status.toUpperCase();
+    }
+
+    const today=new Date();
+    today.setHours(0,0,0,0);
+
+    const start=new Date(subscription.start_date+"T00:00:00");
+    const end=new Date(subscription.end_date+"T00:00:00");
+
+    if(Number.isNaN(start.getTime())||Number.isNaN(end.getTime())){
+        return "Date unavailable";
+    }
+
+    if(end<today)return "Expired";
+    if(start>today)return "Not Started";
+
+    return "Active";
+}
+
+function addCell(row,value){
+    const cell=document.createElement("td");
+    cell.textContent=value;
+    row.appendChild(cell);
+    return cell;
+}
+
 function displayStudents(){
     const search=document.getElementById("searchInput")
         .value.trim().toLowerCase();
@@ -257,88 +370,103 @@ function displayStudents(){
             (student.email||"").toLowerCase().includes(search)||
             (student.phone||"").toLowerCase().includes(search);
 
-        const matchesStatus=
-            !status||student.account_status===status;
-
-        const matchesClass=
-            !className||student.class_name===className;
-
-        return matchesSearch&&matchesStatus&&matchesClass;
+        return matchesSearch&&
+            (!status||student.account_status===status)&&
+            (!className||student.class_name===className);
     });
 
     tableBody.innerHTML="";
 
     if(filtered.length===0){
         tableBody.innerHTML=
-            '<tr><td colspan="8">No matching students found.</td></tr>';
+            '<tr><td colspan="14">No matching students found.</td></tr>';
         return;
     }
 
     filtered.forEach(student=>{
         const row=document.createElement("tr");
+        const userId=student.user_id;
 
-        const values=[
-            student.full_name||"Not provided",
-            student.email||"Not provided",
-            student.phone||"Not provided",
-            student.curriculum||"Not provided",
-            student.class_name||"Not provided",
+        const payment=latestPayments[userId];
+        const subscription=latestSubscriptions[userId];
+
+        addCell(row,student.full_name||"Not provided");
+        addCell(row,student.email||"Not provided");
+        addCell(row,student.phone||"Not provided");
+        addCell(row,student.curriculum||"Not provided");
+        addCell(row,student.class_name||"Not provided");
+
+        addCell(
+            row,
             student.created_at?
                 new Date(student.created_at).toLocaleDateString():
                 "Not available"
-        ];
+        );
 
-        values.forEach(value=>{
-            const cell=document.createElement("td");
-            cell.textContent=value;
-            row.appendChild(cell);
-        });
+        const statusCell=addCell(row,student.account_status||"Unknown");
+        statusCell.className=
+            "status "+(student.account_status||"");
 
-        const statusCell=document.createElement("td");
-        const statusText=document.createElement("span");
-        const statusValue=student.account_status||"unknown";
+        const paymentStatus=payment?
+            (payment.payment_status||"Unknown").toUpperCase():
+            "No Payment";
 
-        statusText.textContent=statusValue.toUpperCase();
-        statusText.className="status "+statusValue;
+        addCell(row,paymentStatus);
+        addCell(row,payment?
+            "KSh "+Number(payment.amount||0).toLocaleString():
+            "—");
+        addCell(row,payment?
+            payment.payment_method||"Not provided":
+            "—");
 
-        statusCell.appendChild(statusText);
-        row.appendChild(statusCell);
+        const subStatus=subscriptionDisplay(subscription);
+        const subCell=addCell(row,subStatus);
+
+        if(subStatus==="Active")subCell.className="status active";
+        if(subStatus==="Expired")subCell.className="status deactivated";
+        if(subStatus==="PENDING")subCell.className="status pending";
+
+        addCell(row,subscription?
+            formatDate(subscription.start_date):"—");
+
+        addCell(row,subscription?
+            formatDate(subscription.end_date):"—");
 
         const actionCell=document.createElement("td");
 
-        if(statusValue==="pending"){
+        if(student.account_status==="pending"){
             const approveButton=document.createElement("button");
             approveButton.textContent="Approve";
             approveButton.className="approve";
             approveButton.addEventListener("click",()=>{
-                approveStudent(student.user_id);
+                approveStudent(userId);
             });
 
             const deactivateButton=document.createElement("button");
             deactivateButton.textContent="Deactivate";
             deactivateButton.className="deactivate";
             deactivateButton.addEventListener("click",()=>{
-                updateStudentStatus(student.user_id,"deactivated");
+                updateStudentStatus(userId,"deactivated");
             });
 
             actionCell.append(approveButton,deactivateButton);
 
-        }else if(statusValue==="active"){
+        }else if(student.account_status==="active"){
             const deactivateButton=document.createElement("button");
             deactivateButton.textContent="Deactivate";
             deactivateButton.className="deactivate";
             deactivateButton.addEventListener("click",()=>{
-                updateStudentStatus(student.user_id,"deactivated");
+                updateStudentStatus(userId,"deactivated");
             });
 
             actionCell.appendChild(deactivateButton);
 
-        }else if(statusValue==="deactivated"){
+        }else if(student.account_status==="deactivated"){
             const reactivateButton=document.createElement("button");
             reactivateButton.textContent="Reactivate";
             reactivateButton.className="reactivate";
             reactivateButton.addEventListener("click",()=>{
-                updateStudentStatus(student.user_id,"active");
+                updateStudentStatus(userId,"active");
             });
 
             actionCell.appendChild(reactivateButton);
@@ -371,14 +499,13 @@ async function approveStudent(userId){
         await loadStudents();
 
     }catch(error){
-        message.textContent=
-            "Approval failed: "+error.message;
+        message.textContent="Approval failed: "+error.message;
     }
 }
 
 async function updateStudentStatus(userId,newStatus){
-    const actionName=
-        newStatus==="active"?"reactivate this student":"deactivate this student";
+    const actionName=newStatus==="active"?
+        "reactivate this student":"deactivate this student";
 
     if(!confirm("Are you sure you want to "+actionName+"?")){
         return;
@@ -399,8 +526,7 @@ async function updateStudentStatus(userId,newStatus){
         await loadStudents();
 
     }catch(error){
-        message.textContent=
-            "Could not update student account: "+error.message;
+        message.textContent="Could not update student account: "+error.message;
     }
 }
 
