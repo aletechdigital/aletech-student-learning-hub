@@ -151,18 +151,24 @@
             width: 100%;
             border-collapse: collapse;
             margin-top: 20px;
-            min-width: 850px;
+            min-width: 1450px;
         }
 
         th, td {
             padding: 13px;
             border-bottom: 1px solid #ddd;
             text-align: left;
+            vertical-align: middle;
         }
 
         th {
             background: #15345b;
             color: white;
+            white-space: nowrap;
+        }
+
+        td {
+            overflow-wrap: anywhere;
         }
 
         .status-active {
@@ -282,6 +288,7 @@
                 id="editEmail"
                 disabled
             >
+
             <p class="form-note">
                 The teacher's login email cannot be changed here.
             </p>
@@ -345,7 +352,10 @@
 
         <h3>Teacher Account Management</h3>
 
-        <p>Registered teacher accounts will appear below.</p>
+        <p>
+            Registered teacher accounts and their details will appear below.
+            Scroll horizontally to view all columns.
+        </p>
 
         <div id="teacherCount">Loading teacher records...</div>
 
@@ -355,15 +365,18 @@
                     <th>Teacher Name</th>
                     <th>Email</th>
                     <th>Phone</th>
+                    <th>Curriculum</th>
+                    <th>Education Level</th>
+                    <th>Class Name</th>
                     <th>Registration Date</th>
-                    <th>Status</th>
+                    <th>Account Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>
 
             <tbody id="teacherTable">
                 <tr>
-                    <td colspan="6">Loading teachers...</td>
+                    <td colspan="9">Loading teachers...</td>
                 </tr>
             </tbody>
         </table>
@@ -460,7 +473,7 @@
             );
 
             teacherTable.innerHTML =
-                '<tr><td colspan="6">Administrator login required.</td></tr>';
+                '<tr><td colspan="9">Administrator login required.</td></tr>';
 
             return false;
         }
@@ -481,7 +494,7 @@
             );
 
             teacherTable.innerHTML =
-                '<tr><td colspan="6">Administrator access required.</td></tr>';
+                '<tr><td colspan="9">Administrator access required.</td></tr>';
 
             return false;
         }
@@ -495,7 +508,7 @@
     async function loadTeachers() {
 
         teacherTable.innerHTML =
-            '<tr><td colspan="6">Loading teachers...</td></tr>';
+            '<tr><td colspan="9">Loading teachers...</td></tr>';
 
         const { data, error } = await db
             .from("profiles")
@@ -516,7 +529,7 @@
         if (error) {
 
             teacherTable.innerHTML =
-                '<tr><td colspan="6">Could not load teacher records.</td></tr>';
+                '<tr><td colspan="9">Could not load teacher records.</td></tr>';
 
             showMessage(error.message, "error");
 
@@ -539,7 +552,7 @@
         if (teachers.length === 0) {
 
             teacherTable.innerHTML =
-                '<tr><td colspan="6">No matching teachers found.</td></tr>';
+                '<tr><td colspan="9">No matching teachers found.</td></tr>';
 
             return;
         }
@@ -569,6 +582,12 @@
                     <td>${escapeHTML(teacher.email || "No email")}</td>
 
                     <td>${escapeHTML(teacher.phone || "Not provided")}</td>
+
+                    <td>${escapeHTML(teacher.curriculum || "Not provided")}</td>
+
+                    <td>${escapeHTML(teacher.education_level || "Not provided")}</td>
+
+                    <td>${escapeHTML(teacher.class_name || "Not assigned")}</td>
 
                     <td>${escapeHTML(registrationDate)}</td>
 
