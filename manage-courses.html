@@ -148,6 +148,18 @@ select {
     line-height: 1.5;
 }
 
+#message.success {
+    color: #16803c;
+}
+
+#message.error {
+    color: #c62828;
+}
+
+#message.info {
+    color: #15345b;
+}
+
 #courseList {
     margin-top: 15px;
 }
@@ -184,7 +196,7 @@ select {
 
         <p>Review courses submitted by teachers, approve or reject them, and assign approved courses to registered teachers.</p>
 
-        <p id="message"></p>
+        <p id="message" role="status" aria-live="polite"></p>
 
         <button onclick="loadCourses()">Refresh Courses</button>
     </div>
@@ -212,6 +224,11 @@ const message = document.getElementById("message");
 
 let adminUser = null;
 let activeTeachers = [];
+
+function showMessage(text, type = "info") {
+    message.textContent = text;
+    message.className = type;
+}
 
 async function checkAdminAccess() {
 
@@ -251,9 +268,11 @@ async function loadTeachers() {
         .order("full_name", { ascending: true });
 
     if (error) {
-        message.textContent =
-            "Unable to load teachers: " + error.message;
         activeTeachers = [];
+        showMessage(
+            "Unable to load teachers: " + error.message,
+            "error"
+        );
         return;
     }
 
@@ -263,7 +282,6 @@ async function loadTeachers() {
 async function loadCourses() {
 
     courseList.textContent = "Loading courses...";
-    message.textContent = "";
 
     const { data, error } = await client
         .from("courses")
@@ -273,6 +291,11 @@ async function loadCourses() {
     if (error) {
         courseList.textContent =
             "Unable to load courses: " + error.message;
+
+        showMessage(
+            "Course loading failed: " + error.message,
+            "error"
+        );
         return;
     }
 
@@ -414,6 +437,7 @@ async function loadCourses() {
                 const warning = document.createElement("p");
                 warning.textContent =
                     "No active teacher accounts are available.";
+
                 assignment.append(heading, warning);
             } else {
                 assignment.append(
@@ -449,7 +473,7 @@ async function updateCourse(
     approveBtn.disabled = true;
     rejectBtn.disabled = true;
 
-    message.textContent = "Updating course status...";
+    showMessage("Updating course status...", "info");
 
     const { data, error } = await client
         .from("courses")
@@ -461,8 +485,10 @@ async function updateCourse(
         .select("id");
 
     if (error) {
-        message.textContent =
-            "Update failed: " + error.message;
+        showMessage(
+            "Update failed: " + error.message,
+            "error"
+        );
 
         approveBtn.disabled = false;
         rejectBtn.disabled = false;
@@ -470,22 +496,30 @@ async function updateCourse(
     }
 
     if (!data || data.length === 0) {
-        message.textContent =
-            "Course was not updated. It may already have been reviewed.";
+        showMessage(
+            "Course was not updated. It may already have been reviewed.",
+            "error"
+        );
+
         await loadCourses();
         return;
     }
 
-    message.textContent =
-        "Course successfully " + newStatus + ".";
-
     await loadCourses();
+
+    showMessage(
+        "Course successfully " + newStatus + ".",
+        "success"
+    );
 }
 
 async function assignTeacher(courseId, teacherId, saveBtn) {
 
     if (!teacherId) {
-        message.textContent = "Please select a teacher first.";
+        showMessage(
+            "Please select a teacher first.",
+            "error"
+        );
         return;
     }
 
@@ -494,8 +528,10 @@ async function assignTeacher(courseId, teacherId, saveBtn) {
     );
 
     if (!selectedTeacher) {
-        message.textContent =
-            "The selected teacher is not an active registered teacher.";
+        showMessage(
+            "The selected teacher is not an active registered teacher.",
+            "error"
+        );
         return;
     }
 
@@ -510,7 +546,11 @@ async function assignTeacher(courseId, teacherId, saveBtn) {
     }
 
     saveBtn.disabled = true;
-    message.textContent = "Saving teacher assignment...";
+
+    showMessage(
+        "Saving teacher assignment...",
+        "info"
+    );
 
     const { data, error } = await client
         .from("courses")
@@ -523,25 +563,32 @@ async function assignTeacher(courseId, teacherId, saveBtn) {
         .select("id");
 
     if (error) {
-        message.textContent =
-            "Assignment failed: " + error.message;
+        showMessage(
+            "Assignment failed: " + error.message,
+            "error"
+        );
 
         saveBtn.disabled = false;
         return;
     }
 
     if (!data || data.length === 0) {
-        message.textContent =
-            "Assignment was not saved. Check administrator permissions and course status.";
+        showMessage(
+            "Assignment was not saved. Check administrator permissions and course status.",
+            "error"
+        );
+
         saveBtn.disabled = false;
         return;
     }
 
-    message.textContent =
-        "Course successfully assigned to " +
-        selectedTeacher.full_name + ".";
-
     await loadCourses();
+
+    showMessage(
+        "SUCCESS! Course successfully assigned to " +
+        selectedTeacher.full_name + ".",
+        "success"
+    );
 }
 
 checkAdminAccess();
