@@ -2,135 +2,191 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Registration - ALETECH</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - ALETECH STUDENT LEARNING HUB</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f7fb;
-    margin: 0;
-    padding: 30px 15px;
-}
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+        }
 
-.container {
-    background: white;
-    max-width: 550px;
-    margin: auto;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 3px 15px rgba(0,0,0,0.1);
-}
+        .register-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
 
-h1 {
-    color: #15345b;
-    text-align: center;
-}
+        h2 {
+            color: #15345b;
+            text-align: center;
+        }
 
-p {
-    text-align: center;
-}
+        label {
+            display: block;
+            margin-top: 14px;
+            font-weight: bold;
+            color: #333;
+        }
 
-label {
-    display: block;
-    margin-top: 16px;
-    font-weight: bold;
-}
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            font-size: 15px;
+            border-radius: 5px;
+        }
 
-input, select {
-    width: 100%;
-    padding: 12px;
-    margin-top: 7px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-}
+        input, select {
+            border: 1px solid #ccc;
+        }
 
-button {
-    width: 100%;
-    padding: 14px;
-    background: #15345b;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    margin-top: 25px;
-    font-size: 16px;
-    cursor: pointer;
-}
+        button {
+            background: #15345b;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
 
-button:hover {
-    background: #2874a6;
-}
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
 
-a {
-    color: #15345b;
-}
+        .password-toggle {
+            background: #e8eef5;
+            color: #15345b;
+            margin-top: 8px;
+        }
 
-#message {
-    margin-top: 15px;
-    color: #15345b;
-    font-weight: bold;
-}
-</style>
+        .note {
+            background: #eef4fa;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        a {
+            color: #15345b;
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="register-box">
 
-<h1>ALETECH</h1>
-<p>STUDENT LEARNING HUB</p>
+    <h2>Student Registration</h2>
 
-<h2>Student Registration</h2>
-<p>Create your student account.</p>
+    <p style="text-align:center;">
+        Create your ALETECH STUDENT LEARNING HUB account.
+    </p>
 
-<form id="registrationForm">
+    <form id="registerForm">
 
-<label>Full Name</label>
-<input type="text" id="full_name" required
-placeholder="Enter your full name">
+        <label for="fullName">Full Name</label>
+        <input
+            type="text"
+            id="fullName"
+            placeholder="Enter your full name"
+            required
+        >
 
-<label>Email Address</label>
-<input type="email" id="email" required
-placeholder="Enter your email">
+        <label for="email">Email Address</label>
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            required
+        >
 
-<label>Phone Number</label>
-<input type="tel" id="phone" required
-placeholder="Enter your phone number">
+        <label for="phone">Phone Number (WhatsApp)</label>
+        <input
+            type="tel"
+            id="phone"
+            placeholder="Enter your phone number"
+            required
+        >
 
-<label>Curriculum</label>
-<select id="curriculum" required>
-<option value="">Select curriculum</option>
-<option value="CBC">CBC</option>
-<option value="Kenyan 8-4-4 Curriculum">Kenyan 8-4-4 Curriculum</option>
-</select>
+        <label for="curriculum">Curriculum</label>
+        <select id="curriculum" required>
+            <option value="">Select curriculum</option>
+            <option value="CBC">CBC</option>
+            <option value="Kenyan 8-4-4 Curriculum">Kenyan 8-4-4 Curriculum</option>
+        </select>
 
-<label>Education Level</label>
-<select id="education_level" required disabled>
-<option value="">Select education level</option>
-</select>
+        <label for="educationLevel">Education Level</label>
+        <select id="educationLevel" required>
+            <option value="">Select education level</option>
+        </select>
 
-<label>Grade / Class / Form</label>
-<select id="grade_or_form" required disabled>
-<option value="">Select your class</option>
-</select>
+        <label for="gradeOrForm">Grade / Class / Form</label>
+        <select id="gradeOrForm" required>
+            <option value="">Select grade or form</option>
+        </select>
 
-<label>Create Password</label>
-<input type="password" id="password" required
-minlength="8" placeholder="Create a password">
+        <label for="password">Create Password</label>
+        <input
+            type="password"
+            id="password"
+            placeholder="At least 8 characters"
+            minlength="8"
+            required
+        >
 
-<button type="submit" id="registerButton">Register</button>
+        <button
+            type="button"
+            class="password-toggle"
+            id="togglePassword"
+        >
+            Show Password
+        </button>
 
-<p id="message"></p>
+        <button type="submit" id="registerButton">
+            Create Account
+        </button>
 
-</form>
+    </form>
 
-<p>Already registered? <a href="login.html">Login here</a></p>
-<p><a href="index.html">Back to Homepage</a></p>
+    <div class="note">
+        After registration, check your email and confirm your account.
+        Your account will then await administrator approval before
+        you can access student learning features.
+    </div>
+
+    <p id="message" role="status"></p>
+
+    <div class="links">
+        Already registered?
+        <a href="login.html">Login here</a>
+    </div>
 
 </div>
 
@@ -145,141 +201,140 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-const curriculum = document.getElementById("curriculum");
-const educationLevel = document.getElementById("education_level");
-const gradeOrForm = document.getElementById("grade_or_form");
+const curriculumSelect = document.getElementById("curriculum");
+const educationSelect = document.getElementById("educationLevel");
+const gradeSelect = document.getElementById("gradeOrForm");
+const registerForm = document.getElementById("registerForm");
+const registerButton = document.getElementById("registerButton");
 const message = document.getElementById("message");
 
 const classOptions = {
-    "CBC": {
+    CBC: {
         "Pre-Primary": ["PP1", "PP2"],
-        "Primary School": [
-            "Grade 1", "Grade 2", "Grade 3",
-            "Grade 4", "Grade 5", "Grade 6"
-        ],
-        "Junior School": [
-            "Grade 7", "Grade 8", "Grade 9"
-        ],
-        "Senior School": [
-            "Grade 10", "Grade 11", "Grade 12"
-        ]
+        "Primary": ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"],
+        "Junior School": ["Grade 7", "Grade 8", "Grade 9"],
+        "Senior School": ["Grade 10", "Grade 11", "Grade 12"]
     },
 
     "Kenyan 8-4-4 Curriculum": {
         "Primary School": [
-            "Standard 1", "Standard 2", "Standard 3",
-            "Standard 4", "Standard 5", "Standard 6",
-            "Standard 7", "Standard 8"
+            "Standard 1", "Standard 2", "Standard 3", "Standard 4",
+            "Standard 5", "Standard 6", "Standard 7", "Standard 8"
         ],
-        "Secondary School": [
-            "Form 1", "Form 2", "Form 3", "Form 4"
-        ]
+        "Secondary School": ["Form 1", "Form 2", "Form 3", "Form 4"]
     }
 };
 
-curriculum.addEventListener("change", function() {
-    educationLevel.innerHTML =
-        '<option value="">Select education level</option>';
+curriculumSelect.addEventListener("change", function() {
+    educationSelect.innerHTML = '<option value="">Select education level</option>';
+    gradeSelect.innerHTML = '<option value="">Select grade or form</option>';
 
-    gradeOrForm.innerHTML =
-        '<option value="">Select your class</option>';
+    const selected = curriculumSelect.value;
 
-    gradeOrForm.disabled = true;
+    if (!selected || !classOptions[selected]) {
+        return;
+    }
 
-    const levels = classOptions[curriculum.value];
+    Object.keys(classOptions[selected]).forEach(function(level) {
+        const option = document.createElement("option");
+        option.value = level;
+        option.textContent = level;
+        educationSelect.appendChild(option);
+    });
+});
 
-    educationLevel.disabled = !levels;
+educationSelect.addEventListener("change", function() {
+    gradeSelect.innerHTML = '<option value="">Select grade or form</option>';
 
-    if (levels) {
-        Object.keys(levels).forEach(function(level) {
-            const option = document.createElement("option");
-            option.value = level;
-            option.textContent = level;
-            educationLevel.appendChild(option);
-        });
+    const curriculum = curriculumSelect.value;
+    const level = educationSelect.value;
+
+    if (!curriculum || !level) {
+        return;
+    }
+
+    const grades = classOptions[curriculum][level] || [];
+
+    grades.forEach(function(grade) {
+        const option = document.createElement("option");
+        option.value = grade;
+        option.textContent = grade;
+        gradeSelect.appendChild(option);
+    });
+});
+
+document.getElementById("togglePassword").addEventListener("click", function() {
+    const passwordInput = document.getElementById("password");
+
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        this.textContent = "Hide Password";
+    } else {
+        passwordInput.type = "password";
+        this.textContent = "Show Password";
     }
 });
 
-educationLevel.addEventListener("change", function() {
-    gradeOrForm.innerHTML =
-        '<option value="">Select your class</option>';
+registerForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-    const classes = classOptions[curriculum.value][educationLevel.value];
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const curriculum = curriculumSelect.value;
+    const educationLevel = educationSelect.value;
+    const gradeOrForm = gradeSelect.value;
+    const password = document.getElementById("password").value;
 
-    gradeOrForm.disabled = !classes;
-
-    if (classes) {
-        classes.forEach(function(className) {
-            const option = document.createElement("option");
-            option.value = className;
-            option.textContent = className;
-            gradeOrForm.appendChild(option);
-        });
+    if (password.length < 8) {
+        message.textContent = "Your password must contain at least 8 characters.";
+        return;
     }
-});
 
-document.getElementById("registrationForm").addEventListener(
-    "submit",
-    async function(event) {
-        event.preventDefault();
+    registerButton.disabled = true;
+    registerButton.textContent = "Creating Account...";
+    message.textContent = "";
 
-        const button = document.getElementById("registerButton");
-        button.disabled = true;
-        button.textContent = "Registering...";
-        message.textContent = "";
-
-        const fullName = document.getElementById("full_name").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const phone = document.getElementById("phone").value.trim();
-        const selectedCurriculum = curriculum.value;
-        const selectedLevel = educationLevel.value;
-        const selectedClass = gradeOrForm.value;
-        const password = document.getElementById("password").value;
-
-        try {
-            const { data, error } = await supabaseClient.auth.signUp({
-                email: email,
-                password: password,
-                options: {
-                    emailRedirectTo:
-                        "https://aletechdigital.github.io/aletech-student-learning-hub/",
-
-                    data: {
-                        full_name: fullName,
-                        phone: phone,
-                        curriculum: selectedCurriculum,
-                        education_level: selectedLevel,
-                        grade_or_form: selectedClass
-                    }
+    try {
+        const { data, error } = await supabaseClient.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+                emailRedirectTo: "https://aletechdigital.github.io/aletech-student-learning-hub/",
+                data: {
+                    full_name: fullName,
+                    phone: phone,
+                    curriculum: curriculum,
+                    education_level: educationLevel,
+                    grade_or_form: gradeOrForm
                 }
-            });
-
-            if (error) {
-                throw error;
             }
+        });
 
-            message.textContent =
-                "Registration submitted! Please check your email to confirm your account.";
-
-            document.getElementById("registrationForm").reset();
-
-            educationLevel.disabled = true;
-            gradeOrForm.disabled = true;
-
-            educationLevel.innerHTML =
-                '<option value="">Select education level</option>';
-
-            gradeOrForm.innerHTML =
-                '<option value="">Select your class</option>';
-
-        } catch (error) {
-            message.textContent = error.message;
+        if (error) {
+            throw error;
         }
 
-        button.disabled = false;
-        button.textContent = "Register";
+        if (data.user) {
+            message.textContent =
+                "Registration successful! Please check your email and click the confirmation link. Your account will await administrator approval.";
+            registerForm.reset();
+
+            educationSelect.innerHTML =
+                '<option value="">Select education level</option>';
+
+            gradeSelect.innerHTML =
+                '<option value="">Select grade or form</option>';
+        }
+
+    } catch (error) {
+        message.textContent =
+            error.message || "Registration failed. Please try again.";
     }
-);
+
+    registerButton.disabled = false;
+    registerButton.textContent = "Create Account";
+});
 </script>
 
 </body>
