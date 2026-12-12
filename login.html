@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Login - ALETECH</title>
+    <title>Login - ALETECH STUDENT LEARNING HUB</title>
 
     <style>
         * {
@@ -13,97 +13,123 @@
 
         body {
             font-family: Arial, sans-serif;
-            background: #f4f7fb;
+            background: #f2f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
             margin: 0;
-            padding: 40px 15px;
+            padding: 15px;
         }
 
-        .login-container {
-            max-width: 430px;
-            margin: auto;
+        .login-box {
             background: white;
-            padding: 35px;
+            padding: 30px;
             border-radius: 10px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
         }
 
-        h1, h2 {
+        h2 {
             color: #15345b;
             text-align: center;
         }
 
-        p {
-            text-align: center;
-        }
-
-        label {
-            display: block;
-            margin-top: 20px;
-            font-weight: bold;
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 15px;
+            border-radius: 5px;
         }
 
         input {
-            width: 100%;
-            padding: 13px;
-            margin-top: 8px;
             border: 1px solid #ccc;
-            border-radius: 5px;
         }
 
         button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 25px;
             background: #15345b;
             color: white;
             border: none;
-            border-radius: 5px;
-            font-size: 16px;
             cursor: pointer;
         }
 
-        button:hover {
-            background: #2874a6;
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
-        a {
+        .password-toggle {
+            background: #e8eef5;
             color: #15345b;
+            margin-top: 8px;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        .links a {
+            display: block;
+            color: #15345b;
+            margin-top: 12px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.5;
         }
     </style>
 </head>
 
 <body>
 
-<div class="login-container">
+<div class="login-box">
 
-    <h1>ALETECH</h1>
-    <p>STUDENT LEARNING HUB</p>
-
-    <h2>Student Login</h2>
-    <p>Welcome back! Access your learning account.</p>
+    <h2>ALETECH STUDENT LEARNING HUB</h2>
+    <p style="text-align:center;">Login to your account</p>
 
     <form id="loginForm">
 
-    <label>Email Address</label>
-    <input type="email" id="email" required
-    placeholder="Enter your email">
+        <input
+            type="email"
+            id="email"
+            placeholder="Email address"
+            required
+        >
 
-    <label>Password</label>
-    <input type="password" id="password" required
-    placeholder="Enter your password">
+        <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            required
+        >
 
-    <button type="submit">Login</button>
+        <button
+            type="button"
+            class="password-toggle"
+            id="togglePassword"
+        >
+            Show Password
+        </button>
 
-</form>
+        <button type="submit" id="loginButton">
+            Login
+        </button>
 
-    <p>Forgot your password? <a href="reset-password.html">Reset Password</a></p>
+    </form>
 
-    <p>New student? <a href="register.html">Register here</a></p>
+    <p id="message" role="status"></p>
 
-    <p><a href="index.html">Back to Homepage</a></p>
+    <div class="links">
+        <a href="reset-password.html">Forgot Password?</a>
+        <a href="register.html">Create a Student Account</a>
+    </div>
 
 </div>
-
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -111,57 +137,112 @@
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-window.supabaseClient = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
-document.getElementById("loginForm").addEventListener("submit", async function(event) {
+const loginForm = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+document.getElementById("togglePassword").addEventListener("click", function() {
+    const passwordInput = document.getElementById("password");
+
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        this.textContent = "Hide Password";
+    } else {
+        passwordInput.type = "password";
+        this.textContent = "Show Password";
+    }
+});
+
+loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
-    const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-    });
+    message.textContent = "";
+    loginButton.disabled = true;
+    loginButton.textContent = "Logging in...";
 
-    if (error) {
-        alert(error.message);
-        return;
-    }
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
 
-    const userId = data.user.id;
+        if (error) {
+            throw error;
+        }
 
-    const { data: profile, error: profileError } = await window.supabaseClient
-        .from("profiles")
-        .select("role")
-        .eq("user_id", userId)
-        .single();
+        const userId = data.user.id;
 
-    if (profileError || !profile) {
-        await window.supabaseClient.auth.signOut();
-        alert("Your account profile could not be found. Please contact the administrator.");
-        return;
-    }
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("role, account_status")
+                .eq("user_id", userId)
+                .single();
 
-    if (profile.role === "student") {
-        window.location.href = "student-dashboard.html";
-    }
-    else if (profile.role === "teacher") {
-        window.location.href = "teacher-dashboard.html";
-    }
-    else if (profile.role === "administrator") {
-        window.location.href = "admin-dashboard.html";
-    }
-    else {
-        await window.supabaseClient.auth.signOut();
-        alert("Your account has an invalid role. Please contact the administrator.");
+        if (profileError || !profile) {
+            await supabaseClient.auth.signOut();
+            throw new Error("Your account profile could not be found. Please contact the administrator.");
+        }
+
+        const role = profile.role;
+        const status = profile.account_status;
+
+        if (role === "student") {
+
+            if (status === "pending") {
+                await supabaseClient.auth.signOut();
+                throw new Error("Your registration is awaiting administrator approval. Please try again after your account has been approved.");
+            }
+
+            if (status === "deactivated") {
+                await supabaseClient.auth.signOut();
+                throw new Error("Your account is currently deactivated. Please contact the administrator.");
+            }
+
+            if (status !== "active") {
+                await supabaseClient.auth.signOut();
+                throw new Error("Your account status could not be verified. Please contact the administrator.");
+            }
+
+            window.location.href = "student-dashboard.html";
+
+        } else if (role === "teacher") {
+
+            if (status !== "active") {
+                await supabaseClient.auth.signOut();
+                throw new Error("Your teacher account is not active. Please contact the administrator.");
+            }
+
+            window.location.href = "teacher-dashboard.html";
+
+        } else if (role === "administrator") {
+
+            window.location.href = "admin-dashboard.html";
+
+        } else {
+
+            await supabaseClient.auth.signOut();
+            throw new Error("Invalid account role. Please contact the administrator.");
+
+        }
+
+    } catch (error) {
+
+        message.textContent = error.message || "Login failed. Please try again.";
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
     }
 });
 </script>
-
 
 </body>
 </html>
