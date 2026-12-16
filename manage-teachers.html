@@ -2,222 +2,227 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Management - ALETECH STUDENT LEARNING HUB</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Management - ALETECH STUDENT LEARNING HUB</title>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+header {
+    background: #15345b;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+nav {
+    background: #102947;
+    padding: 15px;
+    text-align: right;
+}
 
-        nav a {
-            color: white;
-            margin-right: 20px;
-            text-decoration: none;
-        }
+nav a {
+    color: white;
+    margin-right: 20px;
+    text-decoration: none;
+}
 
-        .container {
-            padding: 30px 7%;
-        }
+.container {
+    padding: 30px 7%;
+}
 
-        h2 {
-            color: #15345b;
-            margin-bottom: 15px;
-        }
+h2 {
+    color: #15345b;
+    margin-bottom: 15px;
+}
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            margin-top: 20px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-            overflow-x: auto;
-        }
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-top: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    overflow-x: auto;
+}
 
-        .card p {
-            line-height: 1.6;
-            margin-bottom: 15px;
-        }
+.card p {
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
 
-        label {
-            display: block;
-            margin: 15px 0 7px;
-            font-weight: bold;
-        }
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
 
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 15px;
-        }
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
 
-        input:disabled {
-            background: #eeeeee;
-            color: #666;
-        }
+input:disabled {
+    background: #eeeeee;
+    color: #666;
+}
 
-        button {
-            background: #15345b;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            margin: 8px 5px 8px 0;
-            cursor: pointer;
-        }
+button {
+    background: #15345b;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    margin: 8px 5px 8px 0;
+    cursor: pointer;
+}
 
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 
-        .deactivate {
-            background: #b42318;
-        }
+.deactivate {
+    background: #b42318;
+}
 
-        .activate {
-            background: #16803c;
-        }
+.activate {
+    background: #16803c;
+}
 
-        .edit-button {
-            background: #2563a6;
-        }
+.edit-button {
+    background: #2563a6;
+}
 
-        .cancel-button {
-            background: #666;
-        }
+.cancel-button {
+    background: #666;
+}
 
-        .notice {
-            background: #fff4d6;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 20px;
-            line-height: 1.5;
-        }
+.notice {
+    background: #fff4d6;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 20px;
+    line-height: 1.5;
+}
 
-        .message {
-            margin-top: 15px;
-            padding: 12px;
-            border-radius: 5px;
-            display: none;
-            line-height: 1.5;
-        }
+.message {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 5px;
+    display: none;
+    line-height: 1.5;
+}
 
-        .success {
-            display: block;
-            background: #e5f7eb;
-            color: #176b35;
-        }
+.success {
+    display: block;
+    background: #e5f7eb;
+    color: #176b35;
+}
 
-        .error {
-            display: block;
-            background: #fde8e7;
-            color: #a32119;
-        }
+.error {
+    display: block;
+    background: #fde8e7;
+    color: #a32119;
+}
 
-        .info {
-            display: block;
-            background: #e8f1ff;
-            color: #15345b;
-        }
+.info {
+    display: block;
+    background: #e8f1ff;
+    color: #15345b;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            min-width: 1450px;
-        }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    min-width: 1000px;
+}
 
-        th, td {
-            padding: 13px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-            vertical-align: middle;
-        }
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    vertical-align: middle;
+}
 
-        th {
-            background: #15345b;
-            color: white;
-            white-space: nowrap;
-        }
+th {
+    background: #15345b;
+    color: white;
+    white-space: nowrap;
+}
 
-        td {
-            overflow-wrap: anywhere;
-        }
+td {
+    overflow-wrap: anywhere;
+}
 
-        .status-active {
-            color: #16803c;
-            font-weight: bold;
-        }
+.status-active {
+    color: #16803c;
+    font-weight: bold;
+}
 
-        .status-inactive {
-            color: #b42318;
-            font-weight: bold;
-        }
+.status-pending {
+    color: #a66a00;
+    font-weight: bold;
+}
 
-        .edit-card {
-            display: none;
-            border: 2px solid #15345b;
-        }
+.status-deactivated {
+    color: #b42318;
+    font-weight: bold;
+}
 
-        .edit-card.visible {
-            display: block;
-        }
+.edit-card {
+    display: none;
+    border: 2px solid #15345b;
+}
 
-        .form-note {
-            color: #666;
-            font-size: 13px;
-            margin-top: 5px;
-        }
+.edit-card.visible {
+    display: block;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
+.form-note {
+    color: #666;
+    font-size: 13px;
+    margin-top: 5px;
+}
 
-        @media(max-width: 600px) {
-            .container {
-                padding: 20px 4%;
-            }
+footer {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
 
-            header {
-                padding: 20px 10px;
-            }
+@media(max-width: 600px) {
+    .container {
+        padding: 20px 4%;
+    }
 
-            nav {
-                text-align: center;
-            }
-        }
-    </style>
+    header {
+        padding: 20px 10px;
+    }
+
+    nav {
+        text-align: center;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -234,163 +239,242 @@
 
 <div class="container">
 
-    <h2>Manage Teachers</h2>
-    <p>Review registered teachers and manage their accounts.</p>
+<h2>Manage Teachers</h2>
+<p>Register and manage teacher records and accounts.</p>
 
-    <!-- SEARCH TEACHERS -->
+<!-- ADD TEACHER -->
 
-    <div class="card">
-        <h3>Search Teacher</h3>
+<div class="card">
 
-        <label for="searchEmail">Teacher Email</label>
+    <h3>Add New Teacher</h3>
+
+    <p>
+        Enter teacher details to register them in ALETECH.
+    </p>
+
+    <form id="addTeacherForm">
+
+        <label for="addName">Full Name</label>
+        <input type="text" id="addName" maxlength="150" required>
+
+        <label for="addEmail">Email Address</label>
+        <input type="email" id="addEmail" maxlength="254" required>
+
+        <label for="addPhone">Phone Number</label>
+        <input type="tel" id="addPhone" maxlength="30">
+
+        <label for="addSubjects">Subjects</label>
         <input
-            type="email"
-            id="searchEmail"
-            placeholder="Enter teacher email"
+            type="text"
+            id="addSubjects"
+            placeholder="Example: Mathematics, Biology"
+            maxlength="500"
+            required
         >
 
-        <label for="statusFilter">Account Status</label>
-        <select id="statusFilter">
-            <option value="">All Teachers</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-        </select>
-
-        <button type="button" id="searchButton">Search Teacher</button>
-        <button type="button" id="refreshButton">Refresh List</button>
-
-        <div id="message" class="message"></div>
-    </div>
-
-    <!-- EDIT TEACHER FORM -->
-
-    <div class="card edit-card" id="editCard">
-
-        <h3>Edit Teacher Details</h3>
-
-        <p>Update the selected teacher's information below.</p>
-
-        <form id="editTeacherForm">
-
-            <input type="hidden" id="editUserId">
-
-            <label for="editName">Full Name</label>
-            <input
-                type="text"
-                id="editName"
-                required
-                maxlength="150"
-            >
-
-            <label for="editEmail">Email Address</label>
-            <input
-                type="email"
-                id="editEmail"
-                disabled
-            >
-
-            <p class="form-note">
-                The teacher's login email cannot be changed here.
-            </p>
-
-            <label for="editPhone">Phone Number</label>
-            <input
-                type="tel"
-                id="editPhone"
-                placeholder="Enter phone number"
-                maxlength="30"
-            >
-
-            <label for="editCurriculum">Curriculum</label>
-            <select id="editCurriculum">
-                <option value="">Select Curriculum</option>
-                <option value="CBC">CBC</option>
-                <option value="8-4-4">Kenyan 8-4-4</option>
-                <option value="Other">Other</option>
-            </select>
-
-            <label for="editEducation">Education Level</label>
-            <input
-                type="text"
-                id="editEducation"
-                placeholder="Example: Diploma, Degree"
-            >
-
-            <label for="editClass">Class Name</label>
-            <input
-                type="text"
-                id="editClass"
-                placeholder="Example: Form 2, Form 3"
-            >
-
-            <label for="editStatus">Account Status</label>
-            <select id="editStatus" required>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-            </select>
-
-            <button type="submit" id="saveTeacherButton">
-                Save Changes
-            </button>
-
-            <button
-                type="button"
-                class="cancel-button"
-                id="cancelEditButton"
-            >
-                Cancel
-            </button>
-
-            <div id="editMessage" class="message"></div>
-
-        </form>
-    </div>
-
-    <!-- TEACHER LIST -->
-
-    <div class="card">
-
-        <h3>Teacher Account Management</h3>
-
-        <p>
-            Registered teacher accounts and their details will appear below.
-            Scroll horizontally to view all columns.
+        <p class="form-note">
+            Separate multiple subjects with commas.
         </p>
 
-        <div id="teacherCount">Loading teacher records...</div>
+        <button type="submit" id="addTeacherButton">
+            Add Teacher
+        </button>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Teacher Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Curriculum</th>
-                    <th>Education Level</th>
-                    <th>Class Name</th>
-                    <th>Registration Date</th>
-                    <th>Account Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <div id="addTeacherMessage" class="message"></div>
 
-            <tbody id="teacherTable">
-                <tr>
-                    <td colspan="9">Loading teachers...</td>
-                </tr>
-            </tbody>
-        </table>
+    </form>
 
+</div>
+
+<!-- TEACHERS AWAITING LOGIN -->
+
+<div class="card">
+
+    <h3>Teachers Awaiting Login Setup</h3>
+
+    <p>
+        These records have been added by the administrator
+        but are not yet linked to teacher login accounts.
+    </p>
+
+    <button type="button" id="refreshPendingButton">
+        Refresh Pending Teachers
+    </button>
+
+    <div id="pendingTeacherList">
+        Loading...
     </div>
 
-    <div class="notice">
-        <strong>Important:</strong>
-        Deactivating a teacher changes their account status in the
-        database. Teacher login and other protected academic operations
-        must also check this status.
+</div>
+
+<!-- SEARCH TEACHERS -->
+
+<div class="card">
+
+    <h3>Search Teacher</h3>
+
+    <label for="searchEmail">Teacher Email</label>
+
+    <input
+        type="email"
+        id="searchEmail"
+        placeholder="Enter teacher email"
+    >
+
+    <label for="statusFilter">Account Status</label>
+
+    <select id="statusFilter">
+        <option value="">All Teachers</option>
+        <option value="active">Active</option>
+        <option value="pending">Pending</option>
+        <option value="deactivated">Deactivated</option>
+    </select>
+
+    <button type="button" id="searchButton">
+        Search Teacher
+    </button>
+
+    <button type="button" id="refreshButton">
+        Refresh List
+    </button>
+
+    <div id="message" class="message"></div>
+
+</div>
+
+<!-- EDIT TEACHER -->
+
+<div class="card edit-card" id="editCard">
+
+    <h3>Edit Teacher Details</h3>
+
+    <p>Update the selected teacher's information below.</p>
+
+    <form id="editTeacherForm">
+
+        <input type="hidden" id="editUserId">
+
+        <label for="editName">Full Name</label>
+        <input
+            type="text"
+            id="editName"
+            required
+            maxlength="150"
+        >
+
+        <label for="editEmail">Email Address</label>
+        <input type="email" id="editEmail" disabled>
+
+        <p class="form-note">
+            The teacher's login email cannot be changed here.
+        </p>
+
+        <label for="editPhone">Phone Number</label>
+        <input
+            type="tel"
+            id="editPhone"
+            maxlength="30"
+        >
+
+        <label for="editCurriculum">Curriculum</label>
+        <select id="editCurriculum">
+            <option value="">Select Curriculum</option>
+            <option value="CBC">CBC</option>
+            <option value="Kenyan 8-4-4 Curriculum">
+                Kenyan 8-4-4 Curriculum
+            </option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="editEducation">Education Level</label>
+        <input
+            type="text"
+            id="editEducation"
+            placeholder="Example: Diploma, Degree"
+        >
+
+        <label for="editClass">Class Name</label>
+        <input
+            type="text"
+            id="editClass"
+            placeholder="Example: Form 2, Form 3"
+        >
+
+        <label for="editStatus">Account Status</label>
+        <select id="editStatus" required>
+            <option value="active">Active</option>
+            <option value="pending">Pending</option>
+            <option value="deactivated">Deactivated</option>
+        </select>
+
+        <button type="submit" id="saveTeacherButton">
+            Save Changes
+        </button>
+
+        <button
+            type="button"
+            class="cancel-button"
+            id="cancelEditButton"
+        >
+            Cancel
+        </button>
+
+        <div id="editMessage" class="message"></div>
+
+    </form>
+
+</div>
+
+<!-- REGISTERED TEACHERS -->
+
+<div class="card">
+
+    <h3>Teacher Account Management</h3>
+
+    <p>
+        Registered teacher accounts and their details appear below.
+        Scroll horizontally to view all columns.
+    </p>
+
+    <div id="teacherCount">
+        Loading teacher records...
     </div>
 
-    <button type="button" id="logoutButton">Logout</button>
+    <table>
+
+        <thead>
+            <tr>
+                <th>Teacher Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Curriculum</th>
+                <th>Education Level</th>
+                <th>Class Name</th>
+                <th>Registration Date</th>
+                <th>Account Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="teacherTable">
+            <tr>
+                <td colspan="9">Loading teachers...</td>
+            </tr>
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="notice">
+    <strong>Important:</strong>
+    Adding a teacher here creates a teacher record only.
+    It does not create a login account or send an invitation.
+    Account access must be created separately.
+    Deactivating an account changes its profile status.
+</div>
+
+<button type="button" id="logoutButton">Logout</button>
 
 </div>
 
@@ -401,359 +485,586 @@
 
 <script>
 
-    const SUPABASE_URL =
-        "https://pshincksginxlcgyqhrg.supabase.co";
+// SUPABASE CONNECTION
 
-    const SUPABASE_KEY =
-        "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+const SUPABASE_URL =
+    "https://pshincksginxlcgyqhrg.supabase.co";
 
-    const db = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
+const SUPABASE_KEY =
+    "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-    let allTeachers = [];
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
-    const teacherTable =
-        document.getElementById("teacherTable");
+let allTeachers = [];
 
-    const teacherCount =
-        document.getElementById("teacherCount");
+const teacherTable =
+    document.getElementById("teacherTable");
 
-    const messageBox =
-        document.getElementById("message");
+const teacherCount =
+    document.getElementById("teacherCount");
 
-    const editCard =
-        document.getElementById("editCard");
+const messageBox =
+    document.getElementById("message");
 
-    const editMessage =
-        document.getElementById("editMessage");
+const editCard =
+    document.getElementById("editCard");
 
+const editMessage =
+    document.getElementById("editMessage");
 
-    // DISPLAY MESSAGES
+const addTeacherMessage =
+    document.getElementById("addTeacherMessage");
 
-    function showMessage(message, type) {
-        messageBox.textContent = message;
-        messageBox.className = "message " + type;
-    }
 
-    function showEditMessage(message, type) {
-        editMessage.textContent = message;
-        editMessage.className = "message " + type;
-    }
+// DISPLAY MESSAGES
 
+function showMessage(message, type) {
+    messageBox.textContent = message;
+    messageBox.className = "message " + type;
+}
 
-    // PROTECT HTML OUTPUT
+function showEditMessage(message, type) {
+    editMessage.textContent = message;
+    editMessage.className = "message " + type;
+}
 
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, function(char) {
-            return {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            }[char];
-        });
-    }
+function showAddTeacherMessage(message, type) {
+    addTeacherMessage.textContent = message;
+    addTeacherMessage.className = "message " + type;
+}
 
 
-    // VERIFY ADMINISTRATOR
+// PROTECT HTML OUTPUT
 
-    async function verifyAdministrator() {
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
 
-        const { data: sessionData, error: sessionError } =
-            await db.auth.getSession();
 
-        if (sessionError || !sessionData.session) {
+// VERIFY ADMINISTRATOR
 
-            showMessage(
-                "Please log in using your administrator account.",
-                "error"
-            );
+async function verifyAdministrator() {
 
-            teacherTable.innerHTML =
-                '<tr><td colspan="9">Administrator login required.</td></tr>';
+    const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
 
-            return false;
-        }
-
-        const user = sessionData.session.user;
-
-        const { data: profile, error } = await db
-            .from("profiles")
-            .select("role")
-            .eq("user_id", user.id)
-            .maybeSingle();
-
-        if (error || !profile || profile.role !== "administrator") {
-
-            showMessage(
-                "Access denied. Only administrators can manage teachers.",
-                "error"
-            );
-
-            teacherTable.innerHTML =
-                '<tr><td colspan="9">Administrator access required.</td></tr>';
-
-            return false;
-        }
-
-        return true;
-    }
-
-
-    // LOAD TEACHERS
-
-    async function loadTeachers() {
-
-        teacherTable.innerHTML =
-            '<tr><td colspan="9">Loading teachers...</td></tr>';
-
-        const { data, error } = await db
-            .from("profiles")
-            .select(`
-                user_id,
-                full_name,
-                email,
-                phone,
-                curriculum,
-                education_level,
-                class_name,
-                created_at,
-                account_status
-            `)
-            .eq("role", "teacher")
-            .order("created_at", { ascending: false });
-
-        if (error) {
-
-            teacherTable.innerHTML =
-                '<tr><td colspan="9">Could not load teacher records.</td></tr>';
-
-            showMessage(error.message, "error");
-
-            return;
-        }
-
-        allTeachers = data || [];
-
-        displayTeachers(allTeachers);
-    }
-
-
-    // DISPLAY TEACHERS
-
-    function displayTeachers(teachers) {
-
-        teacherCount.textContent =
-            "Total registered teachers: " + teachers.length;
-
-        if (teachers.length === 0) {
-
-            teacherTable.innerHTML =
-                '<tr><td colspan="9">No matching teachers found.</td></tr>';
-
-            return;
-        }
-
-        teacherTable.innerHTML = teachers.map(function(teacher) {
-
-            const status = teacher.account_status || "active";
-
-            const registrationDate = teacher.created_at
-                ? new Date(teacher.created_at).toLocaleDateString()
-                : "Not available";
-
-            const statusClass =
-                status === "active"
-                ? "status-active"
-                : "status-inactive";
-
-            const actionButton =
-                status === "active"
-                ? `<button class="deactivate" data-user-id="${escapeHTML(teacher.user_id)}" data-action="deactivate">Deactivate</button>`
-                : `<button class="activate" data-user-id="${escapeHTML(teacher.user_id)}" data-action="activate">Activate</button>`;
-
-            return `
-                <tr>
-                    <td>${escapeHTML(teacher.full_name || "Name not provided")}</td>
-
-                    <td>${escapeHTML(teacher.email || "No email")}</td>
-
-                    <td>${escapeHTML(teacher.phone || "Not provided")}</td>
-
-                    <td>${escapeHTML(teacher.curriculum || "Not provided")}</td>
-
-                    <td>${escapeHTML(teacher.education_level || "Not provided")}</td>
-
-                    <td>${escapeHTML(teacher.class_name || "Not assigned")}</td>
-
-                    <td>${escapeHTML(registrationDate)}</td>
-
-                    <td class="${statusClass}">
-                        ${escapeHTML(status.toUpperCase())}
-                    </td>
-
-                    <td>
-                        <button
-                            class="edit-button"
-                            data-user-id="${escapeHTML(teacher.user_id)}"
-                            data-action="edit">
-                            Edit
-                        </button>
-
-                        ${actionButton}
-                    </td>
-                </tr>
-            `;
-
-        }).join("");
-    }
-
-
-    // SEARCH TEACHERS
-
-    function searchTeachers() {
-
-        const email = document
-            .getElementById("searchEmail")
-            .value.trim()
-            .toLowerCase();
-
-        const status = document
-            .getElementById("statusFilter")
-            .value;
-
-        const filtered = allTeachers.filter(function(teacher) {
-
-            const matchesEmail =
-                !email ||
-                (teacher.email || "").toLowerCase().includes(email);
-
-            const matchesStatus =
-                !status ||
-                (teacher.account_status || "active") === status;
-
-            return matchesEmail && matchesStatus;
-        });
-
-        displayTeachers(filtered);
+    if (sessionError || !sessionData.session) {
 
         showMessage(
-            filtered.length + " matching teacher(s) found.",
-            "info"
+            "Please log in using your administrator account.",
+            "error"
         );
+
+        teacherTable.innerHTML =
+            '<tr><td colspan="9">Administrator login required.</td></tr>';
+
+        return false;
     }
 
+    const user = sessionData.session.user;
 
-    // OPEN EDIT FORM
+    const { data: profile, error } = await db
+        .from("profiles")
+        .select("role, account_status")
+        .eq("user_id", user.id)
+        .maybeSingle();
 
-    function openEditForm(userId) {
+    if (
+        error ||
+        !profile ||
+        profile.role !== "administrator" ||
+        profile.account_status !== "active"
+    ) {
 
-        const teacher = allTeachers.find(function(item) {
-            return item.user_id === userId;
-        });
+        showMessage(
+            "Access denied. Only active administrators can manage teachers.",
+            "error"
+        );
 
-        if (!teacher) {
+        teacherTable.innerHTML =
+            '<tr><td colspan="9">Administrator access required.</td></tr>';
 
-            showMessage(
-                "Teacher record could not be found. Refresh the list.",
-                "error"
+        return false;
+    }
+
+    return true;
+}
+
+
+// ADD TEACHER RECORD
+
+async function addTeacher(event) {
+
+    event.preventDefault();
+
+    const fullName =
+        document.getElementById("addName").value.trim();
+
+    const email =
+        document.getElementById("addEmail").value.trim().toLowerCase();
+
+    const phone =
+        document.getElementById("addPhone").value.trim();
+
+    const subjects =
+        document.getElementById("addSubjects").value.trim();
+
+    if (!fullName || !email || !subjects) {
+
+        showAddTeacherMessage(
+            "Please complete all required fields.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (subjects.length > 500) {
+
+        showAddTeacherMessage(
+            "The subjects entry is too long.",
+            "error"
+        );
+
+        return;
+    }
+
+    const button =
+        document.getElementById("addTeacherButton");
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        // Check for duplicate email
+
+        const { data: existing, error: checkError } = await db
+            .from("teachers")
+            .select("id")
+            .ilike("email", email)
+            .limit(1);
+
+        if (checkError) throw checkError;
+
+        if (existing && existing.length > 0) {
+
+            throw new Error(
+                "A teacher record with this email already exists."
             );
-
-            return;
         }
 
-        document.getElementById("editUserId").value =
-            teacher.user_id;
+        // Create teacher record only.
+        // No Auth user or profile is created here.
 
-        document.getElementById("editName").value =
-            teacher.full_name || "";
+        const { error: insertError } = await db
+            .from("teachers")
+            .insert({
+                full_name: fullName,
+                email: email,
+                phone: phone || null,
+                subjects: subjects,
+                approval_status: "pending",
+                user_id: null
+            });
 
-        document.getElementById("editEmail").value =
-            teacher.email || "";
+        if (insertError) throw insertError;
 
-        document.getElementById("editPhone").value =
-            teacher.phone || "";
+        showAddTeacherMessage(
+            "Teacher record added successfully. Login setup is still pending.",
+            "success"
+        );
 
-        document.getElementById("editCurriculum").value =
-            teacher.curriculum || "";
+        document.getElementById("addTeacherForm").reset();
 
-        document.getElementById("editEducation").value =
-            teacher.education_level || "";
+        await loadPendingTeachers();
 
-        document.getElementById("editClass").value =
-            teacher.class_name || "";
+    } catch (error) {
 
-        document.getElementById("editStatus").value =
-            teacher.account_status || "active";
+        showAddTeacherMessage(
+            error.message || "Could not add teacher.",
+            "error"
+        );
 
-        editMessage.className = "message";
+    } finally {
 
-        editCard.classList.add("visible");
+        button.disabled = false;
+        button.textContent = "Add Teacher";
 
-        editCard.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
+    }
+}
+
+
+// LOAD TEACHERS WITHOUT LOGIN ACCOUNTS
+
+async function loadPendingTeachers() {
+
+    const container =
+        document.getElementById("pendingTeacherList");
+
+    container.textContent = "Loading teacher records...";
+
+    const { data, error } = await db
+        .from("teachers")
+        .select(`
+            id,
+            full_name,
+            email,
+            phone,
+            subjects,
+            approval_status
+        `)
+        .is("user_id", null)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        container.textContent =
+            "Could not load records: " + error.message;
+
+        return;
     }
 
+    if (!data || data.length === 0) {
 
-    // CLOSE EDIT FORM
+        container.textContent =
+            "No teacher records awaiting login setup.";
 
-    function closeEditForm() {
-
-        editCard.classList.remove("visible");
-
-        document.getElementById("editTeacherForm").reset();
-
-        editMessage.className = "message";
+        return;
     }
 
+    const rows = data.map(teacher => {
 
-    // SAVE EDITED TEACHER
+        return `
+            <tr>
+                <td>${escapeHTML(teacher.full_name)}</td>
+                <td>${escapeHTML(teacher.email)}</td>
+                <td>${escapeHTML(teacher.phone || "Not provided")}</td>
+                <td>${escapeHTML(teacher.subjects || "Not provided")}</td>
+                <td>${escapeHTML(teacher.approval_status || "pending")}</td>
+                <td>Login not created</td>
+            </tr>
+        `;
 
-    async function saveTeacherChanges(event) {
+    }).join("");
 
-        event.preventDefault();
+    container.innerHTML = `
+        <div style="overflow-x:auto;">
 
-        const userId =
-            document.getElementById("editUserId").value;
+            <table style="min-width:700px;">
 
-        const fullName =
-            document.getElementById("editName").value.trim();
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Subjects</th>
+                        <th>Approval</th>
+                        <th>Login Status</th>
+                    </tr>
+                </thead>
 
-        const phone =
-            document.getElementById("editPhone").value.trim();
+                <tbody>${rows}</tbody>
 
-        const curriculum =
-            document.getElementById("editCurriculum").value;
+            </table>
 
-        const educationLevel =
-            document.getElementById("editEducation").value.trim();
+        </div>
+    `;
+}
 
-        const className =
-            document.getElementById("editClass").value.trim();
 
-        const accountStatus =
-            document.getElementById("editStatus").value;
+// LOAD REGISTERED TEACHERS
 
-        if (!userId || !fullName) {
+async function loadTeachers() {
 
-            showEditMessage(
-                "Please enter the teacher's full name.",
-                "error"
-            );
+    teacherTable.innerHTML =
+        '<tr><td colspan="9">Loading teachers...</td></tr>';
 
-            return;
+    const { data, error } = await db
+        .from("profiles")
+        .select(`
+            user_id,
+            full_name,
+            email,
+            phone,
+            curriculum,
+            education_level,
+            class_name,
+            created_at,
+            account_status
+        `)
+        .eq("role", "teacher")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        teacherTable.innerHTML =
+            '<tr><td colspan="9">Could not load teacher records.</td></tr>';
+
+        showMessage(error.message, "error");
+
+        return;
+    }
+
+    allTeachers = data || [];
+
+    displayTeachers(allTeachers);
+}
+
+
+// DISPLAY TEACHERS
+
+function displayTeachers(teachers) {
+
+    teacherCount.textContent =
+        "Total registered teacher accounts: " + teachers.length;
+
+    if (teachers.length === 0) {
+
+        teacherTable.innerHTML =
+            '<tr><td colspan="9">No matching teacher accounts found.</td></tr>';
+
+        return;
+    }
+
+    teacherTable.innerHTML = teachers.map(function(teacher) {
+
+        const status = teacher.account_status || "pending";
+
+        const registrationDate = teacher.created_at
+            ? new Date(teacher.created_at).toLocaleDateString()
+            : "Not available";
+
+        let statusClass = "status-pending";
+
+        if (status === "active") {
+            statusClass = "status-active";
+        } else if (status === "deactivated") {
+            statusClass = "status-deactivated";
         }
 
-        const saveButton =
-            document.getElementById("saveTeacherButton");
+        let actionButton = "";
 
-        saveButton.disabled = true;
-        saveButton.textContent = "Saving...";
+        if (status === "active") {
+
+            actionButton = `
+                <button
+                    class="deactivate"
+                    data-user-id="${escapeHTML(teacher.user_id)}"
+                    data-action="deactivate">
+                    Deactivate
+                </button>
+            `;
+
+        } else {
+
+            actionButton = `
+                <button
+                    class="activate"
+                    data-user-id="${escapeHTML(teacher.user_id)}"
+                    data-action="activate">
+                    Activate
+                </button>
+            `;
+
+        }
+
+        return `
+            <tr>
+
+                <td>${escapeHTML(teacher.full_name || "Name not provided")}</td>
+
+                <td>${escapeHTML(teacher.email || "No email")}</td>
+
+                <td>${escapeHTML(teacher.phone || "Not provided")}</td>
+
+                <td>${escapeHTML(teacher.curriculum || "Not provided")}</td>
+
+                <td>${escapeHTML(teacher.education_level || "Not provided")}</td>
+
+                <td>${escapeHTML(teacher.class_name || "Not assigned")}</td>
+
+                <td>${escapeHTML(registrationDate)}</td>
+
+                <td class="${statusClass}">
+                    ${escapeHTML(status.toUpperCase())}
+                </td>
+
+                <td>
+
+                    <button
+                        class="edit-button"
+                        data-user-id="${escapeHTML(teacher.user_id)}"
+                        data-action="edit">
+                        Edit
+                    </button>
+
+                    ${actionButton}
+
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+}
+
+
+// SEARCH TEACHERS
+
+function searchTeachers() {
+
+    const email = document
+        .getElementById("searchEmail")
+        .value.trim()
+        .toLowerCase();
+
+    const status = document
+        .getElementById("statusFilter")
+        .value;
+
+    const filtered = allTeachers.filter(function(teacher) {
+
+        const matchesEmail =
+            !email ||
+            (teacher.email || "").toLowerCase().includes(email);
+
+        const matchesStatus =
+            !status ||
+            (teacher.account_status || "pending") === status;
+
+        return matchesEmail && matchesStatus;
+    });
+
+    displayTeachers(filtered);
+
+    showMessage(
+        filtered.length + " matching teacher account(s) found.",
+        "info"
+    );
+}
+
+
+// OPEN EDIT FORM
+
+function openEditForm(userId) {
+
+    const teacher = allTeachers.find(function(item) {
+        return item.user_id === userId;
+    });
+
+    if (!teacher) {
+
+        showMessage(
+            "Teacher record could not be found. Refresh the list.",
+            "error"
+        );
+
+        return;
+    }
+
+    document.getElementById("editUserId").value =
+        teacher.user_id;
+
+    document.getElementById("editName").value =
+        teacher.full_name || "";
+
+    document.getElementById("editEmail").value =
+        teacher.email || "";
+
+    document.getElementById("editPhone").value =
+        teacher.phone || "";
+
+    document.getElementById("editCurriculum").value =
+        teacher.curriculum || "";
+
+    document.getElementById("editEducation").value =
+        teacher.education_level || "";
+
+    document.getElementById("editClass").value =
+        teacher.class_name || "";
+
+    document.getElementById("editStatus").value =
+        teacher.account_status || "pending";
+
+    editMessage.className = "message";
+
+    editCard.classList.add("visible");
+
+    editCard.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+// CLOSE EDIT FORM
+
+function closeEditForm() {
+
+    editCard.classList.remove("visible");
+
+    document.getElementById("editTeacherForm").reset();
+
+    editMessage.className = "message";
+}
+
+
+// SAVE EDITED TEACHER
+
+async function saveTeacherChanges(event) {
+
+    event.preventDefault();
+
+    const userId =
+        document.getElementById("editUserId").value;
+
+    const fullName =
+        document.getElementById("editName").value.trim();
+
+    const phone =
+        document.getElementById("editPhone").value.trim();
+
+    const curriculum =
+        document.getElementById("editCurriculum").value;
+
+    const educationLevel =
+        document.getElementById("editEducation").value.trim();
+
+    const className =
+        document.getElementById("editClass").value.trim();
+
+    const accountStatus =
+        document.getElementById("editStatus").value;
+
+    if (!userId || !fullName) {
+
+        showEditMessage(
+            "Please enter the teacher's full name.",
+            "error"
+        );
+
+        return;
+    }
+
+    const saveButton =
+        document.getElementById("saveTeacherButton");
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
 
         const { data, error } = await db
             .from("profiles")
@@ -769,27 +1080,27 @@
             .eq("role", "teacher")
             .select("user_id");
 
-        saveButton.disabled = false;
-        saveButton.textContent = "Save Changes";
-
-        if (error) {
-
-            showEditMessage(
-                "Could not save changes: " + error.message,
-                "error"
-            );
-
-            return;
-        }
+        if (error) throw error;
 
         if (!data || data.length === 0) {
 
-            showEditMessage(
-                "No changes were saved. Check administrator permissions and database policies.",
-                "error"
+            throw new Error(
+                "No changes were saved. Check administrator permissions and database policies."
             );
+        }
 
-            return;
+        // Keep the linked teacher record's name and phone in sync.
+
+        const { error: teacherUpdateError } = await db
+            .from("teachers")
+            .update({
+                full_name: fullName,
+                phone: phone || null
+            })
+            .eq("user_id", userId);
+
+        if (teacherUpdateError) {
+            throw teacherUpdateError;
         }
 
         showMessage(
@@ -800,28 +1111,44 @@
         closeEditForm();
 
         await loadTeachers();
-    }
 
+    } catch (error) {
 
-    // ACTIVATE OR DEACTIVATE TEACHER
-
-    async function changeTeacherStatus(userId, action) {
-
-        const newStatus =
-            action === "deactivate" ? "inactive" : "active";
-
-        const confirmation = confirm(
-            "Are you sure you want to " +
-            action +
-            " this teacher account?"
+        showEditMessage(
+            "Could not save changes: " + error.message,
+            "error"
         );
 
-        if (!confirmation) return;
+    } finally {
 
-        const buttons =
-            teacherTable.querySelectorAll("button");
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Changes";
 
-        buttons.forEach(button => button.disabled = true);
+    }
+}
+
+
+// ACTIVATE OR DEACTIVATE TEACHER
+
+async function changeTeacherStatus(userId, action) {
+
+    const newStatus =
+        action === "deactivate" ? "deactivated" : "active";
+
+    const confirmation = confirm(
+        "Are you sure you want to " +
+        action +
+        " this teacher account?"
+    );
+
+    if (!confirmation) return;
+
+    const buttons =
+        teacherTable.querySelectorAll("button");
+
+    buttons.forEach(button => button.disabled = true);
+
+    try {
 
         const { data, error } = await db
             .from("profiles")
@@ -832,28 +1159,13 @@
             .eq("role", "teacher")
             .select("user_id");
 
-        if (error) {
-
-            showMessage(
-                "Could not update teacher account: " + error.message,
-                "error"
-            );
-
-            buttons.forEach(button => button.disabled = false);
-
-            return;
-        }
+        if (error) throw error;
 
         if (!data || data.length === 0) {
 
-            showMessage(
-                "No teacher account was updated. Check administrator permissions and database policies.",
-                "error"
+            throw new Error(
+                "No teacher account was updated. Check administrator permissions."
             );
-
-            buttons.forEach(button => button.disabled = false);
-
-            return;
         }
 
         showMessage(
@@ -863,69 +1175,94 @@
         );
 
         await loadTeachers();
+
+    } catch (error) {
+
+        showMessage(
+            "Could not update teacher account: " + error.message,
+            "error"
+        );
+
+        buttons.forEach(button => button.disabled = false);
+
+    }
+}
+
+
+// HANDLE TABLE BUTTONS
+
+teacherTable.addEventListener("click", function(event) {
+
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const userId = button.dataset.userId;
+    const action = button.dataset.action;
+
+    if (action === "edit") {
+
+        openEditForm(userId);
+
+    } else {
+
+        changeTeacherStatus(userId, action);
+
     }
 
+});
 
-    // HANDLE TABLE BUTTONS
 
-    teacherTable.addEventListener("click", function(event) {
+// BUTTON EVENTS
 
-        const button = event.target.closest("button[data-action]");
+document.getElementById("addTeacherForm")
+    .addEventListener("submit", addTeacher);
 
-        if (!button) return;
+document.getElementById("refreshPendingButton")
+    .addEventListener("click", loadPendingTeachers);
 
-        const userId = button.dataset.userId;
-        const action = button.dataset.action;
+document.getElementById("searchButton")
+    .addEventListener("click", searchTeachers);
 
-        if (action === "edit") {
+document.getElementById("refreshButton")
+    .addEventListener("click", loadTeachers);
 
-            openEditForm(userId);
+document.getElementById("cancelEditButton")
+    .addEventListener("click", closeEditForm);
 
-        } else {
+document.getElementById("editTeacherForm")
+    .addEventListener("submit", saveTeacherChanges);
 
-            changeTeacherStatus(userId, action);
-        }
+
+// LOGOUT
+
+document.getElementById("logoutButton")
+    .addEventListener("click", async function() {
+
+        await db.auth.signOut();
+
+        window.location.href = "index.html";
+
     });
 
 
-    // BUTTON EVENTS
+// START PAGE
 
-    document.getElementById("searchButton")
-        .addEventListener("click", searchTeachers);
+async function startPage() {
 
-    document.getElementById("refreshButton")
-        .addEventListener("click", loadTeachers);
+    const isAdmin = await verifyAdministrator();
 
-    document.getElementById("cancelEditButton")
-        .addEventListener("click", closeEditForm);
+    if (isAdmin) {
 
-    document.getElementById("editTeacherForm")
-        .addEventListener("submit", saveTeacherChanges);
+        await loadTeachers();
 
+        await loadPendingTeachers();
 
-    // LOGOUT
-
-    document.getElementById("logoutButton")
-        .addEventListener("click", async function() {
-
-            await db.auth.signOut();
-
-            window.location.href = "index.html";
-        });
-
-
-    // START PAGE
-
-    async function startPage() {
-
-        const isAdmin = await verifyAdministrator();
-
-        if (isAdmin) {
-            await loadTeachers();
-        }
     }
 
-    startPage();
+}
+
+startPage();
 
 </script>
 
