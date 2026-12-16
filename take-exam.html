@@ -6,589 +6,770 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Take Examination - ALETECH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
 header{background:#15345b;color:white;padding:22px;text-align:center}
 nav{background:#102947;padding:14px;text-align:right}
 nav a{color:white;text-decoration:none;margin-right:20px}
-.container{width:86%;max-width:1100px;margin:30px auto}
-.exam-header,.question-card,.message,.rules-card,.submit-section{
-background:white;padding:24px;margin-bottom:20px;border-radius:10px;
-box-shadow:0 3px 12px rgba(0,0,0,.07)}
-.exam-header h2{color:#15345b;margin-bottom:12px}
-.exam-header p{margin-top:8px;line-height:1.5}
-.timer{background:#15345b;color:white;padding:15px;border-radius:8px;margin-top:18px;font-size:20px;font-weight:bold;text-align:center}
+.container{width:92%;max-width:1100px;margin:25px auto}
+.card{background:white;padding:22px;margin-bottom:18px;border-radius:10px;box-shadow:0 3px 12px #0000000d}
+.card h2,.card h3{color:#15345b}
+.timer{background:#15345b;color:white;padding:14px;border-radius:8px;margin-top:16px;font-size:20px;font-weight:bold;text-align:center}
 .timer.warning{background:#b42318}
-.question-card h3{color:#15345b;margin-bottom:15px}
-.question-text{line-height:1.7;margin-bottom:18px;white-space:pre-wrap}
-.question-meta{color:#667085;font-size:14px;margin-bottom:14px}
+.message{padding:14px;border-radius:7px;line-height:1.5}
+.error{background:#fee2e2;color:#991b1b}
+.success{background:#dcfce7;color:#166534}
+.warning{background:#fff4d6;color:#805900}
+.info{background:#e9f2fc;color:#174b80}
+button{background:#15345b;color:white;border:0;padding:12px 18px;border-radius:6px;cursor:pointer;font-size:15px;margin:5px 4px 5px 0}
+button:disabled{background:#999;cursor:not-allowed}
+.green{background:#16803c}
+.muted{background:#526579}
+.rules li{line-height:1.6;margin:8px 0}
+.agreement{display:flex;gap:10px;align-items:flex-start;margin:18px 0;line-height:1.5}
+.agreement input{margin-top:4px}
+#examContent{display:none}
+.progress{background:#e9f0f8;padding:14px;border-radius:8px;line-height:1.6;margin-bottom:16px}
+.section-tabs,.question-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.section-tabs button,.question-nav button{margin:0}
+.active-tab{outline:3px solid #f2bd45}
+.answered-nav{background:#16803c}
+.flagged-nav{border:3px solid #e5a000}
+.section-panel{background:#f8fafc;border:1px solid #dbe3ed;border-radius:8px;padding:16px;margin-bottom:14px}
+.question-card{background:white;border:1px solid #dce3eb;border-radius:9px;padding:20px;margin-bottom:16px}
+.question-text{white-space:pre-wrap;line-height:1.7;margin:15px 0;-webkit-user-select:none;user-select:none}
+.meta{color:#667085;font-size:14px}
 .option{display:block;background:#f4f7fb;border:1px solid #d8e0eb;border-radius:7px;padding:13px;margin:10px 0;cursor:pointer}
 .option input{margin-right:9px}
-textarea{width:100%;min-height:120px;padding:13px;border:1px solid #cbd5e1;border-radius:7px;font-family:Arial,sans-serif;font-size:15px;resize:vertical}
-button{background:#15345b;color:white;border:0;padding:12px 20px;border-radius:6px;cursor:pointer;font-size:15px}
-button:hover{background:#24558c}
-button:disabled{background:#999;cursor:not-allowed}
-.save-button{margin-top:14px}
-.save-status{margin-top:12px;font-size:14px;font-weight:bold}
-.saved,.success{color:#16803c}
-.not-saved,.error{color:#b42318}
-.submit-section{text-align:center;margin:25px 0}
-.submit-section p{margin:16px 0;line-height:1.6}
-.submit-button{background:#16803c;padding:14px 30px;font-weight:bold}
-.submit-button:hover{background:#11632e}
-.warning-message{background:#fff4d6;color:#805900;padding:12px;border-radius:7px;margin-bottom:18px;line-height:1.5}
-.rules-card h2{color:#15345b;margin-bottom:15px}
-.rules-card p,.rules-card li{line-height:1.7;margin-bottom:10px}
-.rules-card ul{padding-left:22px;margin:12px 0}
-.agreement{display:flex;gap:10px;align-items:flex-start;margin:20px 0;line-height:1.5}
-.agreement input{margin-top:4px}
-.progress-panel{background:#e9f0f8;padding:14px;border-radius:8px;margin-bottom:20px;line-height:1.6}
-#examContent{display:none}
-#examContent.active{display:block}
-footer{background:#15345b;color:white;text-align:center;padding:20px;margin-top:40px}
-.question-text,.option{-webkit-user-select:none;user-select:none}
-@media(max-width:700px){
-.container{width:94%}
-.exam-header,.question-card,.message,.rules-card,.submit-section{padding:17px}
+textarea{width:100%;min-height:130px;padding:13px;border:1px solid #cbd5e1;border-radius:7px;font:15px Arial;resize:vertical}
+.save-status{font-size:14px;font-weight:bold;margin:10px 0}
+.saved{color:#16803c}
+.unsaved{color:#b42318}
+.nav-btn{min-width:42px}
+.submit-area{text-align:center}
+.small{font-size:13px;color:#64748b;line-height:1.5}
+@media(max-width:650px){
+.container{width:96%}
+.card{padding:16px}
 }
 </style>
 </head>
-
 <body>
+
 <header>
 <h1>ALETECH STUDENT LEARNING HUB</h1>
 <p>Online Examination</p>
 </header>
 
-<nav><a href="student-dashboard.html">Dashboard</a></nav>
+<nav>
+<a href="student-dashboard.html">Dashboard</a>
+</nav>
 
 <main class="container">
 
-<div id="loadingMessage" class="message">Loading your examination...</div>
+<div id="loadingMessage" class="message info">Loading your examination...</div>
 
 <div id="examArea" style="display:none">
 
-<section class="exam-header">
+<section class="card">
 <h2 id="examTitle">Examination</h2>
 <p><strong>Subject:</strong> <span id="examSubject"></span></p>
-<p><strong>Session:</strong> <span id="examSession">Loading...</span></p>
+<p><strong>Session:</strong> <span id="examSession"></span></p>
 <p><strong>Duration:</strong> <span id="examDuration"></span></p>
 <p><strong>Instructions:</strong> <span id="examInstructions"></span></p>
 <div class="timer" id="examTimer">Time remaining: --:--</div>
 </section>
 
-<div id="restoreWarning" class="warning-message" style="display:none"></div>
+<div id="restoreWarning" class="message warning" style="display:none"></div>
 
-<section id="rulesCard" class="rules-card">
+<section id="rulesCard" class="card rules">
 <h2>Important Examination Rules</h2>
-<p>Please read these rules carefully before continuing.</p>
+<p>Read these rules before entering the examination.</p>
+
 <ul>
 <li>Do not take screenshots or screen recordings of examination questions.</li>
 <li>Do not copy, photograph, share or distribute examination questions or answers.</li>
-<li>Remain on the examination page throughout the examination.</li>
-<li>Switching to another browser tab or app may automatically submit your examination.</li>
-<li>Leaving or closing the examination page may trigger automatic submission.</li>
-<li>Save your answers regularly.</li>
+<li>Remain on the examination page. Switching tabs or apps may trigger automatic submission.</li>
+<li>Save your answers regularly. Previously saved answers can be restored if you return to the same active attempt.</li>
 <li>Once submitted, you cannot continue answering.</li>
 </ul>
-<p><strong>Important:</strong> Screenshot prevention cannot be guaranteed on all devices.</p>
+
+<p class="small"><strong>Device limitation:</strong> A website cannot reliably block screenshots or guarantee submission after a browser or device closes the page. Leaving-page detection is best-effort and depends on the browser and network.</p>
 
 <label class="agreement">
 <input type="checkbox" id="agreeRules">
-<span>I have read and agree to follow all the examination rules. I understand that leaving the examination page may automatically submit my answers.</span>
+<span>I have read and agree to follow these examination rules. I understand that leaving the page may trigger an attempt to submit my examination.</span>
 </label>
 
-<button type="button" id="continueExamButton" disabled onclick="continueExamination()">
-I Agree - Continue Examination
-</button>
+<button id="continueExamButton" disabled>I Agree - Continue Examination</button>
 </section>
 
-<div id="examContent">
-<div class="progress-panel">
+<section id="examContent">
+
+<div class="progress">
 <strong>Examination progress</strong>
 <p id="progressText">Answered: 0 of 0 questions</p>
-<p id="monitorStatus">Examination monitoring is active.</p>
+<p id="monitorStatus">Monitoring is active while this page remains open.</p>
 </div>
 
-<section id="questionsContainer"></section>
+<div class="section-tabs" id="sectionTabs"></div>
+<div id="sectionHeading" class="section-panel"></div>
+<div id="questionStage"></div>
+<div class="question-nav" id="questionNav"></div>
 
-<section class="submit-section">
-<h3>Submit Your Examination</h3>
-<p>Check your answers before submitting. You cannot continue after submission.</p>
-<button type="button" class="submit-button" id="submitExamButton" onclick="submitExamination()">
-Submit Examination
-</button>
+<div class="card submit-area">
+<h3>Final Review and Submission</h3>
+<p id="reviewSummary">Review your answers before submitting.</p>
+<button class="muted" id="reviewButton">Review unanswered questions</button>
+<button class="green" id="submitExamButton">Submit Examination</button>
+</div>
+
 </section>
-</div>
 </div>
 
 <div id="resultMessage" class="message" style="display:none"></div>
 </main>
 
-<footer>
-<p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-<p>Learn • Connect • Excel</p>
+<footer style="background:#15345b;color:white;text-align:center;padding:20px;margin-top:35px">
+© 2026 ALETECH STUDENT LEARNING HUB · Learn • Connect • Excel
 </footer>
 
 <script>
 const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
 const SUPABASE_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const params=new URLSearchParams(window.location.search);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+
+const params=new URLSearchParams(location.search);
 const submissionId=params.get("submission_id")||
 sessionStorage.getItem("exam_submission_id")||
 sessionStorage.getItem("aletech_exam_submission_id");
 
-let currentSubmission=null;
-let currentExam=null;
-let currentSession=null;
-let examQuestions=[];
-let answerValues={};
-let timerInterval=null;
-let savingInProgress=false;
-let submissionInProgress=false;
+let submission=null;
+let exam=null;
+let session=null;
+let sections=[];
+let questions=[];
+let answers={};
+let savedAnswers={};
+let timer=null;
+let saving=false;
+let submitting=false;
 let rulesAccepted=false;
 let exitTriggered=false;
+let currentSectionIndex=0;
+let currentQuestionIndex=0;
+let flagged=new Set();
 
-const loadingMessage=document.getElementById("loadingMessage");
-const examArea=document.getElementById("examArea");
-const resultMessage=document.getElementById("resultMessage");
-
-function showError(message){
-loadingMessage.style.display="none";
-examArea.style.display="none";
-resultMessage.style.display="block";
-resultMessage.className="message error";
-resultMessage.textContent=message;
+function showResult(text,ok=false){
+$("examArea").style.display="none";
+$("loadingMessage").style.display="none";
+$("resultMessage").style.display="block";
+$("resultMessage").className="message "+(ok?"success":"error");
+$("resultMessage").textContent=text;
+if(timer)clearInterval(timer);
 }
 
-function showResult(message,isSuccess=true){
-examArea.style.display="none";
-loadingMessage.style.display="none";
-resultMessage.style.display="block";
-resultMessage.className="message "+(isSuccess?"success":"error");
-resultMessage.textContent=message;
-if(timerInterval)clearInterval(timerInterval);
+function fmt(sec){
+return String(Math.floor(sec/60)).padStart(2,"0")+":"+
+String(sec%60).padStart(2,"0");
 }
 
-function formatTime(seconds){
-const minutes=Math.floor(seconds/60);
-const remainingSeconds=seconds%60;
-return String(minutes).padStart(2,"0")+":"+String(remainingSeconds).padStart(2,"0");
+function escapeHTML(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+}[c]));
 }
 
-async function loadExamination(){
+async function load(){
 try{
 if(!submissionId||!/^\d+$/.test(submissionId)){
-showError("Examination submission ID is missing or invalid. Please return to the examinations page.");
+throw new Error("Submission ID is missing or invalid. Return to the examinations page.");
+}
+
+const {data:u,error:ue}=await db.auth.getUser();
+if(ue||!u.user){
+location.href="login.html";
 return;
 }
 
-const {data:userData,error:userError}=await supabaseClient.auth.getUser();
-if(userError||!userData.user){
-window.location.href="login.html";
-return;
+const {data:p,error:pe}=await db.from("profiles")
+.select("role")
+.eq("user_id",u.user.id)
+.single();
+
+if(pe||p?.role!=="student"){
+throw new Error("Only logged-in students can take examinations.");
 }
 
-const user=userData.user;
-
-const {data:profile,error:profileError}=await supabaseClient
-.from("profiles").select("role").eq("user_id",user.id).single();
-
-if(profileError||!profile||profile.role!=="student"){
-showError("Only logged-in students can take examinations.");
-return;
-}
-
-const {data:submission,error:submissionError}=await supabaseClient
-.from("exam_submissions")
+const {data:s,error:se}=await db.from("exam_submissions")
 .select("id,exam_id,session_id,student_id,started_at,deadline_at,submission_status")
-.eq("id",submissionId).eq("student_id",user.id).single();
+.eq("id",submissionId)
+.eq("student_id",u.user.id)
+.single();
 
-if(submissionError||!submission)throw new Error("Your examination attempt could not be found.");
+if(se||!s)throw new Error("Your examination attempt could not be found.");
+submission=s;
 
-currentSubmission=submission;
-
-if(submission.submission_status!=="in_progress"){
+if(s.submission_status!=="in_progress"){
 showResult("This examination has already been submitted. You cannot continue answering.");
 return;
 }
 
-if(!submission.deadline_at)throw new Error("The examination deadline is missing.");
+if(!s.deadline_at||!Number.isFinite(new Date(s.deadline_at).getTime())){
+throw new Error("The examination deadline is missing or invalid.");
+}
 
-const deadline=new Date(submission.deadline_at);
-if(isNaN(deadline.getTime()))throw new Error("The examination deadline is invalid.");
-
-if(deadline<=new Date()){
+if(new Date(s.deadline_at)<=new Date()){
 await finishAutomatically("Time expired");
 return;
 }
 
-const {data:exam,error:examError}=await supabaseClient
-.from("examinations")
-.select("id,exam_title,subject_name,duration_minutes,instructions,status")
-.eq("id",submission.exam_id).eq("status","approved").single();
+const {data:e,error:ee}=await db.from("examinations")
+.select("id,exam_title,subject_name,duration_minutes,instructions,status,exam_format,optional_marking_rule")
+.eq("id",s.exam_id)
+.eq("status","approved")
+.single();
 
-if(examError||!exam)throw new Error("The examination could not be found.");
-currentExam=exam;
+if(ee||!e)throw new Error("The approved examination could not be found.");
+exam=e;
 
-const {data:session,error:sessionError}=await supabaseClient
-.from("exam_sessions")
+const {data:ss,error:sse}=await db.from("exam_sessions")
 .select("id,session_name,opens_at,closes_at,duration_minutes")
-.eq("id",submission.session_id).maybeSingle();
+.eq("id",s.session_id)
+.maybeSingle();
 
-if(sessionError)console.error("Session loading error:",sessionError);
-currentSession=session;
+if(sse)console.warn(sse);
+session=ss;
 
-const {data:questions,error:questionsError}=await supabaseClient
-.from("exam_questions")
-.select("id,exam_id,question_text,question_type,option_a,option_b,option_c,option_d,marks,question_order")
-.eq("exam_id",exam.id)
+const {data:sec,error:sece}=await db.from("exam_sections")
+.select("id,exam_id,section_title,instructions,section_order,selection_mode,required_optional_count")
+.eq("exam_id",e.id)
+.order("section_order",{ascending:true});
+
+if(sece)throw sece;
+sections=sec||[];
+
+const {data:qs,error:qe}=await db.from("exam_questions")
+.select("id,exam_id,question_text,question_type,option_a,option_b,option_c,option_d,marks,question_order,section_id,section_key,is_compulsory,selection_group")
+.eq("exam_id",e.id)
 .order("question_order",{ascending:true});
 
-if(questionsError)throw questionsError;
-if(!questions||questions.length===0){
-throw new Error("There are no questions available in this examination yet. Please contact your teacher or administrator.");
+if(qe)throw qe;
+questions=qs||[];
+
+if(!questions.length){
+throw new Error("There are no questions in this examination yet.");
 }
-examQuestions=questions;
 
-const {data:savedAnswers,error:answersError}=await supabaseClient
-.from("exam_answers")
+if(!sections.length){
+sections=[{
+id:null,
+section_title:"Examination Questions",
+instructions:"Answer the questions below.",
+section_order:1,
+selection_mode:"all",
+required_optional_count:0
+}];
+}
+
+const {data:old,error:oe}=await db.from("exam_answers")
 .select("question_id,student_answer")
-.eq("submission_id",submission.id);
+.eq("submission_id",s.id);
 
-if(answersError){
-console.error("Saved answers loading error:",answersError);
-document.getElementById("restoreWarning").style.display="block";
-document.getElementById("restoreWarning").textContent=
-"We could not retrieve your previously saved answers. Your existing saved answers have not been deleted. Please contact your administrator if this message continues.";
+if(oe){
+$("restoreWarning").style.display="block";
+$("restoreWarning").textContent="Previously saved answers could not be retrieved. Please contact your administrator if this continues.";
 }else{
-answerValues={};
-(savedAnswers||[]).forEach(answer=>{
-answerValues[answer.question_id]=answer.student_answer||"";
+(old||[]).forEach(a=>{
+answers[a.question_id]=a.student_answer||"";
+savedAnswers[a.question_id]=a.student_answer||"";
 });
 }
 
-document.getElementById("examTitle").textContent=exam.exam_title||"Online Examination";
-document.getElementById("examSubject").textContent=exam.subject_name||"Not specified";
-document.getElementById("examSession").textContent=session?session.session_name:"Original examination session";
-document.getElementById("examDuration").textContent=
-session&&session.duration_minutes?session.duration_minutes+" minutes":
-exam.duration_minutes?exam.duration_minutes+" minutes":"Not specified";
-document.getElementById("examInstructions").textContent=exam.instructions||"Read each question carefully.";
+$("examTitle").textContent=e.exam_title||"Online Examination";
+$("examSubject").textContent=e.subject_name||"Not specified";
+$("examSession").textContent=ss?.session_name||"Original examination session";
+$("examDuration").textContent=(ss?.duration_minutes||e.duration_minutes||"Not specified")+" minutes";
+$("examInstructions").textContent=e.instructions||"Read each question carefully.";
 
-displayQuestions();
-updateProgress();
+$("loadingMessage").style.display="none";
+$("examArea").style.display="block";
 
-loadingMessage.style.display="none";
-examArea.style.display="block";
+renderAll();
+startTimer(new Date(s.deadline_at));
 
-startTimer(deadline);
-
-}catch(error){
-console.error("Examination loading error:",error);
-showError(error.message||"Unable to load your examination.");
+}catch(err){
+console.error(err);
+$("loadingMessage").style.display="none";
+$("resultMessage").style.display="block";
+$("resultMessage").className="message error";
+$("resultMessage").textContent=err.message||"Unable to load examination.";
 }
 }
 
-function continueExamination(){
-if(!document.getElementById("agreeRules").checked){
-alert("Please accept the examination rules before continuing.");
+function sectionQuestions(sec){
+return questions.filter(q=>
+sec.id===null?!q.section_id:Number(q.section_id)===Number(sec.id)
+);
+}
+
+function renderAll(){
+renderSectionTabs();
+renderSection();
+}
+
+function renderSectionTabs(){
+$("sectionTabs").innerHTML="";
+
+sections.forEach((s,i)=>{
+const b=document.createElement("button");
+b.textContent=s.section_title;
+b.className=i===currentSectionIndex?"active-tab":"";
+b.addEventListener("click",()=>{
+currentSectionIndex=i;
+currentQuestionIndex=0;
+renderAll();
+});
+$("sectionTabs").appendChild(b);
+});
+}
+
+function renderSection(){
+const sec=sections[currentSectionIndex];
+const items=sectionQuestions(sec);
+
+if(currentQuestionIndex>=items.length){
+currentQuestionIndex=Math.max(0,items.length-1);
+}
+
+$("sectionHeading").innerHTML=`
+<strong>${escapeHTML(sec.section_title)}</strong>
+<p>${escapeHTML(sec.instructions||"")}</p>
+<p class="small">
+${sec.selection_mode==="all"
+?"Answer ALL questions in this section."
+:`Answer compulsory questions and ANY ${sec.required_optional_count} optional question(s).`}
+</p>`;
+
+$("questionStage").innerHTML="";
+
+if(!items.length){
+$("questionStage").textContent="No questions have been added to this section.";
 return;
 }
-rulesAccepted=true;
-document.getElementById("rulesCard").style.display="none";
-document.getElementById("examContent").classList.add("active");
-document.getElementById("monitorStatus").textContent=
-"Monitoring is active. Leaving this page may submit your examination.";
-}
 
-document.getElementById("agreeRules").addEventListener("change",function(){
-document.getElementById("continueExamButton").disabled=!this.checked;
-});
-
-function displayQuestions(){
-const container=document.getElementById("questionsContainer");
-container.innerHTML="";
-
-examQuestions.forEach((question,index)=>{
+const q=items[currentQuestionIndex];
+const number=questions.findIndex(x=>x.id===q.id)+1;
 const card=document.createElement("div");
 card.className="question-card";
 
-const heading=document.createElement("h3");
-heading.textContent="Question "+(index+1);
-card.appendChild(heading);
+const title=document.createElement("h3");
+title.textContent=`Question ${number} ${q.is_compulsory===false?"(Optional)":"(Compulsory)"}`;
+card.appendChild(title);
 
 const meta=document.createElement("p");
-meta.className="question-meta";
-meta.textContent="Marks: "+question.marks+" | Type: "+
-(question.question_type==="multiple_choice"?"Multiple choice":"Written answer");
+meta.className="meta";
+meta.textContent=`${q.marks} mark(s) · ${q.question_type==="multiple_choice"?"Multiple choice":"Written answer"}`;
 card.appendChild(meta);
 
-const questionText=document.createElement("p");
-questionText.className="question-text";
-questionText.textContent=question.question_text;
-card.appendChild(questionText);
+const text=document.createElement("p");
+text.className="question-text";
+text.textContent=q.question_text;
+card.appendChild(text);
 
-const savedAnswer=answerValues[question.id]||"";
-let status=document.createElement("p");
-status.className="save-status";
+const status=document.createElement("p");
+status.className="save-status "+(savedAnswers[q.id]!==undefined?"saved":"unsaved");
+status.textContent=savedAnswers[q.id]!==undefined?"Saved answer restored.":"Not saved yet.";
 
-if(question.question_type==="multiple_choice"){
-const options=[["A",question.option_a],["B",question.option_b],["C",question.option_c],["D",question.option_d]];
-options.forEach(([letter,optionText])=>{
-if(!optionText)return;
+if(q.question_type==="multiple_choice"){
+[["A",q.option_a],["B",q.option_b],["C",q.option_c],["D",q.option_d]]
+.forEach(([letter,value])=>{
+if(!value)return;
+
 const label=document.createElement("label");
 label.className="option";
-const radio=document.createElement("input");
-radio.type="radio";
-radio.name="question_"+question.id;
-radio.value=letter;
-radio.checked=savedAnswer===letter;
 
-radio.addEventListener("change",()=>{
-if(submissionInProgress)return;
-answerValues[question.id]=letter;
-status.textContent="Answer changed. Please save.";
-status.className="save-status not-saved";
-updateProgress();
+const input=document.createElement("input");
+input.type="radio";
+input.name="answer";
+input.value=letter;
+input.checked=answers[q.id]===letter;
+
+input.addEventListener("change",()=>{
+setAnswer(q.id,letter,status);
 });
 
-label.appendChild(radio);
-label.appendChild(document.createTextNode(letter+". "+optionText));
+label.appendChild(input);
+label.appendChild(document.createTextNode(`${letter}. ${value}`));
 card.appendChild(label);
 });
 }else{
-const textarea=document.createElement("textarea");
-textarea.placeholder="Type your answer here...";
-textarea.value=savedAnswer;
-textarea.addEventListener("input",()=>{
-if(submissionInProgress)return;
-answerValues[question.id]=textarea.value;
-status.textContent="Answer changed. Please save.";
-status.className="save-status not-saved";
-updateProgress();
+const ta=document.createElement("textarea");
+ta.placeholder="Type your answer here...";
+ta.value=answers[q.id]||"";
+ta.addEventListener("input",()=>{
+setAnswer(q.id,ta.value,status);
 });
-card.appendChild(textarea);
+card.appendChild(ta);
 }
 
-const saveButton=document.createElement("button");
-saveButton.type="button";
-saveButton.className="save-button";
-saveButton.textContent="Save Answer";
-saveButton.addEventListener("click",()=>{
-saveSingleAnswer(question,saveButton,status);
-});
-card.appendChild(saveButton);
-
-if(savedAnswer.trim()!==""){
-status.textContent="Previously saved answer restored.";
-status.className="save-status saved";
-}else{
-status.textContent="Not saved yet.";
-}
 card.appendChild(status);
-container.appendChild(card);
+
+const flag=document.createElement("button");
+flag.className="muted";
+flag.textContent=flagged.has(q.id)?"Remove flag":"Flag for review";
+flag.addEventListener("click",()=>{
+flagged.has(q.id)?flagged.delete(q.id):flagged.add(q.id);
+renderSection();
+});
+card.appendChild(flag);
+
+const save=document.createElement("button");
+save.textContent="Save Answer";
+save.addEventListener("click",()=>{
+saveOne(q,save,status);
+});
+card.appendChild(save);
+
+const prev=document.createElement("button");
+prev.className="muted";
+prev.textContent="Previous";
+prev.disabled=currentQuestionIndex===0&&currentSectionIndex===0;
+prev.addEventListener("click",()=>move(-1));
+card.appendChild(prev);
+
+const next=document.createElement("button");
+next.textContent="Next";
+next.disabled=currentQuestionIndex===items.length-1&&currentSectionIndex===sections.length-1;
+next.addEventListener("click",()=>move(1));
+card.appendChild(next);
+
+$("questionStage").appendChild(card);
+renderQuestionNav();
+updateProgress();
+}
+
+function setAnswer(id,value,status){
+if(submitting)return;
+answers[id]=value;
+status.textContent="Answer changed. Save this answer.";
+status.className="save-status unsaved";
+updateProgress();
+}
+
+function move(delta){
+const items=sectionQuestions(sections[currentSectionIndex]);
+currentQuestionIndex+=delta;
+
+if(currentQuestionIndex<0&&currentSectionIndex>0){
+currentSectionIndex--;
+currentQuestionIndex=sectionQuestions(sections[currentSectionIndex]).length-1;
+}else if(currentQuestionIndex>=items.length&&currentSectionIndex<sections.length-1){
+currentSectionIndex++;
+currentQuestionIndex=0;
+}
+
+renderAll();
+}
+
+function renderQuestionNav(){
+$("questionNav").innerHTML="";
+
+questions.forEach((q,i)=>{
+const b=document.createElement("button");
+b.className="nav-btn "+
+(String(answers[q.id]||"").trim()?"answered-nav":"muted")+
+(flagged.has(q.id)?" flagged-nav":"");
+
+b.textContent=i+1;
+b.title=`Question ${i+1}`;
+
+b.addEventListener("click",()=>{
+const secIndex=sections.findIndex(s=>
+sectionQuestions(s).some(x=>x.id===q.id)
+);
+
+if(secIndex>=0){
+currentSectionIndex=secIndex;
+currentQuestionIndex=sectionQuestions(sections[secIndex]).findIndex(x=>x.id===q.id);
+renderAll();
+}
+});
+
+$("questionNav").appendChild(b);
 });
 }
 
 function updateProgress(){
-const answered=examQuestions.filter(q=>
-String(answerValues[q.id]||"").trim()!==""
+const answered=questions.filter(q=>
+String(answers[q.id]||"").trim()
 ).length;
-document.getElementById("progressText").textContent=
-"Answered: "+answered+" of "+examQuestions.length+" questions";
+
+$("progressText").textContent=
+`Answered: ${answered} of ${questions.length} questions · Flagged: ${flagged.size}`;
+
+$("reviewSummary").textContent=
+`${answered} answered · ${questions.length-answered} unanswered · ${flagged.size} flagged for review.`;
 }
 
-async function saveSingleAnswer(question,button,status){
-if(savingInProgress||submissionInProgress)return;
-const answer=answerValues[question.id];
+async function saveOne(q,button,status){
+if(saving||submitting)return;
+
+const answer=answers[q.id];
 
 if(answer===undefined||String(answer).trim()===""){
-status.textContent="Please enter or select an answer first.";
-status.className="save-status not-saved";
+status.textContent="Enter or select an answer first.";
+status.className="save-status unsaved";
 return;
 }
 
-if(new Date(currentSubmission.deadline_at)<=new Date()){
+if(Date.now()>=new Date(submission.deadline_at).getTime()){
 await finishAutomatically("Time expired");
 return;
 }
 
-savingInProgress=true;
+saving=true;
 button.disabled=true;
 button.textContent="Saving...";
 
 try{
-const {error}=await supabaseClient.rpc("submit_exam_answer",{
+const {error}=await db.rpc("submit_exam_answer",{
 p_submission_id:Number(submissionId),
-p_question_id:question.id,
-p_student_answer:answer
+p_question_id:q.id,
+p_student_answer:String(answer)
 });
+
 if(error)throw error;
+
+savedAnswers[q.id]=answer;
 status.textContent="Answer saved successfully.";
 status.className="save-status saved";
-}catch(error){
-console.error("Answer saving error:",error);
-status.textContent="Could not save: "+error.message;
-status.className="save-status not-saved";
+
+}catch(err){
+status.textContent="Could not save: "+err.message;
+status.className="save-status unsaved";
+
 }finally{
-savingInProgress=false;
+saving=false;
 button.disabled=false;
 button.textContent="Save Answer";
 }
 }
 
-async function waitForSaving(){
-let attempts=0;
-while(savingInProgress&&attempts<30){
-await new Promise(resolve=>setTimeout(resolve,200));
-attempts++;
+async function waitSaving(){
+let i=0;
+while(saving&&i<40){
+await new Promise(r=>setTimeout(r,150));
+i++;
 }
-if(savingInProgress)throw new Error("An answer is still being saved. Please try again.");
+if(saving)throw new Error("An answer is still saving.");
 }
 
-async function saveAllAnswers(){
-for(let index=0;index<examQuestions.length;index++){
-const question=examQuestions[index];
-const answer=answerValues[question.id];
-if(answer===undefined||String(answer).trim()==="")continue;
+async function saveAll(){
+for(const q of questions){
+const value=answers[q.id];
 
-const {error}=await supabaseClient.rpc("submit_exam_answer",{
+if(value===undefined||String(value).trim()==="")continue;
+
+const {error}=await db.rpc("submit_exam_answer",{
 p_submission_id:Number(submissionId),
-p_question_id:question.id,
-p_student_answer:answer
+p_question_id:q.id,
+p_student_answer:String(value)
 });
+
 if(error){
-throw new Error("Could not save Question "+(index+1)+": "+error.message);
+throw new Error(`Could not save question ${questions.indexOf(q)+1}: ${error.message}`);
 }
+
+savedAnswers[q.id]=value;
 }
 }
 
 async function finishAutomatically(reason){
-if(submissionInProgress)return;
-submissionInProgress=true;
-if(timerInterval)clearInterval(timerInterval);
+if(submitting)return;
+
+submitting=true;
+if(timer)clearInterval(timer);
 
 try{
-await waitForSaving();
-await saveAllAnswers();
+await waitSaving();
+await saveAll();
 
-const {error}=await supabaseClient.rpc("finish_exam",{
+const {error}=await db.rpc("finish_exam",{
 p_submission_id:Number(submissionId)
 });
+
 if(error)throw error;
 
-showResult(reason==="Page left"?
-"Your examination has been automatically submitted because you left the examination page.":
-"Your examination time has ended and your submission has been closed.");
-}catch(error){
-console.error("Automatic submission error:",error);
-submissionInProgress=false;
-showError("Automatic submission needs attention. Please reconnect and contact your administrator. "+error.message);
+showResult(
+reason==="Page left"
+?"Your examination has been submitted after a page-leave event."
+:"Your examination time has ended and your submission has been closed.",
+true
+);
+
+}catch(err){
+console.error(err);
+submitting=false;
+
+showResult(
+"Automatic submission could not be confirmed. Reconnect if possible and contact your administrator immediately. "+err.message,
+false
+);
 }
 }
 
-async function submitExamination(){
-if(submissionInProgress||savingInProgress){
-alert("Please wait while your answers are being saved.");
+async function submitExam(){
+if(submitting||saving)return;
+
+const unanswered=questions.filter(q=>
+!String(answers[q.id]||"").trim()
+);
+
+const optionalRules=sections
+.filter(s=>s.selection_mode==="choose")
+.map(s=>{
+const optional=sectionQuestions(s).filter(q=>q.is_compulsory===false);
+const answered=optional.filter(q=>
+String(answers[q.id]||"").trim()
+).length;
+
+return {
+name:s.section_title,
+required:s.required_optional_count,
+answered
+};
+});
+
+let note=`You have ${unanswered.length} unanswered question(s).`;
+
+if(optionalRules.some(x=>x.answered<x.required)){
+note+=" Some sections have fewer answered optional questions than required; missing slots may score zero.";
+}
+
+if(!confirm(note+" Submit the examination now? You cannot continue after submission.")){
 return;
 }
-if(!confirm("Are you sure you want to submit your examination? You will not be able to continue after submission."))return;
 
-submissionInProgress=true;
-const submitButton=document.getElementById("submitExamButton");
-submitButton.disabled=true;
-submitButton.textContent="Submitting...";
-if(timerInterval)clearInterval(timerInterval);
+submitting=true;
+$("submitExamButton").disabled=true;
+$("submitExamButton").textContent="Submitting...";
+
+if(timer)clearInterval(timer);
 
 try{
-await saveAllAnswers();
-const {error}=await supabaseClient.rpc("finish_exam",{
+await saveAll();
+
+const {error}=await db.rpc("finish_exam",{
 p_submission_id:Number(submissionId)
 });
+
 if(error)throw error;
-showResult("Your examination has been submitted successfully. Thank you for completing your examination.");
-}catch(error){
-console.error("Submission error:",error);
-submissionInProgress=false;
-submitButton.disabled=false;
-submitButton.textContent="Submit Examination";
-alert("Your examination could not be submitted: "+error.message+". Please try again.");
-if(currentSubmission&&currentSubmission.deadline_at){
-startTimer(new Date(currentSubmission.deadline_at));
-}
+
+showResult(
+"Your examination has been submitted successfully. Results will be available when the administrator releases them.",
+true
+);
+
+}catch(err){
+submitting=false;
+$("submitExamButton").disabled=false;
+$("submitExamButton").textContent="Submit Examination";
+alert("Submission failed: "+err.message);
+startTimer(new Date(submission.deadline_at));
 }
 }
 
 function startTimer(deadline){
-if(timerInterval)clearInterval(timerInterval);
-const timerDisplay=document.getElementById("examTimer");
+if(timer)clearInterval(timer);
 
-function updateTimer(){
-const remaining=Math.floor((deadline.getTime()-Date.now())/1000);
-if(remaining<=0){
-timerDisplay.textContent="Time expired";
-timerDisplay.classList.add("warning");
-clearInterval(timerInterval);
+function tick(){
+const left=Math.floor((deadline.getTime()-Date.now())/1000);
+
+if(left<=0){
+$("examTimer").textContent="Time expired";
+$("examTimer").classList.add("warning");
+clearInterval(timer);
 finishAutomatically("Time expired");
 return;
 }
-timerDisplay.textContent="Time remaining: "+formatTime(remaining);
-if(remaining<=300)timerDisplay.classList.add("warning");
+
+$("examTimer").textContent="Time remaining: "+fmt(left);
+
+if(left<=300){
+$("examTimer").classList.add("warning");
 }
-updateTimer();
-timerInterval=setInterval(updateTimer,1000);
 }
 
-// Detect leaving the examination page or switching tabs/apps.
-async function handleExamExit(){
-if(!rulesAccepted||submissionInProgress||exitTriggered)return;
+tick();
+timer=setInterval(tick,1000);
+}
+
+async function handleExit(){
+if(!rulesAccepted||submitting||exitTriggered)return;
+
 exitTriggered=true;
-document.getElementById("monitorStatus").textContent=
-"Leaving detected. Your examination is being submitted.";
+$("monitorStatus").textContent="Page-leave event detected. Attempting to submit...";
 await finishAutomatically("Page left");
 }
 
+$("agreeRules").addEventListener("change",e=>{
+$("continueExamButton").disabled=!e.target.checked;
+});
+
+$("continueExamButton").addEventListener("click",()=>{
+if(!$("agreeRules").checked)return;
+
+rulesAccepted=true;
+$("rulesCard").style.display="none";
+$("examContent").style.display="block";
+});
+
+$("submitExamButton").addEventListener("click",submitExam);
+
+$("reviewButton").addEventListener("click",()=>{
+const q=questions.find(x=>!String(answers[x.id]||"").trim());
+
+if(!q){
+alert("All questions have an answer entered. Check flagged questions before submitting.");
+return;
+}
+
+const si=sections.findIndex(s=>
+sectionQuestions(s).some(x=>x.id===q.id)
+);
+
+currentSectionIndex=si;
+currentQuestionIndex=sectionQuestions(sections[si]).findIndex(x=>x.id===q.id);
+renderAll();
+});
+
 document.addEventListener("visibilitychange",()=>{
-if(document.visibilityState==="hidden"){
-handleExamExit();
-}
+if(document.visibilityState==="hidden")handleExit();
 });
 
-window.addEventListener("pagehide",()=>{
-handleExamExit();
+window.addEventListener("pagehide",handleExit);
+
+document.addEventListener("contextmenu",e=>{
+if(rulesAccepted&&e.target.closest(".question-card"))e.preventDefault();
 });
 
-// Best-effort copying restrictions. These do not prevent screenshots.
-document.addEventListener("contextmenu",event=>{
-if(rulesAccepted&&event.target.closest(".question-card")){
-event.preventDefault();
-}
+document.addEventListener("copy",e=>{
+if(rulesAccepted&&e.target.closest(".question-card"))e.preventDefault();
 });
 
-document.addEventListener("copy",event=>{
-if(rulesAccepted&&event.target.closest(".question-card")){
-event.preventDefault();
-}
+document.addEventListener("cut",e=>{
+if(rulesAccepted&&e.target.closest(".question-card"))e.preventDefault();
 });
 
-document.addEventListener("cut",event=>{
-if(rulesAccepted&&event.target.closest(".question-card")){
-event.preventDefault();
-}
-});
-
-document.addEventListener("paste",event=>{
-if(rulesAccepted&&event.target.closest(".question-card")){
-event.preventDefault();
-}
-});
-
-loadExamination();
+load();
 </script>
 </body>
 </html>
