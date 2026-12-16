@@ -36,6 +36,7 @@ button:disabled{background:#8292a5;cursor:not-allowed}
 .inline-check input{width:auto;margin-top:3px}
 .section-editor{border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin:14px 0;background:#fbfdff}
 footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
+.paper-preview{background:#f8fafc;border:1px solid #dbe3ed;border-radius:7px;padding:12px;margin-top:12px;color:#12345a;font-weight:bold}
 @media(max-width:650px){
 .container{margin:14px;padding:17px}
 .grid{grid-template-columns:1fr}
@@ -64,7 +65,7 @@ Written-answer and multiple-choice questions cannot be mixed in the same examina
 <form id="examForm" style="display:none">
 
 <label for="examTitle">Examination Title</label>
-<input id="examTitle" required maxlength="180" placeholder="Enter examination title">
+<input id="examTitle" required maxlength="160" placeholder="Enter examination title">
 
 <div class="grid">
 <div>
@@ -77,6 +78,13 @@ Written-answer and multiple-choice questions cannot be mixed in the same examina
 <option>Biology</option>
 <option>Chemistry</option>
 <option>Physics</option>
+</select>
+</div>
+
+<div>
+<label for="paperNumber">Examination Paper</label>
+<select id="paperNumber" required disabled>
+<option value="">Select a subject first</option>
 </select>
 </div>
 
@@ -118,6 +126,15 @@ Written-answer and multiple-choice questions cannot be mixed in the same examina
 <option>End-Term Examination</option>
 </select>
 </div>
+</div>
+
+<div class="paper-preview" id="paperPreview">
+ALETECH HUB EXAMS — Select a subject and paper.
+</div>
+
+<div class="notice">
+<strong>Paper selection:</strong>
+Mathematics offers Paper 1 and Paper 2. English, Kiswahili, Biology, Chemistry and Physics offer Papers 1, 2 and 3 in this ALETECH examination setup.
 </div>
 
 <label for="examFormat">Examination Format</label>
@@ -350,6 +367,58 @@ const $=id=>document.getElementById(id);
 
 let currentTeacher=null,currentExamId=null,questionCount=0,sections=[],approvedExaminations=[];
 
+/* ALETECH paper structure */
+const subjectPaperOptions={
+"Mathematics":["1","2"],
+"English":["1","2","3"],
+"Kiswahili":["1","2","3"],
+"Biology":["1","2","3"],
+"Chemistry":["1","2","3"],
+"Physics":["1","2","3"]
+};
+
+function updatePaperOptions(){
+const subject=$("subject").value;
+const paperSelect=$("paperNumber");
+const papers=subjectPaperOptions[subject]||[];
+
+paperSelect.innerHTML="";
+
+if(!papers.length){
+paperSelect.disabled=true;
+paperSelect.required=true;
+paperSelect.innerHTML='<option value="">Select a subject first</option>';
+updatePaperPreview();
+return;
+}
+
+paperSelect.disabled=false;
+paperSelect.innerHTML='<option value="">Select Paper</option>'+
+papers.map(p=>`<option value="${p}">Paper ${p}</option>`).join("");
+
+updatePaperPreview();
+}
+
+function updatePaperPreview(){
+const subject=$("subject").value;
+const paper=$("paperNumber").value;
+const grade=$("grade").value;
+const curriculum=$("curriculum").value;
+
+if(!subject||!paper){
+$("paperPreview").textContent="ALETECH HUB EXAMS — Select a subject and paper.";
+return;
+}
+
+$("paperPreview").textContent=
+`ALETECH HUB EXAMS | ${curriculum.toUpperCase()} | ${grade||"Class/Form"} ${subject.toUpperCase()} | PAPER ${paper}`;
+}
+
+$("subject").addEventListener("change",updatePaperOptions);
+$("paperNumber").addEventListener("change",updatePaperPreview);
+$("grade").addEventListener("change",updatePaperPreview);
+$("curriculum").addEventListener("change",updatePaperPreview);
+
 function message(el,text,type="info"){
 el.textContent=text;
 el.className="message "+type;
@@ -430,6 +499,14 @@ e.preventDefault();
 const opens=new Date($("opensAt").value);
 const closes=new Date($("closesAt").value);
 const duration=Number($("duration").value);
+const subject=$("subject").value;
+const paper=$("paperNumber").value;
+const baseTitle=$("examTitle").value.trim();
+
+if(!subject||!paper){
+message($("resultMessage"),"Select a subject and its examination paper.","error");
+return;
+}
 
 if(!(closes>opens)||!Number.isInteger(duration)||duration<1){
 message($("resultMessage"),"Check the dates and enter a whole-number duration greater than zero.","error");
@@ -441,9 +518,12 @@ $("submitButton").disabled=true;
 try{
 const format=$("examFormat").value;
 
+/* Save paper number inside the title to avoid a database change. */
+const finalTitle=`${baseTitle} - Paper ${paper}`;
+
 const row={
-exam_title:$("examTitle").value.trim(),
-subject_name:$("subject").value,
+exam_title:finalTitle,
+subject_name:subject,
 curriculum:$("curriculum").value,
 grade_or_form:$("grade").value,
 exam_type:$("examType").value,
@@ -471,7 +551,7 @@ $("savedExamId").textContent=currentExamId;
 $("examForm").style.display="none";
 $("questionSection").style.display="block";
 
-message($("resultMessage"),"Examination saved as pending. Configure its sections and add questions.","success");
+message($("resultMessage"),`Examination "${finalTitle}" saved as pending. Configure its sections and add questions.`,"success");
 window.scrollTo({top:0,behavior:"smooth"});
 
 }catch(err){
@@ -832,6 +912,7 @@ $("refreshSessionsButton").addEventListener("click",loadApprovedExaminations);
 
 toggleFormat();
 toggleSelection();
+updatePaperOptions();
 checkTeacherAccess();
 </script>
 
