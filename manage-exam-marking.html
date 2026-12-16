@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Manage Examination Marking | ALETECH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263445}
@@ -42,6 +43,7 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -55,12 +57,15 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 
 <main class="container">
 
-<div id="accessMessage" class="message info">Checking your account...</div>
+<div id="accessMessage" class="message info">
+Checking your account...
+</div>
 
 <section id="mainContent" style="display:none">
 
 <div class="card">
 <h2>Manage Examination Marking</h2>
+
 <p class="meta">
 Review written examination answers, award marks and provide feedback.
 Multiple-choice questions are marked automatically.
@@ -73,6 +78,7 @@ Multiple-choice questions are marked automatically.
 <option value="">All examinations</option>
 </select>
 </div>
+
 <div>
 <label for="statusFilter">Marking status</label>
 <select id="statusFilter">
@@ -84,11 +90,15 @@ Multiple-choice questions are marked automatically.
 </div>
 
 <button id="refreshButton">Refresh Answers</button>
-<div id="summary" class="message info">Loading examination answers...</div>
+
+<div id="summary" class="message info">
+Loading examination answers...
+</div>
 </div>
 
 <div class="card">
 <h2>Written Answers</h2>
+
 <div id="answersList">
 <div class="empty">Loading answers...</div>
 </div>
@@ -97,16 +107,24 @@ Multiple-choice questions are marked automatically.
 </section>
 </main>
 
-<footer>© ALETECH STUDENT LEARNING HUB</footer>
+<footer>
+© ALETECH STUDENT LEARNING HUB
+</footer>
 
 <script>
 const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
 const SUPABASE_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const db=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
 const $=id=>document.getElementById(id);
 
 let currentUser=null;
 let currentRole=null;
+
 let allAnswers=[];
 let allQuestions=[];
 let allSubmissions=[];
@@ -136,7 +154,9 @@ return ["marked","completed","reviewed"].includes(answerStatus(a));
 }
 
 async function checkAccess(){
+
 try{
+
 const {data,error}=await db.auth.getUser();
 
 if(error||!data.user){
@@ -146,32 +166,50 @@ return;
 
 currentUser=data.user;
 
-const {data:p,error:pe}=await db.from("profiles")
+const {data:p,error:pe}=await db
+.from("profiles")
 .select("role")
 .eq("user_id",currentUser.id)
 .single();
 
 if(pe||!p||!["teacher","administrator"].includes(p.role)){
-throw new Error("Only authorised teachers and administrators can access examination marking.");
+throw new Error(
+"Only authorised teachers and administrators can access examination marking."
+);
 }
 
 currentRole=p.role;
 
-showMessage("Account verified. Loading examination answers...","success");
+showMessage(
+"Account verified. Loading examination answers...",
+"success"
+);
+
 $("mainContent").style.display="block";
 
 await loadAnswers();
 
 }catch(err){
+
 showMessage(err.message,"error");
+
 }
+
 }
 
 async function loadAnswers(){
-$("answersList").innerHTML='<div class="empty">Loading answers...</div>';
+
+$("answersList").innerHTML=
+'<div class="empty">Loading answers...</div>';
 
 try{
-const [answerResult,questionResult,submissionResult,examResult]=await Promise.all([
+
+const [
+answerResult,
+questionResult,
+submissionResult,
+examResult
+]=await Promise.all([
 
 db.from("exam_answers")
 .select("id,submission_id,question_id,student_answer,marks_awarded,marking_status,marking_feedback")
@@ -186,6 +224,7 @@ db.from("exam_submissions")
 
 db.from("examinations")
 .select("id,exam_title,subject_name,grade_or_form,curriculum,created_by")
+
 ]);
 
 if(answerResult.error)throw answerResult.error;
@@ -202,94 +241,171 @@ renderExamFilter();
 renderAnswers();
 
 }catch(err){
+
 $("answersList").innerHTML="";
+
 $("summary").className="message error";
-$("summary").textContent="Could not load answers: "+err.message;
+
+$("summary").textContent=
+"Could not load answers: "+err.message;
+
 }
+
 }
 
 function renderExamFilter(){
+
 const previous=$("examFilter").value;
 
 $("examFilter").innerHTML=
 '<option value="">All examinations</option>'+
 allExaminations.map(e=>`
-<option value="${e.id}">${escapeHTML(e.exam_title)} - ${escapeHTML(e.subject_name||"")}</option>
+<option value="${e.id}">
+${escapeHTML(e.exam_title)} - ${escapeHTML(e.subject_name||"")}
+</option>
 `).join("");
 
-if(previous)$("examFilter").value=previous;
+if(previous){
+$("examFilter").value=previous;
+}
+
 }
 
 function getAnswerRecords(){
+
 const examId=$("examFilter").value;
 const status=$("statusFilter").value;
 
 return allAnswers.filter(a=>{
-const q=allQuestions.find(x=>Number(x.id)===Number(a.question_id));
-const s=allSubmissions.find(x=>Number(x.id)===Number(a.submission_id));
+
+const q=allQuestions.find(
+x=>Number(x.id)===Number(a.question_id)
+);
+
+const s=allSubmissions.find(
+x=>Number(x.id)===Number(a.submission_id)
+);
 
 if(!q||!s)return false;
 
-const exam=allExaminations.find(x=>Number(x.id)===Number(s.exam_id));
+const exam=allExaminations.find(
+x=>Number(x.id)===Number(s.exam_id)
+);
 
 if(!exam)return false;
+
 if(q.question_type!=="written")return false;
 
-if(currentRole==="teacher"&&Number(exam.created_by)!==Number(currentUser.id)){
+// Teachers only see examinations they created.
+// UUIDs must be compared as strings.
+if(
+currentRole==="teacher" &&
+String(exam.created_by)!==String(currentUser.id)
+){
 return false;
 }
 
-if(examId&&Number(exam.id)!==Number(examId))return false;
+if(examId&&Number(exam.id)!==Number(examId)){
+return false;
+}
 
-if(status==="pending"&&isMarked(a))return false;
-if(status==="marked"&&!isMarked(a))return false;
+if(status==="pending"&&isMarked(a)){
+return false;
+}
+
+if(status==="marked"&&!isMarked(a)){
+return false;
+}
 
 return true;
+
 });
+
 }
 
 function renderAnswers(){
+
 const records=getAnswerRecords();
 
 const pending=records.filter(a=>!isMarked(a)).length;
 const marked=records.length-pending;
 
 $("summary").className="message info";
+
 $("summary").textContent=
 `Written answers displayed: ${records.length} · Awaiting marking: ${pending} · Marked: ${marked}`;
 
 if(!records.length){
+
 $("answersList").innerHTML=
 '<div class="empty">No written answers found for the selected filters.</div>';
+
 return;
+
 }
 
 $("answersList").innerHTML=records.map(a=>{
-const q=allQuestions.find(x=>Number(x.id)===Number(a.question_id));
-const s=allSubmissions.find(x=>Number(x.id)===Number(a.submission_id));
-const exam=allExaminations.find(x=>Number(x.id)===Number(s.exam_id));
+
+const q=allQuestions.find(
+x=>Number(x.id)===Number(a.question_id)
+);
+
+const s=allSubmissions.find(
+x=>Number(x.id)===Number(a.submission_id)
+);
+
+const exam=allExaminations.find(
+x=>Number(x.id)===Number(s.exam_id)
+);
 
 return `
+
 <div class="answer-card" id="answer-${a.id}">
+
 <div class="grid">
+
 <div>
 <strong>${escapeHTML(exam.exam_title)}</strong>
-<p class="meta">${escapeHTML(exam.subject_name||"")} · ${escapeHTML(exam.grade_or_form||"")}</p>
+
+<p class="meta">
+${escapeHTML(exam.subject_name||"")}
+· ${escapeHTML(exam.grade_or_form||"")}
+</p>
 </div>
+
 <div>
-<span class="badge">${isMarked(a)?"Marked":"Awaiting marking"}</span>
-<p class="meta">Submission ID: ${a.submission_id}</p>
+<span class="badge">
+${isMarked(a)?"Marked":"Awaiting marking"}
+</span>
+
+<p class="meta">
+Submission ID: ${a.submission_id}
+</p>
 </div>
+
 </div>
 
 <h3>Question ${q.question_order||""}</h3>
-<p class="meta">${escapeHTML(q.section_key||"")} · Maximum marks: ${q.marks}</p>
-<div class="answer-text">${escapeHTML(q.question_text)}</div>
+
+<p class="meta">
+${escapeHTML(q.section_key||"")}
+· Maximum marks: ${q.marks}
+</p>
+
+<div class="answer-text">
+${escapeHTML(q.question_text)}
+</div>
 
 <h3>Student's Answer</h3>
-<div class="answer-text">${escapeHTML(a.student_answer||"No answer provided")}</div>
 
-<label for="marks-${a.id}">Marks awarded (maximum ${q.marks})</label>
+<div class="answer-text">
+${escapeHTML(a.student_answer||"No answer provided")}
+</div>
+
+<label for="marks-${a.id}">
+Marks awarded (maximum ${q.marks})
+</label>
+
 <input
 id="marks-${a.id}"
 type="number"
@@ -301,34 +417,56 @@ placeholder="Enter marks awarded"
 ${isMarked(a)?"disabled":""}
 >
 
-<label for="feedback-${a.id}">Teacher feedback</label>
+<label for="feedback-${a.id}">
+Teacher feedback
+</label>
+
 <textarea
 id="feedback-${a.id}"
 placeholder="Enter feedback for the student"
 ${isMarked(a)?"disabled":""}
 >${escapeHTML(a.marking_feedback||"")}</textarea>
 
-${isMarked(a)
+${
+isMarked(a)
 ?'<p class="meta">This answer has already been marked.</p>'
 :`<button class="green" onclick="saveMark(${a.id},${q.marks})">Save Mark and Feedback</button>`
 }
-</div>`;
+
+</div>
+
+`;
+
 }).join("");
+
 }
 
 async function saveMark(answerId,maxMarks){
+
 const marksInput=$("marks-"+answerId);
 const feedbackInput=$("feedback-"+answerId);
 
 const marks=Number(marksInput.value);
 const feedback=feedbackInput.value.trim();
 
-if(marksInput.value===""||!Number.isFinite(marks)||marks<0||marks>Number(maxMarks)){
-alert("Enter a valid mark between 0 and "+maxMarks+".");
+if(
+marksInput.value==="" ||
+!Number.isFinite(marks) ||
+marks<0 ||
+marks>Number(maxMarks)
+){
+
+alert(
+"Enter a valid mark between 0 and "+maxMarks+"."
+);
+
 return;
+
 }
 
-const button=document.querySelector(`#answer-${answerId} button`);
+const button=document.querySelector(
+`#answer-${answerId} button`
+);
 
 if(button){
 button.disabled=true;
@@ -336,11 +474,15 @@ button.textContent="Saving...";
 }
 
 try{
-const {data,error}=await db.rpc("mark_exam_written_answer",{
+
+const {data,error}=await db.rpc(
+"mark_exam_written_answer",
+{
 p_answer_id:answerId,
 p_marks_awarded:marks,
 p_feedback:feedback
-});
+}
+);
 
 if(error)throw error;
 
@@ -349,20 +491,39 @@ alert("Mark and feedback saved successfully.");
 await loadAnswers();
 
 }catch(err){
+
 console.error(err);
-alert("Could not save marking: "+err.message);
+
+alert(
+"Could not save marking: "+err.message
+);
+
 if(button){
 button.disabled=false;
 button.textContent="Save Mark and Feedback";
 }
-}
+
 }
 
-$("refreshButton").addEventListener("click",loadAnswers);
-$("examFilter").addEventListener("change",renderAnswers);
-$("statusFilter").addEventListener("change",renderAnswers);
+}
+
+$("refreshButton").addEventListener(
+"click",
+loadAnswers
+);
+
+$("examFilter").addEventListener(
+"change",
+renderAnswers
+);
+
+$("statusFilter").addEventListener(
+"change",
+renderAnswers
+);
 
 checkAccess();
+
 </script>
 </body>
 </html>
