@@ -180,7 +180,8 @@ Automatic marking uses teacher-defined acceptable phrases. It does not understan
 
 <div id="resultMessage" class="message"></div>
 
-<section id="questionSection" style="display:none">
+<!-- CORRECTED: The outer question builder now has its own unique ID -->
+<section id="questionBuilderSection" style="display:none">
 
 <div class="panel">
 <h2>Configure Examination Sections</h2>
@@ -517,8 +518,6 @@ $("submitButton").disabled=true;
 
 try{
 const format=$("examFormat").value;
-
-/* Save paper number inside the title to avoid a database change. */
 const finalTitle=`${baseTitle} - Paper ${paper}`;
 
 const row={
@@ -549,7 +548,9 @@ if(error)throw error;
 currentExamId=data.id;
 $("savedExamId").textContent=currentExamId;
 $("examForm").style.display="none";
-$("questionSection").style.display="block";
+
+/* CORRECTED: Show the question builder using its unique ID */
+$("questionBuilderSection").style.display="block";
 
 message($("resultMessage"),`Examination "${finalTitle}" saved as pending. Configure its sections and add questions.`,"success");
 window.scrollTo({top:0,behavior:"smooth"});
@@ -596,7 +597,7 @@ $("sectionOrder").value=String(Math.max(...sections.map(s=>s.section_order))+1);
 $("optionalCount").value=1;
 toggleSelection();
 
-message($("sectionMessage"),"Section saved.","success");
+message($("sectionMessage"),"Section saved. You can now add questions below.","success");
 
 }catch(err){
 message($("sectionMessage"),"Could not save section: "+err.message,"error");
@@ -615,6 +616,7 @@ ${s.selection_mode==="all"?"Answer all questions":"Compulsory + choose "+s.requi
 </div>`).join("")
 :"<p class='small'>No sections created yet.</p>";
 
+/* IMPORTANT: This ID refers only to the section dropdown */
 $("questionSection").innerHTML=
 '<option value="">Select section</option>'+
 sections.map(s=>`<option value="${s.id}">${escapeHTML(s.section_title)}</option>`).join("");
