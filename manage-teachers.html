@@ -249,7 +249,8 @@ footer {
     <h3>Add New Teacher</h3>
 
     <p>
-        Enter teacher details to register them in ALETECH.
+        Enter the teacher's details to create their login account
+        and send an email invitation.
     </p>
 
     <form id="addTeacherForm">
@@ -286,19 +287,20 @@ footer {
 
 </div>
 
-<!-- TEACHERS AWAITING LOGIN -->
+<!-- OLDER UNLINKED TEACHER RECORDS -->
 
 <div class="card">
 
-    <h3>Teachers Awaiting Login Setup</h3>
+    <h3>Older Teacher Records Awaiting Login Setup</h3>
 
     <p>
-        These records have been added by the administrator
-        but are not yet linked to teacher login accounts.
+        This section displays older teacher records that were added
+        before the automatic login invitation system was introduced.
+        New teacher invitations are linked to accounts automatically.
     </p>
 
     <button type="button" id="refreshPendingButton">
-        Refresh Pending Teachers
+        Refresh Records
     </button>
 
     <div id="pendingTeacherList">
@@ -433,7 +435,8 @@ footer {
 
     <p>
         Registered teacher accounts and their details appear below.
-        Scroll horizontally to view all columns.
+        Activate a teacher after their invitation has been accepted
+        and their account is ready for access.
     </p>
 
     <div id="teacherCount">
@@ -468,10 +471,10 @@ footer {
 
 <div class="notice">
     <strong>Important:</strong>
-    Adding a teacher here creates a teacher record only.
-    It does not create a login account or send an invitation.
-    Account access must be created separately.
-    Deactivating an account changes its profile status.
+    Adding a teacher sends an email invitation and creates a linked
+    teacher login account. The teacher must accept the invitation
+    and complete the account setup. The administrator must activate
+    the teacher's profile before login is allowed.
 </div>
 
 <button type="button" id="logoutButton">Logout</button>
@@ -602,7 +605,7 @@ async function verifyAdministrator() {
 }
 
 
-// ADD TEACHER RECORD
+// ADD TEACHER LOGIN ACCOUNT USING EDGE FUNCTION
 
 async function addTeacher(event) {
 
@@ -623,17 +626,7 @@ async function addTeacher(event) {
     if (!fullName || !email || !subjects) {
 
         showAddTeacherMessage(
-            "Please complete all required fields.",
-            "error"
-        );
-
-        return;
-    }
-
-    if (subjects.length > 500) {
-
-        showAddTeacherMessage(
-            "The subjects entry is too long.",
+            "Please complete the name, email and subjects fields.",
             "error"
         );
 
@@ -644,56 +637,61 @@ async function addTeacher(event) {
         document.getElementById("addTeacherButton");
 
     button.disabled = true;
-    button.textContent = "Saving...";
+    button.textContent = "Creating teacher account...";
 
     try {
 
-        // Check for duplicate email
+        const { data: sessionData, error: sessionError } =
+            await db.auth.getSession();
 
-        const { data: existing, error: checkError } = await db
-            .from("teachers")
-            .select("id")
-            .ilike("email", email)
-            .limit(1);
-
-        if (checkError) throw checkError;
-
-        if (existing && existing.length > 0) {
-
+        if (sessionError || !sessionData.session) {
             throw new Error(
-                "A teacher record with this email already exists."
+                "Your session has expired. Please log in again."
             );
         }
 
-        // Create teacher record only.
-        // No Auth user or profile is created here.
+        const { data, error } = await db.functions.invoke(
+            "create-teacher-account",
+            {
+                body: {
+                    full_name: fullName,
+                    email: email,
+                    phone: phone,
+                    subjects: subjects
+                }
+            }
+        );
 
-        const { error: insertError } = await db
-            .from("teachers")
-            .insert({
-                full_name: fullName,
-                email: email,
-                phone: phone || null,
-                subjects: subjects,
-                approval_status: "pending",
-                user_id: null
-            });
+        if (error) {
+            throw new Error(
+                "The invitation could not be confirmed. Check the Edge Function logs before trying again, to avoid creating a duplicate account."
+            );
+        }
 
-        if (insertError) throw insertError;
+        if (!data || !data.success) {
+            throw new Error(
+                data?.error ||
+                data?.message ||
+                "Teacher account creation was not confirmed."
+            );
+        }
 
         showAddTeacherMessage(
-            "Teacher record added successfully. Login setup is still pending.",
+            "Teacher account created and invitation sent to " +
+            email +
+            ". The teacher should accept the email invitation. Then activate the account below.",
             "success"
         );
 
         document.getElementById("addTeacherForm").reset();
 
+        await loadTeachers();
         await loadPendingTeachers();
 
     } catch (error) {
 
         showAddTeacherMessage(
-            error.message || "Could not add teacher.",
+            error.message || "Could not create the teacher account.",
             "error"
         );
 
@@ -706,7 +704,7 @@ async function addTeacher(event) {
 }
 
 
-// LOAD TEACHERS WITHOUT LOGIN ACCOUNTS
+// LOAD OLDER TEACHER RECORDS WITHOUT LOGIN ACCOUNTS
 
 async function loadPendingTeachers() {
 
@@ -739,7 +737,7 @@ async function loadPendingTeachers() {
     if (!data || data.length === 0) {
 
         container.textContent =
-            "No teacher records awaiting login setup.";
+            "No older teacher records are awaiting login setup.";
 
         return;
     }
@@ -753,7 +751,7 @@ async function loadPendingTeachers() {
                 <td>${escapeHTML(teacher.phone || "Not provided")}</td>
                 <td>${escapeHTML(teacher.subjects || "Not provided")}</td>
                 <td>${escapeHTML(teacher.approval_status || "pending")}</td>
-                <td>Login not created</td>
+                <td>Login not linked</td>
             </tr>
         `;
 
@@ -761,9 +759,7 @@ async function loadPendingTeachers() {
 
     container.innerHTML = `
         <div style="overflow-x:auto;">
-
             <table style="min-width:700px;">
-
                 <thead>
                     <tr>
                         <th>Name</th>
@@ -774,11 +770,8 @@ async function loadPendingTeachers() {
                         <th>Login Status</th>
                     </tr>
                 </thead>
-
                 <tbody>${rows}</tbody>
-
             </table>
-
         </div>
     `;
 }
@@ -1088,8 +1081,6 @@ async function saveTeacherChanges(event) {
                 "No changes were saved. Check administrator permissions and database policies."
             );
         }
-
-        // Keep the linked teacher record's name and phone in sync.
 
         const { error: teacherUpdateError } = await db
             .from("teachers")
