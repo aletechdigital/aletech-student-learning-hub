@@ -4,14 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Create Examination | ALETECH</title>
+<title>Create and Manage Examinations | ALETECH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263238}
 header{background:#12345a;color:white;padding:22px 15px;text-align:center}
 header h1{margin:0;font-size:25px}
-.container{max-width:900px;margin:28px auto;padding:24px;background:white;border-radius:10px;box-shadow:0 2px 12px #00000012}
+.container{max-width:1000px;margin:28px auto;padding:24px;background:white;border-radius:10px;box-shadow:0 2px 12px #00000012}
 h2,h3{color:#12345a}
 h2{margin-top:0}
 .description{color:#64748b;line-height:1.5}
@@ -29,7 +29,8 @@ button:disabled{background:#8292a5;cursor:not-allowed}
 .notice{background:#eef5ff;border-left:4px solid #2563eb;padding:12px;margin-top:18px;line-height:1.5}
 .back-link{display:inline-block;margin-bottom:20px;color:#12345a;text-decoration:none;font-weight:bold}
 .panel{border:1px solid #dbe3ed;border-radius:8px;padding:18px;margin-top:22px}
-.question-card,.session-card{background:#f8fafc;border:1px solid #dbe3ed;border-radius:7px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+.question-card,.session-card,.exam-card{background:#f8fafc;border:1px solid #dbe3ed;border-radius:7px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+.exam-card{border-left:4px solid #2563eb}
 .small{font-size:13px;color:#64748b;line-height:1.5}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .inline-check{display:flex;gap:9px;align-items:flex-start;font-weight:normal}
@@ -37,6 +38,18 @@ button:disabled{background:#8292a5;cursor:not-allowed}
 .section-editor{border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin:14px 0;background:#fbfdff}
 footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 .paper-preview{background:#f8fafc;border:1px solid #dbe3ed;border-radius:7px;padding:12px;margin-top:12px;color:#12345a;font-weight:bold}
+.status{display:inline-block;padding:5px 9px;border-radius:5px;background:#e2e8f0;color:#334155;font-size:12px;font-weight:bold}
+.status.approved{background:#dcfce7;color:#166534}
+.status.pending{background:#fef3c7;color:#92400e}
+.status.rejected{background:#fee2e2;color:#991b1b}
+.detail-block{border:1px solid #dbe3ed;border-radius:7px;padding:14px;margin-top:12px}
+.detail-block h4{margin:0 0 10px;color:#12345a}
+.detail-question{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:6px;margin-top:10px}
+.detail-question p{line-height:1.5}
+.answer-guide{background:#eef5ff;padding:10px;border-radius:6px;margin-top:10px;line-height:1.5}
+.empty-state{padding:18px;text-align:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:7px;color:#64748b;margin-top:12px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap}
+.detail-actions button{margin-top:10px}
 @media(max-width:650px){
 .container{margin:14px;padding:17px}
 .grid{grid-template-columns:1fr}
@@ -54,13 +67,37 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 
 <a href="teacher-dashboard.html" class="back-link">← Back to Teacher Dashboard</a>
 
-<h2>Create Examination</h2>
+<div id="accessMessage" class="message">Checking your teacher account...</div>
+
+<!-- MANAGE MY EXAMINATIONS -->
+<section class="panel" id="manageExaminationsSection" style="display:none">
+<h2>Manage My Examinations</h2>
 <p class="description">
+View examinations you have created, check their approval status and inspect saved sections, questions and marking guides.
+</p>
+
+<div class="detail-actions">
+<button type="button" class="secondary" id="refreshExaminationsButton">Refresh My Examinations</button>
+<button type="button" id="newExaminationButton">Create Another Examination</button>
+</div>
+
+<div id="myExaminationsMessage" class="message"></div>
+<div id="myExaminationsList">
+<div class="empty-state">Loading your examinations...</div>
+</div>
+
+<div id="examinationDetails" style="display:none;margin-top:22px">
+<hr style="border:0;border-top:1px solid #dbe3ed;margin:20px 0">
+<h3>Examination Details</h3>
+<div id="examinationDetailsContent"></div>
+</div>
+</section>
+
+<h2 id="createHeading">Create Examination</h2>
+<p class="description" id="createDescription">
 Create one examination format, configure its sections, then add questions.
 Written-answer and multiple-choice questions cannot be mixed in the same examination.
 </p>
-
-<div id="accessMessage" class="message">Checking your teacher account...</div>
 
 <form id="examForm" style="display:none">
 
@@ -180,7 +217,6 @@ Automatic marking uses teacher-defined acceptable phrases. It does not understan
 
 <div id="resultMessage" class="message"></div>
 
-<!-- CORRECTED: The outer question builder now has its own unique ID -->
 <section id="questionBuilderSection" style="display:none">
 
 <div class="panel">
@@ -368,7 +404,6 @@ const $=id=>document.getElementById(id);
 
 let currentTeacher=null,currentExamId=null,questionCount=0,sections=[],approvedExaminations=[];
 
-/* ALETECH paper structure */
 const subjectPaperOptions={
 "Mathematics":["1","2"],
 "English":["1","2","3"],
@@ -435,6 +470,45 @@ return String(v??"").replace(/[&<>"']/g,c=>({
 }[c]));
 }
 
+function displayDate(value){
+if(!value)return "Not set";
+const date=new Date(value);
+return Number.isNaN(date.getTime())?"Not set":date.toLocaleString();
+}
+
+function displayStatus(status){
+const value=String(status||"unknown").toLowerCase();
+const css=["approved","pending","rejected"].includes(value)?value:"";
+return `<span class="status ${css}">${escapeHTML(value.toUpperCase())}</span>`;
+}
+
+function formatRubric(rubric){
+if(!rubric)return "No rubric saved.";
+
+let data=rubric;
+
+if(typeof data==="string"){
+try{data=JSON.parse(data)}catch(e){return escapeHTML(data)}
+}
+
+if(!Array.isArray(data)){
+return `<pre style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(JSON.stringify(data,null,2))}</pre>`;
+}
+
+if(!data.length)return "No rubric criteria saved.";
+
+return data.map((item,index)=>`
+<div style="padding:8px 0;border-bottom:1px solid #dbe3ed">
+<strong>Criterion ${index+1}:</strong> ${escapeHTML(item.criterion||"Unnamed criterion")}
+<br><strong>Marks:</strong> ${escapeHTML(item.marks??"Not set")}
+<br><strong>Acceptable phrases:</strong> ${escapeHTML(
+Array.isArray(item.acceptable_phrases)
+?item.acceptable_phrases.join(" | ")
+:item.acceptable_phrases||"Not set"
+)}
+</div>`).join("");
+}
+
 function toggleFormat(){
 const written=$("examFormat").value==="written_answer";
 $("writtenSettings").style.display=written?"block":"none";
@@ -485,8 +559,10 @@ throw new Error("Only verified teacher accounts can use this page.");
 currentTeacher=data.user;
 $("accessMessage").style.display="none";
 $("examForm").style.display="block";
+$("manageExaminationsSection").style.display="block";
 $("sessionSection").style.display="block";
 
+await loadMyExaminations();
 await loadApprovedExaminations();
 
 }catch(e){
@@ -494,6 +570,245 @@ message($("accessMessage"),e.message,"error");
 }
 }
 
+/* LOAD TEACHER'S OWN EXAMINATIONS */
+async function loadMyExaminations(){
+$("myExaminationsList").innerHTML='<div class="empty-state">Loading your examinations...</div>';
+$("examinationDetails").style.display="none";
+
+try{
+const {data,error}=await client.from("examinations")
+.select("id,exam_title,subject_name,curriculum,grade_or_form,exam_type,duration_minutes,opens_at,closes_at,status,created_at,exam_format,instructions")
+.eq("created_by",currentTeacher.id)
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+if(!data||!data.length){
+$("myExaminationsList").innerHTML='<div class="empty-state">You have not created any examinations yet.</div>';
+return;
+}
+
+$("myExaminationsList").innerHTML=data.map(exam=>`
+<div class="exam-card">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+<strong>${escapeHTML(exam.exam_title)}</strong>
+${displayStatus(exam.status)}
+</div>
+<p>
+<strong>Subject:</strong> ${escapeHTML(exam.subject_name||"Not set")}
+<br><strong>Curriculum:</strong> ${escapeHTML(exam.curriculum||"Not set")}
+<br><strong>Class/Form:</strong> ${escapeHTML(exam.grade_or_form||"Not set")}
+<br><strong>Type:</strong> ${escapeHTML(exam.exam_type||"Not set")}
+<br><strong>Format:</strong> ${escapeHTML(exam.exam_format||"Not set")}
+<br><strong>Duration:</strong> ${escapeHTML(exam.duration_minutes||"Not set")} minutes
+<br><strong>Opens:</strong> ${escapeHTML(displayDate(exam.opens_at))}
+<br><strong>Closes:</strong> ${escapeHTML(displayDate(exam.closes_at))}
+</p>
+<button type="button" class="view-exam-button" data-exam-id="${escapeHTML(exam.id)}">View Details</button>
+</div>
+`).join("");
+
+document.querySelectorAll(".view-exam-button").forEach(button=>{
+button.addEventListener("click",()=>{
+loadExamDetails(button.dataset.examId);
+});
+});
+
+}catch(err){
+$("myExaminationsList").innerHTML="";
+message($("myExaminationsMessage"),"Could not load your examinations: "+err.message,"error");
+}
+}
+
+/* VIEW SECTIONS, QUESTIONS AND ANSWER GUIDES */
+async function loadExamDetails(examId){
+$("examinationDetails").style.display="block";
+$("examinationDetailsContent").innerHTML='<div class="empty-state">Loading examination details...</div>';
+
+try{
+const {data:exam,error:examError}=await client.from("examinations")
+.select("id,exam_title,subject_name,curriculum,grade_or_form,exam_type,duration_minutes,opens_at,closes_at,status,exam_format,instructions")
+.eq("id",examId)
+.eq("created_by",currentTeacher.id)
+.single();
+
+if(examError)throw examError;
+if(!exam)throw new Error("Examination not found or you do not have access.");
+
+const {data:sectionData,error:sectionError}=await client.from("exam_sections")
+.select("id,section_title,instructions,section_order,selection_mode,required_optional_count")
+.eq("exam_id",examId)
+.order("section_order",{ascending:true});
+
+if(sectionError)throw sectionError;
+
+const {data:questionData,error:questionError}=await client.from("exam_questions")
+.select("id,question_text,question_type,option_a,option_b,option_c,option_d,marks,question_order,section_id,section_key,is_compulsory")
+.eq("exam_id",examId)
+.order("question_order",{ascending:true});
+
+if(questionError)throw questionError;
+
+const questions=questionData||[];
+const questionIds=questions.map(q=>q.id);
+let answers=[];
+
+if(questionIds.length){
+const {data:answerData,error:answerError}=await client.from("exam_question_answers")
+.select("question_id,correct_answer,explanation,marking_rubric")
+.in("question_id",questionIds);
+
+if(answerError)throw answerError;
+answers=answerData||[];
+}
+
+const answerMap=new Map(answers.map(a=>[String(a.question_id),a]));
+const totalMarks=questions.reduce((sum,q)=>sum+Number(q.marks||0),0);
+
+let html=`
+<div class="detail-block">
+<h4>${escapeHTML(exam.exam_title)}</h4>
+<p>
+<strong>Status:</strong> ${displayStatus(exam.status)}
+<br><strong>Subject:</strong> ${escapeHTML(exam.subject_name)}
+<br><strong>Curriculum:</strong> ${escapeHTML(exam.curriculum)}
+<br><strong>Class/Form:</strong> ${escapeHTML(exam.grade_or_form)}
+<br><strong>Examination type:</strong> ${escapeHTML(exam.exam_type)}
+<br><strong>Format:</strong> ${escapeHTML(exam.exam_format)}
+<br><strong>Duration:</strong> ${escapeHTML(exam.duration_minutes)} minutes
+<br><strong>Opens:</strong> ${escapeHTML(displayDate(exam.opens_at))}
+<br><strong>Closes:</strong> ${escapeHTML(displayDate(exam.closes_at))}
+<br><strong>Total questions:</strong> ${questions.length}
+<br><strong>Total marks:</strong> ${totalMarks}
+</p>
+<strong>Instructions:</strong>
+<p>${escapeHTML(exam.instructions||"No additional instructions.")}</p>
+</div>`;
+
+if(!sectionData||!sectionData.length){
+html+='<div class="empty-state">No sections have been saved for this examination.</div>';
+}else{
+
+for(const section of sectionData){
+const sectionQuestions=questions.filter(q=>String(q.section_id)===String(section.id));
+
+html+=`
+<div class="detail-block">
+<h4>${escapeHTML(section.section_title)}</h4>
+<p class="small">
+${section.selection_mode==="all"
+?"Students answer ALL questions in this section."
+:"Students answer compulsory questions plus "+escapeHTML(section.required_optional_count)+" optional question(s)."}
+</p>
+<p>${escapeHTML(section.instructions||"No additional section instructions.")}</p>
+<strong>${sectionQuestions.length} question(s)</strong>
+`;
+
+if(!sectionQuestions.length){
+html+='<p class="small">No questions saved in this section.</p>';
+}
+
+sectionQuestions.forEach((q,index)=>{
+const answer=answerMap.get(String(q.id));
+const isMCQ=q.question_type==="multiple_choice";
+
+html+=`
+<div class="detail-question">
+<strong>Question ${index+1}</strong>
+<p>${escapeHTML(q.question_text)}</p>
+<p class="small">
+<strong>Marks:</strong> ${escapeHTML(q.marks)}
+· <strong>Type:</strong> ${isMCQ?"Multiple choice":"Written answer"}
+· <strong>Requirement:</strong> ${q.is_compulsory?"Compulsory":"Optional"}
+</p>
+`;
+
+if(isMCQ){
+html+=`
+<p>
+A. ${escapeHTML(q.option_a)}
+<br>B. ${escapeHTML(q.option_b)}
+<br>C. ${escapeHTML(q.option_c)}
+<br>D. ${escapeHTML(q.option_d)}
+</p>
+<div class="answer-guide">
+<strong>Correct option:</strong> ${escapeHTML(answer?.correct_answer||"No answer key found")}
+</div>`;
+}else{
+html+=`
+<div class="answer-guide">
+<strong>Expected answer / marking guide:</strong>
+<p>${escapeHTML(answer?.correct_answer||"No expected answer saved.")}</p>
+<strong>Rubric criteria:</strong>
+${formatRubric(answer?.marking_rubric)}
+</div>`;
+}
+
+if(answer?.explanation){
+html+=`<div class="answer-guide"><strong>Explanation / marking guidance:</strong><p>${escapeHTML(answer.explanation)}</p></div>`;
+}
+
+if(!answer){
+html+='<p class="small">Warning: No answer key was found for this question.</p>';
+}
+
+html+='</div>';
+});
+
+html+='</div>';
+}
+}
+
+const unassigned=questions.filter(q=>!sectionData?.some(s=>String(s.id)===String(q.section_id)));
+
+if(unassigned.length){
+html+='<div class="detail-block"><h4>Questions without a matching section</h4>';
+unassigned.forEach(q=>{
+html+=`<div class="detail-question"><strong>Question:</strong><p>${escapeHTML(q.question_text)}</p><strong>Marks:</strong> ${escapeHTML(q.marks)}</div>`;
+});
+html+='</div>';
+}
+
+$("examinationDetailsContent").innerHTML=html;
+$("examinationDetails").scrollIntoView({behavior:"smooth",block:"start"});
+
+}catch(err){
+$("examinationDetailsContent").innerHTML="";
+message($("myExaminationsMessage"),"Could not load examination details: "+err.message,"error");
+}
+}
+
+$("refreshExaminationsButton").addEventListener("click",loadMyExaminations);
+
+$("newExaminationButton").addEventListener("click",()=>{
+currentExamId=null;
+questionCount=0;
+sections=[];
+
+$("examForm").reset();
+$("sectionForm").reset();
+$("questionForm").reset();
+$("savedExamId").textContent="";
+$("questionCount").textContent="0";
+$("savedQuestions").textContent="No questions have been saved yet.";
+$("sectionsList").innerHTML="";
+$("questionSection").innerHTML='<option value="">Create a section first</option>';
+$("rubricCriteria").innerHTML="";
+$("finishMessage").className="message";
+$("sectionMessage").className="message";
+$("questionMessage").className="message";
+$("resultMessage").className="message";
+
+$("questionBuilderSection").style.display="none";
+$("examForm").style.display="block";
+$("createHeading").scrollIntoView({behavior:"smooth",block:"start"});
+
+toggleFormat();
+toggleSelection();
+updatePaperOptions();
+});
+
+/* CREATE EXAMINATION */
 $("examForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
@@ -548,11 +863,12 @@ if(error)throw error;
 currentExamId=data.id;
 $("savedExamId").textContent=currentExamId;
 $("examForm").style.display="none";
-
-/* CORRECTED: Show the question builder using its unique ID */
 $("questionBuilderSection").style.display="block";
 
 message($("resultMessage"),`Examination "${finalTitle}" saved as pending. Configure its sections and add questions.`,"success");
+
+await loadMyExaminations();
+
 window.scrollTo({top:0,behavior:"smooth"});
 
 }catch(err){
@@ -562,6 +878,7 @@ $("submitButton").disabled=false;
 }
 });
 
+/* CREATE SECTIONS */
 $("sectionForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
@@ -616,7 +933,6 @@ ${s.selection_mode==="all"?"Answer all questions":"Compulsory + choose "+s.requi
 </div>`).join("")
 :"<p class='small'>No sections created yet.</p>";
 
-/* IMPORTANT: This ID refers only to the section dropdown */
 $("questionSection").innerHTML=
 '<option value="">Select section</option>'+
 sections.map(s=>`<option value="${s.id}">${escapeHTML(s.section_title)}</option>`).join("");
@@ -644,6 +960,7 @@ throw new Error("Rubric marks total ("+total+") must equal question maximum mark
 return criteria;
 }
 
+/* SAVE QUESTIONS */
 $("questionForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
@@ -781,6 +1098,8 @@ toggleFormat();
 
 message($("questionMessage"),"Question and answer key saved successfully.","success");
 
+await loadMyExaminations();
+
 }catch(err){
 if(insertedId){
 await client.from("exam_questions").delete().eq("id",insertedId);
@@ -791,6 +1110,7 @@ $("saveQuestionButton").disabled=false;
 }
 });
 
+/* FINISH QUESTION CREATION */
 $("finishButton").addEventListener("click",()=>{
 if(!questionCount){
 message($("finishMessage"),"Add at least one question before finishing.","error");
@@ -804,6 +1124,7 @@ $("finishMessage"),
 );
 });
 
+/* APPROVED EXAMINATIONS FOR SESSIONS */
 async function loadApprovedExaminations(){
 $("sessionExam").innerHTML='<option value="">Loading...</option>';
 
@@ -832,6 +1153,7 @@ message($("sessionMessage"),"Could not load approved examinations: "+err.message
 }
 }
 
+/* CREATE ADDITIONAL SESSION */
 $("sessionForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
@@ -870,6 +1192,7 @@ $("createSessionButton").disabled=false;
 }
 });
 
+/* LOAD MY EXAMINATION SESSIONS */
 async function loadMySessions(){
 if(!approvedExaminations.length){
 $("sessionsList").textContent="No approved examinations available for additional sessions.";
@@ -898,9 +1221,9 @@ return `
 <div class="session-card">
 <strong>${escapeHTML(exam?.exam_title||"Examination")}</strong>
 <p>Session: ${escapeHTML(s.session_name)}</p>
-<p>Opens: ${new Date(s.opens_at).toLocaleString()}</p>
-<p>Closes: ${new Date(s.closes_at).toLocaleString()}</p>
-<p>Duration: ${s.duration_minutes} minutes · ${escapeHTML(s.status||"")}</p>
+<p>Opens: ${escapeHTML(displayDate(s.opens_at))}</p>
+<p>Closes: ${escapeHTML(displayDate(s.closes_at))}</p>
+<p>Duration: ${escapeHTML(s.duration_minutes)} minutes · ${escapeHTML(s.status||"")}</p>
 <p class="small">${s.is_original?"Original schedule":"Additional session"}</p>
 </div>`;
 }).join("");
