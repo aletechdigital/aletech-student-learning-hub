@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create and Manage Examinations | ALETECH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/mammoth@1.9.0/mammoth.browser.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263238}
@@ -50,14 +52,18 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 .empty-state{padding:18px;text-align:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:7px;color:#64748b;margin-top:12px}
 .detail-actions{display:flex;gap:8px;flex-wrap:wrap}
 .detail-actions button{margin-top:10px}
+.bulk-example{background:#f8fafc;border:1px solid #cbd5e1;padding:12px;border-radius:7px;white-space:pre-wrap;font-family:monospace;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.preview-item{border:1px solid #dbe3ed;border-radius:7px;padding:13px;margin-top:12px;background:#fbfdff}
+.preview-item.invalid{border-left:4px solid #dc2626}
+.preview-item.valid{border-left:4px solid #16a34a}
 @media(max-width:650px){
 .container{margin:14px;padding:17px}
 .grid{grid-template-columns:1fr}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <h1>ALETECH COMPUTER COLLEGE</h1>
 <p>Teacher Examination Management</p>
@@ -69,12 +75,9 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 
 <div id="accessMessage" class="message">Checking your teacher account...</div>
 
-<!-- MANAGE MY EXAMINATIONS -->
 <section class="panel" id="manageExaminationsSection" style="display:none">
 <h2>Manage My Examinations</h2>
-<p class="description">
-View examinations you have created, check their approval status and inspect saved sections, questions and marking guides.
-</p>
+<p class="description">View examinations you have created, check their approval status and inspect saved sections, questions and marking guides.</p>
 
 <div class="detail-actions">
 <button type="button" class="secondary" id="refreshExaminationsButton">Refresh My Examinations</button>
@@ -82,9 +85,7 @@ View examinations you have created, check their approval status and inspect save
 </div>
 
 <div id="myExaminationsMessage" class="message"></div>
-<div id="myExaminationsList">
-<div class="empty-state">Loading your examinations...</div>
-</div>
+<div id="myExaminationsList"><div class="empty-state">Loading your examinations...</div></div>
 
 <div id="examinationDetails" style="display:none;margin-top:22px">
 <hr style="border:0;border-top:1px solid #dbe3ed;margin:20px 0">
@@ -117,14 +118,12 @@ Written-answer and multiple-choice questions cannot be mixed in the same examina
 <option>Physics</option>
 </select>
 </div>
-
 <div>
 <label for="paperNumber">Examination Paper</label>
 <select id="paperNumber" required disabled>
 <option value="">Select a subject first</option>
 </select>
 </div>
-
 <div>
 <label for="curriculum">Curriculum</label>
 <select id="curriculum" required>
@@ -132,27 +131,16 @@ Written-answer and multiple-choice questions cannot be mixed in the same examina
 <option value="CBC">CBC</option>
 </select>
 </div>
-
 <div>
 <label for="grade">Class / Form</label>
 <select id="grade" required>
 <option value="">Select Class</option>
-<option>Form 1</option>
-<option>Form 2</option>
-<option>Form 3</option>
-<option>Form 4</option>
-<option>Grade 1</option>
-<option>Grade 2</option>
-<option>Grade 3</option>
-<option>Grade 4</option>
-<option>Grade 5</option>
-<option>Grade 6</option>
-<option>Grade 7</option>
-<option>Grade 8</option>
-<option>Grade 9</option>
+<option>Form 1</option><option>Form 2</option><option>Form 3</option><option>Form 4</option>
+<option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+<option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
+<option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
 </select>
 </div>
-
 <div>
 <label for="examType">Examination Type</label>
 <select id="examType" required>
@@ -165,9 +153,7 @@ Written-answer and multiple-choice questions cannot be mixed in the same examina
 </div>
 </div>
 
-<div class="paper-preview" id="paperPreview">
-ALETECH HUB EXAMS — Select a subject and paper.
-</div>
+<div class="paper-preview" id="paperPreview">ALETECH HUB EXAMS — Select a subject and paper.</div>
 
 <div class="notice">
 <strong>Paper selection:</strong>
@@ -186,9 +172,7 @@ Mathematics offers Paper 1 and Paper 2. English, Kiswahili, Biology, Chemistry a
 <option value="automatic_with_teacher_review">Automatic suggested marks with teacher review</option>
 <option value="automatic">Automatic marking only</option>
 </select>
-<p class="small">
-Automatic marking uses teacher-defined acceptable phrases. It does not understand every possible correct answer, so teacher review is recommended.
-</p>
+<p class="small">Automatic marking uses teacher-defined acceptable phrases. It does not understand every possible correct answer, so teacher review is recommended.</p>
 </div>
 
 <label for="instructions">Examination Instructions</label>
@@ -221,9 +205,7 @@ Automatic marking uses teacher-defined acceptable phrases. It does not understan
 
 <div class="panel">
 <h2>Configure Examination Sections</h2>
-<p class="description">
-Every question belongs to one section. Choose whether students answer all questions or a specified number of optional questions. Compulsory questions in a choice section are additional to the optional selection count.
-</p>
+<p class="description">Every question belongs to one section. Choose whether students answer all questions or a specified number of optional questions. Compulsory questions in a choice section are additional to the optional selection count.</p>
 
 <div class="notice">
 <strong>Examination ID:</strong> <span id="savedExamId"></span>
@@ -231,7 +213,6 @@ Every question belongs to one section. Choose whether students answer all questi
 </div>
 
 <form id="sectionForm">
-
 <div class="grid">
 <div>
 <label for="sectionTitle">Section title</label>
@@ -255,9 +236,7 @@ Every question belongs to one section. Choose whether students answer all questi
 <div id="optionalCountWrap" style="display:none">
 <label for="optionalCount">Number of optional questions to answer</label>
 <input id="optionalCount" type="number" min="1" step="1" value="1">
-<p class="small">
-Optional questions in this section must have equal marks. Students' first answered optional questions in question order are counted. Missing required answers score zero; extra optional answers are ignored.
-</p>
+<p class="small">Optional questions in this section must have equal marks. Students' first answered optional questions in question order are counted.</p>
 </div>
 
 <button type="submit" id="saveSectionButton">Save Section</button>
@@ -268,19 +247,16 @@ Optional questions in this section must have equal marks. Students' first answer
 </div>
 
 <div class="panel">
-<h2>Add Examination Questions</h2>
+<h2>Add One Examination Question</h2>
 
 <form id="questionForm">
-
 <label for="questionText">Question</label>
 <textarea id="questionText" required placeholder="Type the examination question"></textarea>
 
 <div class="grid">
 <div>
 <label for="questionSection">Section</label>
-<select id="questionSection" required>
-<option value="">Create a section first</option>
-</select>
+<select id="questionSection" required><option value="">Create a section first</option></select>
 </div>
 <div>
 <label for="marks">Maximum marks</label>
@@ -294,52 +270,119 @@ This question is compulsory
 </label>
 
 <div id="mcqFields">
-<label for="optionA">Option A</label>
-<input id="optionA">
-
-<label for="optionB">Option B</label>
-<input id="optionB">
-
-<label for="optionC">Option C</label>
-<input id="optionC">
-
-<label for="optionD">Option D</label>
-<input id="optionD">
-
+<label for="optionA">Option A</label><input id="optionA">
+<label for="optionB">Option B</label><input id="optionB">
+<label for="optionC">Option C</label><input id="optionC">
+<label for="optionD">Option D</label><input id="optionD">
 <label for="correctOption">Correct option</label>
 <select id="correctOption">
-<option value="">Select correct option</option>
-<option>A</option>
-<option>B</option>
-<option>C</option>
-<option>D</option>
+<option value="">Select correct option</option><option>A</option><option>B</option><option>C</option><option>D</option>
 </select>
 </div>
 
 <div id="writtenFields" style="display:none">
-
 <label for="expectedAnswer">Expected answer / marking guide</label>
 <textarea id="expectedAnswer" placeholder="Describe the expected answer"></textarea>
-
 <div class="notice">
 <strong>Automatic marking rubric</strong>
-<p class="small">
-Add criteria whose marks add up exactly to the question's maximum marks. Enter acceptable phrases for each criterion, separated by a vertical bar (|). Each criterion can award its marks once.
-</p>
+<p class="small">Add criteria whose marks add up exactly to the question's maximum marks. Enter acceptable phrases for each criterion, separated by a vertical bar (|).</p>
 </div>
-
 <div id="rubricCriteria"></div>
-
 <button type="button" class="secondary" id="addCriterionButton">Add Rubric Criterion</button>
 </div>
 
 <label for="explanation">Explanation / marking guidance (optional)</label>
 <textarea id="explanation" placeholder="Optional explanation"></textarea>
-
 <button type="submit" id="saveQuestionButton">Save Question and Answer Key</button>
 </form>
 
 <div id="questionMessage" class="message"></div>
+</div>
+
+<!-- BULK QUESTION IMPORT -->
+<div class="panel">
+<h2>Add the Whole Examination at Once</h2>
+<p class="description">
+Paste multiple questions using the format below, or upload a Word document (.docx). Select the section for this batch. You can repeat the process for other sections.
+</p>
+
+<div class="notice">
+<strong>Important:</strong> All questions in one examination must use the same format selected above. Review the preview carefully before saving. The import saves questions one at a time, so if an error occurs, the message will report how many were saved.
+</div>
+
+<label for="bulkSection">Section for these questions</label>
+<select id="bulkSection">
+<option value="">Create a section first</option>
+</select>
+
+<label for="bulkFile">Upload Word document (.docx)</label>
+<input type="file" id="bulkFile" accept=".docx">
+
+<p class="small">The Word document text will be extracted into the box below. You can edit it before previewing. Older .doc files and scanned PDFs are not supported by this import.</p>
+
+<label for="bulkText">Paste or edit all questions here</label>
+<textarea id="bulkText" style="min-height:260px" placeholder="Paste your questions using the sample format below."></textarea>
+
+<h3>Required question format</h3>
+<p class="small">Separate each question using a line containing three hyphens: ---</p>
+
+<div class="bulk-example" id="mcqExample">QUESTION:
+What is 2 + 2?
+MARKS: 1
+COMPULSORY: yes
+OPTION A: 2
+OPTION B: 3
+OPTION C: 4
+OPTION D: 5
+CORRECT: C
+EXPLANATION:
+2 + 2 equals 4.
+
+---
+
+QUESTION:
+What is 3 x 3?
+MARKS: 1
+COMPULSORY: no
+OPTION A: 6
+OPTION B: 9
+OPTION C: 8
+OPTION D: 7
+CORRECT: B</div>
+
+<div class="bulk-example" id="writtenExample" style="display:none">QUESTION:
+Explain photosynthesis.
+MARKS: 5
+COMPULSORY: yes
+EXPECTED ANSWER:
+Photosynthesis is the process by which green plants make food using sunlight.
+RUBRIC:
+Definition :: 2 :: process by which plants make food | making food in plants
+Sunlight :: 1 :: sunlight | light energy
+Chlorophyll :: 1 :: chlorophyll
+Raw materials :: 1 :: carbon dioxide and water | carbon dioxide, water
+EXPLANATION:
+Photosynthesis allows plants to make glucose.
+
+---
+
+QUESTION:
+State one function of roots.
+MARKS: 2
+COMPULSORY: no
+EXPECTED ANSWER:
+Roots absorb water and mineral salts from the soil.
+RUBRIC:
+Water absorption :: 1 :: absorb water | takes in water
+Mineral absorption :: 1 :: mineral salts | minerals from soil</div>
+
+<button type="button" id="previewBulkButton">Preview Questions</button>
+<button type="button" class="secondary" id="clearBulkButton">Clear Bulk Entry</button>
+
+<div id="bulkMessage" class="message"></div>
+<div id="bulkPreview"></div>
+
+<button type="button" id="importBulkButton" disabled>Save All Previewed Questions</button>
 </div>
 
 <div class="panel">
@@ -352,46 +395,33 @@ Add criteria whose marks add up exactly to the question's maximum marks. Enter a
 </section>
 
 <section class="panel" id="sessionSection" style="display:none">
-
 <h2>Schedule Another Examination Session</h2>
 <p class="description">Reuse an approved examination and its existing questions for another date or term.</p>
 
 <form id="sessionForm">
-
 <label for="sessionExam">Approved examination</label>
-<select id="sessionExam" required>
-<option value="">Loading examinations...</option>
-</select>
+<select id="sessionExam" required><option value="">Loading examinations...</option></select>
 
 <label for="sessionName">Session name</label>
 <input id="sessionName" required placeholder="January 2027 Session">
 
 <div class="grid">
-<div>
-<label for="sessionOpens">Opening date and time</label>
-<input type="datetime-local" id="sessionOpens" required>
-</div>
-<div>
-<label for="sessionCloses">Closing date and time</label>
-<input type="datetime-local" id="sessionCloses" required>
-</div>
+<div><label for="sessionOpens">Opening date and time</label><input type="datetime-local" id="sessionOpens" required></div>
+<div><label for="sessionCloses">Closing date and time</label><input type="datetime-local" id="sessionCloses" required></div>
 </div>
 
 <label for="sessionDuration">Time allowed (minutes)</label>
 <input type="number" id="sessionDuration" min="1" step="1" required>
-
 <button type="submit" id="createSessionButton">Create Examination Session</button>
 </form>
 
 <div id="sessionMessage" class="message"></div>
-
 <hr style="border:0;border-top:1px solid #dbe3ed;margin:25px 0">
-
 <h3>My Examination Sessions</h3>
 <button type="button" class="secondary" id="refreshSessionsButton">Refresh Sessions</button>
 <div id="sessionsList" class="small">Your sessions will appear here.</div>
-
 </section>
+
 </main>
 
 <footer>© ALETECH COMPUTER COLLEGE</footer>
@@ -403,6 +433,7 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 let currentTeacher=null,currentExamId=null,questionCount=0,sections=[],approvedExaminations=[];
+let bulkQuestions=[],bulkPreviewReady=false,bulkImporting=false;
 
 const subjectPaperOptions={
 "Mathematics":["1","2"],
@@ -413,61 +444,13 @@ const subjectPaperOptions={
 "Physics":["1","2","3"]
 };
 
-function updatePaperOptions(){
-const subject=$("subject").value;
-const paperSelect=$("paperNumber");
-const papers=subjectPaperOptions[subject]||[];
-
-paperSelect.innerHTML="";
-
-if(!papers.length){
-paperSelect.disabled=true;
-paperSelect.required=true;
-paperSelect.innerHTML='<option value="">Select a subject first</option>';
-updatePaperPreview();
-return;
-}
-
-paperSelect.disabled=false;
-paperSelect.innerHTML='<option value="">Select Paper</option>'+
-papers.map(p=>`<option value="${p}">Paper ${p}</option>`).join("");
-
-updatePaperPreview();
-}
-
-function updatePaperPreview(){
-const subject=$("subject").value;
-const paper=$("paperNumber").value;
-const grade=$("grade").value;
-const curriculum=$("curriculum").value;
-
-if(!subject||!paper){
-$("paperPreview").textContent="ALETECH HUB EXAMS — Select a subject and paper.";
-return;
-}
-
-$("paperPreview").textContent=
-`ALETECH HUB EXAMS | ${curriculum.toUpperCase()} | ${grade||"Class/Form"} ${subject.toUpperCase()} | PAPER ${paper}`;
-}
-
-$("subject").addEventListener("change",updatePaperOptions);
-$("paperNumber").addEventListener("change",updatePaperPreview);
-$("grade").addEventListener("change",updatePaperPreview);
-$("curriculum").addEventListener("change",updatePaperPreview);
-
 function message(el,text,type="info"){
 el.textContent=text;
 el.className="message "+type;
 }
 
 function escapeHTML(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#039;"
-}[c]));
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 }
 
 function displayDate(value){
@@ -482,32 +465,31 @@ const css=["approved","pending","rejected"].includes(value)?value:"";
 return `<span class="status ${css}">${escapeHTML(value.toUpperCase())}</span>`;
 }
 
-function formatRubric(rubric){
-if(!rubric)return "No rubric saved.";
-
-let data=rubric;
-
-if(typeof data==="string"){
-try{data=JSON.parse(data)}catch(e){return escapeHTML(data)}
+function updatePaperOptions(){
+const subject=$("subject").value;
+const paperSelect=$("paperNumber");
+const papers=subjectPaperOptions[subject]||[];
+paperSelect.innerHTML="";
+if(!papers.length){
+paperSelect.disabled=true;
+paperSelect.innerHTML='<option value="">Select a subject first</option>';
+updatePaperPreview();
+return;
+}
+paperSelect.disabled=false;
+paperSelect.innerHTML='<option value="">Select Paper</option>'+papers.map(p=>`<option value="${p}">Paper ${p}</option>`).join("");
+updatePaperPreview();
 }
 
-if(!Array.isArray(data)){
-return `<pre style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(JSON.stringify(data,null,2))}</pre>`;
+function updatePaperPreview(){
+const subject=$("subject").value,paper=$("paperNumber").value,grade=$("grade").value,curriculum=$("curriculum").value;
+$("paperPreview").textContent=!subject||!paper?"ALETECH HUB EXAMS — Select a subject and paper.":`ALETECH HUB EXAMS | ${curriculum.toUpperCase()} | ${grade||"Class/Form"} ${subject.toUpperCase()} | PAPER ${paper}`;
 }
 
-if(!data.length)return "No rubric criteria saved.";
-
-return data.map((item,index)=>`
-<div style="padding:8px 0;border-bottom:1px solid #dbe3ed">
-<strong>Criterion ${index+1}:</strong> ${escapeHTML(item.criterion||"Unnamed criterion")}
-<br><strong>Marks:</strong> ${escapeHTML(item.marks??"Not set")}
-<br><strong>Acceptable phrases:</strong> ${escapeHTML(
-Array.isArray(item.acceptable_phrases)
-?item.acceptable_phrases.join(" | ")
-:item.acceptable_phrases||"Not set"
-)}
-</div>`).join("");
-}
+$("subject").addEventListener("change",updatePaperOptions);
+$("paperNumber").addEventListener("change",updatePaperPreview);
+$("grade").addEventListener("change",updatePaperPreview);
+$("curriculum").addEventListener("change",updatePaperPreview);
 
 function toggleFormat(){
 const written=$("examFormat").value==="written_answer";
@@ -515,13 +497,12 @@ $("writtenSettings").style.display=written?"block":"none";
 $("mcqFields").style.display=written?"none":"block";
 $("writtenFields").style.display=written?"block":"none";
 $("expectedAnswer").required=written;
+$("mcqExample").style.display=written?"none":"block";
+$("writtenExample").style.display=written?"block":"none";
 }
-
 function toggleSelection(){
-const choose=$("selectionMode").value==="choose";
-$("optionalCountWrap").style.display=choose?"block":"none";
+$("optionalCountWrap").style.display=$("selectionMode").value==="choose"?"block":"none";
 }
-
 $("examFormat").addEventListener("change",toggleFormat);
 $("selectionMode").addEventListener("change",toggleSelection);
 
@@ -529,147 +510,126 @@ function addCriterion(){
 const wrap=document.createElement("div");
 wrap.className="section-editor";
 wrap.innerHTML=`
-<label>Criterion</label>
-<input class="criterion-name" required placeholder="For example: Defines the process">
-<label>Marks for this criterion</label>
-<input class="criterion-marks" type="number" min="0.01" step="0.01" required>
-<label>Acceptable phrases (separate with |)</label>
-<input class="criterion-phrases" required placeholder="phrase one | phrase two">
-<button type="button" class="secondary remove-criterion">Remove criterion</button>
-`;
+<label>Criterion</label><input class="criterion-name" required placeholder="For example: Defines the process">
+<label>Marks for this criterion</label><input class="criterion-marks" type="number" min="0.01" step="0.01" required>
+<label>Acceptable phrases (separate with |)</label><input class="criterion-phrases" required placeholder="phrase one | phrase two">
+<button type="button" class="secondary remove-criterion">Remove criterion</button>`;
 wrap.querySelector(".remove-criterion").addEventListener("click",()=>wrap.remove());
 $("rubricCriteria").appendChild(wrap);
 }
-
 $("addCriterionButton").addEventListener("click",addCriterion);
+
+function getRubric(maxMarks){
+const criteria=[...document.querySelectorAll("#rubricCriteria .section-editor")].map(box=>({
+criterion:box.querySelector(".criterion-name").value.trim(),
+marks:Number(box.querySelector(".criterion-marks").value),
+acceptable_phrases:box.querySelector(".criterion-phrases").value.split("|").map(x=>x.trim()).filter(Boolean)
+}));
+if(!criteria.length)throw new Error("Add at least one marking criterion for written-answer questions.");
+if(criteria.some(c=>!c.criterion||!Number.isFinite(c.marks)||c.marks<=0||!c.acceptable_phrases.length))throw new Error("Complete every rubric criterion, its marks and at least one acceptable phrase.");
+const total=criteria.reduce((sum,c)=>sum+c.marks,0);
+if(Math.abs(total-maxMarks)>0.0001)throw new Error("Rubric marks total ("+total+") must equal question maximum marks ("+maxMarks+").");
+return criteria;
+}
+
+function formatRubric(rubric){
+if(!rubric)return "No rubric saved.";
+let data=rubric;
+if(typeof data==="string"){try{data=JSON.parse(data)}catch(e){return escapeHTML(data)}}
+if(!Array.isArray(data))return `<pre style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(JSON.stringify(data,null,2))}</pre>`;
+if(!data.length)return "No rubric criteria saved.";
+return data.map((item,index)=>`
+<div style="padding:8px 0;border-bottom:1px solid #dbe3ed">
+<strong>Criterion ${index+1}:</strong> ${escapeHTML(item.criterion||"Unnamed criterion")}
+<br><strong>Marks:</strong> ${escapeHTML(item.marks??"Not set")}
+<br><strong>Acceptable phrases:</strong> ${escapeHTML(Array.isArray(item.acceptable_phrases)?item.acceptable_phrases.join(" | "):item.acceptable_phrases||"Not set")}
+</div>`).join("");
+}
 
 async function checkTeacherAccess(){
 try{
 const {data,error}=await client.auth.getUser();
 if(error||!data.user)throw new Error("Please log in using your teacher account.");
-
-const {data:p,error:pe}=await client.from("profiles")
-.select("role")
-.eq("user_id",data.user.id)
-.single();
-
-if(pe||!p||p.role!=="teacher")
-throw new Error("Only verified teacher accounts can use this page.");
-
+const {data:p,error:pe}=await client.from("profiles").select("role").eq("user_id",data.user.id).single();
+if(pe||!p||p.role!=="teacher")throw new Error("Only verified teacher accounts can use this page.");
 currentTeacher=data.user;
 $("accessMessage").style.display="none";
 $("examForm").style.display="block";
 $("manageExaminationsSection").style.display="block";
 $("sessionSection").style.display="block";
-
 await loadMyExaminations();
 await loadApprovedExaminations();
-
-}catch(e){
-message($("accessMessage"),e.message,"error");
-}
+}catch(e){message($("accessMessage"),e.message,"error");}
 }
 
-/* LOAD TEACHER'S OWN EXAMINATIONS */
+/* LOAD TEACHER'S EXAMINATIONS */
 async function loadMyExaminations(){
 $("myExaminationsList").innerHTML='<div class="empty-state">Loading your examinations...</div>';
 $("examinationDetails").style.display="none";
-
 try{
 const {data,error}=await client.from("examinations")
 .select("id,exam_title,subject_name,curriculum,grade_or_form,exam_type,duration_minutes,opens_at,closes_at,status,created_at,exam_format,instructions")
-.eq("created_by",currentTeacher.id)
-.order("created_at",{ascending:false});
-
+.eq("created_by",currentTeacher.id).order("created_at",{ascending:false});
 if(error)throw error;
-
-if(!data||!data.length){
-$("myExaminationsList").innerHTML='<div class="empty-state">You have not created any examinations yet.</div>';
-return;
-}
-
+if(!data||!data.length){$("myExaminationsList").innerHTML='<div class="empty-state">You have not created any examinations yet.</div>';return;}
 $("myExaminationsList").innerHTML=data.map(exam=>`
 <div class="exam-card">
 <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
-<strong>${escapeHTML(exam.exam_title)}</strong>
-${displayStatus(exam.status)}
+<strong>${escapeHTML(exam.exam_title)}</strong>${displayStatus(exam.status)}
 </div>
-<p>
-<strong>Subject:</strong> ${escapeHTML(exam.subject_name||"Not set")}
+<p><strong>Subject:</strong> ${escapeHTML(exam.subject_name||"Not set")}
 <br><strong>Curriculum:</strong> ${escapeHTML(exam.curriculum||"Not set")}
 <br><strong>Class/Form:</strong> ${escapeHTML(exam.grade_or_form||"Not set")}
 <br><strong>Type:</strong> ${escapeHTML(exam.exam_type||"Not set")}
 <br><strong>Format:</strong> ${escapeHTML(exam.exam_format||"Not set")}
 <br><strong>Duration:</strong> ${escapeHTML(exam.duration_minutes||"Not set")} minutes
 <br><strong>Opens:</strong> ${escapeHTML(displayDate(exam.opens_at))}
-<br><strong>Closes:</strong> ${escapeHTML(displayDate(exam.closes_at))}
-</p>
+<br><strong>Closes:</strong> ${escapeHTML(displayDate(exam.closes_at))}</p>
 <button type="button" class="view-exam-button" data-exam-id="${escapeHTML(exam.id)}">View Details</button>
-</div>
-`).join("");
-
-document.querySelectorAll(".view-exam-button").forEach(button=>{
-button.addEventListener("click",()=>{
-loadExamDetails(button.dataset.examId);
-});
-});
-
+</div>`).join("");
+document.querySelectorAll(".view-exam-button").forEach(button=>button.addEventListener("click",()=>loadExamDetails(button.dataset.examId)));
 }catch(err){
 $("myExaminationsList").innerHTML="";
 message($("myExaminationsMessage"),"Could not load your examinations: "+err.message,"error");
 }
 }
 
-/* VIEW SECTIONS, QUESTIONS AND ANSWER GUIDES */
+/* VIEW EXAMINATION DETAILS */
 async function loadExamDetails(examId){
 $("examinationDetails").style.display="block";
 $("examinationDetailsContent").innerHTML='<div class="empty-state">Loading examination details...</div>';
-
 try{
 const {data:exam,error:examError}=await client.from("examinations")
 .select("id,exam_title,subject_name,curriculum,grade_or_form,exam_type,duration_minutes,opens_at,closes_at,status,exam_format,instructions")
-.eq("id",examId)
-.eq("created_by",currentTeacher.id)
-.single();
-
+.eq("id",examId).eq("created_by",currentTeacher.id).single();
 if(examError)throw examError;
 if(!exam)throw new Error("Examination not found or you do not have access.");
 
 const {data:sectionData,error:sectionError}=await client.from("exam_sections")
 .select("id,section_title,instructions,section_order,selection_mode,required_optional_count")
-.eq("exam_id",examId)
-.order("section_order",{ascending:true});
-
+.eq("exam_id",examId).order("section_order",{ascending:true});
 if(sectionError)throw sectionError;
 
 const {data:questionData,error:questionError}=await client.from("exam_questions")
 .select("id,question_text,question_type,option_a,option_b,option_c,option_d,marks,question_order,section_id,section_key,is_compulsory")
-.eq("exam_id",examId)
-.order("question_order",{ascending:true});
-
+.eq("exam_id",examId).order("question_order",{ascending:true});
 if(questionError)throw questionError;
 
-const questions=questionData||[];
-const questionIds=questions.map(q=>q.id);
+const questions=questionData||[],questionIds=questions.map(q=>q.id);
 let answers=[];
-
 if(questionIds.length){
 const {data:answerData,error:answerError}=await client.from("exam_question_answers")
-.select("question_id,correct_answer,explanation,marking_rubric")
-.in("question_id",questionIds);
-
+.select("question_id,correct_answer,explanation,marking_rubric").in("question_id",questionIds);
 if(answerError)throw answerError;
 answers=answerData||[];
 }
-
 const answerMap=new Map(answers.map(a=>[String(a.question_id),a]));
 const totalMarks=questions.reduce((sum,q)=>sum+Number(q.marks||0),0);
 
 let html=`
 <div class="detail-block">
 <h4>${escapeHTML(exam.exam_title)}</h4>
-<p>
-<strong>Status:</strong> ${displayStatus(exam.status)}
+<p><strong>Status:</strong> ${displayStatus(exam.status)}
 <br><strong>Subject:</strong> ${escapeHTML(exam.subject_name)}
 <br><strong>Curriculum:</strong> ${escapeHTML(exam.curriculum)}
 <br><strong>Class/Form:</strong> ${escapeHTML(exam.grade_or_form)}
@@ -679,99 +639,45 @@ let html=`
 <br><strong>Opens:</strong> ${escapeHTML(displayDate(exam.opens_at))}
 <br><strong>Closes:</strong> ${escapeHTML(displayDate(exam.closes_at))}
 <br><strong>Total questions:</strong> ${questions.length}
-<br><strong>Total marks:</strong> ${totalMarks}
-</p>
-<strong>Instructions:</strong>
-<p>${escapeHTML(exam.instructions||"No additional instructions.")}</p>
+<br><strong>Total marks:</strong> ${totalMarks}</p>
+<strong>Instructions:</strong><p>${escapeHTML(exam.instructions||"No additional instructions.")}</p>
 </div>`;
 
 if(!sectionData||!sectionData.length){
 html+='<div class="empty-state">No sections have been saved for this examination.</div>';
 }else{
-
 for(const section of sectionData){
 const sectionQuestions=questions.filter(q=>String(q.section_id)===String(section.id));
-
-html+=`
-<div class="detail-block">
-<h4>${escapeHTML(section.section_title)}</h4>
-<p class="small">
-${section.selection_mode==="all"
-?"Students answer ALL questions in this section."
-:"Students answer compulsory questions plus "+escapeHTML(section.required_optional_count)+" optional question(s)."}
-</p>
+html+=`<div class="detail-block"><h4>${escapeHTML(section.section_title)}</h4>
+<p class="small">${section.selection_mode==="all"?"Students answer ALL questions in this section.":"Students answer compulsory questions plus "+escapeHTML(section.required_optional_count)+" optional question(s)."}</p>
 <p>${escapeHTML(section.instructions||"No additional section instructions.")}</p>
-<strong>${sectionQuestions.length} question(s)</strong>
-`;
-
-if(!sectionQuestions.length){
-html+='<p class="small">No questions saved in this section.</p>';
-}
-
+<strong>${sectionQuestions.length} question(s)</strong>`;
+if(!sectionQuestions.length)html+='<p class="small">No questions saved in this section.</p>';
 sectionQuestions.forEach((q,index)=>{
-const answer=answerMap.get(String(q.id));
-const isMCQ=q.question_type==="multiple_choice";
-
-html+=`
-<div class="detail-question">
-<strong>Question ${index+1}</strong>
-<p>${escapeHTML(q.question_text)}</p>
-<p class="small">
-<strong>Marks:</strong> ${escapeHTML(q.marks)}
-· <strong>Type:</strong> ${isMCQ?"Multiple choice":"Written answer"}
-· <strong>Requirement:</strong> ${q.is_compulsory?"Compulsory":"Optional"}
-</p>
-`;
-
+const answer=answerMap.get(String(q.id)),isMCQ=q.question_type==="multiple_choice";
+html+=`<div class="detail-question"><strong>Question ${index+1}</strong><p>${escapeHTML(q.question_text)}</p>
+<p class="small"><strong>Marks:</strong> ${escapeHTML(q.marks)} · <strong>Type:</strong> ${isMCQ?"Multiple choice":"Written answer"} · <strong>Requirement:</strong> ${q.is_compulsory?"Compulsory":"Optional"}</p>`;
 if(isMCQ){
-html+=`
-<p>
-A. ${escapeHTML(q.option_a)}
-<br>B. ${escapeHTML(q.option_b)}
-<br>C. ${escapeHTML(q.option_c)}
-<br>D. ${escapeHTML(q.option_d)}
-</p>
-<div class="answer-guide">
-<strong>Correct option:</strong> ${escapeHTML(answer?.correct_answer||"No answer key found")}
-</div>`;
+html+=`<p>A. ${escapeHTML(q.option_a)}<br>B. ${escapeHTML(q.option_b)}<br>C. ${escapeHTML(q.option_c)}<br>D. ${escapeHTML(q.option_d)}</p>
+<div class="answer-guide"><strong>Correct option:</strong> ${escapeHTML(answer?.correct_answer||"No answer key found")}</div>`;
 }else{
-html+=`
-<div class="answer-guide">
-<strong>Expected answer / marking guide:</strong>
-<p>${escapeHTML(answer?.correct_answer||"No expected answer saved.")}</p>
-<strong>Rubric criteria:</strong>
-${formatRubric(answer?.marking_rubric)}
-</div>`;
+html+=`<div class="answer-guide"><strong>Expected answer / marking guide:</strong><p>${escapeHTML(answer?.correct_answer||"No expected answer saved.")}</p><strong>Rubric criteria:</strong>${formatRubric(answer?.marking_rubric)}</div>`;
 }
-
-if(answer?.explanation){
-html+=`<div class="answer-guide"><strong>Explanation / marking guidance:</strong><p>${escapeHTML(answer.explanation)}</p></div>`;
-}
-
-if(!answer){
-html+='<p class="small">Warning: No answer key was found for this question.</p>';
-}
-
+if(answer?.explanation)html+=`<div class="answer-guide"><strong>Explanation / marking guidance:</strong><p>${escapeHTML(answer.explanation)}</p></div>`;
+if(!answer)html+='<p class="small">Warning: No answer key was found for this question.</p>';
 html+='</div>';
 });
-
 html+='</div>';
 }
 }
-
 const unassigned=questions.filter(q=>!sectionData?.some(s=>String(s.id)===String(q.section_id)));
-
 if(unassigned.length){
 html+='<div class="detail-block"><h4>Questions without a matching section</h4>';
-unassigned.forEach(q=>{
-html+=`<div class="detail-question"><strong>Question:</strong><p>${escapeHTML(q.question_text)}</p><strong>Marks:</strong> ${escapeHTML(q.marks)}</div>`;
-});
+unassigned.forEach(q=>html+=`<div class="detail-question"><strong>Question:</strong><p>${escapeHTML(q.question_text)}</p><strong>Marks:</strong> ${escapeHTML(q.marks)}</div>`);
 html+='</div>';
 }
-
 $("examinationDetailsContent").innerHTML=html;
 $("examinationDetails").scrollIntoView({behavior:"smooth",block:"start"});
-
 }catch(err){
 $("examinationDetailsContent").innerHTML="";
 message($("myExaminationsMessage"),"Could not load examination details: "+err.message,"error");
@@ -781,456 +687,434 @@ message($("myExaminationsMessage"),"Could not load examination details: "+err.me
 $("refreshExaminationsButton").addEventListener("click",loadMyExaminations);
 
 $("newExaminationButton").addEventListener("click",()=>{
-currentExamId=null;
-questionCount=0;
-sections=[];
-
-$("examForm").reset();
-$("sectionForm").reset();
-$("questionForm").reset();
-$("savedExamId").textContent="";
-$("questionCount").textContent="0";
+currentExamId=null;questionCount=0;sections=[];
+bulkQuestions=[];bulkPreviewReady=false;
+$("examForm").reset();$("sectionForm").reset();$("questionForm").reset();
+$("savedExamId").textContent="";$("questionCount").textContent="0";
 $("savedQuestions").textContent="No questions have been saved yet.";
 $("sectionsList").innerHTML="";
 $("questionSection").innerHTML='<option value="">Create a section first</option>';
+$("bulkSection").innerHTML='<option value="">Create a section first</option>';
+$("bulkText").value="";$("bulkPreview").innerHTML="";
+$("importBulkButton").disabled=true;
 $("rubricCriteria").innerHTML="";
-$("finishMessage").className="message";
-$("sectionMessage").className="message";
-$("questionMessage").className="message";
+$("finishMessage").className="message";$("sectionMessage").className="message";
+$("questionMessage").className="message";$("bulkMessage").className="message";
 $("resultMessage").className="message";
-
-$("questionBuilderSection").style.display="none";
-$("examForm").style.display="block";
+$("questionBuilderSection").style.display="none";$("examForm").style.display="block";
 $("createHeading").scrollIntoView({behavior:"smooth",block:"start"});
-
-toggleFormat();
-toggleSelection();
-updatePaperOptions();
+toggleFormat();toggleSelection();updatePaperOptions();
 });
 
 /* CREATE EXAMINATION */
 $("examForm").addEventListener("submit",async e=>{
 e.preventDefault();
-
-const opens=new Date($("opensAt").value);
-const closes=new Date($("closesAt").value);
-const duration=Number($("duration").value);
-const subject=$("subject").value;
-const paper=$("paperNumber").value;
+const opens=new Date($("opensAt").value),closes=new Date($("closesAt").value);
+const duration=Number($("duration").value),subject=$("subject").value,paper=$("paperNumber").value;
 const baseTitle=$("examTitle").value.trim();
-
-if(!subject||!paper){
-message($("resultMessage"),"Select a subject and its examination paper.","error");
-return;
-}
-
-if(!(closes>opens)||!Number.isInteger(duration)||duration<1){
-message($("resultMessage"),"Check the dates and enter a whole-number duration greater than zero.","error");
-return;
-}
-
+if(!subject||!paper){message($("resultMessage"),"Select a subject and its examination paper.","error");return;}
+if(!(closes>opens)||!Number.isInteger(duration)||duration<1){message($("resultMessage"),"Check the dates and enter a whole-number duration greater than zero.","error");return;}
 $("submitButton").disabled=true;
-
 try{
-const format=$("examFormat").value;
-const finalTitle=`${baseTitle} - Paper ${paper}`;
-
+const format=$("examFormat").value,finalTitle=`${baseTitle} - Paper ${paper}`;
 const row={
-exam_title:finalTitle,
-subject_name:subject,
-curriculum:$("curriculum").value,
-grade_or_form:$("grade").value,
-exam_type:$("examType").value,
-instructions:$("instructions").value.trim(),
-duration_minutes:duration,
-scheduled_at:opens.toISOString(),
-opens_at:opens.toISOString(),
-closes_at:closes.toISOString(),
-created_by:currentTeacher.id,
-status:"pending",
-exam_format:format,
+exam_title:finalTitle,subject_name:subject,curriculum:$("curriculum").value,
+grade_or_form:$("grade").value,exam_type:$("examType").value,
+instructions:$("instructions").value.trim(),duration_minutes:duration,
+scheduled_at:opens.toISOString(),opens_at:opens.toISOString(),closes_at:closes.toISOString(),
+created_by:currentTeacher.id,status:"pending",exam_format:format,
 optional_marking_rule:"first_in_order",
 written_marking_mode:format==="written_answer"?$("markingMode").value:null
 };
-
-const {data,error}=await client.from("examinations")
-.insert([row])
-.select("id")
-.single();
-
+const {data,error}=await client.from("examinations").insert([row]).select("id").single();
 if(error)throw error;
-
 currentExamId=data.id;
 $("savedExamId").textContent=currentExamId;
-$("examForm").style.display="none";
-$("questionBuilderSection").style.display="block";
-
+$("examForm").style.display="none";$("questionBuilderSection").style.display="block";
 message($("resultMessage"),`Examination "${finalTitle}" saved as pending. Configure its sections and add questions.`,"success");
-
 await loadMyExaminations();
-
 window.scrollTo({top:0,behavior:"smooth"});
-
-}catch(err){
-message($("resultMessage"),"Could not save examination: "+err.message,"error");
-}finally{
-$("submitButton").disabled=false;
-}
+}catch(err){message($("resultMessage"),"Could not save examination: "+err.message,"error");}
+finally{$("submitButton").disabled=false;}
 });
 
 /* CREATE SECTIONS */
 $("sectionForm").addEventListener("submit",async e=>{
 e.preventDefault();
-
-const order=Number($("sectionOrder").value);
-const mode=$("selectionMode").value;
+const order=Number($("sectionOrder").value),mode=$("selectionMode").value;
 const count=mode==="choose"?Number($("optionalCount").value):0;
-
 if(!Number.isInteger(order)||order<1||(mode==="choose"&&(!Number.isInteger(count)||count<1))){
-message($("sectionMessage"),"Enter a valid section order and optional-question count.","error");
-return;
+message($("sectionMessage"),"Enter a valid section order and optional-question count.","error");return;
 }
-
 $("saveSectionButton").disabled=true;
-
 try{
 const {data,error}=await client.from("exam_sections").insert([{
-exam_id:currentExamId,
-section_title:$("sectionTitle").value.trim(),
-instructions:$("sectionInstructions").value.trim()||null,
-section_order:order,
-selection_mode:mode,
-required_optional_count:count
+exam_id:currentExamId,section_title:$("sectionTitle").value.trim(),
+instructions:$("sectionInstructions").value.trim()||null,section_order:order,
+selection_mode:mode,required_optional_count:count
 }]).select("id,section_title,section_order,selection_mode,required_optional_count,instructions").single();
-
 if(error)throw error;
-
-sections.push(data);
-sections.sort((a,b)=>a.section_order-b.section_order);
+sections.push(data);sections.sort((a,b)=>a.section_order-b.section_order);
 renderSections();
-
 $("sectionForm").reset();
 $("sectionOrder").value=String(Math.max(...sections.map(s=>s.section_order))+1);
-$("optionalCount").value=1;
-toggleSelection();
-
+$("optionalCount").value=1;toggleSelection();
 message($("sectionMessage"),"Section saved. You can now add questions below.","success");
-
-}catch(err){
-message($("sectionMessage"),"Could not save section: "+err.message,"error");
-}finally{
-$("saveSectionButton").disabled=false;
-}
+}catch(err){message($("sectionMessage"),"Could not save section: "+err.message,"error");}
+finally{$("saveSectionButton").disabled=false;}
 });
 
 function renderSections(){
-$("sectionsList").innerHTML=sections.length
-?sections.map(s=>`
-<div class="question-card">
-<strong>${escapeHTML(s.section_title)}</strong> ·
+const options='<option value="">Select section</option>'+sections.map(s=>`<option value="${s.id}">${escapeHTML(s.section_title)}</option>`).join("");
+$("sectionsList").innerHTML=sections.length?sections.map(s=>`
+<div class="question-card"><strong>${escapeHTML(s.section_title)}</strong> ·
 ${s.selection_mode==="all"?"Answer all questions":"Compulsory + choose "+s.required_optional_count+" optional"}
-<div class="small">${escapeHTML(s.instructions||"No extra instructions")}</div>
-</div>`).join("")
-:"<p class='small'>No sections created yet.</p>";
-
-$("questionSection").innerHTML=
-'<option value="">Select section</option>'+
-sections.map(s=>`<option value="${s.id}">${escapeHTML(s.section_title)}</option>`).join("");
+<div class="small">${escapeHTML(s.instructions||"No extra instructions")}</div></div>`).join(""):"<p class='small'>No sections created yet.</p>";
+$("questionSection").innerHTML=options;
+$("bulkSection").innerHTML=options;
 }
 
-function getRubric(maxMarks){
-const criteria=[...document.querySelectorAll("#rubricCriteria .section-editor")].map(box=>({
-criterion:box.querySelector(".criterion-name").value.trim(),
-marks:Number(box.querySelector(".criterion-marks").value),
-acceptable_phrases:box.querySelector(".criterion-phrases").value
-.split("|").map(x=>x.trim()).filter(Boolean)
-}));
-
-if(!criteria.length)
-throw new Error("Add at least one marking criterion for written-answer questions.");
-
-if(criteria.some(c=>!c.criterion||!Number.isFinite(c.marks)||c.marks<=0||!c.acceptable_phrases.length))
-throw new Error("Complete every rubric criterion, its marks and at least one acceptable phrase.");
-
-const total=criteria.reduce((sum,c)=>sum+c.marks,0);
-
-if(Math.abs(total-maxMarks)>0.0001)
-throw new Error("Rubric marks total ("+total+") must equal question maximum marks ("+maxMarks+").");
-
-return criteria;
-}
-
-/* SAVE QUESTIONS */
+/* SAVE ONE QUESTION */
 $("questionForm").addEventListener("submit",async e=>{
 e.preventDefault();
-
-if(!sections.length){
-message($("questionMessage"),"Create at least one section first.","error");
-return;
-}
-
+if(!sections.length){message($("questionMessage"),"Create at least one section first.","error");return;}
 const section=sections.find(s=>String(s.id)===$("questionSection").value);
-
-if(!section){
-message($("questionMessage"),"Select a section.","error");
-return;
-}
-
-const marks=Number($("marks").value);
-const isCompulsory=$("isCompulsory").checked;
-const format=$("examFormat").value;
-
-if(!Number.isFinite(marks)||marks<=0){
-message($("questionMessage"),"Enter valid maximum marks.","error");
-return;
-}
-
-if(section.selection_mode==="all"&&!isCompulsory){
-message($("questionMessage"),"Questions in an ALL section must be marked compulsory.","error");
-return;
-}
-
-if(section.selection_mode==="choose"&&!isCompulsory&&section.required_optional_count<1){
-message($("questionMessage"),"This section has no optional selection count.","error");
-return;
-}
-
+if(!section){message($("questionMessage"),"Select a section.","error");return;}
+const marks=Number($("marks").value),isCompulsory=$("isCompulsory").checked,format=$("examFormat").value;
+if(!Number.isFinite(marks)||marks<=0){message($("questionMessage"),"Enter valid maximum marks.","error");return;}
+if(section.selection_mode==="all"&&!isCompulsory){message($("questionMessage"),"Questions in an ALL section must be marked compulsory.","error");return;}
 let options={a:null,b:null,c:null,d:null,correct:null,rubric:null,expected:null};
-
 try{
 if(format==="multiple_choice"){
-options.a=$("optionA").value.trim();
-options.b=$("optionB").value.trim();
-options.c=$("optionC").value.trim();
-options.d=$("optionD").value.trim();
-
+options.a=$("optionA").value.trim();options.b=$("optionB").value.trim();
+options.c=$("optionC").value.trim();options.d=$("optionD").value.trim();
 const letter=$("correctOption").value;
-
-if(!options.a||!options.b||!options.c||!options.d||!letter)
-throw new Error("Enter all four options and select the correct option.");
-
+if(!options.a||!options.b||!options.c||!options.d||!letter)throw new Error("Enter all four options and select the correct option.");
 options.correct=letter;
-
 }else{
 options.expected=$("expectedAnswer").value.trim();
-
-if(!options.expected)
-throw new Error("Enter an expected answer or marking guide.");
-
+if(!options.expected)throw new Error("Enter an expected answer or marking guide.");
 options.rubric=getRubric(marks);
 }
-
-}catch(err){
-message($("questionMessage"),err.message,"error");
-return;
-}
+}catch(err){message($("questionMessage"),err.message,"error");return;}
 
 $("saveQuestionButton").disabled=true;
 let insertedId=null;
-
 try{
 const {data:last,error:lastError}=await client.from("exam_questions")
-.select("question_order")
-.eq("exam_id",currentExamId)
-.order("question_order",{ascending:false})
-.limit(1);
-
+.select("question_order").eq("exam_id",currentExamId)
+.order("question_order",{ascending:false}).limit(1);
 if(lastError)throw lastError;
-
 const nextOrder=(last&&last.length?Number(last[0].question_order):0)+1;
-
 const questionRow={
-exam_id:currentExamId,
-question_text:$("questionText").value.trim(),
+exam_id:currentExamId,question_text:$("questionText").value.trim(),
 question_type:format==="multiple_choice"?"multiple_choice":"written",
-option_a:options.a,
-option_b:options.b,
-option_c:options.c,
-option_d:options.d,
-marks,
-question_order:nextOrder,
-section_id:section.id,
-section_key:section.section_title,
-is_compulsory:isCompulsory,
-selection_group:"default"
+option_a:options.a,option_b:options.b,option_c:options.c,option_d:options.d,
+marks,question_order:nextOrder,section_id:section.id,section_key:section.section_title,
+is_compulsory:isCompulsory,selection_group:"default"
 };
-
-const {data:q,error:qe}=await client.from("exam_questions")
-.insert([questionRow])
-.select("id")
-.single();
-
+const {data:q,error:qe}=await client.from("exam_questions").insert([questionRow]).select("id").single();
 if(qe)throw qe;
-
 insertedId=q.id;
-
-const answerRow={
-question_id:insertedId,
-correct_answer:options.correct||options.expected,
-explanation:$("explanation").value.trim()||null,
-marking_rubric:options.rubric
-};
-
-const {error:ae}=await client.from("exam_question_answers").insert([answerRow]);
-
+const {error:ae}=await client.from("exam_question_answers").insert([{
+question_id:insertedId,correct_answer:options.correct||options.expected,
+explanation:$("explanation").value.trim()||null,marking_rubric:options.rubric
+}]);
 if(ae)throw ae;
-
-questionCount++;
-$("questionCount").textContent=questionCount;
-
-$("savedQuestions").innerHTML+=`
-<div class="question-card">
-<strong>Question ${nextOrder}</strong>
-<p>${escapeHTML($("questionText").value.trim())}</p>
-<span class="small">
-${format==="multiple_choice"?"Multiple choice":"Written answer"}
-· ${marks} mark(s)
-· ${escapeHTML(section.section_title)}
-· ${isCompulsory?"Compulsory":"Optional"}
-</span>
-</div>`;
-
-$("questionForm").reset();
-$("isCompulsory").checked=true;
-$("questionSection").value=String(section.id);
-$("rubricCriteria").innerHTML="";
+questionCount++;$("questionCount").textContent=questionCount;
+appendSavedQuestion(nextOrder,$("questionText").value.trim(),format,marks,section.section_title,isCompulsory);
+$("questionForm").reset();$("isCompulsory").checked=true;
+$("questionSection").value=String(section.id);$("rubricCriteria").innerHTML="";
 toggleFormat();
-
 message($("questionMessage"),"Question and answer key saved successfully.","success");
+await loadMyExaminations();
+}catch(err){
+if(insertedId)await client.from("exam_questions").delete().eq("id",insertedId);
+message($("questionMessage"),"Could not save question: "+err.message,"error");
+}finally{$("saveQuestionButton").disabled=false;}
+});
 
+function appendSavedQuestion(order,text,format,marks,section,compulsory){
+const empty=$("savedQuestions").querySelector(".empty-state");
+if(empty||$("savedQuestions").textContent==="No questions have been saved yet.")$("savedQuestions").innerHTML="";
+$("savedQuestions").innerHTML+=`
+<div class="question-card"><strong>Question ${order}</strong><p>${escapeHTML(text)}</p>
+<span class="small">${format==="multiple_choice"?"Multiple choice":"Written answer"} · ${marks} mark(s) · ${escapeHTML(section)} · ${compulsory?"Compulsory":"Optional"}</span></div>`;
+}
+
+/* BULK IMPORT: PARSING AND PREVIEW */
+function parseBulkText(raw){
+const blocks=raw.split(/^\s*---\s*$/m).map(x=>x.trim()).filter(Boolean);
+if(!blocks.length)throw new Error("No questions found. Add at least one question.");
+const format=$("examFormat").value;
+return blocks.map((block,index)=>{
+const lines=block.split(/\r?\n/);
+const fields={rubric:[]};
+let current="";
+for(const line of lines){
+const match=line.match(/^\s*(QUESTION|MARKS|COMPULSORY|OPTION A|OPTION B|OPTION C|OPTION D|CORRECT|EXPECTED ANSWER|RUBRIC|EXPLANATION)\s*:\s*(.*)$/i);
+if(match){
+current=match[1].toUpperCase();
+if(current==="RUBRIC")fields.rubric.push(match[2].trim());
+else fields[current]=match[2].trim();
+}else if(current){
+if(current==="RUBRIC")fields.rubric.push(line.trim());
+else fields[current]=(fields[current]||"")+(fields[current]?"\n":"")+line.trim();
+}else if(line.trim()){
+throw new Error("Question "+(index+1)+": Text found before a recognised field. Check the required format.");
+}
+}
+const question={
+question_text:(fields.QUESTION||"").trim(),
+marks:Number(fields.MARKS),
+is_compulsory:/^(yes|y|true)$/i.test(fields.COMPULSORY||""),
+a:fields["OPTION A"]||"",b:fields["OPTION B"]||"",
+c:fields["OPTION C"]||"",d:fields["OPTION D"]||"",
+correct:(fields.CORRECT||"").trim().toUpperCase(),
+expected:(fields["EXPECTED ANSWER"]||"").trim(),
+explanation:(fields.EXPLANATION||"").trim()||null,
+rubric:[]
+};
+if(!question.question_text)throw new Error("Question "+(index+1)+": QUESTION is missing.");
+if(!Number.isFinite(question.marks)||question.marks<=0)throw new Error("Question "+(index+1)+": MARKS must be greater than zero.");
+if(fields.COMPULSORY===undefined)throw new Error("Question "+(index+1)+": Add COMPULSORY: yes or COMPULSORY: no.");
+if(format==="multiple_choice"){
+if(!question.a||!question.b||!question.c||!question.d)throw new Error("Question "+(index+1)+": All four options are required.");
+if(!["A","B","C","D"].includes(question.correct))throw new Error("Question "+(index+1)+": CORRECT must be A, B, C or D.");
+}else{
+if(!question.expected)throw new Error("Question "+(index+1)+": EXPECTED ANSWER is required.");
+if(!fields.rubric.length)throw new Error("Question "+(index+1)+": Add at least one RUBRIC criterion.");
+question.rubric=fields.rubric.filter(Boolean).map((line)=>{
+const parts=line.split("::").map(x=>x.trim());
+if(parts.length<3)throw new Error("Question "+(index+1)+": Each rubric line must be Criterion :: marks :: acceptable phrase | another phrase.");
+const criterion=parts[0],criterionMarks=Number(parts[1]),phrases=parts.slice(2).join(" :: ").split("|").map(x=>x.trim()).filter(Boolean);
+if(!criterion||!Number.isFinite(criterionMarks)||criterionMarks<=0||!phrases.length)throw new Error("Question "+(index+1)+": Check the rubric criterion, marks and acceptable phrases.");
+return {criterion,marks:criterionMarks,acceptable_phrases:phrases};
+});
+const rubricTotal=question.rubric.reduce((sum,c)=>sum+c.marks,0);
+if(Math.abs(rubricTotal-question.marks)>0.0001)throw new Error("Question "+(index+1)+": Rubric marks total "+rubricTotal+" but question marks are "+question.marks+".");
+}
+return question;
+});
+}
+
+function renderBulkPreview(){
+const format=$("examFormat").value;
+$("bulkPreview").innerHTML=bulkQuestions.map((q,i)=>`
+<div class="preview-item valid">
+<strong>Question ${i+1}</strong>
+<p>${escapeHTML(q.question_text)}</p>
+<p class="small"><strong>Marks:</strong> ${q.marks} · <strong>Type:</strong> ${format==="multiple_choice"?"Multiple choice":"Written answer"} · <strong>Requirement:</strong> ${q.is_compulsory?"Compulsory":"Optional"}</p>
+${format==="multiple_choice"?`<p>A. ${escapeHTML(q.a)}<br>B. ${escapeHTML(q.b)}<br>C. ${escapeHTML(q.c)}<br>D. ${escapeHTML(q.d)}<br><strong>Correct:</strong> ${escapeHTML(q.correct)}</p>`:`<p><strong>Expected answer:</strong> ${escapeHTML(q.expected)}</p><p><strong>Rubric:</strong> ${q.rubric.map(r=>escapeHTML(r.criterion)+" ("+r.marks+" marks)").join("; ")}</p>`}
+${q.explanation?`<p><strong>Explanation:</strong> ${escapeHTML(q.explanation)}</p>`:""}
+</div>`).join("");
+}
+
+$("previewBulkButton").addEventListener("click",async()=>{
+try{
+if(!currentExamId)throw new Error("Save the examination details first.");
+if(!$("bulkSection").value)throw new Error("Select the section for this batch.");
+const section=sections.find(s=>String(s.id)===$("bulkSection").value);
+if(!section)throw new Error("The selected section could not be found.");
+bulkQuestions=parseBulkText($("bulkText").value);
+if(section.selection_mode==="all"&&bulkQuestions.some(q=>!q.is_compulsory))throw new Error("This section is set to ALL. Every question in this batch must be compulsory.");
+if(section.selection_mode==="choose"){
+const optional=bulkQuestions.filter(q=>!q.is_compulsory);
+if(optional.length){
+const firstMarks=optional[0].marks;
+if(optional.some(q=>Math.abs(q.marks-firstMarks)>0.0001))throw new Error("Optional questions in this section must all have equal marks.");
+}
+}
+const seen=new Set();
+for(const q of bulkQuestions){
+const key=q.question_text.toLowerCase().replace(/\s+/g," ").trim();
+if(seen.has(key))throw new Error("Duplicate question found in this batch: "+q.question_text);
+seen.add(key);
+}
+const {data:existing,error}=await client.from("exam_questions")
+.select("question_text").eq("exam_id",currentExamId);
+if(error)throw error;
+const existingSet=new Set((existing||[]).map(q=>q.question_text.toLowerCase().replace(/\s+/g," ").trim()));
+const duplicate=bulkQuestions.find(q=>existingSet.has(q.question_text.toLowerCase().replace(/\s+/g," ").trim()));
+if(duplicate)throw new Error("This question already exists in the examination: "+duplicate.question_text);
+bulkPreviewReady=true;
+renderBulkPreview();
+$("importBulkButton").disabled=false;
+message($("bulkMessage"),bulkQuestions.length+" question(s) passed validation. Review the preview before saving.","success");
+}catch(err){
+bulkQuestions=[];bulkPreviewReady=false;$("bulkPreview").innerHTML="";
+$("importBulkButton").disabled=true;
+message($("bulkMessage"),err.message,"error");
+}
+});
+
+$("clearBulkButton").addEventListener("click",()=>{
+$("bulkText").value="";$("bulkFile").value="";
+$("bulkPreview").innerHTML="";$("importBulkButton").disabled=true;
+bulkQuestions=[];bulkPreviewReady=false;
+$("bulkMessage").className="message";
+});
+
+$("bulkFile").addEventListener("change",async()=>{
+const file=$("bulkFile").files[0];
+if(!file)return;
+if(!file.name.toLowerCase().endsWith(".docx")){
+message($("bulkMessage"),"Please select a Word .docx document. Older .doc files and PDFs are not supported.","error");
+$("bulkFile").value="";return;
+}
+if(!window.mammoth){
+message($("bulkMessage"),"Word document support could not load. You can still paste questions into the text box.","error");return;
+}
+try{
+message($("bulkMessage"),"Reading your Word document...","info");
+const arrayBuffer=await file.arrayBuffer();
+const result=await mammoth.extractRawText({arrayBuffer});
+if(!result.value.trim())throw new Error("No readable text was found in this document.");
+$("bulkText").value=result.value;
+$("bulkPreview").innerHTML="";$("importBulkButton").disabled=true;
+bulkPreviewReady=false;bulkQuestions=[];
+message($("bulkMessage"),"Word text extracted. Check the format, correct any errors, then click Preview Questions.","success");
+}catch(err){message($("bulkMessage"),"Could not read the Word document: "+err.message,"error");}
+});
+
+/* SAVE BULK QUESTIONS */
+$("importBulkButton").addEventListener("click",async()=>{
+if(!bulkPreviewReady||!bulkQuestions.length||bulkImporting)return;
+const section=sections.find(s=>String(s.id)===$("bulkSection").value);
+if(!section){message($("bulkMessage"),"Select a valid section again.","error");return;}
+if(!confirm("Save "+bulkQuestions.length+" questions to this examination? Please make sure you have checked the preview."))return;
+
+bulkImporting=true;
+$("importBulkButton").disabled=true;
+$("previewBulkButton").disabled=true;
+let saved=0,failed=null,insertedIds=[];
+try{
+const {data:last,error:lastError}=await client.from("exam_questions")
+.select("question_order").eq("exam_id",currentExamId)
+.order("question_order",{ascending:false}).limit(1);
+if(lastError)throw lastError;
+let nextOrder=(last&&last.length?Number(last[0].question_order):0)+1;
+const format=$("examFormat").value;
+
+for(let i=0;i<bulkQuestions.length;i++){
+const q=bulkQuestions[i];
+const questionRow={
+exam_id:currentExamId,question_text:q.question_text,
+question_type:format==="multiple_choice"?"multiple_choice":"written",
+option_a:format==="multiple_choice"?q.a:null,
+option_b:format==="multiple_choice"?q.b:null,
+option_c:format==="multiple_choice"?q.c:null,
+option_d:format==="multiple_choice"?q.d:null,
+marks:q.marks,question_order:nextOrder,
+section_id:section.id,section_key:section.section_title,
+is_compulsory:q.is_compulsory,selection_group:"default"
+};
+const {data:created,error:questionError}=await client.from("exam_questions")
+.insert([questionRow]).select("id").single();
+if(questionError){failed="Question "+(i+1)+": "+questionError.message;break;}
+insertedIds.push(created.id);
+
+const {error:answerError}=await client.from("exam_question_answers").insert([{
+question_id:created.id,
+correct_answer:format==="multiple_choice"?q.correct:q.expected,
+explanation:q.explanation,
+marking_rubric:format==="written_answer"?q.rubric:null
+}]);
+if(answerError){
+await client.from("exam_questions").delete().eq("id",created.id);
+insertedIds.pop();
+failed="Question "+(i+1)+" answer key: "+answerError.message;
+break;
+}
+appendSavedQuestion(nextOrder,q.question_text,format,q.marks,section.section_title,q.is_compulsory);
+saved++;nextOrder++;
+}
+questionCount+=saved;
+$("questionCount").textContent=questionCount;
 await loadMyExaminations();
 
-}catch(err){
-if(insertedId){
-await client.from("exam_questions").delete().eq("id",insertedId);
+if(failed){
+bulkPreviewReady=false;bulkQuestions=[];
+$("bulkPreview").innerHTML="";
+$("bulkText").value="";
+message($("bulkMessage"),saved+" question(s) saved successfully. Import stopped because of an error: "+failed+". Please review the saved questions before trying again.","error");
+}else{
+bulkPreviewReady=false;bulkQuestions=[];
+$("bulkPreview").innerHTML="";
+$("bulkText").value="";$("bulkFile").value="";
+message($("bulkMessage"),"All "+saved+" question(s) and their answer keys were saved successfully.","success");
 }
-message($("questionMessage"),"Could not save question: "+err.message,"error");
+}catch(err){
+message($("bulkMessage"),saved+" question(s) saved before the error: "+err.message+". Please review the examination before retrying.","error");
 }finally{
-$("saveQuestionButton").disabled=false;
+bulkImporting=false;
+$("previewBulkButton").disabled=false;
+$("importBulkButton").disabled=true;
 }
 });
 
 /* FINISH QUESTION CREATION */
 $("finishButton").addEventListener("click",()=>{
-if(!questionCount){
-message($("finishMessage"),"Add at least one question before finishing.","error");
-return;
-}
-
-message(
-$("finishMessage"),
-`${questionCount} question(s) saved. Examination ${currentExamId} remains pending administrator approval. Check all sections and questions before notifying the administrator.`,
-"success"
-);
+if(!questionCount){message($("finishMessage"),"Add at least one question before finishing.","error");return;}
+message($("finishMessage"),`${questionCount} question(s) saved. Examination ${currentExamId} remains pending administrator approval. Check all sections and questions before notifying the administrator.`,"success");
 });
 
 /* APPROVED EXAMINATIONS FOR SESSIONS */
 async function loadApprovedExaminations(){
 $("sessionExam").innerHTML='<option value="">Loading...</option>';
-
 try{
 const {data,error}=await client.from("examinations")
 .select("id,exam_title,subject_name,grade_or_form")
-.eq("created_by",currentTeacher.id)
-.eq("status","approved")
-.order("id",{ascending:false});
-
+.eq("created_by",currentTeacher.id).eq("status","approved").order("id",{ascending:false});
 if(error)throw error;
-
 approvedExaminations=data||[];
-
-$("sessionExam").innerHTML=
-'<option value="">Select an approved examination</option>'+
-approvedExaminations.map(x=>`
-<option value="${x.id}">
-${escapeHTML(x.exam_title)} - ${escapeHTML(x.subject_name||"Subject")} - ${escapeHTML(x.grade_or_form||"Class")}
-</option>`).join("");
-
+$("sessionExam").innerHTML='<option value="">Select an approved examination</option>'+
+approvedExaminations.map(x=>`<option value="${x.id}">${escapeHTML(x.exam_title)} - ${escapeHTML(x.subject_name||"Subject")} - ${escapeHTML(x.grade_or_form||"Class")}</option>`).join("");
 await loadMySessions();
-
-}catch(err){
-message($("sessionMessage"),"Could not load approved examinations: "+err.message,"error");
-}
+}catch(err){message($("sessionMessage"),"Could not load approved examinations: "+err.message,"error");}
 }
 
 /* CREATE ADDITIONAL SESSION */
 $("sessionForm").addEventListener("submit",async e=>{
 e.preventDefault();
-
-const opens=new Date($("sessionOpens").value);
-const closes=new Date($("sessionCloses").value);
-const duration=Number($("sessionDuration").value);
-
-if(!(closes>opens)||!Number.isInteger(duration)||duration<1){
-message($("sessionMessage"),"Check session dates and duration.","error");
-return;
-}
-
+const opens=new Date($("sessionOpens").value),closes=new Date($("sessionCloses").value),duration=Number($("sessionDuration").value);
+if(!(closes>opens)||!Number.isInteger(duration)||duration<1){message($("sessionMessage"),"Check session dates and duration.","error");return;}
 $("createSessionButton").disabled=true;
-
 try{
 const {error}=await client.rpc("create_exam_session",{
 p_exam_id:Number($("sessionExam").value),
 p_session_name:$("sessionName").value.trim(),
-p_opens_at:opens.toISOString(),
-p_closes_at:closes.toISOString(),
+p_opens_at:opens.toISOString(),p_closes_at:closes.toISOString(),
 p_duration_minutes:duration
 });
-
 if(error)throw error;
-
 $("sessionForm").reset();
-
 message($("sessionMessage"),"Examination session created successfully.","success");
-
 await loadMySessions();
-
-}catch(err){
-message($("sessionMessage"),"Could not create session: "+err.message,"error");
-}finally{
-$("createSessionButton").disabled=false;
-}
+}catch(err){message($("sessionMessage"),"Could not create session: "+err.message,"error");}
+finally{$("createSessionButton").disabled=false;}
 });
 
 /* LOAD MY EXAMINATION SESSIONS */
 async function loadMySessions(){
-if(!approvedExaminations.length){
-$("sessionsList").textContent="No approved examinations available for additional sessions.";
-return;
-}
-
+if(!approvedExaminations.length){$("sessionsList").textContent="No approved examinations available for additional sessions.";return;}
 try{
 const ids=approvedExaminations.map(x=>x.id);
-
 const {data,error}=await client.from("exam_sessions")
 .select("id,exam_id,session_name,opens_at,closes_at,duration_minutes,status,is_original")
-.in("exam_id",ids)
-.order("opens_at",{ascending:true});
-
+.in("exam_id",ids).order("opens_at",{ascending:true});
 if(error)throw error;
-
-if(!data.length){
-$("sessionsList").textContent="No sessions found.";
-return;
-}
-
+if(!data.length){$("sessionsList").textContent="No sessions found.";return;}
 $("sessionsList").innerHTML=data.map(s=>{
 const exam=approvedExaminations.find(x=>Number(x.id)===Number(s.exam_id));
-
-return `
-<div class="session-card">
-<strong>${escapeHTML(exam?.exam_title||"Examination")}</strong>
+return `<div class="session-card"><strong>${escapeHTML(exam?.exam_title||"Examination")}</strong>
 <p>Session: ${escapeHTML(s.session_name)}</p>
 <p>Opens: ${escapeHTML(displayDate(s.opens_at))}</p>
 <p>Closes: ${escapeHTML(displayDate(s.closes_at))}</p>
 <p>Duration: ${escapeHTML(s.duration_minutes)} minutes · ${escapeHTML(s.status||"")}</p>
-<p class="small">${s.is_original?"Original schedule":"Additional session"}</p>
-</div>`;
+<p class="small">${s.is_original?"Original schedule":"Additional session"}</p></div>`;
 }).join("");
-
-}catch(err){
-$("sessionsList").textContent="Unable to load sessions: "+err.message;
-}
+}catch(err){$("sessionsList").textContent="Unable to load sessions: "+err.message;}
 }
 
 $("refreshSessionsButton").addEventListener("click",loadApprovedExaminations);
@@ -1240,6 +1124,5 @@ toggleSelection();
 updatePaperOptions();
 checkTeacherAccess();
 </script>
-
 </body>
 </html>
