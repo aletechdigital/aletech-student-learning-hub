@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -171,8 +171,9 @@ Mathematics offers Paper 1 and Paper 2. English, Kiswahili, Biology, Chemistry a
 <select id="markingMode">
 <option value="automatic_with_teacher_review">Automatic suggested marks with teacher review</option>
 <option value="automatic">Automatic marking only</option>
+<option value="manual">Manual marking only</option>
 </select>
-<p class="small">Automatic marking uses teacher-defined acceptable phrases. It does not understand every possible correct answer, so teacher review is recommended.</p>
+<p class="small" id="markingModeHelp">Automatic marking uses teacher-defined acceptable phrases. It may not recognise every correct answer, so teacher review is recommended.</p>
 </div>
 
 <label for="instructions">Examination Instructions</label>
@@ -284,8 +285,8 @@ This question is compulsory
 <label for="expectedAnswer">Expected answer / marking guide</label>
 <textarea id="expectedAnswer" placeholder="Describe the expected answer"></textarea>
 <div class="notice">
-<strong>Automatic marking rubric</strong>
-<p class="small">Add criteria whose marks add up exactly to the question's maximum marks. Enter acceptable phrases for each criterion, separated by a vertical bar (|).</p>
+<strong>Marking rubric (required for automatic marking, optional for manual marking)</strong>
+<p class="small">For automatic marking, add criteria whose marks add up exactly to the question's maximum marks. Enter acceptable phrases for each criterion, separated by a vertical bar (|). For manual marking, you may leave the rubric empty.</p>
 </div>
 <div id="rubricCriteria"></div>
 <button type="button" class="secondary" id="addCriterionButton">Add Rubric Criterion</button>
@@ -299,7 +300,6 @@ This question is compulsory
 <div id="questionMessage" class="message"></div>
 </div>
 
-<!-- BULK QUESTION IMPORT -->
 <div class="panel">
 <h2>Add the Whole Examination at Once</h2>
 <p class="description">
@@ -491,6 +491,17 @@ $("paperNumber").addEventListener("change",updatePaperPreview);
 $("grade").addEventListener("change",updatePaperPreview);
 $("curriculum").addEventListener("change",updatePaperPreview);
 
+function updateMarkingHelp(){
+const mode=$("markingMode").value;
+if(mode==="manual"){
+$("markingModeHelp").textContent="Manual marking: teachers or administrators will review each written answer and award marks. A rubric is optional, but the expected answer/marking guide is required.";
+}else if(mode==="automatic"){
+$("markingModeHelp").textContent="Automatic marking uses the acceptable phrases in your rubric to award marks. Answers are marked automatically without a teacher review step.";
+}else{
+$("markingModeHelp").textContent="The system suggests marks using your rubric. A teacher or administrator must review the suggested marks before the examination result can be released.";
+}
+}
+
 function toggleFormat(){
 const written=$("examFormat").value==="written_answer";
 $("writtenSettings").style.display=written?"block":"none";
@@ -499,11 +510,15 @@ $("writtenFields").style.display=written?"block":"none";
 $("expectedAnswer").required=written;
 $("mcqExample").style.display=written?"none":"block";
 $("writtenExample").style.display=written?"block":"none";
+updateMarkingHelp();
 }
+
 function toggleSelection(){
 $("optionalCountWrap").style.display=$("selectionMode").value==="choose"?"block":"none";
 }
+
 $("examFormat").addEventListener("change",toggleFormat);
+$("markingMode").addEventListener("change",updateMarkingHelp);
 $("selectionMode").addEventListener("change",toggleSelection);
 
 function addCriterion(){
@@ -517,6 +532,7 @@ wrap.innerHTML=`
 wrap.querySelector(".remove-criterion").addEventListener("click",()=>wrap.remove());
 $("rubricCriteria").appendChild(wrap);
 }
+
 $("addCriterionButton").addEventListener("click",addCriterion);
 
 function getRubric(maxMarks){
@@ -525,7 +541,7 @@ criterion:box.querySelector(".criterion-name").value.trim(),
 marks:Number(box.querySelector(".criterion-marks").value),
 acceptable_phrases:box.querySelector(".criterion-phrases").value.split("|").map(x=>x.trim()).filter(Boolean)
 }));
-if(!criteria.length)throw new Error("Add at least one marking criterion for written-answer questions.");
+if(!criteria.length)throw new Error("Add at least one marking criterion for automatic marking. For manual marking, select Manual marking only.");
 if(criteria.some(c=>!c.criterion||!Number.isFinite(c.marks)||c.marks<=0||!c.acceptable_phrases.length))throw new Error("Complete every rubric criterion, its marks and at least one acceptable phrase.");
 const total=criteria.reduce((sum,c)=>sum+c.marks,0);
 if(Math.abs(total-maxMarks)>0.0001)throw new Error("Rubric marks total ("+total+") must equal question maximum marks ("+maxMarks+").");
@@ -568,7 +584,7 @@ $("myExaminationsList").innerHTML='<div class="empty-state">Loading your examina
 $("examinationDetails").style.display="none";
 try{
 const {data,error}=await client.from("examinations")
-.select("id,exam_title,subject_name,curriculum,grade_or_form,exam_type,duration_minutes,opens_at,closes_at,status,created_at,exam_format,instructions")
+.select("id,exam_title,subject_name,curriculum,grade_or_form,exam_type,duration_minutes,opens_at,closes_at,status,created_at,exam_format,written_marking_mode,instructions")
 .eq("created_by",currentTeacher.id).order("created_at",{ascending:false});
 if(error)throw error;
 if(!data||!data.length){$("myExaminationsList").innerHTML='<div class="empty-state">You have not created any examinations yet.</div>';return;}
@@ -582,6 +598,11 @@ $("myExaminationsList").innerHTML=data.map(exam=>`
 <br><strong>Class/Form:</strong> ${escapeHTML(exam.grade_or_form||"Not set")}
 <br><strong>Type:</strong> ${escapeHTML(exam.exam_type||"Not set")}
 <br><strong>Format:</strong> ${escapeHTML(exam.exam_format||"Not set")}
+<br><strong>Marking:</strong> ${escapeHTML(exam.exam_format==="written_answer"?({
+manual:"Manual marking only",
+automatic:"Automatic marking only",
+automatic_with_teacher_review:"Automatic suggested marks with teacher review"
+}[exam.written_marking_mode]||"Not specified"):"Automatic multiple-choice marking")}
 <br><strong>Duration:</strong> ${escapeHTML(exam.duration_minutes||"Not set")} minutes
 <br><strong>Opens:</strong> ${escapeHTML(displayDate(exam.opens_at))}
 <br><strong>Closes:</strong> ${escapeHTML(displayDate(exam.closes_at))}</p>
@@ -600,7 +621,7 @@ $("examinationDetails").style.display="block";
 $("examinationDetailsContent").innerHTML='<div class="empty-state">Loading examination details...</div>';
 try{
 const {data:exam,error:examError}=await client.from("examinations")
-.select("id,exam_title,subject_name,curriculum,grade_or_form,exam_type,duration_minutes,opens_at,closes_at,status,exam_format,instructions")
+.select("id,exam_title,subject_name,curriculum,grade_or_form,exam_type,duration_minutes,opens_at,closes_at,status,exam_format,written_marking_mode,instructions")
 .eq("id",examId).eq("created_by",currentTeacher.id).single();
 if(examError)throw examError;
 if(!exam)throw new Error("Examination not found or you do not have access.");
@@ -625,6 +646,11 @@ answers=answerData||[];
 }
 const answerMap=new Map(answers.map(a=>[String(a.question_id),a]));
 const totalMarks=questions.reduce((sum,q)=>sum+Number(q.marks||0),0);
+const markingLabel=exam.exam_format==="written_answer"?({
+manual:"Manual marking only",
+automatic:"Automatic marking only",
+automatic_with_teacher_review:"Automatic suggested marks with teacher review"
+}[exam.written_marking_mode]||"Not specified"):"Automatic multiple-choice marking";
 
 let html=`
 <div class="detail-block">
@@ -635,6 +661,7 @@ let html=`
 <br><strong>Class/Form:</strong> ${escapeHTML(exam.grade_or_form)}
 <br><strong>Examination type:</strong> ${escapeHTML(exam.exam_type)}
 <br><strong>Format:</strong> ${escapeHTML(exam.exam_format)}
+<br><strong>Marking method:</strong> ${escapeHTML(markingLabel)}
 <br><strong>Duration:</strong> ${escapeHTML(exam.duration_minutes)} minutes
 <br><strong>Opens:</strong> ${escapeHTML(displayDate(exam.opens_at))}
 <br><strong>Closes:</strong> ${escapeHTML(displayDate(exam.closes_at))}
@@ -794,7 +821,12 @@ options.correct=letter;
 }else{
 options.expected=$("expectedAnswer").value.trim();
 if(!options.expected)throw new Error("Enter an expected answer or marking guide.");
+if($("markingMode").value==="manual"){
+const rubricBoxes=[...document.querySelectorAll("#rubricCriteria .section-editor")];
+options.rubric=rubricBoxes.length?getRubric(marks):null;
+}else{
 options.rubric=getRubric(marks);
+}
 }
 }catch(err){message($("questionMessage"),err.message,"error");return;}
 
@@ -847,6 +879,8 @@ function parseBulkText(raw){
 const blocks=raw.split(/^\s*---\s*$/m).map(x=>x.trim()).filter(Boolean);
 if(!blocks.length)throw new Error("No questions found. Add at least one question.");
 const format=$("examFormat").value;
+const markingMode=$("markingMode").value;
+
 return blocks.map((block,index)=>{
 const lines=block.split(/\r?\n/);
 const fields={rubric:[]};
@@ -864,6 +898,7 @@ else fields[current]=(fields[current]||"")+(fields[current]?"\n":"")+line.trim()
 throw new Error("Question "+(index+1)+": Text found before a recognised field. Check the required format.");
 }
 }
+
 const question={
 question_text:(fields.QUESTION||"").trim(),
 marks:Number(fields.MARKS),
@@ -875,16 +910,24 @@ expected:(fields["EXPECTED ANSWER"]||"").trim(),
 explanation:(fields.EXPLANATION||"").trim()||null,
 rubric:[]
 };
+
 if(!question.question_text)throw new Error("Question "+(index+1)+": QUESTION is missing.");
 if(!Number.isFinite(question.marks)||question.marks<=0)throw new Error("Question "+(index+1)+": MARKS must be greater than zero.");
 if(fields.COMPULSORY===undefined)throw new Error("Question "+(index+1)+": Add COMPULSORY: yes or COMPULSORY: no.");
+
 if(format==="multiple_choice"){
 if(!question.a||!question.b||!question.c||!question.d)throw new Error("Question "+(index+1)+": All four options are required.");
 if(!["A","B","C","D"].includes(question.correct))throw new Error("Question "+(index+1)+": CORRECT must be A, B, C or D.");
 }else{
 if(!question.expected)throw new Error("Question "+(index+1)+": EXPECTED ANSWER is required.");
-if(!fields.rubric.length)throw new Error("Question "+(index+1)+": Add at least one RUBRIC criterion.");
-question.rubric=fields.rubric.filter(Boolean).map((line)=>{
+
+const rubricLines=fields.rubric.filter(Boolean);
+if(!rubricLines.length&&markingMode!=="manual"){
+throw new Error("Question "+(index+1)+": Add at least one RUBRIC criterion for automatic marking.");
+}
+
+if(rubricLines.length){
+question.rubric=rubricLines.map(line=>{
 const parts=line.split("::").map(x=>x.trim());
 if(parts.length<3)throw new Error("Question "+(index+1)+": Each rubric line must be Criterion :: marks :: acceptable phrase | another phrase.");
 const criterion=parts[0],criterionMarks=Number(parts[1]),phrases=parts.slice(2).join(" :: ").split("|").map(x=>x.trim()).filter(Boolean);
@@ -894,18 +937,20 @@ return {criterion,marks:criterionMarks,acceptable_phrases:phrases};
 const rubricTotal=question.rubric.reduce((sum,c)=>sum+c.marks,0);
 if(Math.abs(rubricTotal-question.marks)>0.0001)throw new Error("Question "+(index+1)+": Rubric marks total "+rubricTotal+" but question marks are "+question.marks+".");
 }
+}
 return question;
 });
 }
 
 function renderBulkPreview(){
 const format=$("examFormat").value;
+const manual=format==="written_answer"&&$("markingMode").value==="manual";
 $("bulkPreview").innerHTML=bulkQuestions.map((q,i)=>`
 <div class="preview-item valid">
 <strong>Question ${i+1}</strong>
 <p>${escapeHTML(q.question_text)}</p>
 <p class="small"><strong>Marks:</strong> ${q.marks} · <strong>Type:</strong> ${format==="multiple_choice"?"Multiple choice":"Written answer"} · <strong>Requirement:</strong> ${q.is_compulsory?"Compulsory":"Optional"}</p>
-${format==="multiple_choice"?`<p>A. ${escapeHTML(q.a)}<br>B. ${escapeHTML(q.b)}<br>C. ${escapeHTML(q.c)}<br>D. ${escapeHTML(q.d)}<br><strong>Correct:</strong> ${escapeHTML(q.correct)}</p>`:`<p><strong>Expected answer:</strong> ${escapeHTML(q.expected)}</p><p><strong>Rubric:</strong> ${q.rubric.map(r=>escapeHTML(r.criterion)+" ("+r.marks+" marks)").join("; ")}</p>`}
+${format==="multiple_choice"?`<p>A. ${escapeHTML(q.a)}<br>B. ${escapeHTML(q.b)}<br>C. ${escapeHTML(q.c)}<br>D. ${escapeHTML(q.d)}<br><strong>Correct:</strong> ${escapeHTML(q.correct)}</p>`:`<p><strong>Expected answer:</strong> ${escapeHTML(q.expected)}</p><p><strong>Rubric:</strong> ${q.rubric.length?q.rubric.map(r=>escapeHTML(r.criterion)+" ("+r.marks+" marks)").join("; "):manual?"Manual marking — no rubric supplied":"No rubric supplied"}</p>`}
 ${q.explanation?`<p><strong>Explanation:</strong> ${escapeHTML(q.explanation)}</p>`:""}
 </div>`).join("");
 }
@@ -1018,7 +1063,7 @@ const {error:answerError}=await client.from("exam_question_answers").insert([{
 question_id:created.id,
 correct_answer:format==="multiple_choice"?q.correct:q.expected,
 explanation:q.explanation,
-marking_rubric:format==="written_answer"?q.rubric:null
+marking_rubric:format==="written_answer"?(q.rubric.length?q.rubric:null):null
 }]);
 if(answerError){
 await client.from("exam_questions").delete().eq("id",created.id);
@@ -1126,3 +1171,4 @@ checkTeacherAccess();
 </script>
 </body>
 </html>
+```
