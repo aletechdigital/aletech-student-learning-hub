@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ALETECH STUDENT LEARNING HUB</title>
+
     <style>
         * {
             margin: 0;
@@ -60,15 +61,36 @@
             margin-bottom: 30px;
         }
 
-        .hero button {
+        .join-button,
+        .login-button,
+        .teacher-register-button {
+            display: inline-block;
+            padding: 15px 25px;
+            margin: 8px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .join-button {
             background: #f5b942;
             color: #15345b;
-            border: none;
-            padding: 15px 30px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
+        }
+
+        .login-button {
+            background: white;
+            color: #15345b;
+        }
+
+        .teacher-register-button {
+            background: #16a34a;
+            color: white;
+        }
+
+        .join-button:hover,
+        .login-button:hover,
+        .teacher-register-button:hover {
+            opacity: 0.85;
         }
 
         .features {
@@ -99,12 +121,30 @@
             margin-bottom: 12px;
         }
 
+        .feature p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .feature a {
+            display: inline-block;
+            margin: 7px;
+            color: #2563eb;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .feature a:hover {
+            text-decoration: underline;
+        }
+
         footer {
             background: #15345b;
             color: white;
             text-align: center;
             padding: 20px;
             margin-top: 30px;
+            line-height: 1.8;
         }
 
         @media (max-width: 600px) {
@@ -113,29 +153,21 @@
                 margin: 8px;
             }
 
+            .hero {
+                padding: 55px 15px;
+            }
+
             .hero h2 {
                 font-size: 28px;
             }
-        .join-button, .login-button {
-    display: inline-block;
-    padding: 15px 25px;
-    margin: 8px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: bold;
-}
 
-.join-button {
-    background: #f5b942;
-    color: #15345b;
-}
-
-.login-button {
-    background: white;
-    color: #15345b;
-}
+            .hero p {
+                font-size: 16px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
 <header>
@@ -152,13 +184,27 @@
 </nav>
 
 <section class="hero">
+
     <h2>Welcome to ALETECH Learning Hub</h2>
+
     <p>Your online learning centre for CBC and 8-4-4 students.</p>
-    <a href="register.html" class="join-button">Join ALETECH</a>
-<a href="login.html" class="login-button">Student Login</a>
+
+    <a href="register.html" class="join-button">
+        Join ALETECH
+    </a>
+
+    <a href="login.html" class="login-button">
+        Student Login
+    </a>
+
+    <a href="teacher-register.html" class="teacher-register-button">
+        Teacher Registration
+    </a>
+
 </section>
 
 <section class="features" id="features">
+
     <h2>Explore Our Learning Services</h2>
 
     <div class="feature-container">
@@ -184,46 +230,75 @@
         </div>
 
     </div>
+
 </section>
 
 <section class="features" id="about">
+
     <h2>About ALETECH</h2>
+
     <p>
         ALETECH STUDENT LEARNING HUB provides online learning
         support for secondary school students through live lessons,
         recorded classes, revision materials and teacher support.
     </p>
+
 </section>
+
 <section class="features" id="portals">
+
     <h2>Our Portals</h2>
+
     <p>Choose your portal to access ALETECH Learning Hub.</p>
 
     <div class="feature-container">
 
         <div class="feature">
+
             <h3>Student Portal</h3>
+
             <p>Access lessons, notes, assignments and examinations.</p>
+
             <a href="login.html">Student Login</a>
+
+            <a href="register.html">Student Registration</a>
+
         </div>
 
         <div class="feature">
+
             <h3>Teacher Portal</h3>
+
             <p>Manage lessons, upload notes and give assignments.</p>
-            <a href="teacher-dashboard.html">Teacher Portal</a>
+
+            <a href="teacher-login.html">Teacher Login</a>
+
+            <a href="teacher-register.html">Teacher Registration</a>
+
         </div>
 
         <div class="feature">
+
             <h3>Administrator Portal</h3>
+
             <p>Manage students, teachers and learning activities.</p>
+
             <a href="admin-dashboard.html">Admin Portal</a>
+
         </div>
 
     </div>
+
 </section>
+
 <footer id="contact">
+
     <p>ALETECH STUDENT LEARNING HUB</p>
+
     <p>Learn • Connect • Excel</p>
+
     <p>&copy; 2026 ALETECH. All Rights Reserved.</p>
+
 </footer>
 
 </body>
