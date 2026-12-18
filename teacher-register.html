@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Teacher Registration | ALETECH STUDENT LEARNING HUB</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    width: 65px;
+    height: 65px;
+    background: #1d4ed8;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 0 auto 15px;
+}
+
+h1 {
+    color: #1e3a8a;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 75px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button.register-btn {
+    width: 100%;
+    padding: 14px;
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+button.register-btn:hover {
+    background: #1e40af;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.info {
+    background: #eff6ff;
+    color: #1e40af;
+    padding: 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.8;
+}
+
+.footer a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+.small-note {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 6px;
+}
+
+@media(max-width: 480px) {
+    .container {
+        padding: 23px 18px;
+    }
+
+    h1 {
+        font-size: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">A</div>
+
+        <h1>ALETECH STUDENT LEARNING HUB</h1>
+
+        <p class="subtitle">
+            Teacher Registration
+        </p>
+    </div>
+
+    <div class="info">
+        Register for a teacher account at ALETECH.
+        Your account will be reviewed by the administrator.
+        You can access the Teacher Portal after approval.
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <form id="teacherRegistrationForm">
+
+        <div class="form-group">
+            <label for="fullName">Full Name</label>
+
+            <input
+                type="text"
+                id="fullName"
+                placeholder="Enter your full name"
+                autocomplete="name"
+                required
+                maxlength="100"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email address"
+                autocomplete="email"
+                required
+                maxlength="254"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+
+            <input
+                type="tel"
+                id="phone"
+                placeholder="Enter your phone number"
+                autocomplete="tel"
+                required
+                maxlength="20"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('password', this)"
+                >
+                    Show
+                </button>
+            </div>
+
+            <p class="small-note">
+                Use at least 8 characters.
+            </p>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Enter your password again"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('confirmPassword', this)"
+                >
+                    Show
+                </button>
+            </div>
+        </div>
+
+        <button
+            type="submit"
+            class="register-btn"
+            id="registerButton"
+        >
+            Register as Teacher
+        </button>
+
+    </form>
+
+    <div class="footer">
+
+        Already have an account?
+
+        <a href="login.html">Login Here</a>
+
+        <br>
+
+        <a href="index.html">Back to Home</a>
+
+    </div>
+
+</div>
+
+<script>
+
+// ALETECH SUPABASE CONNECTION
+
+const SUPABASE_URL =
+"https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+
+// SHOW OR HIDE PASSWORD
+
+function togglePassword(fieldId, button) {
+
+    const field = document.getElementById(fieldId);
+
+    if (field.type === "password") {
+        field.type = "text";
+        button.textContent = "Hide";
+    } else {
+        field.type = "password";
+        button.textContent = "Show";
+    }
+}
+
+
+// DISPLAY MESSAGES
+
+function showMessage(message, type) {
+
+    const messageBox = document.getElementById("message");
+
+    messageBox.textContent = message;
+
+    messageBox.className = "message " + type;
+
+    messageBox.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+
+// TEACHER REGISTRATION
+
+document.getElementById("teacherRegistrationForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("registerButton");
+
+    const fullName = document.getElementById("fullName")
+        .value.trim();
+
+    const email = document.getElementById("email")
+        .value.trim().toLowerCase();
+
+    const phone = document.getElementById("phone")
+        .value.trim();
+
+    const password = document.getElementById("password")
+        .value;
+
+    const confirmPassword = document.getElementById("confirmPassword")
+        .value;
+
+
+    // CHECK REQUIRED INFORMATION
+
+    if (!fullName || !email || !phone || !password || !confirmPassword) {
+
+        showMessage(
+            "Please complete all the registration fields.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    // CHECK PASSWORD LENGTH
+
+    if (password.length < 8) {
+
+        showMessage(
+            "Your password must contain at least 8 characters.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    // CHECK PASSWORD MATCH
+
+    if (password !== confirmPassword) {
+
+        showMessage(
+            "The passwords do not match. Please check and try again.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    // PREVENT DOUBLE SUBMISSION
+
+    button.disabled = true;
+
+    button.textContent = "Registering...";
+
+
+    try {
+
+        // CREATE TEACHER ACCOUNT
+
+        const { data, error } =
+        await supabaseClient.auth.signUp({
+
+            email: email,
+
+            password: password,
+
+            options: {
+
+                emailRedirectTo:
+                "https://aletechdigital.github.io/aletech-student-learning-hub/email-confirmed.html",
+
+                data: {
+
+                    // IMPORTANT: THIS IDENTIFIES THE ACCOUNT AS A TEACHER
+
+                    account_role: "teacher",
+
+                    full_name: fullName,
+
+                    phone: phone
+
+                }
+
+            }
+
+        });
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        if (!data.user) {
+
+            throw new Error(
+                "Registration could not be completed. Please try again."
+            );
+
+        }
+
+
+        // SUCCESS
+
+        document.getElementById("teacherRegistrationForm")
+            .reset();
+
+        showMessage(
+            "Registration submitted successfully! Your teacher account has been created and is awaiting administrator approval. You can log in after your account has been approved.",
+            "success"
+        );
+
+        button.textContent = "Registration Submitted";
+
+
+    } catch (error) {
+
+        console.error("Teacher registration error:", error);
+
+        let errorMessage = error.message ||
+            "Registration failed. Please try again.";
+
+        if (
+            errorMessage.toLowerCase().includes("already registered") ||
+            errorMessage.toLowerCase().includes("already exists")
+        ) {
+
+            errorMessage =
+                "This email address already has an account. Please use the login page instead.";
+
+        }
+
+        showMessage(errorMessage, "error");
+
+        button.disabled = false;
+
+        button.textContent = "Register as Teacher";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
