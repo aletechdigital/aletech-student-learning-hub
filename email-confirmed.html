@@ -39,9 +39,9 @@
 
         .logo {
             color: #15345b;
-            font-size: 22px;
+            font-size: 23px;
             font-weight: bold;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .subtitle {
@@ -116,7 +116,6 @@
             text-decoration: none;
             border-radius: 6px;
             font-weight: bold;
-            transition: background 0.2s;
         }
 
         .login-button:hover {
@@ -129,10 +128,6 @@
             color: #15345b;
             text-decoration: none;
             font-size: 14px;
-        }
-
-        .home-link:hover {
-            text-decoration: underline;
         }
 
         .footer {
@@ -157,9 +152,7 @@
 
 <div class="confirmation-container">
 
-    <div class="logo">
-        ALETECH
-    </div>
+    <div class="logo">ALETECH</div>
 
     <div class="subtitle">
         STUDENT LEARNING HUB
@@ -199,9 +192,9 @@
 
 <script>
 
-// ==================================================
+// ============================================
 // 1. SUPABASE CONFIGURATION
-// ==================================================
+// ============================================
 
 const SUPABASE_URL =
     "https://pshincksginxlcgyqhrg.supabase.co";
@@ -210,9 +203,9 @@ const SUPABASE_KEY =
     "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
 
-// ==================================================
+// ============================================
 // 2. CREATE SUPABASE CLIENT
-// ==================================================
+// ============================================
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -222,15 +215,19 @@ const supabaseClient = window.supabase.createClient(
             persistSession: true,
             autoRefreshToken: true,
             detectSessionInUrl: true,
-            flowType: "pkce"
+
+            // Match the default browser authentication
+            // flow used by the registration page.
+
+            flowType: "implicit"
         }
     }
 );
 
 
-// ==================================================
+// ============================================
 // 3. PAGE ELEMENTS
-// ==================================================
+// ============================================
 
 const statusIcon =
     document.getElementById("statusIcon");
@@ -245,9 +242,9 @@ const statusMessage =
     document.getElementById("statusMessage");
 
 
-// ==================================================
+// ============================================
 // 4. DISPLAY STATUS
-// ==================================================
+// ============================================
 
 function displayStatus(type, title, message, icon) {
 
@@ -257,14 +254,51 @@ function displayStatus(type, title, message, icon) {
 
     description.textContent = message;
 
-    statusMessage.className = "status-message " + type;
+    statusMessage.className =
+        "status-message " + type;
 
 }
 
 
-// ==================================================
-// 5. CHECK EMAIL CONFIRMATION
-// ==================================================
+// ============================================
+// 5. CHECK URL FOR AUTHENTICATION ERRORS
+// ============================================
+
+function checkUrlErrors() {
+
+    const hashParams = new URLSearchParams(
+        window.location.hash.substring(1)
+    );
+
+    const queryParams = new URLSearchParams(
+        window.location.search
+    );
+
+    const errorDescription =
+        hashParams.get("error_description") ||
+        queryParams.get("error_description");
+
+    const errorCode =
+        hashParams.get("error_code") ||
+        queryParams.get("error");
+
+    if (errorDescription || errorCode) {
+
+        return (
+            errorDescription ||
+            "The confirmation link could not be processed."
+        );
+
+    }
+
+    return null;
+
+}
+
+
+// ============================================
+// 6. VERIFY EMAIL CONFIRMATION
+// ============================================
 
 async function checkEmailConfirmation() {
 
@@ -273,16 +307,38 @@ async function checkEmailConfirmation() {
         displayStatus(
             "loading",
             "Checking Your Email",
-            "Please wait while we check your email confirmation.",
+            "Please wait while Supabase verifies your email confirmation.",
             "..."
         );
 
 
-        // Allow the Supabase client to process the
-        // confirmation callback in the page URL.
+        // Check whether the confirmation link returned
+        // an authentication error.
 
-        const { data: sessionData, error: sessionError } =
-            await supabaseClient.auth.getSession();
+        const urlError = checkUrlErrors();
+
+        if (urlError) {
+
+            displayStatus(
+                "error",
+                "Confirmation Failed",
+                "Supabase could not complete your email confirmation.",
+                "!"
+            );
+
+            statusMessage.textContent = urlError;
+
+            return;
+
+        }
+
+
+        // Get the session processed from the confirmation URL.
+
+        const {
+            data: sessionData,
+            error: sessionError
+        } = await supabaseClient.auth.getSession();
 
 
         if (sessionError) {
@@ -290,70 +346,90 @@ async function checkEmailConfirmation() {
         }
 
 
-        // Check whether a valid session exists.
-
         if (!sessionData.session) {
 
             displayStatus(
                 "warning",
                 "Confirmation Not Verified",
-                "We could not verify your email confirmation on this page.",
+                "We could not find a verified login session.",
                 "!"
             );
 
             statusMessage.textContent =
-                "Please open the latest confirmation email and click its confirmation link. If the link has expired, contact the administrator for assistance.";
+                "Please open the newest confirmation email and click its confirmation link. If the link has expired, request another confirmation email.";
 
             return;
 
         }
 
 
-        // Confirm the authenticated user with Supabase.
+        // Verify the user with Supabase.
 
-        const { data: userData, error: userError } =
-            await supabaseClient.auth.getUser();
+        const {
+            data: userData,
+            error: userError
+        } = await supabaseClient.auth.getUser();
 
 
-        if (userError || !userData.user) {
+        if (userError) {
+            throw userError;
+        }
 
-            throw userError ||
-                new Error("Unable to verify your account.");
+
+        if (!userData.user) {
+
+            displayStatus(
+                "warning",
+                "User Not Verified",
+                "We could not verify your account.",
+                "!"
+            );
+
+            statusMessage.textContent =
+                "Please try opening your latest confirmation email again.";
+
+            return;
 
         }
 
 
-        // Check the authenticated user's email.
+        // Check the email confirmation timestamp.
 
-        if (!userData.user.email_confirmed_at) {
+        const confirmedAt =
+            userData.user.email_confirmed_at ||
+            userData.user.confirmed_at;
+
+
+        if (!confirmedAt) {
 
             displayStatus(
                 "warning",
                 "Email Not Yet Confirmed",
-                "Your account session exists, but email confirmation has not been verified.",
+                "Your email address has not been confirmed.",
                 "!"
             );
 
             statusMessage.textContent =
-                "Please use the confirmation link in your latest email.";
+                "Please use the confirmation link sent to your registered email address.";
 
             return;
 
         }
 
 
-        // Email confirmation has been verified.
+        // ========================================
+        // EMAIL SUCCESSFULLY CONFIRMED
+        // ========================================
 
         displayStatus(
             "success",
             "Email Confirmed Successfully!",
-            "Your email address has been successfully confirmed.",
+            "Your email address has been verified by Supabase.",
             "✓"
         );
 
-
         statusMessage.textContent =
-            "Your email is confirmed. Your student account must still be approved by the ALETECH administrator before you can access learning features.";
+            "Your student account must still be approved by the ALETECH administrator. After approval, you can log in and access your learning features.";
 
 
     } catch (error) {
@@ -363,7 +439,6 @@ async function checkEmailConfirmation() {
             error
         );
 
-
         displayStatus(
             "error",
             "Confirmation Check Failed",
@@ -371,36 +446,18 @@ async function checkEmailConfirmation() {
             "!"
         );
 
-
         statusMessage.textContent =
             error.message ||
-            "Please try again using the latest confirmation email.";
+            "Please try again using your latest confirmation email.";
 
     }
 
 }
 
 
-// ==================================================
-// 6. LISTEN FOR AUTHENTICATION CHANGES
-// ==================================================
-
-supabaseClient.auth.onAuthStateChange(
-    function(event, session) {
-
-        if (event === "SIGNED_IN" && session) {
-
-            checkEmailConfirmation();
-
-        }
-
-    }
-);
-
-
-// ==================================================
+// ============================================
 // 7. START CONFIRMATION CHECK
-// ==================================================
+// ============================================
 
 checkEmailConfirmation();
 
