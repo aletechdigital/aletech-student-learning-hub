@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,20 +88,40 @@
             margin: 20px 7% 15px;
         }
 
-        .subscription {
-            margin: 0 7% 35px;
-            background: #e3efff;
+        .subscription,
+        .trial-section,
+        .notifications-section {
+            margin: 0 7% 25px;
             padding: 25px;
             border-radius: 10px;
             line-height: 1.8;
         }
 
-        .subscription h3 {
+        .subscription {
+            background: #e3efff;
+        }
+
+        .trial-section {
+            background: white;
+            border: 1px solid #dce5f0;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .notifications-section {
+            background: white;
+            border: 1px solid #dce5f0;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .subscription h3,
+        .trial-section h3,
+        .notifications-section h3 {
             color: #15345b;
             margin-bottom: 12px;
         }
 
-        .subscription a {
+        .subscription a,
+        .trial-section a {
             display: inline-block;
             background: #15345b;
             color: white;
@@ -110,6 +130,131 @@
             border-radius: 6px;
             text-decoration: none;
             font-weight: bold;
+        }
+
+        .subscription a:hover,
+        .trial-section a:hover {
+            background: #245184;
+        }
+
+        .trial-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            background: #e8edf4;
+            color: #34465c;
+        }
+
+        .trial-status.active {
+            background: #e1f5e8;
+            color: #176b35;
+        }
+
+        .trial-status.expired {
+            background: #fde8e8;
+            color: #a32121;
+        }
+
+        .trial-status.converted {
+            background: #e3efff;
+            color: #15345b;
+        }
+
+        .trial-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .trial-detail {
+            background: #f4f7fb;
+            padding: 13px;
+            border-radius: 7px;
+        }
+
+        .trial-detail strong {
+            display: block;
+            color: #15345b;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .trial-detail span {
+            color: #52647a;
+            font-size: 13px;
+        }
+
+        .access-message {
+            padding: 13px 15px;
+            border-radius: 7px;
+            margin-top: 12px;
+            background: #eef3f9;
+            color: #34465c;
+        }
+
+        .access-message.success {
+            background: #e5f5e9;
+            color: #176b35;
+        }
+
+        .access-message.warning {
+            background: #fff3d9;
+            color: #805500;
+        }
+
+        .access-message.danger {
+            background: #fde8e8;
+            color: #a32121;
+        }
+
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .notification-item {
+            background: #f4f7fb;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #15345b;
+        }
+
+        .notification-item.unread {
+            background: #eaf2ff;
+        }
+
+        .notification-item h4 {
+            color: #15345b;
+            margin-bottom: 5px;
+        }
+
+        .notification-item p {
+            line-height: 1.5;
+            margin-bottom: 7px;
+        }
+
+        .notification-date {
+            color: #68798d;
+            font-size: 12px;
+        }
+
+        .mark-read-button {
+            background: #15345b;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 5px;
+            margin-top: 9px;
+            cursor: pointer;
+        }
+
+        .mark-read-button:hover {
+            background: #245184;
         }
 
         .dashboard {
@@ -147,8 +292,7 @@
             border-radius: 5px;
         }
 
-        .card a:hover,
-        .subscription a:hover {
+        .card a:hover {
             background: #245184;
         }
 
@@ -203,7 +347,13 @@
                 margin-right: 5%;
             }
 
-            .subscription { margin: 0 5% 30px; }
+            .subscription,
+            .trial-section,
+            .notifications-section {
+                margin-left: 5%;
+                margin-right: 5%;
+                padding: 20px;
+            }
 
             .dashboard { padding: 10px 5% 30px; }
 
@@ -243,8 +393,53 @@
     <button type="button" class="refresh-button" id="refreshButton">
         Refresh Dashboard
     </button>
-    <span id="refreshMessage">Your latest learning information will appear here.</span>
+    <span id="refreshMessage">
+        Your latest learning information will appear here.
+    </span>
 </div>
+
+<!-- FREE TRIAL SECTION -->
+
+<section class="trial-section">
+
+    <h3>My Free Trial</h3>
+
+    <span id="trialStatusBadge" class="trial-status">
+        Loading trial information...
+    </span>
+
+    <div class="trial-details">
+
+        <div class="trial-detail">
+            <strong id="trialRemainingDays">--</strong>
+            <span>Days Remaining</span>
+        </div>
+
+        <div class="trial-detail">
+            <strong id="trialStartDate">--</strong>
+            <span>Trial Start Date</span>
+        </div>
+
+        <div class="trial-detail">
+            <strong id="trialEndDate">--</strong>
+            <span>Trial Expiry Date</span>
+        </div>
+
+    </div>
+
+    <p id="trialMessage">
+        Loading your free-trial information...
+    </p>
+
+    <p id="learningAccessMessage" class="access-message">
+        Checking your learning access...
+    </p>
+
+    <a href="subscription.html">Manage Subscription</a>
+
+</section>
+
+<!-- SUBSCRIPTION SECTION -->
 
 <section class="subscription">
 
@@ -257,6 +452,20 @@
     <p id="subscriptionEnd"></p>
 
     <a href="subscription.html">Manage Subscription</a>
+
+</section>
+
+<!-- STUDENT NOTIFICATIONS -->
+
+<section class="notifications-section">
+
+    <h3>My Notifications</h3>
+
+    <p id="notificationMessage">
+        Loading your notifications...
+    </p>
+
+    <div id="notificationList" class="notification-list"></div>
 
 </section>
 
@@ -386,9 +595,53 @@
     );
 
     let currentUser = null;
+    let currentProfile = null;
 
     function setText(id, value) {
         document.getElementById(id).textContent = value;
+    }
+
+    function formatDate(value) {
+        if (!value) return "Not available";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Not available";
+        }
+
+        return date.toLocaleDateString("en-KE", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "Africa/Nairobi"
+        });
+    }
+
+    function setTrialBadge(status, label) {
+        const badge = document.getElementById("trialStatusBadge");
+
+        badge.textContent = label;
+        badge.className = "trial-status";
+
+        if (status === "active") {
+            badge.classList.add("active");
+        } else if (status === "expired") {
+            badge.classList.add("expired");
+        } else if (status === "converted") {
+            badge.classList.add("converted");
+        }
+    }
+
+    function setAccessMessage(message, type) {
+        const element = document.getElementById("learningAccessMessage");
+
+        element.textContent = message;
+        element.className = "access-message";
+
+        if (type) {
+            element.classList.add(type);
+        }
     }
 
     async function checkStudentLogin() {
@@ -405,7 +658,7 @@
 
         const { data: profile, error: profileError } = await client
             .from("profiles")
-            .select("role")
+            .select("role, full_name, account_status")
             .eq("user_id", user.id)
             .maybeSingle();
 
@@ -422,7 +675,10 @@
             return null;
         }
 
+        currentProfile = profile;
+
         const displayName =
+            profile.full_name ||
             user.user_metadata?.full_name ||
             user.user_metadata?.name ||
             user.email ||
@@ -431,6 +687,157 @@
         setText("welcomeMessage", "Welcome, " + displayName + "!");
 
         return user;
+    }
+
+    async function loadTrialInformation(user) {
+
+        const { data: trial, error } = await client
+            .from("student_trials")
+            .select("id, trial_start, trial_end, trial_status")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Trial loading error:", error);
+
+            setTrialBadge("", "Unable to load trial");
+            setText(
+                "trialMessage",
+                "We could not load your trial information. Please refresh or contact the administrator."
+            );
+
+            setText("trialRemainingDays", "--");
+            setText("trialStartDate", "--");
+            setText("trialEndDate", "--");
+
+            return {
+                hasTrial: false,
+                trial: null,
+                error: true
+            };
+        }
+
+        if (!trial) {
+
+            setTrialBadge("", "No trial record");
+            setText("trialRemainingDays", "--");
+            setText("trialStartDate", "--");
+            setText("trialEndDate", "--");
+
+            setText(
+                "trialMessage",
+                "No free-trial record is linked to this account. If you are a newly registered student, please contact the administrator."
+            );
+
+            return {
+                hasTrial: false,
+                trial: null,
+                error: false
+            };
+        }
+
+        const now = new Date();
+        const end = new Date(trial.trial_end);
+        const start = new Date(trial.trial_start);
+
+        const validDate = !Number.isNaN(end.getTime());
+
+        let status = (trial.trial_status || "").toLowerCase();
+
+        if (status === "active" && validDate && end <= now) {
+            status = "expired";
+        }
+
+        const remainingMilliseconds = validDate
+            ? end.getTime() - now.getTime()
+            : 0;
+
+        const remainingDays = validDate && remainingMilliseconds > 0
+            ? Math.ceil(remainingMilliseconds / (1000 * 60 * 60 * 24))
+            : 0;
+
+        setText(
+            "trialRemainingDays",
+            status === "active" ? remainingDays : 0
+        );
+
+        setText(
+            "trialStartDate",
+            formatDate(trial.trial_start)
+        );
+
+        setText(
+            "trialEndDate",
+            formatDate(trial.trial_end)
+        );
+
+        if (status === "active" && remainingDays > 0) {
+
+            setTrialBadge("active", "ACTIVE FREE TRIAL");
+
+            if (remainingDays <= 1) {
+                setText(
+                    "trialMessage",
+                    "Your free trial expires today or within the next 24 hours. Please arrange your subscription to continue learning."
+                );
+            } else if (remainingDays <= 3) {
+                setText(
+                    "trialMessage",
+                    "Your free trial is ending soon. You have " +
+                    remainingDays +
+                    " days remaining. Please plan your subscription."
+                );
+            } else {
+                setText(
+                    "trialMessage",
+                    "Your free trial is active. Enjoy access to your learning resources while your account is approved."
+                );
+            }
+
+        } else if (status === "converted") {
+
+            setTrialBadge("converted", "TRIAL CONVERTED");
+
+            setText(
+                "trialMessage",
+                "Your free trial has been converted following a subscription. Check your subscription details below."
+            );
+
+        } else if (status === "expired" || (validDate && end <= now)) {
+
+            setTrialBadge("expired", "TRIAL EXPIRED");
+
+            setText(
+                "trialMessage",
+                "Your free trial has expired. A verified subscription is required to continue accessing learning resources."
+            );
+
+        } else if (status === "cancelled") {
+
+            setTrialBadge("", "TRIAL CANCELLED");
+
+            setText(
+                "trialMessage",
+                "Your free trial has been cancelled. Please contact the administrator if you need assistance."
+            );
+
+        } else {
+
+            setTrialBadge("", "TRIAL STATUS UNAVAILABLE");
+
+            setText(
+                "trialMessage",
+                "Your trial status could not be determined. Please contact the administrator."
+            );
+        }
+
+        return {
+            hasTrial: true,
+            trial: trial,
+            status: status,
+            remainingDays: remainingDays,
+            error: false
+        };
     }
 
     async function loadRevisionPerformance(user) {
@@ -565,35 +972,56 @@
                     "Unable to load subscription details.";
 
                 console.error(error);
-                return;
+                return {
+                    hasVerifiedSubscription: false,
+                    error: true
+                };
             }
 
             if (!data) {
                 statusElement.textContent =
-                    "No subscription record found. Please submit your payment for administrator verification.";
+                    "No subscription record found. You can use an active free trial if your account is approved.";
 
                 setText("subscriptionAmount", "");
                 setText("subscriptionPeriod", "");
                 setText("subscriptionStart", "");
                 setText("subscriptionEnd", "");
 
-                return;
+                return {
+                    hasVerifiedSubscription: false,
+                    error: false
+                };
             }
 
-            let status = data.payment_status || "pending";
+            const status = (data.payment_status || "pending").toLowerCase();
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const expiry = data.end_date
+                ? new Date(data.end_date + "T00:00:00")
+                : null;
+
+            const hasVerifiedSubscription =
+                status === "verified" &&
+                data.end_date &&
+                expiry &&
+                !Number.isNaN(expiry.getTime()) &&
+                expiry >= today;
+
+            let displayStatus = status.toUpperCase();
 
             if (
-                status.toLowerCase() === "active" &&
-                data.end_date
+                status === "verified" &&
+                data.end_date &&
+                expiry &&
+                expiry < today
             ) {
-                const today = new Date();
-                const expiry = new Date(data.end_date + "T23:59:59");
-
-                if (expiry < today) status = "expired";
+                displayStatus = "EXPIRED";
             }
 
             statusElement.textContent =
-                "Status: " + status.toUpperCase();
+                "Status: " + displayStatus;
 
             setText(
                 "subscriptionAmount",
@@ -619,13 +1047,187 @@
                 (data.end_date || "Not yet assigned")
             );
 
+            return {
+                hasVerifiedSubscription: Boolean(hasVerifiedSubscription),
+                error: false
+            };
+
         } catch (error) {
 
             statusElement.textContent =
                 "Something went wrong while loading your subscription.";
 
             console.error("Subscription error:", error);
+
+            return {
+                hasVerifiedSubscription: false,
+                error: true
+            };
         }
+    }
+
+    async function loadStudentNotifications(user) {
+
+        const list = document.getElementById("notificationList");
+        const message = document.getElementById("notificationMessage");
+
+        list.replaceChildren();
+
+        try {
+
+            const { data: notifications, error } = await client
+                .from("student_notifications")
+                .select("id, notification_type, title, message, is_read, created_at")
+                .eq("user_id", user.id)
+                .order("created_at", { ascending: false })
+                .limit(20);
+
+            if (error) throw error;
+
+            const records = notifications || [];
+
+            if (records.length === 0) {
+                message.textContent = "You have no notifications at the moment.";
+                return;
+            }
+
+            const unreadCount = records.filter(
+                item => !item.is_read
+            ).length;
+
+            message.textContent =
+                unreadCount + " unread notification(s).";
+
+            records.forEach(notification => {
+
+                const item = document.createElement("div");
+
+                item.className = "notification-item";
+
+                if (!notification.is_read) {
+                    item.classList.add("unread");
+                }
+
+                const title = document.createElement("h4");
+                title.textContent = notification.title || "ALETECH Notification";
+
+                const body = document.createElement("p");
+                body.textContent = notification.message || "";
+
+                const date = document.createElement("span");
+                date.className = "notification-date";
+                date.textContent =
+                    "Received: " + formatDate(notification.created_at);
+
+                item.appendChild(title);
+                item.appendChild(body);
+                item.appendChild(date);
+
+                if (!notification.is_read) {
+
+                    const button = document.createElement("button");
+
+                    button.type = "button";
+                    button.className = "mark-read-button";
+                    button.textContent = "Mark as Read";
+
+                    button.addEventListener("click", async function() {
+
+                        button.disabled = true;
+                        button.textContent = "Updating...";
+
+                        const { error: updateError } = await client.rpc(
+                            "mark_student_notification_read",
+                            {
+                                p_notification_id: notification.id
+                            }
+                        );
+
+                        if (updateError) {
+                            console.error(updateError);
+                            alert("Unable to update notification. Please try again.");
+                            button.disabled = false;
+                            button.textContent = "Mark as Read";
+                            return;
+                        }
+
+                        await loadStudentNotifications(user);
+                    });
+
+                    item.appendChild(button);
+                }
+
+                list.appendChild(item);
+            });
+
+        } catch (error) {
+
+            console.error("Notification loading error:", error);
+
+            message.textContent =
+                "Unable to load notifications. Please refresh the dashboard.";
+        }
+    }
+
+    async function updateLearningAccess(trialInfo, subscriptionInfo) {
+
+        const accountStatus =
+            (currentProfile?.account_status || "").toLowerCase();
+
+        if (accountStatus !== "active") {
+
+            setAccessMessage(
+                "Your student account is awaiting administrator approval. Learning access will be available after approval.",
+                "warning"
+            );
+
+            return;
+        }
+
+        if (subscriptionInfo?.hasVerifiedSubscription) {
+
+            setAccessMessage(
+                "Your subscription is verified and your learning access is active.",
+                "success"
+            );
+
+            return;
+        }
+
+        if (trialInfo?.hasTrial && trialInfo.status === "active") {
+
+            setAccessMessage(
+                "Your free trial is active. You can access approved learning resources until your trial expires.",
+                "success"
+            );
+
+            return;
+        }
+
+        if (trialInfo?.hasTrial && trialInfo.status === "expired") {
+
+            setAccessMessage(
+                "Your free trial has expired. Learning access requires a verified subscription. Your saved learning history remains available.",
+                "danger"
+            );
+
+            return;
+        }
+
+        if (trialInfo?.hasTrial && trialInfo.status === "converted") {
+
+            setAccessMessage(
+                "Your trial has been converted. Please check that your subscription is currently verified.",
+                "warning"
+            );
+
+            return;
+        }
+
+        setAccessMessage(
+            "No active trial or verified subscription was found. Please contact the administrator for assistance.",
+            "warning"
+        );
     }
 
     async function refreshDashboard() {
@@ -641,11 +1243,15 @@
 
         try {
 
-            await Promise.all([
+            const results = await Promise.all([
+                loadTrialInformation(currentUser),
+                loadSubscription(currentUser),
                 loadRevisionPerformance(currentUser),
                 loadAssignmentOverview(currentUser),
-                loadSubscription(currentUser)
+                loadStudentNotifications(currentUser)
             ]);
+
+            await updateLearningAccess(results[0], results[1]);
 
             message.textContent =
                 "Dashboard information refreshed successfully.";
@@ -701,3 +1307,4 @@
 
 </body>
 </html>
+```
