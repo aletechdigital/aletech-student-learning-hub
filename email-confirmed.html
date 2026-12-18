@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Email Confirmation | ALETECH STUDENT LEARNING HUB</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .confirmation-box {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            padding: 35px 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .logo-text {
+            color: #15345b;
+            font-size: 21px;
+            font-weight: bold;
+            line-height: 1.4;
+            margin-bottom: 25px;
+        }
+
+        .success-icon {
+            width: 75px;
+            height: 75px;
+            background: #e7f6ed;
+            color: #16834a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 43px;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+
+        h2 {
+            color: #15345b;
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .main-message {
+            color: #333;
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .status-box {
+            background: #eef4fa;
+            border-left: 4px solid #15345b;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .status-box h3 {
+            color: #15345b;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .status-box p {
+            color: #444;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .login-button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: #15345b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .login-button:hover {
+            background: #214c7d;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: #777;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media(max-width:480px) {
+            .confirmation-box {
+                padding: 28px 20px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="confirmation-box">
+
+        <div class="logo-text">
+            ALETECH STUDENT LEARNING HUB
+        </div>
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <h2>Email Confirmation</h2>
+
+        <p class="main-message">
+            Thank you for registering with ALETECH STUDENT LEARNING HUB.
+            Your email confirmation link has brought you to this page.
+        </p>
+
+        <div class="status-box">
+
+            <h3>What happens next?</h3>
+
+            <p>
+                Your registration must still be approved by an
+                ALETECH administrator before you can access student
+                learning features.
+            </p>
+
+        </div>
+
+        <p class="main-message">
+            Once your account has been approved, you can log in
+            using your registered email address and password.
+        </p>
+
+        <a href="login.html" class="login-button">
+            Go to Student Login
+        </a>
+
+        <div class="footer">
+            ALETECH STUDENT LEARNING HUB<br>
+            Supporting learning through digital education.
+        </div>
+
+    </div>
+
+</body>
+</html>
