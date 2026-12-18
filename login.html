@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -75,6 +75,18 @@
             display: block;
             color: #15345b;
             margin-top: 12px;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .home-link {
+            font-weight: bold;
+            background: #e8eef5;
+            padding: 12px;
+            border-radius: 5px;
         }
 
         #message {
@@ -125,8 +137,15 @@
     <p id="message" role="status"></p>
 
     <div class="links">
+
         <a href="reset-password.html">Forgot Password?</a>
+
         <a href="register.html">Create a Student Account</a>
+
+        <a href="index.html" class="home-link">
+            ← Back to Home
+        </a>
+
     </div>
 
 </div>
@@ -147,6 +166,7 @@ const message = document.getElementById("message");
 const loginButton = document.getElementById("loginButton");
 
 document.getElementById("togglePassword").addEventListener("click", function() {
+
     const passwordInput = document.getElementById("password");
 
     if (passwordInput.type === "password") {
@@ -156,9 +176,11 @@ document.getElementById("togglePassword").addEventListener("click", function() {
         passwordInput.type = "password";
         this.textContent = "Show Password";
     }
+
 });
 
 loginForm.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     const email = document.getElementById("email").value.trim();
@@ -169,6 +191,7 @@ loginForm.addEventListener("submit", async function(event) {
     loginButton.textContent = "Logging in...";
 
     try {
+
         const { data, error } = await supabaseClient.auth.signInWithPassword({
             email: email,
             password: password
@@ -188,8 +211,13 @@ loginForm.addEventListener("submit", async function(event) {
                 .single();
 
         if (profileError || !profile) {
+
             await supabaseClient.auth.signOut();
-            throw new Error("Your account profile could not be found. Please contact the administrator.");
+
+            throw new Error(
+                "Your account profile could not be found. Please contact the administrator."
+            );
+
         }
 
         const role = profile.role;
@@ -198,18 +226,33 @@ loginForm.addEventListener("submit", async function(event) {
         if (role === "student") {
 
             if (status === "pending") {
+
                 await supabaseClient.auth.signOut();
-                throw new Error("Your registration is awaiting administrator approval. Please try again after your account has been approved.");
+
+                throw new Error(
+                    "Your registration is awaiting administrator approval. Please try again after your account has been approved."
+                );
+
             }
 
             if (status === "deactivated") {
+
                 await supabaseClient.auth.signOut();
-                throw new Error("Your account is currently deactivated. Please contact the administrator.");
+
+                throw new Error(
+                    "Your account is currently deactivated. Please contact the administrator."
+                );
+
             }
 
             if (status !== "active") {
+
                 await supabaseClient.auth.signOut();
-                throw new Error("Your account status could not be verified. Please contact the administrator.");
+
+                throw new Error(
+                    "Your account status could not be verified. Please contact the administrator."
+                );
+
             }
 
             window.location.href = "student-dashboard.html";
@@ -217,8 +260,13 @@ loginForm.addEventListener("submit", async function(event) {
         } else if (role === "teacher") {
 
             if (status !== "active") {
+
                 await supabaseClient.auth.signOut();
-                throw new Error("Your teacher account is not active. Please contact the administrator.");
+
+                throw new Error(
+                    "Your teacher account is not active. Please contact the administrator."
+                );
+
             }
 
             window.location.href = "teacher-dashboard.html";
@@ -230,7 +278,10 @@ loginForm.addEventListener("submit", async function(event) {
         } else {
 
             await supabaseClient.auth.signOut();
-            throw new Error("Invalid account role. Please contact the administrator.");
+
+            throw new Error(
+                "Invalid account role. Please contact the administrator."
+            );
 
         }
 
@@ -240,9 +291,12 @@ loginForm.addEventListener("submit", async function(event) {
 
         loginButton.disabled = false;
         loginButton.textContent = "Login";
+
     }
+
 });
 </script>
 
 </body>
 </html>
+```
