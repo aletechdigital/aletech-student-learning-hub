@@ -34,6 +34,9 @@ button:disabled{background:#9aa5b1;cursor:not-allowed}
 .meta{color:#64748b;font-size:14px;line-height:1.6}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .badge{display:inline-block;padding:5px 9px;border-radius:5px;background:#e9f2fc;color:#174b80;font-size:12px}
+.badge.pending{background:#fff4d6;color:#805900}
+.badge.review{background:#ede9fe;color:#5b21b6}
+.badge.marked{background:#dcfce7;color:#166534}
 .empty{padding:25px;text-align:center;color:#64748b;background:#f8fafc;border-radius:8px}
 footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 @media(max-width:650px){
@@ -71,7 +74,15 @@ Review written examination answers, award marks and provide feedback.
 Multiple-choice questions are marked automatically.
 </p>
 
+<div class="message info">
+<strong>How marking works:</strong><br>
+Manual marking: Award marks yourself.<br>
+Automatic marking with review: Check the suggested marks and award or adjust marks as appropriate.<br>
+Automatic marking: Written answers are marked using the configured rubric.
+</div>
+
 <div class="grid">
+
 <div>
 <label for="examFilter">Filter by examination</label>
 <select id="examFilter">
@@ -82,11 +93,14 @@ Multiple-choice questions are marked automatically.
 <div>
 <label for="statusFilter">Marking status</label>
 <select id="statusFilter">
-<option value="pending">Awaiting marking</option>
-<option value="all">All written answers</option>
+<option value="awaiting">Awaiting marking or review</option>
+<option value="pending">Awaiting manual marking</option>
+<option value="awaiting_review">Awaiting teacher review</option>
 <option value="marked">Already marked</option>
+<option value="all">All written answers</option>
 </select>
 </div>
+
 </div>
 
 <button id="refreshButton">Refresh Answers</button>
@@ -94,6 +108,7 @@ Multiple-choice questions are marked automatically.
 <div id="summary" class="message info">
 Loading examination answers...
 </div>
+
 </div>
 
 <div class="card">
@@ -102,6 +117,7 @@ Loading examination answers...
 <div id="answersList">
 <div class="empty">Loading answers...</div>
 </div>
+
 </div>
 
 </section>
@@ -153,6 +169,34 @@ function isMarked(a){
 return ["marked","completed","reviewed"].includes(answerStatus(a));
 }
 
+function isAwaitingReview(a){
+return answerStatus(a)==="awaiting_review";
+}
+
+function isPending(a){
+return answerStatus(a)==="pending";
+}
+
+function statusLabel(a){
+
+if(isMarked(a))return "Marked";
+
+if(isAwaitingReview(a))return "Awaiting teacher review";
+
+return "Awaiting manual marking";
+
+}
+
+function statusClass(a){
+
+if(isMarked(a))return "marked";
+
+if(isAwaitingReview(a))return "review";
+
+return "pending";
+
+}
+
 async function checkAccess(){
 
 try{
@@ -202,6 +246,9 @@ async function loadAnswers(){
 $("answersList").innerHTML=
 '<div class="empty">Loading answers...</div>';
 
+$("summary").className="message info";
+$("summary").textContent="Loading examination answers...";
+
 try{
 
 const [
@@ -241,6 +288,8 @@ renderExamFilter();
 renderAnswers();
 
 }catch(err){
+
+console.error(err);
 
 $("answersList").innerHTML="";
 
@@ -288,16 +337,25 @@ x=>Number(x.id)===Number(a.submission_id)
 
 if(!q||!s)return false;
 
+// Only submitted examinations can be marked.
+if(
+String(s.submission_status||"").toLowerCase()!=="submitted"
+){
+return false;
+}
+
 const exam=allExaminations.find(
 x=>Number(x.id)===Number(s.exam_id)
 );
 
 if(!exam)return false;
 
-if(q.question_type!=="written")return false;
+// Only written questions are handled on this page.
+if(String(q.question_type).toLowerCase()!=="written"){
+return false;
+}
 
 // Teachers only see examinations they created.
-// UUIDs must be compared as strings.
 if(
 currentRole==="teacher" &&
 String(exam.created_by)!==String(currentUser.id)
@@ -309,7 +367,16 @@ if(examId&&Number(exam.id)!==Number(examId)){
 return false;
 }
 
-if(status==="pending"&&isMarked(a)){
+// Apply marking status filter.
+if(status==="awaiting"&&isMarked(a)){
+return false;
+}
+
+if(status==="pending"&&!isPending(a)){
+return false;
+}
+
+if(status==="awaiting_review"&&!isAwaitingReview(a)){
 return false;
 }
 
@@ -327,18 +394,19 @@ function renderAnswers(){
 
 const records=getAnswerRecords();
 
-const pending=records.filter(a=>!isMarked(a)).length;
-const marked=records.length-pending;
+const pending=records.filter(a=>isPending(a)).length;
+const review=records.filter(a=>isAwaitingReview(a)).length;
+const marked=records.filter(a=>isMarked(a)).length;
 
 $("summary").className="message info";
 
 $("summary").textContent=
-`Written answers displayed: ${records.length} · Awaiting marking: ${pending} · Marked: ${marked}`;
+`Written answers displayed: ${records.length} · Awaiting manual marking: ${pending} · Awaiting teacher review: ${review} · Marked: ${marked}`;
 
 if(!records.length){
 
 $("answersList").innerHTML=
-'<div class="empty">No written answers found for the selected filters.</div>';
+'<div class="empty">No submitted written answers found for the selected filters.</div>';
 
 return;
 
@@ -358,6 +426,8 @@ const exam=allExaminations.find(
 x=>Number(x.id)===Number(s.exam_id)
 );
 
+const alreadyMarked=isMarked(a);
+
 return `
 
 <div class="answer-card" id="answer-${a.id}">
@@ -371,25 +441,34 @@ return `
 ${escapeHTML(exam.subject_name||"")}
 · ${escapeHTML(exam.grade_or_form||"")}
 </p>
-</div>
-
-<div>
-<span class="badge">
-${isMarked(a)?"Marked":"Awaiting marking"}
-</span>
 
 <p class="meta">
-Submission ID: ${a.submission_id}
+${escapeHTML(exam.curriculum||"")}
 </p>
 </div>
 
+<div>
+<span class="badge ${statusClass(a)}">
+${escapeHTML(statusLabel(a))}
+</span>
+
+<p class="meta">
+Submission ID: ${escapeHTML(s.id)}
+</p>
+
+<p class="meta">
+Student ID: ${escapeHTML(s.student_id)}
+</p>
+
 </div>
 
-<h3>Question ${q.question_order||""}</h3>
+</div>
+
+<h3>Question ${escapeHTML(q.question_order||"")}</h3>
 
 <p class="meta">
 ${escapeHTML(q.section_key||"")}
-· Maximum marks: ${q.marks}
+· Maximum marks: ${escapeHTML(q.marks)}
 </p>
 
 <div class="answer-text">
@@ -402,19 +481,41 @@ ${escapeHTML(q.question_text)}
 ${escapeHTML(a.student_answer||"No answer provided")}
 </div>
 
+${
+isAwaitingReview(a)
+?`
+<div class="message warning">
+This answer has automatically suggested marks. Please review the answer and confirm or adjust the marks before saving.
+</div>
+`
+:""
+}
+
+${
+alreadyMarked
+?`
+<div class="message success">
+<strong>Marks awarded:</strong> ${escapeHTML(a.marks_awarded)} / ${escapeHTML(q.marks)}
+<br>
+<strong>Feedback:</strong> ${escapeHTML(a.marking_feedback||"No feedback provided")}
+</div>
+`
+:""
+}
+
 <label for="marks-${a.id}">
-Marks awarded (maximum ${q.marks})
+Marks awarded (maximum ${escapeHTML(q.marks)})
 </label>
 
 <input
 id="marks-${a.id}"
 type="number"
 min="0"
-max="${q.marks}"
+max="${Number(q.marks)}"
 step="0.01"
 value="${a.marks_awarded??""}"
 placeholder="Enter marks awarded"
-${isMarked(a)?"disabled":""}
+${alreadyMarked?"disabled":""}
 >
 
 <label for="feedback-${a.id}">
@@ -424,13 +525,13 @@ Teacher feedback
 <textarea
 id="feedback-${a.id}"
 placeholder="Enter feedback for the student"
-${isMarked(a)?"disabled":""}
+${alreadyMarked?"disabled":""}
 >${escapeHTML(a.marking_feedback||"")}</textarea>
 
 ${
-isMarked(a)
+alreadyMarked
 ?'<p class="meta">This answer has already been marked.</p>'
-:`<button class="green" onclick="saveMark(${a.id},${q.marks})">Save Mark and Feedback</button>`
+:`<button class="green" onclick="saveMark(${Number(a.id)},${Number(q.marks)})">Save Mark and Feedback</button>`
 }
 
 </div>
@@ -442,6 +543,20 @@ isMarked(a)
 }
 
 async function saveMark(answerId,maxMarks){
+
+const answer=allAnswers.find(
+a=>Number(a.id)===Number(answerId)
+);
+
+if(!answer){
+alert("Answer could not be found. Please refresh the page.");
+return;
+}
+
+if(isMarked(answer)){
+alert("This answer has already been marked.");
+return;
+}
 
 const marksInput=$("marks-"+answerId);
 const feedbackInput=$("feedback-"+answerId);
@@ -485,6 +600,10 @@ p_feedback:feedback
 );
 
 if(error)throw error;
+
+if(data&&data.success===false){
+throw new Error(data.message||"The marking operation was not successful.");
+}
 
 alert("Mark and feedback saved successfully.");
 
