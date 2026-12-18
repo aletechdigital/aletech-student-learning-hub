@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Teacher Management - ALETECH STUDENT LEARNING HUB</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -107,6 +105,10 @@ button:disabled {
 
 .edit-button {
     background: #2563a6;
+}
+
+.resend-button {
+    background: #7a4bb7;
 }
 
 .cancel-button {
@@ -245,7 +247,6 @@ footer {
 <!-- ADD TEACHER -->
 
 <div class="card">
-
     <h3>Add New Teacher</h3>
 
     <p>
@@ -282,15 +283,12 @@ footer {
         </button>
 
         <div id="addTeacherMessage" class="message"></div>
-
     </form>
-
 </div>
 
 <!-- OLDER UNLINKED TEACHER RECORDS -->
 
 <div class="card">
-
     <h3>Older Teacher Records Awaiting Login Setup</h3>
 
     <p>
@@ -306,17 +304,14 @@ footer {
     <div id="pendingTeacherList">
         Loading...
     </div>
-
 </div>
 
 <!-- SEARCH TEACHERS -->
 
 <div class="card">
-
     <h3>Search Teacher</h3>
 
     <label for="searchEmail">Teacher Email</label>
-
     <input
         type="email"
         id="searchEmail"
@@ -324,7 +319,6 @@ footer {
     >
 
     <label for="statusFilter">Account Status</label>
-
     <select id="statusFilter">
         <option value="">All Teachers</option>
         <option value="active">Active</option>
@@ -341,13 +335,11 @@ footer {
     </button>
 
     <div id="message" class="message"></div>
-
 </div>
 
 <!-- EDIT TEACHER -->
 
 <div class="card edit-card" id="editCard">
-
     <h3>Edit Teacher Details</h3>
 
     <p>Update the selected teacher's information below.</p>
@@ -422,15 +414,12 @@ footer {
         </button>
 
         <div id="editMessage" class="message"></div>
-
     </form>
-
 </div>
 
 <!-- REGISTERED TEACHERS -->
 
 <div class="card">
-
     <h3>Teacher Account Management</h3>
 
     <p>
@@ -444,7 +433,6 @@ footer {
     </div>
 
     <table>
-
         <thead>
             <tr>
                 <th>Teacher Name</th>
@@ -464,9 +452,7 @@ footer {
                 <td colspan="9">Loading teachers...</td>
             </tr>
         </tbody>
-
     </table>
-
 </div>
 
 <div class="notice">
@@ -699,7 +685,6 @@ async function addTeacher(event) {
 
         button.disabled = false;
         button.textContent = "Add Teacher";
-
     }
 }
 
@@ -870,32 +855,21 @@ function displayTeachers(teachers) {
                     Activate
                 </button>
             `;
-
         }
 
         return `
             <tr>
-
                 <td>${escapeHTML(teacher.full_name || "Name not provided")}</td>
-
                 <td>${escapeHTML(teacher.email || "No email")}</td>
-
                 <td>${escapeHTML(teacher.phone || "Not provided")}</td>
-
                 <td>${escapeHTML(teacher.curriculum || "Not provided")}</td>
-
                 <td>${escapeHTML(teacher.education_level || "Not provided")}</td>
-
                 <td>${escapeHTML(teacher.class_name || "Not assigned")}</td>
-
                 <td>${escapeHTML(registrationDate)}</td>
-
                 <td class="${statusClass}">
                     ${escapeHTML(status.toUpperCase())}
                 </td>
-
                 <td>
-
                     <button
                         class="edit-button"
                         data-user-id="${escapeHTML(teacher.user_id)}"
@@ -905,8 +879,13 @@ function displayTeachers(teachers) {
 
                     ${actionButton}
 
+                    <button
+                        class="resend-button"
+                        data-user-id="${escapeHTML(teacher.user_id)}"
+                        data-action="resend-invitation">
+                        Resend Invitation
+                    </button>
                 </td>
-
             </tr>
         `;
 
@@ -1114,7 +1093,6 @@ async function saveTeacherChanges(event) {
 
         saveButton.disabled = false;
         saveButton.textContent = "Save Changes";
-
     }
 }
 
@@ -1175,7 +1153,103 @@ async function changeTeacherStatus(userId, action) {
         );
 
         buttons.forEach(button => button.disabled = false);
+    }
+}
 
+
+// RESEND INVITATION TO AN EXISTING TEACHER ACCOUNT
+
+async function resendTeacherInvitation(userId, button) {
+
+    const teacher = allTeachers.find(function(item) {
+        return item.user_id === userId;
+    });
+
+    if (!teacher) {
+        showMessage(
+            "Teacher record could not be found. Refresh the list.",
+            "error"
+        );
+        return;
+    }
+
+    const confirmed = confirm(
+        "Resend the invitation to " +
+        (teacher.full_name || teacher.email) +
+        " at " + teacher.email + "?"
+    );
+
+    if (!confirmed) return;
+
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+
+        const { data: sessionData, error: sessionError } =
+            await db.auth.getSession();
+
+        if (sessionError || !sessionData.session) {
+            throw new Error(
+                "Your session has expired. Please log in again."
+            );
+        }
+
+        const { data, error } = await db.functions.invoke(
+            "resend-teacher-invitation",
+            {
+                body: {
+                    teacher_user_id: userId
+                }
+            }
+        );
+
+        if (error) {
+            let details = "";
+
+            try {
+                if (error.context && typeof error.context.json === "function") {
+                    const responseBody = await error.context.json();
+                    details = responseBody.error || responseBody.message || "";
+                }
+            } catch (_) {
+                // Keep the standard error message if the response has no readable body.
+            }
+
+            throw new Error(
+                details ||
+                error.message ||
+                "The invitation could not be resent. Check the Edge Function logs."
+            );
+        }
+
+        if (!data || !data.success) {
+            throw new Error(
+                data?.error ||
+                data?.message ||
+                "The invitation was not confirmed as sent."
+            );
+        }
+
+        showMessage(
+            data.message ||
+            "Invitation request completed for " + teacher.email + ".",
+            "success"
+        );
+
+    } catch (error) {
+
+        showMessage(
+            "Could not resend invitation: " +
+            (error.message || "Unknown error."),
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = originalText;
     }
 }
 
@@ -1195,12 +1269,14 @@ teacherTable.addEventListener("click", function(event) {
 
         openEditForm(userId);
 
+    } else if (action === "resend-invitation") {
+
+        resendTeacherInvitation(userId, button);
+
     } else {
 
         changeTeacherStatus(userId, action);
-
     }
-
 });
 
 
@@ -1233,7 +1309,6 @@ document.getElementById("logoutButton")
         await db.auth.signOut();
 
         window.location.href = "index.html";
-
     });
 
 
@@ -1248,9 +1323,7 @@ async function startPage() {
         await loadTeachers();
 
         await loadPendingTeachers();
-
     }
-
 }
 
 startPage();
