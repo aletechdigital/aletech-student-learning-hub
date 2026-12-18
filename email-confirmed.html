@@ -7,6 +7,8 @@
 
     <title>Email Confirmation | ALETECH STUDENT LEARNING HUB</title>
 
+    <meta name="description" content="Email confirmation for ALETECH STUDENT LEARNING HUB.">
+
     <style>
         * {
             box-sizing: border-box;
@@ -17,6 +19,7 @@
         body {
             font-family: Arial, sans-serif;
             background: #f2f4f8;
+            color: #333;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -24,104 +27,127 @@
             padding: 20px;
         }
 
-        .confirmation-box {
-            background: white;
+        .confirmation-container {
             width: 100%;
             max-width: 480px;
-            padding: 35px 28px;
+            background: white;
+            padding: 35px 25px;
             border-radius: 12px;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
             text-align: center;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
         }
 
-        .logo-text {
+        .logo {
             color: #15345b;
-            font-size: 21px;
+            font-size: 22px;
             font-weight: bold;
-            line-height: 1.4;
-            margin-bottom: 25px;
+            margin-bottom: 10px;
         }
 
-        .success-icon {
+        .subtitle {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .status-icon {
             width: 75px;
             height: 75px;
-            background: #e7f6ed;
-            color: #16834a;
             border-radius: 50%;
+            background: #eef4fa;
+            color: #15345b;
+            font-size: 38px;
             display: flex;
-            align-items: center;
             justify-content: center;
-            font-size: 43px;
-            font-weight: bold;
+            align-items: center;
             margin: 0 auto 20px;
         }
 
-        h2 {
+        h1 {
             color: #15345b;
-            font-size: 23px;
+            font-size: 24px;
             margin-bottom: 15px;
         }
 
-        .main-message {
-            color: #333;
+        .description {
+            color: #555;
             font-size: 15px;
             line-height: 1.7;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
-        .status-box {
-            background: #eef4fa;
-            border-left: 4px solid #15345b;
-            border-radius: 5px;
-            padding: 15px;
-            margin: 20px 0;
-            text-align: left;
-        }
-
-        .status-box h3 {
-            color: #15345b;
-            font-size: 16px;
-            margin-bottom: 8px;
-        }
-
-        .status-box p {
+        .status-message {
+            padding: 14px;
+            border-radius: 7px;
+            background: #f1f5f9;
             color: #444;
             font-size: 14px;
             line-height: 1.6;
+            margin-top: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            background: #e8f7ed;
+            color: #176b35;
+        }
+
+        .warning {
+            background: #fff7e6;
+            color: #946200;
+        }
+
+        .error {
+            background: #fdecec;
+            color: #a12626;
+        }
+
+        .loading {
+            color: #15345b;
         }
 
         .login-button {
             display: block;
             width: 100%;
             padding: 14px;
-            margin-top: 20px;
+            margin-top: 25px;
             background: #15345b;
             color: white;
             text-decoration: none;
             border-radius: 6px;
-            font-size: 16px;
             font-weight: bold;
             transition: background 0.2s;
         }
 
         .login-button:hover {
-            background: #214c7d;
+            background: #244e7e;
+        }
+
+        .home-link {
+            display: inline-block;
+            margin-top: 18px;
+            color: #15345b;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .home-link:hover {
+            text-decoration: underline;
         }
 
         .footer {
-            margin-top: 25px;
-            color: #777;
+            margin-top: 30px;
             font-size: 12px;
-            line-height: 1.5;
+            color: #888;
         }
 
-        @media(max-width:480px) {
-            .confirmation-box {
-                padding: 28px 20px;
+        @media (max-width: 480px) {
+            .confirmation-container {
+                padding: 28px 18px;
             }
 
-            h2 {
-                font-size: 20px;
+            h1 {
+                font-size: 21px;
             }
         }
     </style>
@@ -129,50 +155,256 @@
 
 <body>
 
-    <div class="confirmation-box">
+<div class="confirmation-container">
 
-        <div class="logo-text">
-            ALETECH STUDENT LEARNING HUB
-        </div>
-
-        <div class="success-icon">
-            ✓
-        </div>
-
-        <h2>Email Confirmation</h2>
-
-        <p class="main-message">
-            Thank you for registering with ALETECH STUDENT LEARNING HUB.
-            Your email confirmation link has brought you to this page.
-        </p>
-
-        <div class="status-box">
-
-            <h3>What happens next?</h3>
-
-            <p>
-                Your registration must still be approved by an
-                ALETECH administrator before you can access student
-                learning features.
-            </p>
-
-        </div>
-
-        <p class="main-message">
-            Once your account has been approved, you can log in
-            using your registered email address and password.
-        </p>
-
-        <a href="login.html" class="login-button">
-            Go to Student Login
-        </a>
-
-        <div class="footer">
-            ALETECH STUDENT LEARNING HUB<br>
-            Supporting learning through digital education.
-        </div>
-
+    <div class="logo">
+        ALETECH
     </div>
+
+    <div class="subtitle">
+        STUDENT LEARNING HUB
+    </div>
+
+    <div class="status-icon" id="statusIcon">
+        ...
+    </div>
+
+    <h1 id="heading">
+        Checking Your Email
+    </h1>
+
+    <p class="description" id="description">
+        Please wait while we verify your email confirmation.
+    </p>
+
+    <div class="status-message loading" id="statusMessage">
+        Connecting to the confirmation service...
+    </div>
+
+    <a href="login.html" class="login-button">
+        Go to Student Login
+    </a>
+
+    <a href="index.html" class="home-link">
+        Return to Home
+    </a>
+
+    <div class="footer">
+        © 2026 ALETECH STUDENT LEARNING HUB
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+// ==================================================
+// 1. SUPABASE CONFIGURATION
+// ==================================================
+
+const SUPABASE_URL =
+    "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+
+// ==================================================
+// 2. CREATE SUPABASE CLIENT
+// ==================================================
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            flowType: "pkce"
+        }
+    }
+);
+
+
+// ==================================================
+// 3. PAGE ELEMENTS
+// ==================================================
+
+const statusIcon =
+    document.getElementById("statusIcon");
+
+const heading =
+    document.getElementById("heading");
+
+const description =
+    document.getElementById("description");
+
+const statusMessage =
+    document.getElementById("statusMessage");
+
+
+// ==================================================
+// 4. DISPLAY STATUS
+// ==================================================
+
+function displayStatus(type, title, message, icon) {
+
+    statusIcon.textContent = icon;
+
+    heading.textContent = title;
+
+    description.textContent = message;
+
+    statusMessage.className = "status-message " + type;
+
+}
+
+
+// ==================================================
+// 5. CHECK EMAIL CONFIRMATION
+// ==================================================
+
+async function checkEmailConfirmation() {
+
+    try {
+
+        displayStatus(
+            "loading",
+            "Checking Your Email",
+            "Please wait while we check your email confirmation.",
+            "..."
+        );
+
+
+        // Allow the Supabase client to process the
+        // confirmation callback in the page URL.
+
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+
+        if (sessionError) {
+            throw sessionError;
+        }
+
+
+        // Check whether a valid session exists.
+
+        if (!sessionData.session) {
+
+            displayStatus(
+                "warning",
+                "Confirmation Not Verified",
+                "We could not verify your email confirmation on this page.",
+                "!"
+            );
+
+            statusMessage.textContent =
+                "Please open the latest confirmation email and click its confirmation link. If the link has expired, contact the administrator for assistance.";
+
+            return;
+
+        }
+
+
+        // Confirm the authenticated user with Supabase.
+
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
+
+
+        if (userError || !userData.user) {
+
+            throw userError ||
+                new Error("Unable to verify your account.");
+
+        }
+
+
+        // Check the authenticated user's email.
+
+        if (!userData.user.email_confirmed_at) {
+
+            displayStatus(
+                "warning",
+                "Email Not Yet Confirmed",
+                "Your account session exists, but email confirmation has not been verified.",
+                "!"
+            );
+
+            statusMessage.textContent =
+                "Please use the confirmation link in your latest email.";
+
+            return;
+
+        }
+
+
+        // Email confirmation has been verified.
+
+        displayStatus(
+            "success",
+            "Email Confirmed Successfully!",
+            "Your email address has been successfully confirmed.",
+            "✓"
+        );
+
+
+        statusMessage.textContent =
+            "Your email is confirmed. Your student account must still be approved by the ALETECH administrator before you can access learning features.";
+
+
+    } catch (error) {
+
+        console.error(
+            "Email confirmation error:",
+            error
+        );
+
+
+        displayStatus(
+            "error",
+            "Confirmation Check Failed",
+            "We encountered a problem while checking your email confirmation.",
+            "!"
+        );
+
+
+        statusMessage.textContent =
+            error.message ||
+            "Please try again using the latest confirmation email.";
+
+    }
+
+}
+
+
+// ==================================================
+// 6. LISTEN FOR AUTHENTICATION CHANGES
+// ==================================================
+
+supabaseClient.auth.onAuthStateChange(
+    function(event, session) {
+
+        if (event === "SIGNED_IN" && session) {
+
+            checkEmailConfirmation();
+
+        }
+
+    }
+);
+
+
+// ==================================================
+// 7. START CONFIRMATION CHECK
+// ==================================================
+
+checkEmailConfirmation();
+
+</script>
 
 </body>
 </html>
