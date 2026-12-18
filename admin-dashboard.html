@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -351,8 +351,91 @@ nav a {
     overflow-wrap: anywhere;
 }
 
-.assignment-section a {
-    color: #24558b;
+/* FREE TRIAL MANAGEMENT STYLES */
+
+.trial-section {
+    background: white;
+    margin: 10px 7% 35px;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.trial-section h2,
+.trial-section h3 {
+    color: #15345b;
+    margin-bottom: 15px;
+}
+
+.trial-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.trial-controls input,
+.trial-card input {
+    padding: 10px;
+    border: 1px solid #ccd5e0;
+    border-radius: 5px;
+    max-width: 180px;
+}
+
+.trial-controls button,
+.trial-card button {
+    background: #15345b;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.trial-controls button:disabled,
+.trial-card button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.trial-card {
+    border: 1px solid #dce3ec;
+    background: #fbfcfe;
+    padding: 18px;
+    border-radius: 8px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.trial-card p {
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.trial-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.trial-stat {
+    background: #eef3f8;
+    padding: 18px;
+    border-radius: 7px;
+}
+
+.trial-stat strong {
+    display: block;
+    font-size: 25px;
+    color: #15345b;
+    margin-top: 8px;
+}
+
+.trial-message {
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 5px;
     overflow-wrap: anywhere;
 }
 
@@ -381,7 +464,8 @@ footer {
     .activity,
     .assignment-section,
     .exam-section,
-    .results-section {
+    .results-section,
+    .trial-section {
         margin-left: 5%;
         margin-right: 5%;
     }
@@ -441,6 +525,8 @@ footer {
 
 </section>
 
+<!-- EXAMINATION MANAGEMENT -->
+
 <h2 class="section-title">Examination Management</h2>
 
 <section class="exam-section">
@@ -482,6 +568,8 @@ footer {
 
 </section>
 
+<!-- EXAMINATION RESULTS -->
+
 <h2 class="section-title">Examination Results Management</h2>
 
 <section class="results-section">
@@ -509,6 +597,8 @@ footer {
     </div>
 
 </section>
+
+<!-- ASSIGNMENT MANAGEMENT -->
 
 <h2 class="section-title">Teacher Assignment Approvals</h2>
 
@@ -551,6 +641,87 @@ footer {
 
 </section>
 
+<!-- FREE TRIAL MANAGEMENT -->
+
+<h2 class="section-title">Free Trial Management</h2>
+
+<section class="trial-section">
+
+    <h2>Manage Student Free Trials</h2>
+
+    <p>
+        Monitor student trials, change future trial duration and extend
+        individual student trials.
+    </p>
+
+    <div id="trialMessage" aria-live="polite"></div>
+
+    <div class="trial-stats">
+
+        <div class="trial-stat">
+            Active Trials
+            <strong id="activeTrialsCount">0</strong>
+        </div>
+
+        <div class="trial-stat">
+            Expired Trials
+            <strong id="expiredTrialsCount">0</strong>
+        </div>
+
+        <div class="trial-stat">
+            Converted Trials
+            <strong id="convertedTrialsCount">0</strong>
+        </div>
+
+    </div>
+
+    <div class="detail-box">
+
+        <h3>Future Registration Trial Duration</h3>
+
+        <p>
+            Current duration:
+            <strong id="currentTrialDuration">Loading...</strong>
+        </p>
+
+        <p>
+            Changing this setting affects new registrations only.
+            Existing trials retain their current expiry dates.
+        </p>
+
+        <div class="trial-controls">
+
+            <input
+                type="number"
+                id="newTrialDuration"
+                min="1"
+                max="365"
+                value="7"
+                placeholder="Days"
+            >
+
+            <button id="saveTrialDuration">
+                Save Trial Duration
+            </button>
+
+        </div>
+
+    </div>
+
+    <h3 style="margin-top:25px;">Student Trial Records</h3>
+
+    <button class="refresh-btn" id="refreshTrials">
+        Refresh Trial Records
+    </button>
+
+    <div id="trialsList">
+        <p class="empty-message">Loading student trials...</p>
+    </div>
+
+</section>
+
+<!-- RECENT ACTIVITY -->
+
 <h2 class="section-title">Recent Platform Activity</h2>
 
 <section class="activity">
@@ -580,6 +751,8 @@ footer {
     </div>
 
 </section>
+
+<!-- ADMINISTRATION LINKS -->
 
 <h2 class="section-title">Administration and Management</h2>
 
@@ -1221,7 +1394,6 @@ document.getElementById("refreshExams").addEventListener(
     loadExaminations
 );
 
-
 /* EXAMINATION RESULTS MANAGEMENT */
 
 function showResultsMessage(message, type) {
@@ -1250,8 +1422,6 @@ async function loadExaminationResults() {
         '<p class="empty-message">Loading submitted examinations...</p>';
 
     clearResultsMessage();
-
-    // Load submitted attempts, including their session IDs.
 
     const { data: submissions, error: submissionError } = await client
         .from("exam_submissions")
@@ -1294,8 +1464,6 @@ async function loadExaminationResults() {
 
     const submissionIds = submissions.map(item => item.id);
 
-    // Load examination details.
-
     const { data: exams, error: examError } = await client
         .from("examinations")
         .select("id, exam_title, subject_name")
@@ -1313,8 +1481,6 @@ async function loadExaminationResults() {
 
         return;
     }
-
-    // Load session names.
 
     const { data: sessions, error: sessionError } = await client
         .from("exam_sessions")
@@ -1334,8 +1500,6 @@ async function loadExaminationResults() {
         return;
     }
 
-    // Load student profiles.
-
     const { data: students, error: studentError } = await client
         .from("profiles")
         .select("user_id, full_name, email")
@@ -1353,8 +1517,6 @@ async function loadExaminationResults() {
 
         return;
     }
-
-    // Load results for the individual submissions.
 
     const { data: results, error: resultError } = await client
         .from("exam_results")
@@ -1384,7 +1546,6 @@ async function loadExaminationResults() {
         results || []
     );
 }
-
 
 /* DISPLAY RESULTS SEPARATELY FOR EACH SESSION */
 
@@ -1429,8 +1590,6 @@ function displayExaminationResults(
 
         card.appendChild(title);
 
-        // Student information.
-
         addExamDetail(
             card,
             "Student Name",
@@ -1453,8 +1612,6 @@ function displayExaminationResults(
             submission.student_id
         );
 
-        // Examination information.
-
         addExamDetail(
             card,
             "Examination ID",
@@ -1473,8 +1630,6 @@ function displayExaminationResults(
             exam ? exam.subject_name : "Not available"
         );
 
-        // Session information.
-
         addExamDetail(
             card,
             "Session Name",
@@ -1489,8 +1644,6 @@ function displayExaminationResults(
             submission.session_id
         );
 
-        // Individual attempt information.
-
         addExamDetail(
             card,
             "Submission ID",
@@ -1502,8 +1655,6 @@ function displayExaminationResults(
             "Submission Status",
             submission.submission_status
         );
-
-        // Marks and result information.
 
         if (result) {
 
@@ -1549,8 +1700,6 @@ function displayExaminationResults(
             );
         }
 
-        // Result status.
-
         const resultStatus = document.createElement("span");
 
         const statusValue = result
@@ -1567,8 +1716,6 @@ function displayExaminationResults(
             String(statusValue).replace(/-/g, " ").toUpperCase();
 
         card.appendChild(resultStatus);
-
-        // Actions for this submission only.
 
         const actions = document.createElement("div");
         actions.className = "result-actions";
@@ -1631,7 +1778,6 @@ function displayExaminationResults(
     });
 }
 
-
 /* CALCULATE RESULT */
 
 async function calculateStudentResult(submissionId, button) {
@@ -1678,7 +1824,6 @@ async function calculateStudentResult(submissionId, button) {
 
     await loadExaminationResults();
 }
-
 
 /* RELEASE RESULT */
 
@@ -1727,14 +1872,12 @@ async function releaseStudentResult(submissionId, button) {
     await loadExaminationResults();
 }
 
-
 /* REFRESH RESULTS */
 
 document.getElementById("refreshResults").addEventListener(
     "click",
     loadExaminationResults
 );
-
 
 /* TEACHER ASSIGNMENT MANAGEMENT */
 
@@ -1999,6 +2142,8 @@ async function updateAssignmentStatus(
     await loadAssignments();
 }
 
+/* ASSIGNMENT TABS */
+
 document.querySelectorAll(".assignment-tabs button").forEach(button => {
 
     button.addEventListener("click", () => {
@@ -2020,6 +2165,307 @@ document.getElementById("refreshAssignments").addEventListener(
     loadAssignments
 );
 
+/* FREE TRIAL MANAGEMENT */
+
+function showTrialMessage(message, type = "success") {
+
+    const box = document.getElementById("trialMessage");
+
+    box.className = "trial-message " +
+        (type === "error" ? "message-error" : "message-success");
+
+    box.textContent = message;
+}
+
+async function loadTrialSettings() {
+
+    const { data, error } = await client
+        .from("trial_settings")
+        .select("id, trial_duration_days")
+        .eq("id", 1)
+        .single();
+
+    if (error) {
+
+        showTrialMessage(
+            "Could not load trial settings: " + error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    document.getElementById("currentTrialDuration").textContent =
+        data.trial_duration_days + " days";
+
+    document.getElementById("newTrialDuration").value =
+        data.trial_duration_days;
+}
+
+async function saveTrialDuration() {
+
+    const input = document.getElementById("newTrialDuration");
+
+    const days = Number(input.value);
+
+    if (!Number.isInteger(days) || days < 1 || days > 365) {
+
+        showTrialMessage(
+            "Enter a whole number between 1 and 365 days.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!confirm(
+        "Change the free trial duration for future registrations to " +
+        days + " days? Existing trials will not change."
+    )) {
+        return;
+    }
+
+    const button = document.getElementById("saveTrialDuration");
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    const { error } = await client.rpc(
+        "admin_update_trial_duration",
+        {
+            p_duration_days: days
+        }
+    );
+
+    button.disabled = false;
+    button.textContent = "Save Trial Duration";
+
+    if (error) {
+
+        showTrialMessage(
+            "Could not update trial duration: " + error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    showTrialMessage(
+        "Future registration trial duration updated to " +
+        days + " days."
+    );
+
+    await loadTrialSettings();
+}
+
+async function loadStudentTrials() {
+
+    const list = document.getElementById("trialsList");
+
+    list.innerHTML =
+        '<p class="empty-message">Loading student trials...</p>';
+
+    const { data: trials, error } = await client
+        .from("student_trials")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        list.innerHTML = "";
+
+        showTrialMessage(
+            "Could not load student trials: " + error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    const records = trials || [];
+
+    const now = Date.now();
+
+    const active = records.filter(item =>
+        item.trial_status === "active" &&
+        new Date(item.trial_end).getTime() > now
+    ).length;
+
+    const expired = records.filter(item =>
+        item.trial_status === "expired" ||
+        (
+            item.trial_status === "active" &&
+            new Date(item.trial_end).getTime() <= now
+        )
+    ).length;
+
+    const converted = records.filter(item =>
+        item.trial_status === "converted"
+    ).length;
+
+    document.getElementById("activeTrialsCount").textContent = active;
+    document.getElementById("expiredTrialsCount").textContent = expired;
+    document.getElementById("convertedTrialsCount").textContent = converted;
+
+    if (records.length === 0) {
+
+        list.innerHTML =
+            '<p class="empty-message">No student trial records found yet.</p>';
+
+        return;
+    }
+
+    list.innerHTML = "";
+
+    records.forEach(trial => {
+
+        const card = document.createElement("div");
+        card.className = "trial-card";
+
+        const effectiveStatus =
+            trial.trial_status === "active" &&
+            new Date(trial.trial_end).getTime() <= now
+                ? "expired"
+                : trial.trial_status;
+
+        const heading = document.createElement("h3");
+        heading.textContent = trial.student_email;
+
+        card.appendChild(heading);
+
+        addExamDetail(card, "Student ID", trial.user_id);
+
+        addExamDetail(
+            card,
+            "Trial Start",
+            new Date(trial.trial_start).toLocaleString()
+        );
+
+        addExamDetail(
+            card,
+            "Trial Expiry",
+            new Date(trial.trial_end).toLocaleString()
+        );
+
+        addExamDetail(
+            card,
+            "Trial Status",
+            effectiveStatus.toUpperCase()
+        );
+
+        const status = document.createElement("span");
+
+        status.className = "assignment-status " +
+            (
+                effectiveStatus === "active"
+                    ? "status-approved"
+                    : effectiveStatus === "expired"
+                        ? "status-rejected"
+                        : "status-pending"
+            );
+
+        status.textContent = effectiveStatus.toUpperCase();
+
+        card.appendChild(status);
+
+        if (
+            trial.trial_status === "active" ||
+            trial.trial_status === "expired"
+        ) {
+
+            const extensionArea = document.createElement("div");
+            extensionArea.className = "trial-controls";
+
+            const daysInput = document.createElement("input");
+
+            daysInput.type = "number";
+            daysInput.min = "1";
+            daysInput.max = "365";
+            daysInput.placeholder = "Extra days";
+
+            const extendButton = document.createElement("button");
+
+            extendButton.textContent = "Extend Trial";
+
+            extendButton.addEventListener("click", async () => {
+
+                const days = Number(daysInput.value);
+
+                if (
+                    !Number.isInteger(days) ||
+                    days < 1 ||
+                    days > 365
+                ) {
+
+                    showTrialMessage(
+                        "Enter an extension between 1 and 365 days.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                if (!confirm(
+                    "Extend this student's trial by " +
+                    days + " days?"
+                )) {
+                    return;
+                }
+
+                extendButton.disabled = true;
+                extendButton.textContent = "Extending...";
+
+                const { error: extensionError } = await client.rpc(
+                    "admin_extend_student_trial",
+                    {
+                        p_student_user_id: trial.user_id,
+                        p_extra_days: days
+                    }
+                );
+
+                extendButton.disabled = false;
+                extendButton.textContent = "Extend Trial";
+
+                if (extensionError) {
+
+                    showTrialMessage(
+                        "Trial extension failed: " +
+                        extensionError.message,
+                        "error"
+                    );
+
+                    return;
+                }
+
+                showTrialMessage(
+                    "Student trial successfully extended."
+                );
+
+                await loadStudentTrials();
+            });
+
+            extensionArea.appendChild(daysInput);
+            extensionArea.appendChild(extendButton);
+
+            card.appendChild(extensionArea);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+/* TRIAL BUTTON EVENTS */
+
+document.getElementById("saveTrialDuration")
+    .addEventListener("click", saveTrialDuration);
+
+document.getElementById("refreshTrials")
+    .addEventListener("click", async () => {
+
+        await loadTrialSettings();
+        await loadStudentTrials();
+
+    });
 
 /* LOGOUT */
 
@@ -2034,7 +2480,6 @@ document.getElementById("logoutLink").addEventListener(
         window.location.href = "login.html";
     }
 );
-
 
 /* START DASHBOARD */
 
@@ -2051,7 +2496,9 @@ async function startAdminDashboard() {
         await Promise.all([
             loadExaminations(),
             loadAssignments(),
-            loadExaminationResults()
+            loadExaminationResults(),
+            loadTrialSettings(),
+            loadStudentTrials()
         ]);
 
     } catch (error) {
@@ -2067,6 +2514,11 @@ async function startAdminDashboard() {
             "Results section could not load: " + error.message,
             "error"
         );
+
+        showTrialMessage(
+            "Trial section could not load: " + error.message,
+            "error"
+        );
     }
 }
 
@@ -2076,3 +2528,4 @@ startAdminDashboard();
 
 </body>
 </html>
+```
