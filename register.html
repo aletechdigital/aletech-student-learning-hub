@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -114,8 +114,24 @@
             margin-top: 18px;
         }
 
-        a {
+        .links a {
             color: #15345b;
+        }
+
+        .home-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            padding: 12px;
+            background: #e8eef5;
+            color: #15345b;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .home-link:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -244,9 +260,17 @@
     </div>
 
 
+    <!-- LOGIN AND HOME LINKS -->
+
     <div class="links">
+
         Already registered?
         <a href="login.html">Login here</a>
+
+        <a href="index.html" class="home-link">
+            ← Back to Home
+        </a>
+
     </div>
 
 </div>
@@ -722,3 +746,4 @@ resendButton.addEventListener("click", async function() {
 
 </body>
 </html>
+```
