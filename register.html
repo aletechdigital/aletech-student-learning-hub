@@ -37,6 +37,12 @@
             text-align: center;
         }
 
+        h3 {
+            color: #15345b;
+            margin-top: 25px;
+            font-size: 18px;
+        }
+
         label {
             display: block;
             margin-top: 14px;
@@ -84,7 +90,19 @@
             margin-top: 15px;
         }
 
-        #message {
+        .resend-section {
+            border-top: 1px solid #ddd;
+            margin-top: 25px;
+            padding-top: 15px;
+        }
+
+        .resend-note {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #555;
+        }
+
+        #message, #resendMessage {
             margin-top: 15px;
             font-size: 14px;
             line-height: 1.5;
@@ -111,6 +129,8 @@
     <p style="text-align:center;">
         Create your ALETECH STUDENT LEARNING HUB account.
     </p>
+
+    <!-- STUDENT REGISTRATION FORM -->
 
     <form id="registerForm">
 
@@ -189,12 +209,48 @@
 
     <p id="message" role="status"></p>
 
+
+    <!-- RESEND CONFIRMATION EMAIL SECTION -->
+
+    <div class="resend-section">
+
+        <h3>Didn't receive your confirmation email?</h3>
+
+        <p class="resend-note">
+            If you have already registered but have not confirmed
+            your email, enter your registered email address below.
+            We will send another confirmation link.
+        </p>
+
+        <label for="resendEmail">
+            Registered Email Address
+        </label>
+
+        <input
+            type="email"
+            id="resendEmail"
+            placeholder="Enter your registered email"
+        >
+
+        <button
+            type="button"
+            id="resendButton"
+        >
+            Resend Confirmation Email
+        </button>
+
+        <p id="resendMessage" role="status"></p>
+
+    </div>
+
+
     <div class="links">
         Already registered?
         <a href="login.html">Login here</a>
     </div>
 
 </div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -282,6 +338,15 @@ const registerButton =
 
 const message =
     document.getElementById("message");
+
+const resendEmail =
+    document.getElementById("resendEmail");
+
+const resendButton =
+    document.getElementById("resendButton");
+
+const resendMessage =
+    document.getElementById("resendMessage");
 
 
 // =====================================
@@ -416,6 +481,9 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
     "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
+const EMAIL_CONFIRMATION_URL =
+    "https://aletechdigital.github.io/aletech-student-learning-hub/email-confirmed.html";
+
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
@@ -452,8 +520,6 @@ registerForm.addEventListener("submit", async function(event) {
         document.getElementById("password").value;
 
 
-    // Validate password
-
     if (password.length < 8) {
 
         message.textContent =
@@ -464,8 +530,6 @@ registerForm.addEventListener("submit", async function(event) {
     }
 
 
-    // Validate curriculum and class
-
     if (
         !classOptions[curriculum] ||
         !classOptions[curriculum][educationLevel] ||
@@ -474,18 +538,6 @@ registerForm.addEventListener("submit", async function(event) {
 
         message.textContent =
             "Please select a valid curriculum, education level and grade or form.";
-
-        return;
-
-    }
-
-
-    // Check Supabase
-
-    if (!window.supabase) {
-
-        message.textContent =
-            "Registration service could not load. Please refresh the page and try again.";
 
         return;
 
@@ -510,11 +562,7 @@ registerForm.addEventListener("submit", async function(event) {
 
                 options: {
 
-                    // Redirect after Supabase processes
-                    // the email confirmation link.
-
-                    emailRedirectTo:
-                        "https://aletechdigital.github.io/aletech-student-learning-hub/email-confirmed.html",
+                    emailRedirectTo: EMAIL_CONFIRMATION_URL,
 
                     data: {
 
@@ -543,7 +591,9 @@ registerForm.addEventListener("submit", async function(event) {
         if (data.user) {
 
             message.textContent =
-                "Registration successful! Please check your email and click the confirmation link. After confirmation, your account will await administrator approval.";
+                "Registration submitted. Please check your email and click the confirmation link. Your account will await administrator approval.";
+
+            resendEmail.value = email;
 
             registerForm.reset();
 
@@ -575,6 +625,94 @@ registerForm.addEventListener("submit", async function(event) {
         registerButton.disabled = false;
 
         registerButton.textContent = "Create Account";
+
+    }
+
+});
+
+
+// =====================================
+// 9. RESEND STUDENT CONFIRMATION EMAIL
+// =====================================
+
+resendButton.addEventListener("click", async function() {
+
+    const email = resendEmail.value.trim();
+
+
+    if (!email) {
+
+        resendMessage.textContent =
+            "Please enter your registered email address.";
+
+        resendMessage.style.color = "#b91c1c";
+
+        return;
+
+    }
+
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+        resendMessage.textContent =
+            "Please enter a valid email address.";
+
+        resendMessage.style.color = "#b91c1c";
+
+        return;
+
+    }
+
+
+    resendButton.disabled = true;
+
+    resendButton.textContent = "Sending Confirmation Email...";
+
+    resendMessage.textContent = "";
+
+
+    try {
+
+        const { error } =
+            await supabaseClient.auth.resend({
+
+                type: "signup",
+
+                email: email,
+
+                options: {
+
+                    emailRedirectTo: EMAIL_CONFIRMATION_URL
+
+                }
+
+            });
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        resendMessage.textContent =
+            "Confirmation email request submitted. Please check your inbox and Spam folder. Use the newest confirmation email.";
+
+        resendMessage.style.color = "#16803c";
+
+
+    } catch (error) {
+
+        resendMessage.textContent =
+            error.message ||
+            "Unable to resend confirmation email. Please try again later.";
+
+        resendMessage.style.color = "#b91c1c";
+
+    } finally {
+
+        resendButton.disabled = false;
+
+        resendButton.textContent = "Resend Confirmation Email";
 
     }
 
