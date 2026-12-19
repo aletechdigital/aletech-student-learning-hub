@@ -1,97 +1,123 @@
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Recorded Lessons - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Recorded Lessons - ALETECH</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f7fb;
+    color:#263445;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+header{
+    background:#15345b;
+    color:white;
+    padding:25px;
+    text-align:center;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
+nav{
+    background:#102947;
+    padding:15px;
+    text-align:right;
+}
 
-        .container {
-            padding: 35px 7%;
-        }
+nav a{
+    color:white;
+    text-decoration:none;
+    margin-right:20px;
+}
 
-        .upload-form {
-            background: white;
-            padding: 25px;
-            max-width: 600px;
-            margin-top: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+.container{padding:35px 7%}
 
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
+.upload-form{
+    background:white;
+    padding:25px;
+    max-width:650px;
+    margin:25px auto;
+    border-radius:10px;
+    box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
 
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            margin-top: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
+label{
+    display:block;
+    margin-top:16px;
+    font-weight:bold;
+}
 
-        textarea {
-            min-height: 100px;
-        }
+input,select,textarea{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border:1px solid #ccc;
+    border-radius:5px;
+    font-size:15px;
+}
 
-        button {
-            background: #15345b;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            margin-top: 20px;
-            cursor: pointer;
-        }
+textarea{min-height:100px}
 
-        .notice {
-            margin-top: 20px;
-            color: #765b19;
-            line-height: 1.5;
-        }
+button{
+    background:#15345b;
+    color:white;
+    padding:13px 20px;
+    border:0;
+    border-radius:5px;
+    margin-top:22px;
+    cursor:pointer;
+    font-size:15px;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-    </style>
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.notice{
+    margin-top:20px;
+    color:#765b19;
+    line-height:1.5;
+    background:#fff8e5;
+    padding:12px;
+    border-radius:5px;
+}
+
+.message{
+    margin-top:18px;
+    padding:12px;
+    border-radius:5px;
+    display:none;
+    line-height:1.5;
+}
+
+.success{background:#e5f7eb;color:#176534}
+.error{background:#fdeaea;color:#a32020}
+.info{background:#eaf2ff;color:#174a82}
+
+.hidden{display:none}
+
+footer{
+    background:#15345b;
+    color:white;
+    text-align:center;
+    padding:20px;
+    margin-top:40px;
+}
+
+@media(max-width:600px){
+    .container{padding:25px 5%}
+    .upload-form{padding:18px}
+    nav{text-align:center}
+}
+</style>
 </head>
 
 <body>
@@ -108,55 +134,97 @@
 
 <section class="container">
 
-    <h2>Upload a Recorded Lesson</h2>
-    <p>Prepare recorded learning videos for your students.</p>
+<h2>Upload a Recorded Lesson</h2>
+<p>Prepare recorded learning videos for your students.</p>
 
-    <div class="upload-form">
+<div class="upload-form">
 
-        <form onsubmit="event.preventDefault(); alert('Video upload will be activated when the secure system is connected.');">
-
-            <label>Lesson Title</label>
-            <input type="text" placeholder="Enter lesson title" required>
-
-            <label>Subject</label>
-            <select required>
-                <option value="">Select Subject</option>
-                <option>Mathematics</option>
-                <option>English</option>
-                <option>Kiswahili</option>
-                <option>Biology</option>
-                <option>Chemistry</option>
-                <option>Physics</option>
-            </select>
-
-            <label>Class / Grade</label>
-            <select required>
-                <option value="">Select Class</option>
-                <option>Grade 10</option>
-                <option>Grade 11</option>
-                <option>Grade 12</option>
-                <option>Form 1</option>
-                <option>Form 2</option>
-                <option>Form 3</option>
-                <option>Form 4</option>
-            </select>
-
-            <label>Lesson Description</label>
-            <textarea placeholder="Describe what students will learn"></textarea>
-
-            <label>Video File</label>
-            <input type="file" accept="video/*">
-
-            <button type="submit">Upload Lesson</button>
-
-        </form>
-
-        <p class="notice">
-            Note: Video uploads and storage will be activated when the secure system is connected.
-        </p>
-
+    <div id="accountMessage" class="message info">
+        Checking your teacher account...
     </div>
 
+    <form id="lessonForm" class="hidden">
+
+        <label>Lesson Title</label>
+        <input
+            type="text"
+            id="title"
+            placeholder="Enter lesson title"
+            maxlength="200"
+            required
+        >
+
+        <label>Curriculum</label>
+        <select id="curriculum" required>
+            <option value="">Select Curriculum</option>
+            <option value="CBC">CBC</option>
+            <option value="Kenyan 8-4-4 Curriculum">
+                Kenyan 8-4-4 Curriculum
+            </option>
+        </select>
+
+        <label>Subject</label>
+        <select id="subject" required>
+            <option value="">Select Subject</option>
+            <option>Mathematics</option>
+            <option>English</option>
+            <option>Kiswahili</option>
+            <option>Biology</option>
+            <option>Chemistry</option>
+            <option>Physics</option>
+        </select>
+
+        <label>Class / Grade</label>
+        <select id="className" required>
+            <option value="">Select Class</option>
+        </select>
+
+        <label>Lesson Description</label>
+        <textarea
+            id="description"
+            placeholder="Describe what students will learn"
+        ></textarea>
+
+        <label>Video Source</label>
+        <select id="videoSource" required>
+            <option value="direct_upload">Upload video directly</option>
+            <option value="external_link">Use an external video link</option>
+        </select>
+
+        <div id="fileSection">
+            <label>Select Video File</label>
+            <input
+                type="file"
+                id="videoFile"
+                accept="video/*"
+            >
+            <p class="notice">
+                Maximum file size: 50 MB. You can select a video
+                from your phone or computer.
+            </p>
+        </div>
+
+        <div id="linkSection" class="hidden">
+            <label>Video Link</label>
+            <input
+                type="url"
+                id="videoUrl"
+                placeholder="Paste your video link here"
+            >
+            <p class="notice">
+                Use a link that students are permitted to watch.
+            </p>
+        </div>
+
+        <button type="submit" id="submitButton">
+            Submit Lesson for Approval
+        </button>
+
+    </form>
+
+    <div id="resultMessage" class="message"></div>
+
+</div>
 </section>
 
 <footer>
@@ -164,5 +232,279 @@
     <p>Learn • Connect • Excel</p>
 </footer>
 
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById("lessonForm");
+const accountMessage = document.getElementById("accountMessage");
+const resultMessage = document.getElementById("resultMessage");
+const submitButton = document.getElementById("submitButton");
+
+let currentUser = null;
+
+function showMessage(element, message, type) {
+    element.textContent = message;
+    element.className = "message " + type;
+    element.style.display = "block";
+}
+
+function updateClasses() {
+    const curriculum = document.getElementById("curriculum").value;
+    const className = document.getElementById("className");
+
+    className.innerHTML = '<option value="">Select Class</option>';
+
+    let classes = [];
+
+    if (curriculum === "CBC") {
+        classes = [
+            "Grade 1","Grade 2","Grade 3","Grade 4",
+            "Grade 5","Grade 6","Grade 7","Grade 8",
+            "Grade 9","Grade 10","Grade 11","Grade 12"
+        ];
+    }
+
+    if (curriculum === "Kenyan 8-4-4 Curriculum") {
+        classes = [
+            "Standard 1","Standard 2","Standard 3","Standard 4",
+            "Standard 5","Standard 6","Standard 7","Standard 8",
+            "Form 1","Form 2","Form 3","Form 4"
+        ];
+    }
+
+    classes.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item;
+        option.textContent = item;
+        className.appendChild(option);
+    });
+}
+
+document.getElementById("curriculum").addEventListener(
+    "change",
+    updateClasses
+);
+
+document.getElementById("videoSource").addEventListener(
+    "change",
+    function() {
+        const direct = this.value === "direct_upload";
+
+        document.getElementById("fileSection").classList.toggle(
+            "hidden", !direct
+        );
+
+        document.getElementById("linkSection").classList.toggle(
+            "hidden", direct
+        );
+
+        document.getElementById("videoFile").required = direct;
+        document.getElementById("videoUrl").required = !direct;
+    }
+);
+
+async function checkTeacherAccount() {
+    const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        showMessage(
+            accountMessage,
+            "Please log in using your teacher account first.",
+            "error"
+        );
+        return;
+    }
+
+    currentUser = sessionData.session.user;
+
+    const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("user_id, role, account_status")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (error || !profile) {
+        showMessage(
+            accountMessage,
+            "Your teacher profile could not be verified. Please contact the administrator.",
+            "error"
+        );
+        return;
+    }
+
+    if (
+        profile.role !== "teacher" ||
+        profile.account_status !== "active"
+    ) {
+        showMessage(
+            accountMessage,
+            "Only approved and active teachers can upload recorded lessons.",
+            "error"
+        );
+        return;
+    }
+
+    accountMessage.style.display = "none";
+    form.classList.remove("hidden");
+}
+
+function safeFileName(name) {
+    return name
+        .replace(/[^a-zA-Z0-9._-]/g, "_")
+        .slice(-100);
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+        showMessage(
+            resultMessage,
+            "Please log in again before submitting.",
+            "error"
+        );
+        return;
+    }
+
+    const title = document.getElementById("title").value.trim();
+    const curriculum = document.getElementById("curriculum").value;
+    const subject = document.getElementById("subject").value;
+    const className = document.getElementById("className").value;
+    const description = document.getElementById("description").value.trim();
+    const videoSource = document.getElementById("videoSource").value;
+
+    let videoUrl = null;
+    let storagePath = null;
+
+    if (!title || !curriculum || !subject || !className) {
+        showMessage(
+            resultMessage,
+            "Please complete all required lesson details.",
+            "error"
+        );
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    try {
+        if (videoSource === "direct_upload") {
+            const file = document.getElementById("videoFile").files[0];
+
+            if (!file) {
+                throw new Error("Please select a video file.");
+            }
+
+            if (!file.type.startsWith("video/")) {
+                throw new Error("Please select a valid video file.");
+            }
+
+            if (file.size > 50 * 1024 * 1024) {
+                throw new Error("The video exceeds the 50 MB upload limit. Please use an external video link instead.");
+            }
+
+            const fileName =
+                Date.now() + "_" + safeFileName(file.name);
+
+            storagePath = currentUser.id + "/" + fileName;
+
+            const { error: uploadError } = await supabaseClient
+                .storage
+                .from("recorded-lessons")
+                .upload(storagePath, file, {
+                    cacheControl: "3600",
+                    upsert: false,
+                    contentType: file.type
+                });
+
+            if (uploadError) {
+                throw uploadError;
+            }
+
+        } else {
+            videoUrl = document.getElementById("videoUrl").value.trim();
+
+            let parsedUrl;
+
+            try {
+                parsedUrl = new URL(videoUrl);
+            } catch {
+                throw new Error("Please enter a valid video link.");
+            }
+
+            if (parsedUrl.protocol !== "https:") {
+                throw new Error("Please use a secure HTTPS video link.");
+            }
+        }
+
+        const lessonData = {
+            teacher_id: currentUser.id,
+            title: title,
+            subject: subject,
+            curriculum: curriculum,
+            class_name: className,
+            description: description || null,
+            video_source: videoSource,
+            video_url: videoUrl,
+            storage_path: storagePath,
+            approval_status: "pending"
+        };
+
+        const { error: insertError } = await supabaseClient
+            .from("recorded_lessons")
+            .insert([lessonData]);
+
+        if (insertError) {
+            if (storagePath) {
+                await supabaseClient
+                    .storage
+                    .from("recorded-lessons")
+                    .remove([storagePath]);
+            }
+
+            throw insertError;
+        }
+
+        form.reset();
+        updateClasses();
+
+        document.getElementById("fileSection").classList.remove("hidden");
+        document.getElementById("linkSection").classList.add("hidden");
+        document.getElementById("videoFile").required = true;
+        document.getElementById("videoUrl").required = false;
+
+        showMessage(
+            resultMessage,
+            "Your recorded lesson has been submitted successfully. It is now awaiting administrator approval.",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("Recorded lesson submission error:", error);
+
+        showMessage(
+            resultMessage,
+            "Submission failed: " + (error.message || "Please try again."),
+            "error"
+        );
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Lesson for Approval";
+    }
+});
+
+checkTeacherAccount();
+</script>
+
 </body>
 </html>
+```
