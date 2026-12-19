@@ -1,0 +1,399 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Live Lessons - ALETECH STUDENT LEARNING HUB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f4f8;color:#263238}
+header{background:#123b63;color:white;padding:22px 15px;text-align:center}
+header h2{margin-bottom:7px}
+.container{max-width:1150px;margin:25px auto;padding:15px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:20px}
+button,select{font:inherit}
+button{border:none;border-radius:6px;padding:11px 16px;cursor:pointer;font-weight:bold}
+.refresh{background:#1769aa;color:white}
+.logout{background:#555;color:white}
+.filter{padding:10px;border:1px solid #ccc;border-radius:6px;background:white}
+.message{background:white;padding:15px;border-radius:8px;margin-bottom:18px;line-height:1.5}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.summary-card{background:white;padding:17px;border-radius:8px;text-align:center;box-shadow:0 2px 6px #0001}
+.summary-card strong{display:block;font-size:25px;color:#123b63;margin-top:7px}
+.lesson{background:white;padding:20px;margin-bottom:18px;border-radius:9px;box-shadow:0 2px 8px #0001}
+.lesson h3{color:#123b63;margin-bottom:13px}
+.lesson p{margin:9px 0;line-height:1.5;overflow-wrap:anywhere}
+.status{display:inline-block;padding:6px 10px;border-radius:5px;font-size:12px;font-weight:bold}
+.pending{background:#fff0c2;color:#805500}
+.approved{background:#d8f5df;color:#17652b}
+.rejected{background:#fbdada;color:#9b2020}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.approve{background:#188644;color:white}
+.reject{background:#c62828;color:white}
+.meeting{color:#075da8}
+.empty{text-align:center;padding:30px;background:white;border-radius:8px}
+.hidden{display:none}
+button:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:650px){
+.container{padding:10px}
+.summary{grid-template-columns:1fr}
+.lesson{padding:15px}
+.toolbar{align-items:stretch}
+.toolbar button,.filter{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>ALETECH STUDENT LEARNING HUB</h2>
+<p>Administrator Portal - Live Lessons Management</p>
+</header>
+
+<main class="container">
+
+<div class="toolbar">
+<button class="refresh" id="refreshButton">Refresh Lessons</button>
+
+<select class="filter" id="statusFilter" aria-label="Filter lessons">
+<option value="all">All Lessons</option>
+<option value="pending">Pending Approval</option>
+<option value="approved">Approved Lessons</option>
+<option value="rejected">Rejected Lessons</option>
+</select>
+
+<button class="logout" id="logoutButton">Logout</button>
+</div>
+
+<div id="message" class="message">Checking administrator access...</div>
+
+<section class="summary">
+<div class="summary-card">
+Pending Approval
+<strong id="pendingCount">0</strong>
+</div>
+<div class="summary-card">
+Approved
+<strong id="approvedCount">0</strong>
+</div>
+<div class="summary-card">
+Rejected
+<strong id="rejectedCount">0</strong>
+</div>
+</section>
+
+<section id="lessons"></section>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const message = document.getElementById("message");
+const lessonsContainer = document.getElementById("lessons");
+const statusFilter = document.getElementById("statusFilter");
+
+let currentUser = null;
+let allLessons = [];
+let busy = false;
+
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+function showMessage(text){
+    message.textContent = text;
+    message.classList.remove("hidden");
+}
+
+function formatDate(value){
+    if(!value) return "Not provided";
+
+    const date = new Date(value);
+
+    if(Number.isNaN(date.getTime())) return "Invalid date";
+
+    return date.toLocaleString();
+}
+
+function updateSummary(){
+    document.getElementById("pendingCount").textContent =
+        allLessons.filter(x => x.approval_status === "pending").length;
+
+    document.getElementById("approvedCount").textContent =
+        allLessons.filter(x => x.approval_status === "approved").length;
+
+    document.getElementById("rejectedCount").textContent =
+        allLessons.filter(x => x.approval_status === "rejected").length;
+}
+
+async function checkAdminAccess(){
+
+    const {data:{session},error} = await db.auth.getSession();
+
+    if(error || !session){
+        window.location.href = "login.html";
+        return false;
+    }
+
+    currentUser = session.user;
+
+    const {data:profile,error:profileError} = await db
+        .from("profiles")
+        .select("role,account_status")
+        .eq("user_id",currentUser.id)
+        .maybeSingle();
+
+    if(profileError || !profile){
+        showMessage("Unable to verify your account. " +
+            (profileError?.message || ""));
+        return false;
+    }
+
+    if(profile.role !== "administrator" ||
+       profile.account_status !== "active"){
+
+        if(profile.role === "teacher"){
+            window.location.href = "teacher-dashboard.html";
+        }else if(profile.role === "student"){
+            window.location.href = "student-dashboard.html";
+        }else{
+            window.location.href = "login.html";
+        }
+
+        return false;
+    }
+
+    return true;
+}
+
+async function loadLessons(){
+
+    if(busy) return;
+
+    showMessage("Loading live lessons...");
+    lessonsContainer.innerHTML = "";
+
+    const {data:lessons,error} = await db
+        .from("live_lessons")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        showMessage("Could not load lessons: " + error.message);
+        return;
+    }
+
+    allLessons = lessons || [];
+
+    updateSummary();
+    displayLessons();
+
+    if(allLessons.length === 0){
+        showMessage("No live lessons have been submitted by teachers yet.");
+    }else{
+        showMessage("Successfully loaded " + allLessons.length + " lesson(s).");
+    }
+}
+
+function displayLessons(){
+
+    lessonsContainer.innerHTML = "";
+
+    const filter = statusFilter.value;
+
+    const filtered = filter === "all"
+        ? allLessons
+        : allLessons.filter(lesson =>
+            lesson.approval_status === filter
+        );
+
+    if(filtered.length === 0){
+        lessonsContainer.innerHTML =
+            '<div class="empty">No lessons found under this category.</div>';
+        return;
+    }
+
+    filtered.forEach(lesson => {
+
+        const status = lesson.approval_status || "pending";
+
+        const safeLink = /^https:\/\//i.test(lesson.meeting_link || "")
+            ? lesson.meeting_link
+            : "";
+
+        const card = document.createElement("article");
+        card.className = "lesson";
+
+        card.innerHTML = `
+            <h3>${escapeHTML(lesson.title)}</h3>
+
+            <p><strong>Teacher ID:</strong>
+            ${escapeHTML(lesson.teacher_id)}</p>
+
+            <p><strong>Subject:</strong>
+            ${escapeHTML(lesson.subject)}</p>
+
+            <p><strong>Curriculum:</strong>
+            ${escapeHTML(lesson.curriculum)}</p>
+
+            <p><strong>Class:</strong>
+            ${escapeHTML(lesson.class_name)}</p>
+
+            <p><strong>Description:</strong>
+            ${escapeHTML(lesson.description || "No description provided")}</p>
+
+            <p><strong>Meeting Platform:</strong>
+            ${escapeHTML(lesson.meeting_platform)}</p>
+
+            <p><strong>Meeting Link:</strong>
+            ${
+                safeLink
+                ? `<a class="meeting" href="${escapeHTML(safeLink)}"
+                   target="_blank" rel="noopener noreferrer">Open meeting link</a>`
+                : "No valid meeting link"
+            }</p>
+
+            <p><strong>Scheduled Date:</strong>
+            ${escapeHTML(formatDate(lesson.scheduled_at))}</p>
+
+            <p><strong>Duration:</strong>
+            ${escapeHTML(lesson.duration_minutes)} minutes</p>
+
+            <p><strong>Lesson Status:</strong>
+            ${escapeHTML(lesson.lesson_status)}</p>
+
+            <p><strong>Submitted:</strong>
+            ${escapeHTML(formatDate(lesson.created_at))}</p>
+
+            <p><strong>Approval Status:</strong>
+            <span class="status ${escapeHTML(status)}">
+            ${escapeHTML(status.toUpperCase())}
+            </span></p>
+
+            <div class="actions">
+                ${
+                    status !== "approved"
+                    ? '<button class="approve" data-action="approve">Approve Lesson</button>'
+                    : ""
+                }
+
+                ${
+                    status !== "rejected"
+                    ? '<button class="reject" data-action="reject">Reject Lesson</button>'
+                    : ""
+                }
+            </div>
+        `;
+
+        const approveButton = card.querySelector('[data-action="approve"]');
+        const rejectButton = card.querySelector('[data-action="reject"]');
+
+        if(approveButton){
+            approveButton.addEventListener("click",() => {
+                updateLesson(lesson.id,"approved");
+            });
+        }
+
+        if(rejectButton){
+            rejectButton.addEventListener("click",() => {
+                updateLesson(lesson.id,"rejected");
+            });
+        }
+
+        lessonsContainer.appendChild(card);
+    });
+}
+
+async function updateLesson(lessonId,newStatus){
+
+    if(busy) return;
+
+    const action = newStatus === "approved" ? "approve" : "reject";
+
+    if(!confirm("Are you sure you want to " + action + " this lesson?")){
+        return;
+    }
+
+    busy = true;
+    showMessage("Updating lesson...");
+
+    const {data,error} = await db
+        .from("live_lessons")
+        .update({
+            approval_status:newStatus,
+            reviewed_by:currentUser.id,
+            reviewed_at:new Date().toISOString()
+        })
+        .eq("id",lessonId)
+        .select("id");
+
+    busy = false;
+
+    if(error){
+        showMessage("Update failed: " + error.message);
+        return;
+    }
+
+    if(!data || data.length === 0){
+        showMessage("No lesson was updated. Check administrator permissions.");
+        return;
+    }
+
+    alert("Lesson " + action + "d successfully.");
+
+    await loadLessons();
+}
+
+async function logout(){
+
+    if(!confirm("Are you sure you want to logout?")) return;
+
+    const {error} = await db.auth.signOut();
+
+    if(error){
+        alert("Logout failed: " + error.message);
+        return;
+    }
+
+    window.location.href = "login.html";
+}
+
+document.getElementById("refreshButton")
+    .addEventListener("click",loadLessons);
+
+document.getElementById("logoutButton")
+    .addEventListener("click",logout);
+
+statusFilter.addEventListener("change",displayLessons);
+
+async function initialisePage(){
+
+    const allowed = await checkAdminAccess();
+
+    if(allowed){
+        await loadLessons();
+    }
+}
+
+initialisePage();
+</script>
+
+</body>
+</html>
