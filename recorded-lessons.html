@@ -1,89 +1,165 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recorded Lessons - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recorded Lessons | ALETECH STUDENT LEARNING HUB</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f4f8;
+    color: #263238;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+header {
+    background: #123b66;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
+header h1 {
+    font-size: 23px;
+    margin-bottom: 7px;
+}
 
-        .container {
-            padding: 35px 7%;
-        }
+nav {
+    background: #092b4c;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
 
-        .lesson-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-            margin-top: 25px;
-        }
+nav a, nav button {
+    color: white;
+    text-decoration: none;
+    background: #1769aa;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
 
-        .lesson {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+}
 
-        .lesson h3 {
-            color: #15345b;
-            margin-bottom: 12px;
-        }
+.info-box {
+    background: white;
+    padding: 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 7px rgba(0,0,0,0.06);
+}
 
-        .lesson p {
-            line-height: 1.5;
-            margin-bottom: 12px;
-        }
+.info-box h2 {
+    color: #123b66;
+    margin-bottom: 8px;
+}
 
-        .status {
-            color: #b7791f;
-            font-weight: bold;
-        }
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
+.filters select {
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    min-width: 180px;
+    background: white;
+}
 
-        @media(max-width: 600px) {
-            .container {
-                padding: 25px 5%;
-            }
-        }
-    </style>
+#lessonList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.lesson-card {
+    background: white;
+    border-radius: 9px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.lesson-card h3 {
+    color: #123b66;
+    margin-bottom: 10px;
+}
+
+.lesson-card p {
+    margin: 8px 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.lesson-card video {
+    width: 100%;
+    margin-top: 12px;
+    border-radius: 6px;
+    background: #000;
+}
+
+.lesson-card a {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #1769aa;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.status {
+    padding: 14px;
+    background: white;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.error {
+    color: #b00020;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 19px;
+    }
+
+    nav {
+        gap: 10px;
+    }
+
+    .filters select {
+        width: 100%;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -94,49 +170,299 @@
 </header>
 
 <nav>
-    <a href="student-dashboard.html">Dashboard</a>
-    <a href="index.html">Home</a>
+    <a href="student-dashboard.html">Back to Dashboard</a>
+    <button onclick="logout()">Logout</button>
 </nav>
 
-<section class="container">
+<div class="container">
 
-    <h2>My Recorded Lessons</h2>
-    <p>Access recorded classes for revision and learning.</p>
-
-    <div class="lesson-container">
-
-        <div class="lesson">
-            <h3>Mathematics</h3>
-            <p>Watch recorded Mathematics lessons.</p>
-            <p class="status">Videos coming soon</p>
-        </div>
-
-        <div class="lesson">
-            <h3>English</h3>
-            <p>Watch recorded English lessons.</p>
-            <p class="status">Videos coming soon</p>
-        </div>
-
-        <div class="lesson">
-            <h3>Biology</h3>
-            <p>Watch recorded Biology lessons.</p>
-            <p class="status">Videos coming soon</p>
-        </div>
-
-        <div class="lesson">
-            <h3>Chemistry</h3>
-            <p>Watch recorded Chemistry lessons.</p>
-            <p class="status">Videos coming soon</p>
-        </div>
-
+    <div class="info-box">
+        <h2>My Recorded Lessons</h2>
+        <p>Watch recorded lessons approved by the ALETECH administration.</p>
     </div>
 
-</section>
+    <div id="statusMessage" class="status">
+        Loading your recorded lessons...
+    </div>
+
+    <div class="filters">
+        <select id="subjectFilter" onchange="displayLessons()">
+            <option value="">All Subjects</option>
+        </select>
+    </div>
+
+    <div id="lessonList"></div>
+
+</div>
 
 <footer>
-    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
+    &copy; 2026 ALETECH STUDENT LEARNING HUB
 </footer>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let allLessons = [];
+let studentCurriculum = "";
+let studentClass = "";
+
+function showMessage(message, isError = false) {
+    const box = document.getElementById("statusMessage");
+    box.textContent = message;
+    box.className = isError ? "status error" : "status";
+}
+
+function normalise(value) {
+    return String(value || "").trim().toLowerCase();
+}
+
+async function loadRecordedLessons() {
+
+    try {
+
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const user = sessionData.session?.user;
+
+        if (!user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        // Confirm that the logged-in account is a student.
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("role, account_status, curriculum, class_name")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        if (!profile || profile.role !== "student") {
+            showMessage("This page is only available to student accounts.", true);
+            return;
+        }
+
+        if (profile.account_status !== "active") {
+            showMessage("Your student account is not yet active. Please contact the administrator.", true);
+            return;
+        }
+
+        // Get the student's curriculum and class information.
+        const { data: student, error: studentError } =
+            await supabaseClient
+                .from("students")
+                .select("curriculum, grade_or_form")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+        if (studentError) throw studentError;
+
+        studentCurriculum =
+            profile.curriculum ||
+            student?.curriculum ||
+            "";
+
+        studentClass =
+            profile.class_name ||
+            student?.grade_or_form ||
+            "";
+
+        if (!studentCurriculum || !studentClass) {
+            showMessage(
+                "Your curriculum or class information is missing. Please contact the administrator.",
+                true
+            );
+            return;
+        }
+
+        // RLS allows students to see only approved lessons
+        // when they have active learning access.
+        const { data: lessons, error: lessonsError } =
+            await supabaseClient
+                .from("recorded_lessons")
+                .select("*")
+                .eq("approval_status", "approved")
+                .order("created_at", { ascending: false });
+
+        if (lessonsError) throw lessonsError;
+
+        allLessons = (lessons || []).filter(lesson =>
+            normalise(lesson.curriculum) === normalise(studentCurriculum) &&
+            normalise(lesson.class_name) === normalise(studentClass)
+        );
+
+        if (allLessons.length === 0) {
+            showMessage(
+                "There are currently no approved recorded lessons for your curriculum and class. Please check again later."
+            );
+            return;
+        }
+
+        showMessage(
+            "Showing approved recorded lessons for " +
+            studentCurriculum + " - " + studentClass + "."
+        );
+
+        populateSubjectFilter();
+        displayLessons();
+
+    } catch (error) {
+
+        console.error("Recorded lessons error:", error);
+
+        showMessage(
+            "Unable to load recorded lessons. " +
+            (error.message || "Please try again later."),
+            true
+        );
+    }
+}
+
+function populateSubjectFilter() {
+
+    const subjectFilter = document.getElementById("subjectFilter");
+
+    const subjects = [
+        ...new Set(allLessons.map(lesson => lesson.subject).filter(Boolean))
+    ].sort();
+
+    subjectFilter.innerHTML = '<option value="">All Subjects</option>';
+
+    subjects.forEach(subject => {
+
+        const option = document.createElement("option");
+        option.value = subject;
+        option.textContent = subject;
+
+        subjectFilter.appendChild(option);
+    });
+}
+
+async function displayLessons() {
+
+    const lessonList = document.getElementById("lessonList");
+    const selectedSubject =
+        document.getElementById("subjectFilter").value;
+
+    lessonList.innerHTML = "";
+
+    const filteredLessons = allLessons.filter(lesson =>
+        !selectedSubject || lesson.subject === selectedSubject
+    );
+
+    if (filteredLessons.length === 0) {
+        lessonList.innerHTML =
+            "<div class='status'>No lessons found for this subject.</div>";
+        return;
+    }
+
+    for (const lesson of filteredLessons) {
+
+        const card = document.createElement("div");
+        card.className = "lesson-card";
+
+        const title = document.createElement("h3");
+        title.textContent = lesson.title || "Recorded Lesson";
+
+        const subject = document.createElement("p");
+        subject.textContent = "Subject: " + (lesson.subject || "Not specified");
+
+        const classInfo = document.createElement("p");
+        classInfo.textContent = "Class: " + (lesson.class_name || "Not specified");
+
+        const description = document.createElement("p");
+        description.textContent =
+            lesson.description || "No description provided.";
+
+        card.appendChild(title);
+        card.appendChild(subject);
+        card.appendChild(classInfo);
+        card.appendChild(description);
+
+        if (lesson.video_source === "direct_upload" && lesson.storage_path) {
+
+            const video = document.createElement("video");
+            video.controls = true;
+            video.preload = "metadata";
+            video.playsInline = true;
+
+            const loading = document.createElement("p");
+            loading.textContent = "Preparing video...";
+
+            card.appendChild(loading);
+            card.appendChild(video);
+
+            lessonList.appendChild(card);
+
+            try {
+
+                const { data, error } =
+                    await supabaseClient.storage
+                        .from("recorded-lessons")
+                        .createSignedUrl(lesson.storage_path, 3600);
+
+                if (error) throw error;
+
+                video.src = data.signedUrl;
+                loading.remove();
+
+            } catch (error) {
+
+                console.error("Video loading error:", error);
+
+                loading.textContent =
+                    "This video could not be loaded. Please contact the administrator.";
+            }
+
+        } else if (lesson.video_source === "external_link" && lesson.video_url) {
+
+            const link = document.createElement("a");
+            link.href = lesson.video_url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open Recorded Lesson";
+
+            card.appendChild(link);
+            lessonList.appendChild(card);
+
+        } else {
+
+            const unavailable = document.createElement("p");
+            unavailable.textContent = "Video link is currently unavailable.";
+
+            card.appendChild(unavailable);
+            lessonList.appendChild(card);
+        }
+    }
+}
+
+async function logout() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Unable to log out: " + error.message);
+        return;
+    }
+
+    window.location.href = "login.html";
+}
+
+loadRecordedLessons();
+</script>
 
 </body>
 </html>
+```
