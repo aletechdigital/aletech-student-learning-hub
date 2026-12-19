@@ -1,0 +1,835 @@
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Manage Recorded Lessons - ALETECH</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
+
+header {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+nav {
+    background: #102947;
+    padding: 15px;
+    text-align: right;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 20px;
+}
+
+.container {
+    padding: 30px 6%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    margin: 20px 0;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.lesson {
+    border: 1px solid #ddd;
+    padding: 20px;
+    margin: 18px 0;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.lesson h3 {
+    color: #15345b;
+    margin-bottom: 15px;
+}
+
+.lesson p {
+    line-height: 1.6;
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+}
+
+button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 10px 7px 0 0;
+    font-size: 14px;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.approve {
+    background: #168344;
+    color: white;
+}
+
+.reject {
+    background: #b52b35;
+    color: white;
+}
+
+.preview {
+    background: #15345b;
+    color: white;
+}
+
+.refresh {
+    background: #e7edf5;
+    color: #15345b;
+}
+
+select {
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin: 10px;
+    min-width: 180px;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 5px;
+    margin: 15px 0;
+    display: none;
+    line-height: 1.5;
+}
+
+.error {
+    background: #fdeaea;
+    color: #a32020;
+}
+
+.success {
+    background: #e5f7eb;
+    color: #176534;
+}
+
+.info {
+    background: #eaf2ff;
+    color: #174a82;
+}
+
+.status {
+    font-weight: bold;
+}
+
+.pending {
+    color: #946000;
+}
+
+.approved {
+    color: #168344;
+}
+
+.rejected {
+    color: #b52b35;
+}
+
+.video-preview {
+    margin-top: 18px;
+    padding: 12px;
+    background: #f4f7fb;
+    border-radius: 7px;
+}
+
+video {
+    width: 100%;
+    max-width: 750px;
+    display: block;
+    margin-top: 10px;
+    border-radius: 7px;
+    background: black;
+}
+
+.video-preview a {
+    color: #15345b;
+    font-weight: bold;
+}
+
+.empty {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+}
+
+footer {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 20px 4%;
+    }
+
+    nav {
+        text-align: center;
+    }
+
+    select {
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    button {
+        width: 100%;
+        margin-right: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>Manage Recorded Lessons</p>
+</header>
+
+<nav>
+    <a href="admin-dashboard.html">Admin Dashboard</a>
+    <a href="index.html">Home</a>
+</nav>
+
+<section class="container">
+
+    <h2>Recorded Lessons Management</h2>
+
+    <p>
+        Review recorded lessons submitted by teachers.
+        Approve suitable lessons for students or reject submissions.
+    </p>
+
+    <div id="message" class="message"></div>
+
+    <div class="card">
+
+        <h3>Lesson Management</h3>
+
+        <label for="filter">
+            <strong>Filter lessons:</strong>
+        </label>
+
+        <select id="filter">
+            <option value="pending">Pending Approval</option>
+            <option value="approved">Approved Lessons</option>
+            <option value="rejected">Rejected Lessons</option>
+            <option value="all">All Lessons</option>
+        </select>
+
+        <button class="refresh" id="refreshButton">
+            Refresh Lessons
+        </button>
+
+    </div>
+
+    <div class="card">
+
+        <h3>Submitted Recorded Lessons</h3>
+
+        <div id="lessonsList">
+            Checking administrator access...
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
+    <p>Learn • Connect • Excel</p>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+"https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const lessonsList = document.getElementById("lessonsList");
+const messageBox = document.getElementById("message");
+const filter = document.getElementById("filter");
+const refreshButton = document.getElementById("refreshButton");
+
+let currentAdmin = null;
+let isAdminVerified = false;
+
+function showMessage(text, type) {
+
+    messageBox.textContent = text;
+    messageBox.className = "message " + type;
+    messageBox.style.display = "block";
+
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+
+    });
+
+}
+
+
+// VERIFY ADMINISTRATOR
+
+async function checkAdmin() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await db.auth.getSession();
+
+    if (sessionError || !session) {
+
+        lessonsList.textContent =
+            "Please log in using your administrator account.";
+
+        return false;
+
+    }
+
+    currentAdmin = session.user;
+
+    const {
+        data: profile,
+        error: profileError
+    } = await db
+        .from("profiles")
+        .select("user_id, role")
+        .eq("user_id", currentAdmin.id)
+        .maybeSingle();
+
+    if (profileError || !profile) {
+
+        lessonsList.textContent =
+            "Administrator profile could not be verified.";
+
+        console.error(profileError);
+
+        return false;
+
+    }
+
+    if (profile.role !== "administrator") {
+
+        lessonsList.textContent =
+            "Access denied. Administrator access is required.";
+
+        return false;
+
+    }
+
+    isAdminVerified = true;
+
+    return true;
+
+}
+
+
+// LOAD RECORDED LESSONS
+
+async function loadLessons() {
+
+    lessonsList.textContent = "Loading recorded lessons...";
+
+    refreshButton.disabled = true;
+
+    try {
+
+        const allowed = await checkAdmin();
+
+        if (!allowed) {
+            return;
+        }
+
+        const selectedFilter = filter.value;
+
+        let query = db
+            .from("recorded_lessons")
+            .select("*")
+            .order("created_at", {
+                ascending: false
+            });
+
+        if (selectedFilter !== "all") {
+
+            query = query.eq(
+                "approval_status",
+                selectedFilter
+            );
+
+        }
+
+        const {
+            data: lessons,
+            error
+        } = await query;
+
+        if (error) {
+            throw error;
+        }
+
+        lessonsList.innerHTML = "";
+
+        if (!lessons || lessons.length === 0) {
+
+            lessonsList.innerHTML = `
+                <div class="empty">
+                    No recorded lessons found in this category.
+                </div>
+            `;
+
+            return;
+
+        }
+
+        for (const lesson of lessons) {
+
+            await displayLesson(lesson);
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        lessonsList.textContent =
+            "Unable to load lessons: " + error.message;
+
+    } finally {
+
+        refreshButton.disabled = false;
+
+    }
+
+}
+
+
+// DISPLAY EACH LESSON
+
+async function displayLesson(lesson) {
+
+    let teacherName = "Unknown teacher";
+    let teacherEmail = "Not available";
+
+    const {
+        data: teacher,
+        error: teacherError
+    } = await db
+        .from("profiles")
+        .select("full_name, email")
+        .eq("user_id", lesson.teacher_id)
+        .maybeSingle();
+
+    if (!teacherError && teacher) {
+
+        teacherName = teacher.full_name || teacherName;
+        teacherEmail = teacher.email || teacherEmail;
+
+    }
+
+    const card = document.createElement("div");
+
+    card.className = "lesson";
+
+    const statusClass =
+        lesson.approval_status === "approved"
+            ? "approved"
+            : lesson.approval_status === "rejected"
+                ? "rejected"
+                : "pending";
+
+    card.innerHTML = `
+
+        <h3>${escapeHTML(lesson.title)}</h3>
+
+        <p>
+            <strong>Teacher:</strong>
+            ${escapeHTML(teacherName)}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            ${escapeHTML(teacherEmail)}
+        </p>
+
+        <p>
+            <strong>Subject:</strong>
+            ${escapeHTML(lesson.subject)}
+        </p>
+
+        <p>
+            <strong>Curriculum:</strong>
+            ${escapeHTML(lesson.curriculum)}
+        </p>
+
+        <p>
+            <strong>Class:</strong>
+            ${escapeHTML(lesson.class_name)}
+        </p>
+
+        <p>
+            <strong>Description:</strong>
+            ${escapeHTML(lesson.description || "No description provided")}
+        </p>
+
+        <p>
+            <strong>Video type:</strong>
+            ${lesson.video_source === "direct_upload"
+                ? "Direct video upload"
+                : "External video link"}
+        </p>
+
+        <p>
+            <strong>Submitted:</strong>
+            ${escapeHTML(new Date(lesson.created_at).toLocaleString())}
+        </p>
+
+        <p class="status ${statusClass}">
+            <strong>Approval status:</strong>
+            ${escapeHTML(lesson.approval_status)}
+        </p>
+
+    `;
+
+    // VIDEO PREVIEW BUTTON
+
+    const previewButton = document.createElement("button");
+
+    previewButton.className = "preview";
+    previewButton.textContent = "Preview Video";
+
+    previewButton.onclick = function() {
+
+        previewVideo(lesson, card, previewButton);
+
+    };
+
+    card.appendChild(previewButton);
+
+
+    // APPROVE AND REJECT BUTTONS
+
+    if (lesson.approval_status === "pending") {
+
+        const approveButton = document.createElement("button");
+
+        approveButton.className = "approve";
+        approveButton.textContent = "Approve Lesson";
+
+        approveButton.onclick = function() {
+
+            reviewLesson(
+                lesson.id,
+                "approved",
+                approveButton
+            );
+
+        };
+
+        card.appendChild(approveButton);
+
+
+        const rejectButton = document.createElement("button");
+
+        rejectButton.className = "reject";
+        rejectButton.textContent = "Reject Lesson";
+
+        rejectButton.onclick = function() {
+
+            reviewLesson(
+                lesson.id,
+                "rejected",
+                rejectButton
+            );
+
+        };
+
+        card.appendChild(rejectButton);
+
+    }
+
+    lessonsList.appendChild(card);
+
+}
+
+
+// PREVIEW VIDEO
+
+async function previewVideo(lesson, card, button) {
+
+    if (!isAdminVerified) {
+
+        showMessage(
+            "Administrator access is required.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const existingPreview = card.querySelector(".video-preview");
+
+    if (existingPreview) {
+
+        existingPreview.remove();
+        button.textContent = "Preview Video";
+
+        return;
+
+    }
+
+    button.disabled = true;
+    button.textContent = "Preparing preview...";
+
+    const preview = document.createElement("div");
+
+    preview.className = "video-preview";
+
+    preview.textContent = "Preparing video preview...";
+
+    card.appendChild(preview);
+
+    try {
+
+        if (lesson.video_source === "direct_upload") {
+
+            if (!lesson.storage_path) {
+
+                throw new Error("Video storage path is missing.");
+
+            }
+
+            const {
+                data,
+                error
+            } = await db.storage
+                .from("recorded-lessons")
+                .createSignedUrl(
+                    lesson.storage_path,
+                    3600
+                );
+
+            if (error) {
+                throw error;
+            }
+
+            preview.innerHTML = "";
+
+            const video = document.createElement("video");
+
+            video.controls = true;
+            video.preload = "metadata";
+            video.src = data.signedUrl;
+
+            preview.appendChild(video);
+
+        } else {
+
+            if (!lesson.video_url) {
+
+                throw new Error("External video link is missing.");
+
+            }
+
+            preview.innerHTML = "";
+
+            const link = document.createElement("a");
+
+            link.href = lesson.video_url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open external video";
+
+            preview.appendChild(link);
+
+        }
+
+        button.textContent = "Close Preview";
+
+    } catch (error) {
+
+        console.error(error);
+
+        preview.textContent =
+            "Video preview failed: " + error.message;
+
+        button.textContent = "Try Preview Again";
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+// APPROVE OR REJECT LESSON
+
+async function reviewLesson(id, status, button) {
+
+    if (!isAdminVerified) {
+
+        showMessage(
+            "Administrator access is required.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const action =
+        status === "approved"
+            ? "approve"
+            : "reject";
+
+    const confirmed = confirm(
+        "Are you sure you want to " + action + " this lesson?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Processing...";
+
+    try {
+
+        const {
+            data: { user },
+            error: userError
+        } = await db.auth.getUser();
+
+        if (userError || !user) {
+
+            throw new Error(
+                "Your administrator session has expired. Please log in again."
+            );
+
+        }
+
+        const {
+            data,
+            error
+        } = await db
+            .from("recorded_lessons")
+            .update({
+
+                approval_status: status,
+                reviewed_by: user.id,
+                reviewed_at: new Date().toISOString()
+
+            })
+            .eq("id", id)
+            .eq("approval_status", "pending")
+            .select("id");
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.length === 0) {
+
+            throw new Error(
+                "This lesson was already reviewed or could not be updated."
+            );
+
+        }
+
+        showMessage(
+            "Lesson " + status + " successfully.",
+            "success"
+        );
+
+        await loadLessons();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Unable to update lesson: " + error.message,
+            "error"
+        );
+
+        button.disabled = false;
+
+        button.textContent =
+            status === "approved"
+                ? "Approve Lesson"
+                : "Reject Lesson";
+
+    }
+
+}
+
+
+// FILTER AND REFRESH
+
+filter.addEventListener("change", loadLessons);
+
+refreshButton.addEventListener("click", loadLessons);
+
+
+// START PAGE
+
+loadLessons();
+
+</script>
+
+</body>
+</html>
+```
