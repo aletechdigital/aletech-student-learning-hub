@@ -1,157 +1,977 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Schedule Live Lessons - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schedule Live Lessons | ALETECH STUDENT LEARNING HUB</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+header {
+    background: #15345b;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
+header h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
 
-        .container {
-            padding: 35px 7%;
-        }
+nav {
+    background: #102947;
+    padding: 15px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
 
-        .lesson-form {
-            background: white;
-            padding: 25px;
-            max-width: 600px;
-            margin-top: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+nav a {
+    color: white;
+    text-decoration: none;
+}
 
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
+nav a:hover {
+    text-decoration: underline;
+}
 
-        input, select {
-            width: 100%;
-            padding: 12px;
-            margin-top: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
+.container {
+    max-width: 1050px;
+    margin: auto;
+    padding: 30px 7%;
+}
 
-        button {
-            background: #15345b;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            margin-top: 20px;
-            cursor: pointer;
-        }
+.intro {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-    </style>
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
+
+.panel h2 {
+    color: #15345b;
+    margin-bottom: 12px;
+}
+
+.panel-description {
+    line-height: 1.6;
+    margin-bottom: 15px;
+    color: #526273;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 17px;
+}
+
+input, select, textarea {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+button {
+    background: #15345b;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    margin-top: 20px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #287044;
+}
+
+button:disabled {
+    background: #777;
+    cursor: not-allowed;
+}
+
+.primary-button {
+    width: 100%;
+}
+
+.message {
+    display: none;
+    padding: 14px;
+    margin-top: 18px;
+    border-radius: 5px;
+    line-height: 1.5;
+}
+
+.success {
+    display: block;
+    background: #e4f7e9;
+    color: #176b32;
+}
+
+.error {
+    display: block;
+    background: #fde8e8;
+    color: #a00000;
+}
+
+.info {
+    display: block;
+    background: #e8f2fc;
+    color: #15345b;
+}
+
+.lesson-card {
+    border: 1px solid #ddd;
+    padding: 18px;
+    margin-top: 15px;
+    border-radius: 7px;
+    background: #fff;
+}
+
+.lesson-card h3 {
+    color: #15345b;
+    margin-bottom: 12px;
+}
+
+.lesson-card p {
+    margin-top: 8px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.status.pending {
+    background: #fff2d6;
+    color: #936000;
+}
+
+.status.approved {
+    background: #e1f5e7;
+    color: #176b32;
+}
+
+.status.rejected {
+    background: #fde8e8;
+    color: #a00000;
+}
+
+.status.live {
+    background: #e1f5e7;
+    color: #176b32;
+}
+
+.status.completed {
+    background: #e8f2fc;
+    color: #15345b;
+}
+
+.status.cancelled {
+    background: #eee;
+    color: #555;
+}
+
+.meeting-link {
+    display: inline-block;
+    background: #1769aa;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 5px;
+    text-decoration: none;
+    margin-top: 12px;
+}
+
+.meeting-link:hover {
+    background: #104b7c;
+}
+
+.empty {
+    padding: 18px;
+    background: #f4f7fb;
+    border-radius: 5px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+.small-text {
+    font-size: 13px;
+    color: #667;
+    line-height: 1.5;
+    margin-top: 7px;
+}
+
+footer {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    line-height: 1.7;
+}
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 20px;
+    }
+
+    nav {
+        padding: 15px 5%;
+    }
+
+    .container {
+        padding: 22px 5%;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
     <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Schedule Live Lessons</p>
+    <p>Teacher Live Lessons Management</p>
 </header>
 
 <nav>
-    <a href="teacher-dashboard.html">Dashboard</a>
-    <a href="index.html">Home</a>
+    <a href="teacher-dashboard.html">Teacher Dashboard</a>
+    <a href="login.html" id="logoutLink">Logout</a>
 </nav>
 
-<section class="container">
+<main class="container">
 
-    <h2>Schedule a Live Lesson</h2>
-    <p>Prepare a lesson schedule for your students.</p>
+    <div class="intro">
+        <h2>Schedule a Live Lesson</h2>
+        <p>
+            Organise online classes for your students using Google Meet,
+            Zoom, Microsoft Teams or another supported meeting platform.
+        </p>
+    </div>
 
-    <div class="lesson-form">
+    <section class="panel">
 
-        <form onsubmit="event.preventDefault(); alert('Lesson scheduling will be activated when the secure system is connected.');">
+        <h2>Lesson Information</h2>
 
-            <label>Lesson Title</label>
-            <input type="text" placeholder="Enter lesson title" required>
+        <p class="panel-description">
+            Complete the form below. Your lesson will be sent to the
+            administrator for review before students can access it.
+        </p>
 
-            <label>Subject</label>
-            <select required>
-                <option value="">Select Subject</option>
-                <option>Mathematics</option>
-                <option>English</option>
-                <option>Kiswahili</option>
-                <option>Biology</option>
-                <option>Chemistry</option>
-                <option>Physics</option>
+        <form id="lessonForm">
+
+            <label for="title">Lesson Title *</label>
+            <input
+                type="text"
+                id="title"
+                maxlength="200"
+                placeholder="Example: Introduction to Algebra"
+                required
+            >
+
+            <label for="description">Lesson Description</label>
+            <textarea
+                id="description"
+                maxlength="2000"
+                placeholder="Explain what students will learn during this lesson."
+            ></textarea>
+
+            <label for="curriculum">Curriculum *</label>
+            <select id="curriculum" required>
+                <option value="">Select Curriculum</option>
+                <option value="CBC">CBC</option>
+                <option value="Kenyan 8-4-4 Curriculum">
+                    Kenyan 8-4-4 Curriculum
+                </option>
             </select>
 
-            <label>Class / Grade</label>
-            <select required>
-                <option value="">Select Class</option>
-                <option>Grade 10</option>
-                <option>Grade 11</option>
-                <option>Grade 12</option>
-                <option>Form 1</option>
-                <option>Form 2</option>
-                <option>Form 3</option>
-                <option>Form 4</option>
+            <label for="subject">Subject *</label>
+            <input
+                type="text"
+                id="subject"
+                maxlength="100"
+                placeholder="Example: Mathematics"
+                required
+            >
+
+            <label for="className">Class / Grade / Form *</label>
+            <input
+                type="text"
+                id="className"
+                maxlength="100"
+                placeholder="Example: Form 4 or Grade 10"
+                required
+            >
+
+            <label for="platform">Meeting Platform *</label>
+            <select id="platform" required>
+                <option value="">Select Meeting Platform</option>
+                <option value="Google Meet">Google Meet</option>
+                <option value="Zoom">Zoom</option>
+                <option value="Microsoft Teams">Microsoft Teams</option>
+                <option value="Other">Other</option>
             </select>
 
-            <label>Lesson Date</label>
-            <input type="date" required>
+            <label for="meetingLink">Meeting Link *</label>
+            <input
+                type="url"
+                id="meetingLink"
+                placeholder="https://..."
+                required
+            >
 
-            <label>Lesson Time</label>
-            <input type="time" required>
+            <p class="small-text">
+                Paste the meeting invitation link created using your
+                selected meeting platform.
+            </p>
 
-            <label>Online Meeting Link</label>
-            <input type="url" placeholder="Meeting link (if available)">
+            <label for="scheduledAt">Lesson Date and Time *</label>
+            <input
+                type="datetime-local"
+                id="scheduledAt"
+                required
+            >
 
-            <button type="submit">Schedule Lesson</button>
+            <label for="duration">Lesson Duration *</label>
+            <select id="duration" required>
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="45">45 minutes</option>
+                <option value="60" selected>1 hour</option>
+                <option value="90">1 hour 30 minutes</option>
+                <option value="120">2 hours</option>
+                <option value="180">3 hours</option>
+                <option value="240">4 hours</option>
+            </select>
+
+            <button
+                type="submit"
+                id="submitButton"
+                class="primary-button"
+            >
+                Submit Lesson for Approval
+            </button>
+
+            <div id="formMessage" class="message"></div>
 
         </form>
 
-    </div>
+    </section>
 
-</section>
+    <section class="panel">
+
+        <h2>My Scheduled Lessons</h2>
+
+        <p class="panel-description">
+            View the live lessons you have submitted and check their
+            administrator approval status.
+        </p>
+
+        <div id="myLessons">
+            Loading your lessons...
+        </div>
+
+        <button type="button" id="refreshButton">
+            Refresh My Lessons
+        </button>
+
+    </section>
+
+</main>
 
 <footer>
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
 
+<script>
+const SUPABASE_URL =
+"https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentTeacher = null;
+
+const lessonForm =
+document.getElementById("lessonForm");
+
+const formMessage =
+document.getElementById("formMessage");
+
+const submitButton =
+document.getElementById("submitButton");
+
+const myLessons =
+document.getElementById("myLessons");
+
+
+function showMessage(text, type) {
+
+    formMessage.textContent = text;
+
+    formMessage.className = "message " + type;
+}
+
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[char];
+    });
+}
+
+
+function formatDate(dateValue) {
+
+    if (!dateValue) return "Not specified";
+
+    const date = new Date(dateValue);
+
+    if (isNaN(date.getTime())) return "Invalid date";
+
+    return date.toLocaleString("en-KE", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+}
+
+
+async function checkTeacherAccess() {
+
+    const {
+        data: sessionData,
+        error: sessionError
+    } = await client.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (!sessionData.session) {
+
+        window.location.replace("login.html");
+
+        return false;
+    }
+
+    const user = sessionData.session.user;
+
+    const {
+        data: profile,
+        error: profileError
+    } = await client
+        .from("profiles")
+        .select("role, account_status, full_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (profileError) {
+        throw profileError;
+    }
+
+    if (!profile) {
+
+        await client.auth.signOut();
+
+        window.location.replace("login.html");
+
+        return false;
+    }
+
+    if (profile.role === "student") {
+
+        window.location.replace("student-dashboard.html");
+
+        return false;
+    }
+
+    if (profile.role === "administrator") {
+
+        window.location.replace("admin-dashboard.html");
+
+        return false;
+    }
+
+    if (
+        profile.role !== "teacher" ||
+        profile.account_status !== "active"
+    ) {
+
+        await client.auth.signOut();
+
+        alert(
+            "Only active teacher accounts can schedule live lessons. Please contact the administrator if you need assistance."
+        );
+
+        window.location.replace("login.html");
+
+        return false;
+    }
+
+    currentTeacher = user;
+
+    return true;
+}
+
+
+function getStatusClass(status) {
+
+    const allowed = [
+        "pending",
+        "approved",
+        "rejected"
+    ];
+
+    return allowed.includes(status) ? status : "pending";
+}
+
+
+async function loadMyLessons() {
+
+    myLessons.innerHTML =
+        '<div class="empty">Loading your lessons...</div>';
+
+    const {
+        data,
+        error
+    } = await client
+        .from("live_lessons")
+        .select("*")
+        .eq("teacher_id", currentTeacher.id)
+        .order("created_at", {
+            ascending: false
+        });
+
+    if (error) {
+
+        console.error("Loading lessons:", error);
+
+        myLessons.innerHTML =
+            '<div class="empty">Unable to load your lessons. Please refresh the page.</div>';
+
+        return;
+    }
+
+    if (!data || data.length === 0) {
+
+        myLessons.innerHTML =
+            '<div class="empty">You have not scheduled any live lessons yet.</div>';
+
+        return;
+    }
+
+    myLessons.innerHTML = "";
+
+    data.forEach(function(lesson) {
+
+        const approvalStatus =
+            getStatusClass(lesson.approval_status);
+
+        const card = document.createElement("div");
+
+        card.className = "lesson-card";
+
+        card.innerHTML = `
+            <h3>${escapeHTML(lesson.title)}</h3>
+
+            <p>
+                <strong>Subject:</strong>
+                ${escapeHTML(lesson.subject)}
+            </p>
+
+            <p>
+                <strong>Curriculum:</strong>
+                ${escapeHTML(lesson.curriculum)}
+            </p>
+
+            <p>
+                <strong>Class:</strong>
+                ${escapeHTML(lesson.class_name)}
+            </p>
+
+            <p>
+                <strong>Description:</strong>
+                ${escapeHTML(lesson.description || "No description provided")}
+            </p>
+
+            <p>
+                <strong>Meeting Platform:</strong>
+                ${escapeHTML(lesson.meeting_platform)}
+            </p>
+
+            <p>
+                <strong>Date and Time:</strong>
+                ${escapeHTML(formatDate(lesson.scheduled_at))}
+            </p>
+
+            <p>
+                <strong>Duration:</strong>
+                ${escapeHTML(lesson.duration_minutes)} minutes
+            </p>
+
+            <p>
+                <strong>Lesson Status:</strong>
+                ${escapeHTML(lesson.lesson_status)}
+            </p>
+
+            <p>
+                <strong>Approval Status:</strong>
+            </p>
+
+            <span class="status ${approvalStatus}">
+                ${escapeHTML(approvalStatus.toUpperCase())}
+            </span>
+
+            ${
+                approvalStatus === "rejected"
+                ? '<p class="small-text">Please contact the administrator for further information.</p>'
+                : ''
+            }
+
+            ${
+                approvalStatus === "approved"
+                ? `
+                    <p>
+                        <strong>Meeting Link:</strong>
+                    </p>
+                    <a
+                        class="meeting-link"
+                        href="${escapeHTML(lesson.meeting_link)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Open Meeting Link
+                    </a>
+                `
+                : ''
+            }
+        `;
+
+        myLessons.appendChild(card);
+    });
+
+}
+
+
+lessonForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!currentTeacher) {
+
+        showMessage(
+            "Your teacher account could not be verified. Please log in again.",
+            "error"
+        );
+
+        return;
+    }
+
+    const title =
+        document.getElementById("title").value.trim();
+
+    const description =
+        document.getElementById("description").value.trim();
+
+    const curriculum =
+        document.getElementById("curriculum").value;
+
+    const subject =
+        document.getElementById("subject").value.trim();
+
+    const className =
+        document.getElementById("className").value.trim();
+
+    const platform =
+        document.getElementById("platform").value;
+
+    const meetingLink =
+        document.getElementById("meetingLink").value.trim();
+
+    const scheduledInput =
+        document.getElementById("scheduledAt").value;
+
+    const duration =
+        Number(document.getElementById("duration").value);
+
+
+    if (
+        !title ||
+        !curriculum ||
+        !subject ||
+        !className ||
+        !platform ||
+        !meetingLink ||
+        !scheduledInput
+    ) {
+
+        showMessage(
+            "Please complete all required fields.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    let meetingURL;
+
+    try {
+
+        meetingURL = new URL(meetingLink);
+
+    } catch {
+
+        showMessage(
+            "Please enter a valid meeting link.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (meetingURL.protocol !== "https:") {
+
+        showMessage(
+            "Meeting links must begin with HTTPS.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    const scheduledDate = new Date(scheduledInput);
+
+    if (
+        isNaN(scheduledDate.getTime()) ||
+        scheduledDate <= new Date()
+    ) {
+
+        showMessage(
+            "Please select a valid future lesson date and time.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (
+        !Number.isInteger(duration) ||
+        duration < 15 ||
+        duration > 240
+    ) {
+
+        showMessage(
+            "Lesson duration must be between 15 and 240 minutes.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    submitButton.disabled = true;
+
+    submitButton.textContent = "Submitting Lesson...";
+
+
+    try {
+
+        const lessonData = {
+
+            teacher_id: currentTeacher.id,
+
+            title: title,
+
+            description: description || null,
+
+            curriculum: curriculum,
+
+            subject: subject,
+
+            class_name: className,
+
+            meeting_platform: platform,
+
+            meeting_link: meetingURL.toString(),
+
+            scheduled_at: scheduledDate.toISOString(),
+
+            duration_minutes: duration,
+
+            lesson_status: "scheduled",
+
+            approval_status: "pending"
+
+        };
+
+
+        const {
+            error
+        } = await client
+            .from("live_lessons")
+            .insert([lessonData]);
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        showMessage(
+            "Your live lesson has been submitted successfully and is awaiting administrator approval.",
+            "success"
+        );
+
+
+        lessonForm.reset();
+
+        document.getElementById("duration").value = "60";
+
+
+        await loadMyLessons();
+
+
+    } catch (error) {
+
+        console.error(
+            "Live lesson submission error:",
+            error
+        );
+
+        showMessage(
+            "Unable to submit your lesson: " + error.message,
+            "error"
+        );
+
+    } finally {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent =
+            "Submit Lesson for Approval";
+
+    }
+
+});
+
+
+document.getElementById("refreshButton")
+.addEventListener("click", function() {
+
+    loadMyLessons();
+
+});
+
+
+document.getElementById("logoutLink")
+.addEventListener("click", async function(event) {
+
+    event.preventDefault();
+
+    await client.auth.signOut();
+
+    window.location.replace("login.html");
+
+});
+
+
+async function initialisePage() {
+
+    document.body.style.display = "none";
+
+    try {
+
+        const allowed = await checkTeacherAccess();
+
+        if (!allowed) return;
+
+        document.body.style.display = "block";
+
+        await loadMyLessons();
+
+    } catch (error) {
+
+        console.error(
+            "Page initialisation error:",
+            error
+        );
+
+        alert(
+            "Unable to load the live lessons page. Please log in again."
+        );
+
+        await client.auth.signOut();
+
+        window.location.replace("login.html");
+
+    }
+
+}
+
+
+initialisePage();
+
+</script>
+
 </body>
 </html>
+```
