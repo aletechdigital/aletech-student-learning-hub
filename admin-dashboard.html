@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,85 +13,365 @@ body{font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
 header{background:#15345b;color:white;padding:25px;text-align:center}
 nav{background:#102947;padding:15px 7%;text-align:right}
 nav a{color:white;margin-left:20px;text-decoration:none}
-.welcome{padding:30px 7% 20px}
-.welcome h2{color:#15345b;margin-bottom:10px}
-.section-title,.management-group h2{color:#15345b;padding:20px 7% 10px;font-size:20px}
-.statistics,.dashboard{padding:10px 7% 25px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
-.stat-card,.card,.exam-section,.results-section,.assignment-section,.trial-section{background:white;padding:25px;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.08);transition:box-shadow .2s,transform .2s;min-width:0}
+.welcome{padding:25px 7% 15px}
+.welcome h2{color:#15345b;margin-bottom:8px}
+.section-title,.management-group h2{color:#15345b;padding:16px 7% 8px;font-size:20px}
+
+.statistics,.dashboard{
+    padding:8px 7% 20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:15px;
+}
+
+.stat-card,.card,.exam-section,.results-section,.assignment-section,.trial-section{
+    background:white;
+    padding:18px;
+    border-radius:9px;
+    box-shadow:0 3px 10px rgba(0,0,0,.07);
+    transition:box-shadow .2s,transform .2s;
+    min-width:0;
+}
+
 .stat-card{border-left:5px solid #15345b}
-.stat-card h3{color:#526477;font-size:15px;margin-bottom:15px}
-.stat-card .number{font-size:30px;font-weight:bold;color:#15345b}
-.card:hover,.exam-section:hover,.results-section:hover,.assignment-section:hover,.trial-section:hover{transform:translateY(-3px);box-shadow:0 5px 14px rgba(0,0,0,.12)}
-.card h3,.exam-section h2,.results-section h2,.assignment-section h2,.trial-section h2,.trial-section h3{color:#15345b;margin-bottom:12px}
-.card p,.exam-section>p,.results-section>p,.assignment-section>p,.trial-section>p{line-height:1.5;margin-bottom:18px}
-.card a{display:inline-block;background:#15345b;color:white;padding:10px 16px;text-decoration:none;border-radius:5px}
+.stat-card h3{color:#526477;font-size:14px;margin-bottom:10px}
+.stat-card .number{font-size:28px;font-weight:bold;color:#15345b}
+
+.card:hover,.exam-section:hover,.results-section:hover,.assignment-section:hover,.trial-section:hover{
+    transform:translateY(-2px);
+    box-shadow:0 5px 12px rgba(0,0,0,.11)
+}
+
+.card h3,.exam-section h2,.results-section h2,.assignment-section h2,.trial-section h2,.trial-section h3{
+    color:#15345b;
+    margin-bottom:9px;
+}
+
+.card p,.exam-section>p,.results-section>p,.assignment-section>p,.trial-section>p{
+    line-height:1.45;
+    margin-bottom:12px;
+    font-size:14px;
+}
+
+.card a{
+    display:inline-block;
+    background:#15345b;
+    color:white;
+    padding:9px 14px;
+    text-decoration:none;
+    border-radius:5px;
+    font-size:14px;
+}
 .card a:hover{background:#24558b}
+
 .management-group{margin:0;padding:0;background:transparent;box-shadow:none}
-.management-group .dashboard{padding-top:10px}
-.interactive-dashboard{padding:10px 7% 25px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
-.exam-section,.results-section,.assignment-section,.trial-section{margin:0;padding:25px;width:100%}
-.assignment-tabs,.exam-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
-.assignment-tabs button,.exam-tabs button{padding:10px 16px;border:none;border-radius:5px;background:#e7edf5;color:#15345b;cursor:pointer;font-weight:bold}
-.assignment-tabs button.active,.exam-tabs button.active{background:#15345b;color:white}
-.assignment-card,.exam-card,.result-card{border:1px solid #dce3ec;border-radius:8px;padding:16px;margin-bottom:12px;background:#fbfcfe;min-width:0}
-.assignment-card h3,.exam-card h3,.result-card h3{color:#15345b;margin-bottom:10px}
-.assignment-card p,.exam-card p,.result-card p{line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
-.assignment-status,.exam-status,.result-status{display:inline-block;padding:6px 10px;border-radius:5px;font-size:12px;font-weight:bold;margin-top:8px}
+.management-group .dashboard{padding-top:8px}
+
+.interactive-dashboard{
+    padding:8px 7% 20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:15px;
+    align-items:start;
+}
+
+.exam-section,.results-section,.assignment-section,.trial-section{
+    margin:0;
+    padding:18px;
+    width:100%;
+}
+
+.exam-section h2,.results-section h2,.assignment-section h2,.trial-section h2{
+    font-size:18px;
+}
+
+.assignment-tabs,.exam-tabs{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    margin:12px 0;
+}
+
+.assignment-tabs button,.exam-tabs button{
+    padding:8px 11px;
+    border:none;
+    border-radius:5px;
+    background:#e7edf5;
+    color:#15345b;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:12px;
+}
+
+.assignment-tabs button.active,.exam-tabs button.active{
+    background:#15345b;
+    color:white;
+}
+
+.assignment-card,.exam-card,.result-card{
+    border:1px solid #dce3ec;
+    border-radius:7px;
+    padding:12px;
+    margin-bottom:10px;
+    background:#fbfcfe;
+    min-width:0;
+}
+
+.assignment-card h3,.exam-card h3,.result-card h3{
+    color:#15345b;
+    margin-bottom:8px;
+    font-size:15px;
+}
+
+.assignment-card p,.exam-card p,.result-card p{
+    line-height:1.4;
+    margin:5px 0;
+    font-size:13px;
+    overflow-wrap:anywhere;
+}
+
+.assignment-status,.exam-status,.result-status{
+    display:inline-block;
+    padding:5px 8px;
+    border-radius:5px;
+    font-size:11px;
+    font-weight:bold;
+    margin-top:7px;
+}
+
 .status-pending{background:#fff0c2;color:#805b00}
 .status-approved,.status-released{background:#d8f3df;color:#176b32}
 .status-rejected{background:#ffe0e0;color:#a12626}
-.assignment-actions,.exam-actions,.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.assignment-actions button,.exam-actions button,.result-actions button{padding:9px 13px;border:none;border-radius:5px;color:white;cursor:pointer;font-weight:bold}
+
+.assignment-actions,.exam-actions,.result-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:10px;
+}
+
+.assignment-actions button,.exam-actions button,.result-actions button{
+    padding:8px 11px;
+    border:none;
+    border-radius:5px;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:12px;
+}
+
 .approve-btn,.calculate-btn{background:#198754}
 .reject-btn{background:#c0392b}
 .release-btn{background:#24558b}
-.assignment-actions button:disabled,.exam-actions button:disabled,.result-actions button:disabled,.trial-controls button:disabled,.trial-card button:disabled{opacity:.5;cursor:not-allowed}
-.assignment-message,.exam-message,.results-message{padding:12px;margin:12px 0;border-radius:5px;line-height:1.5;overflow-wrap:anywhere}
+
+.assignment-actions button:disabled,.exam-actions button:disabled,.result-actions button:disabled,.trial-controls button:disabled,.trial-card button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.assignment-message,.exam-message,.results-message{
+    padding:10px;
+    margin:10px 0;
+    border-radius:5px;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+    font-size:13px;
+}
+
 .message-error{background:#ffe0e0;color:#a12626}
 .message-success{background:#d8f3df;color:#176b32}
-.empty-message{padding:15px 0;color:#68788a;line-height:1.6}
-.refresh-btn{background:#15345b;color:white;border:none;padding:10px 14px;border-radius:5px;cursor:pointer;margin:5px 0 15px}
-.detail-box{background:#eef3f8;border-radius:6px;padding:14px;margin-top:15px}
-.detail-box h4{color:#15345b;margin-bottom:10px}
-.question-review{background:white;border:1px solid #dce3ec;border-radius:6px;padding:13px;margin:10px 0}
-.question-review p{margin:7px 0}
-.answer-key{background:#eaf6ed;padding:10px;border-radius:5px;margin-top:10px;overflow-wrap:anywhere}
+
+.empty-message{padding:12px 0;color:#68788a;line-height:1.5;font-size:13px}
+
+.refresh-btn{
+    background:#15345b;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:5px;
+    cursor:pointer;
+    margin:4px 0 10px;
+    font-size:12px;
+}
+
+.detail-box{
+    background:#eef3f8;
+    border-radius:6px;
+    padding:12px;
+    margin-top:12px;
+}
+
+.detail-box h4{color:#15345b;margin-bottom:8px}
+
+.question-review{
+    background:white;
+    border:1px solid #dce3ec;
+    border-radius:6px;
+    padding:11px;
+    margin:8px 0;
+}
+
+.question-review p{margin:6px 0}
+
+.answer-key{
+    background:#eaf6ed;
+    padding:9px;
+    border-radius:5px;
+    margin-top:8px;
+    overflow-wrap:anywhere;
+}
 
 /* COMPACT RESULT AND TRIAL CARDS */
 
-.compact-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.compact-summary{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
 .compact-summary-main{flex:1;min-width:180px}
-.compact-summary-main h3{margin-bottom:6px}
+.compact-summary-main h3{margin-bottom:5px}
 .compact-summary-main p{margin:4px 0}
-.compact-meta{font-size:13px;color:#68788a}
-.compact-toggle{background:#e7edf5;color:#15345b;border:0;border-radius:5px;padding:9px 12px;cursor:pointer;font-weight:bold;margin-top:10px}
+
+.compact-meta{font-size:12px;color:#68788a}
+
+.compact-toggle{
+    background:#e7edf5;
+    color:#15345b;
+    border:0;
+    border-radius:5px;
+    padding:8px 11px;
+    cursor:pointer;
+    font-weight:bold;
+    margin-top:8px;
+    font-size:12px;
+}
+
 .compact-toggle:hover{background:#d8e3f0}
-.compact-details{display:none;background:#eef3f8;border-radius:7px;padding:14px;margin-top:12px}
+
+.compact-details{
+    display:none;
+    background:#eef3f8;
+    border-radius:7px;
+    padding:12px;
+    margin-top:10px;
+}
+
 .compact-details.open{display:block}
-.result-card .result-actions{margin-top:12px}
-.result-summary-marks{font-weight:bold;color:#15345b;margin-top:7px}
-.result-status{margin-top:8px}
-.trial-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.trial-controls input,.trial-card input{padding:9px;border:1px solid #ccd5e0;border-radius:5px;max-width:180px;min-width:100px}
-.trial-controls button,.trial-card button{background:#15345b;color:white;border:none;padding:9px 13px;border-radius:5px;cursor:pointer}
-.trial-card{border:1px solid #dce3ec;background:#fbfcfe;padding:14px;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
-.trial-card p{margin:6px 0;line-height:1.5}
-.trial-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:15px 0}
-.trial-stat{background:#eef3f8;padding:13px;border-radius:7px;font-size:13px}
-.trial-stat strong{display:block;font-size:23px;color:#15345b;margin-top:6px}
-.trial-message{padding:12px;margin:12px 0;border-radius:5px;overflow-wrap:anywhere}
-.trial-settings{background:#eef3f8;border-radius:7px;padding:14px;margin:15px 0}
-.trial-settings h3{font-size:16px;margin-bottom:10px}
-.notice{background:#fff4d6;padding:15px;margin:10px 7% 30px;border-radius:5px;line-height:1.5}
-footer{background:#15345b;color:white;text-align:center;padding:20px}
+.result-card .result-actions{margin-top:10px}
+
+.result-summary-marks{
+    font-weight:bold;
+    color:#15345b;
+    margin-top:6px;
+}
+
+.result-status{margin-top:7px}
+
+.trial-controls{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    margin:10px 0;
+}
+
+.trial-controls input,.trial-card input{
+    padding:8px;
+    border:1px solid #ccd5e0;
+    border-radius:5px;
+    max-width:180px;
+    min-width:100px;
+}
+
+.trial-controls button,.trial-card button{
+    background:#15345b;
+    color:white;
+    border:none;
+    padding:8px 11px;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:12px;
+}
+
+.trial-card{
+    border:1px solid #dce3ec;
+    background:#fbfcfe;
+    padding:12px;
+    border-radius:7px;
+    margin:8px 0;
+    overflow-wrap:anywhere;
+}
+
+.trial-card p{margin:5px 0;line-height:1.4;font-size:13px}
+
+.trial-stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+    gap:8px;
+    margin:12px 0;
+}
+
+.trial-stat{
+    background:#eef3f8;
+    padding:11px;
+    border-radius:7px;
+    font-size:12px;
+}
+
+.trial-stat strong{
+    display:block;
+    font-size:21px;
+    color:#15345b;
+    margin-top:5px;
+}
+
+.trial-message{
+    padding:10px;
+    margin:10px 0;
+    border-radius:5px;
+    overflow-wrap:anywhere;
+    font-size:13px;
+}
+
+.trial-settings{
+    background:#eef3f8;
+    border-radius:7px;
+    padding:12px;
+    margin:12px 0;
+}
+
+.trial-settings h3{font-size:15px;margin-bottom:8px}
+.trial-settings p{font-size:13px;line-height:1.4}
+
+.notice{
+    background:#fff4d6;
+    padding:13px;
+    margin:10px 7% 25px;
+    border-radius:5px;
+    line-height:1.5;
+    font-size:13px;
+}
+
+footer{background:#15345b;color:white;text-align:center;padding:18px}
 
 @media(max-width:700px){
-.welcome{padding:25px 5%}
-.statistics,.dashboard,.interactive-dashboard{padding-left:5%;padding-right:5%;grid-template-columns:1fr}
-.section-title,.management-group h2{padding-left:5%;padding-right:5%}
-.exam-section,.results-section,.assignment-section,.trial-section{padding:18px}
-.notice{margin-left:5%;margin-right:5%}
-nav{text-align:center}
+    .welcome{padding:22px 5%}
+    .statistics,.dashboard,.interactive-dashboard{
+        padding-left:5%;
+        padding-right:5%;
+        grid-template-columns:1fr;
+    }
+    .section-title,.management-group h2{
+        padding-left:5%;
+        padding-right:5%;
+    }
+    .exam-section,.results-section,.assignment-section,.trial-section{
+        padding:15px;
+    }
+    .notice{margin-left:5%;margin-right:5%}
+    nav{text-align:center}
 }
 </style>
 </head>
@@ -187,7 +468,7 @@ nav{text-align:center}
 </div>
 </div>
 
-<h3 style="margin-top:20px">Student Trial Records</h3>
+<h3 style="margin-top:16px">Student Trial Records</h3>
 <button class="refresh-btn" id="refreshTrials">Refresh Trial Records</button>
 <div id="trialsList"><p class="empty-message">Loading student trials...</p></div>
 </section>
