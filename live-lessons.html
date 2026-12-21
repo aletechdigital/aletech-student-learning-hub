@@ -1,9 +1,12 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Lessons - ALETECH</title>
+    <title>Live Lessons - ALETECH STUDENT LEARNING HUB</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         * {
@@ -39,6 +42,12 @@
 
         .container {
             padding: 35px 7%;
+            min-height: 65vh;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+            line-height: 1.6;
         }
 
         .lesson {
@@ -51,17 +60,55 @@
 
         .lesson h3 {
             color: #15345b;
-            margin-bottom: 12px;
+            margin-bottom: 15px;
         }
 
         .lesson p {
             margin-bottom: 10px;
-            line-height: 1.5;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
         }
 
         .status {
-            color: #b7791f;
             font-weight: bold;
+            color: #218838;
+        }
+
+        .meeting-button {
+            display: inline-block;
+            background: #15345b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .meeting-button:hover {
+            background: #24578e;
+        }
+
+        .message {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .error {
+            color: #b42318;
+        }
+
+        .refresh-button {
+            background: #15345b;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
         }
 
         footer {
@@ -70,6 +117,20 @@
             text-align: center;
             padding: 20px;
             margin-top: 40px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 25px 5%;
+            }
+
+            nav {
+                text-align: center;
+            }
+
+            nav a {
+                margin: 0 8px;
+            }
         }
     </style>
 </head>
@@ -88,29 +149,23 @@
 
 <section class="container">
 
-    <h2>My Live Lessons</h2>
-    <p>View your scheduled online classes and lesson information.</p>
+    <div class="intro">
+        <h2>My Live Lessons</h2>
+        <p>
+            View your approved scheduled online classes and join your
+            lessons using the meeting links provided by your teachers.
+        </p>
 
-    <div class="lesson">
-        <h3>Mathematics</h3>
-        <p>Teacher: To be announced</p>
-        <p>Time: To be announced</p>
-        <p class="status">Status: Schedule coming soon</p>
+        <button class="refresh-button" onclick="loadLiveLessons()">
+            Refresh Lessons
+        </button>
     </div>
 
-    <div class="lesson">
-        <h3>English</h3>
-        <p>Teacher: To be announced</p>
-        <p>Time: To be announced</p>
-        <p class="status">Status: Schedule coming soon</p>
+    <div id="message" class="message">
+        Loading your live lessons...
     </div>
 
-    <div class="lesson">
-        <h3>Biology</h3>
-        <p>Teacher: To be announced</p>
-        <p>Time: To be announced</p>
-        <p class="status">Status: Schedule coming soon</p>
-    </div>
+    <div id="lessonsList"></div>
 
 </section>
 
@@ -119,5 +174,329 @@
     <p>Learn • Connect • Excel</p>
 </footer>
 
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentStudent = null;
+
+/* CHECK STUDENT ACCESS */
+
+async function checkStudentAccess() {
+
+    const {
+        data: { user },
+        error: userError
+    } = await client.auth.getUser();
+
+    if (userError || !user) {
+        window.location.href = "login.html";
+        return false;
+    }
+
+    const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("user_id, role, account_status")
+        .eq("user_id", user.id)
+        .single();
+
+    if (profileError || !profile) {
+        showMessage(
+            "Unable to verify your account. Please contact the administrator.",
+            true
+        );
+        return false;
+    }
+
+    if (profile.role !== "student") {
+
+        if (profile.role === "administrator") {
+            window.location.href = "admin-dashboard.html";
+        } else if (profile.role === "teacher") {
+            window.location.href = "teacher-dashboard.html";
+        } else {
+            await client.auth.signOut();
+            window.location.href = "login.html";
+        }
+
+        return false;
+    }
+
+    if (profile.account_status !== "active") {
+        showMessage(
+            "Your student account is awaiting administrator approval.",
+            true
+        );
+        return false;
+    }
+
+    currentStudent = user;
+
+    return true;
+}
+
+/* DISPLAY MESSAGES */
+
+function showMessage(message, isError = false) {
+
+    const box = document.getElementById("message");
+
+    box.textContent = message;
+
+    box.className = isError
+        ? "message error"
+        : "message";
+}
+
+/* SAFE TEXT DISPLAY */
+
+function addTextElement(container, label, value) {
+
+    const paragraph = document.createElement("p");
+
+    const strong = document.createElement("strong");
+
+    strong.textContent = label + ": ";
+
+    paragraph.appendChild(strong);
+
+    paragraph.appendChild(
+        document.createTextNode(
+            value === null || value === undefined || value === ""
+                ? "Not provided"
+                : String(value)
+        )
+    );
+
+    container.appendChild(paragraph);
+}
+
+/* LOAD APPROVED LIVE LESSONS */
+
+async function loadLiveLessons() {
+
+    const list = document.getElementById("lessonsList");
+
+    list.innerHTML = "";
+
+    showMessage("Loading your live lessons...");
+
+    if (!currentStudent) {
+
+        const access = await checkStudentAccess();
+
+        if (!access) {
+            return;
+        }
+    }
+
+    const { data: lessons, error } = await client
+        .from("live_lessons")
+        .select(`
+            id,
+            title,
+            subject,
+            curriculum,
+            class_name,
+            description,
+            meeting_platform,
+            meeting_link,
+            scheduled_at,
+            duration_minutes,
+            lesson_status,
+            approval_status,
+            teacher_id
+        `)
+        .eq("approval_status", "approved")
+        .order("scheduled_at", { ascending: true });
+
+    if (error) {
+
+        showMessage(
+            "Unable to load live lessons. Please refresh the page or contact the administrator. " +
+            error.message,
+            true
+        );
+
+        return;
+    }
+
+    if (!lessons || lessons.length === 0) {
+
+        showMessage(
+            "There are currently no approved live lessons available. Please check again later."
+        );
+
+        return;
+    }
+
+    const teacherIds = [
+        ...new Set(
+            lessons.map(lesson => lesson.teacher_id).filter(Boolean)
+        )
+    ];
+
+    let teachers = {};
+
+    if (teacherIds.length > 0) {
+
+        const { data: profiles, error: teacherError } = await client
+            .from("profiles")
+            .select("user_id, full_name")
+            .in("user_id", teacherIds);
+
+        if (!teacherError && profiles) {
+
+            profiles.forEach(profile => {
+                teachers[profile.user_id] =
+                    profile.full_name || "Teacher";
+            });
+        }
+    }
+
+    const now = new Date();
+
+    lessons.forEach(lesson => {
+
+        const card = document.createElement("div");
+
+        card.className = "lesson";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = lesson.title;
+
+        card.appendChild(heading);
+
+        addTextElement(card, "Subject", lesson.subject);
+
+        addTextElement(card, "Teacher",
+            teachers[lesson.teacher_id] || "Teacher");
+
+        addTextElement(card, "Curriculum", lesson.curriculum);
+
+        addTextElement(card, "Class", lesson.class_name);
+
+        if (lesson.description) {
+            addTextElement(card, "Description", lesson.description);
+        }
+
+        addTextElement(
+            card,
+            "Date and Time",
+            new Date(lesson.scheduled_at).toLocaleString()
+        );
+
+        addTextElement(
+            card,
+            "Duration",
+            lesson.duration_minutes + " minutes"
+        );
+
+        addTextElement(
+            card,
+            "Platform",
+            lesson.meeting_platform
+        );
+
+        const lessonDate = new Date(lesson.scheduled_at);
+
+        let statusText = lesson.lesson_status;
+
+        if (lesson.lesson_status === "scheduled" && lessonDate <= now) {
+            statusText = "Scheduled time reached - check with your teacher";
+        }
+
+        const status = document.createElement("p");
+
+        status.className = "status";
+
+        status.textContent =
+            "Status: " + statusText;
+
+        card.appendChild(status);
+
+        if (lesson.meeting_link) {
+
+            try {
+
+                const meetingUrl = new URL(lesson.meeting_link);
+
+                if (meetingUrl.protocol === "https:") {
+
+                    const button = document.createElement("a");
+
+                    button.href = meetingUrl.href;
+
+                    button.target = "_blank";
+
+                    button.rel = "noopener noreferrer";
+
+                    button.className = "meeting-button";
+
+                    button.textContent = "Join Live Lesson";
+
+                    card.appendChild(button);
+
+                } else {
+
+                    addTextElement(
+                        card,
+                        "Meeting Link",
+                        "Contact your teacher for the meeting link."
+                    );
+                }
+
+            } catch (urlError) {
+
+                addTextElement(
+                    card,
+                    "Meeting Link",
+                    "Contact your teacher for the meeting link."
+                );
+            }
+        }
+
+        list.appendChild(card);
+    });
+
+    showMessage(
+        lessons.length + " approved live lesson(s) available."
+    );
+}
+
+/* LOGOUT / SESSION HANDLING */
+
+client.auth.onAuthStateChange((event, session) => {
+
+    if (event === "SIGNED_OUT") {
+        window.location.href = "login.html";
+    }
+
+});
+
+/* START PAGE */
+
+async function startPage() {
+
+    const access = await checkStudentAccess();
+
+    if (access) {
+        await loadLiveLessons();
+    }
+
+}
+
+startPage();
+
+</script>
+
 </body>
 </html>
+```
