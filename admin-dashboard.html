@@ -49,24 +49,37 @@ nav a {
     margin-bottom: 10px;
 }
 
-.section-title {
+.section-title,
+.management-group h2 {
     color: #15345b;
-    padding: 15px 7%;
+    padding: 20px 7% 10px;
+    font-size: 20px;
 }
 
-.statistics {
-    padding: 10px 7% 30px;
+.statistics,
+.dashboard {
+    padding: 10px 7% 25px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 20px;
 }
 
-.stat-card {
+.stat-card,
+.card,
+.exam-section,
+.results-section,
+.assignment-section,
+.trial-section {
     background: white;
     padding: 25px;
     border-radius: 10px;
-    border-left: 5px solid #15345b;
     box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    transition: box-shadow 0.2s, transform 0.2s;
+    min-width: 0;
+}
+
+.stat-card {
+    border-left: 5px solid #15345b;
 }
 
 .stat-card h3 {
@@ -81,31 +94,30 @@ nav a {
     color: #15345b;
 }
 
-.dashboard {
-    padding: 10px 7% 40px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 20px;
+.card:hover,
+.exam-section:hover,
+.results-section:hover,
+.assignment-section:hover,
+.trial-section:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 14px rgba(0,0,0,0.12);
 }
 
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-    transition: transform 0.2s;
-}
-
-.card:hover {
-    transform: translateY(-4px);
-}
-
-.card h3 {
+.card h3,
+.exam-section h2,
+.results-section h2,
+.assignment-section h2,
+.trial-section h2,
+.trial-section h3 {
     color: #15345b;
     margin-bottom: 12px;
 }
 
-.card p {
+.card p,
+.exam-section > p,
+.results-section > p,
+.assignment-section > p,
+.trial-section > p {
     line-height: 1.5;
     margin-bottom: 18px;
 }
@@ -126,80 +138,33 @@ nav a {
 /* MANAGEMENT GROUPS */
 
 .management-group {
-    margin: 10px 7% 30px;
-    padding: 22px;
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-}
-
-.management-group h2 {
-    color: #15345b;
-    margin-bottom: 18px;
-    font-size: 20px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 .management-group .dashboard {
-    padding: 0;
-    margin: 0;
+    padding-top: 10px;
 }
 
-.management-group .card {
-    border: 1px solid #e1e8f0;
-    border-radius: 10px;
+/* INTERACTIVE MANAGEMENT CARDS */
+
+.interactive-dashboard {
+    padding: 10px 7% 25px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    align-items: start;
 }
 
-.management-group .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 5px 14px rgba(0,0,0,0.12);
-}
-
-/* ADMINISTRATION MANAGEMENT PANELS */
-
-.activity,
-.assignment-section,
 .exam-section,
 .results-section,
+.assignment-section,
 .trial-section {
-    background: white;
-    margin: 10px 7% 35px;
+    margin: 0;
     padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-}
-
-.activity h2,
-.assignment-section h2,
-.exam-section h2,
-.results-section h2,
-.trial-section h2,
-.trial-section h3 {
-    color: #15345b;
-    margin-bottom: 12px;
-}
-
-.activity-item {
-    padding: 15px 0;
-    border-bottom: 1px solid #eeeeee;
-}
-
-.activity-item p {
-    font-weight: bold;
-    color: #333333;
-    margin-bottom: 5px;
-}
-
-.activity-item span {
-    color: #777777;
-    font-size: 13px;
-}
-
-.notice {
-    background: #fff4d6;
-    padding: 15px;
-    margin: 0 7% 35px;
-    border-radius: 5px;
-    line-height: 1.5;
+    width: 100%;
 }
 
 .assignment-tabs,
@@ -387,7 +352,7 @@ nav a {
     overflow-wrap: anywhere;
 }
 
-/* FREE TRIAL MANAGEMENT - ORIGINAL FUNCTIONALITY */
+/* FREE TRIAL MANAGEMENT */
 
 .trial-controls {
     display: flex;
@@ -461,180 +426,12 @@ nav a {
     overflow-wrap: anywhere;
 }
 
-/* COMPACT DESIGN: EXAMINATION RESULTS ONLY */
-
-.results-section {
-    padding: 16px;
-    margin-top: 8px;
-    margin-bottom: 22px;
-}
-
-.results-section h2 {
-    font-size: 18px;
-    margin-bottom: 8px;
-}
-
-.results-section > p {
-    font-size: 13px;
-    line-height: 1.4;
-    margin: 5px 0;
-}
-
-.results-section .results-message {
-    padding: 8px 10px;
-    margin: 8px 0;
-    font-size: 13px;
-}
-
-.results-section .refresh-btn {
-    padding: 8px 12px;
-    font-size: 13px;
-    margin: 5px 0 10px;
-}
-
-.results-section .result-card {
-    padding: 12px;
-    margin-bottom: 9px;
-    border-radius: 7px;
-}
-
-.results-section .result-card h3 {
-    font-size: 15px;
-    margin-bottom: 7px;
-}
-
-.results-section .result-card p {
-    font-size: 12px;
-    line-height: 1.35;
-    margin: 4px 0;
-}
-
-.results-section .result-status {
-    padding: 4px 8px;
-    font-size: 11px;
-    margin-top: 7px;
-}
-
-.results-section .result-actions {
-    gap: 7px;
-    margin-top: 10px;
-}
-
-.results-section .result-actions button {
-    padding: 7px 10px;
-    font-size: 12px;
-}
-
-.results-section .result-actions p {
-    font-size: 12px;
-}
-
-/* COMPACT DESIGN: FREE TRIAL MANAGEMENT ONLY */
-
-.trial-section {
-    padding: 16px;
-    margin-top: 8px;
-    margin-bottom: 22px;
-}
-
-.trial-section h2 {
-    font-size: 18px;
-    margin-bottom: 8px;
-}
-
-.trial-section > p {
-    font-size: 13px;
-    line-height: 1.4;
-    margin: 5px 0;
-}
-
-.trial-section h3 {
-    font-size: 15px;
-    margin-bottom: 7px;
-}
-
-.trial-section .trial-message {
-    padding: 8px 10px;
-    margin: 8px 0;
-    font-size: 13px;
-}
-
-.trial-section .trial-stats {
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-    gap: 8px;
-    margin: 12px 0;
-}
-
-.trial-section .trial-stat {
-    padding: 10px;
-    border-radius: 6px;
-    font-size: 12px;
-}
-
-.trial-section .trial-stat strong {
-    font-size: 20px;
-    margin-top: 5px;
-}
-
-.trial-section .detail-box {
-    padding: 11px;
-    margin-top: 10px;
-}
-
-.trial-section .detail-box h3 {
-    font-size: 14px;
-    margin-bottom: 6px;
-}
-
-.trial-section .detail-box p {
-    font-size: 12px;
-    line-height: 1.4;
-    margin: 5px 0;
-}
-
-.trial-section .trial-controls {
-    gap: 7px;
-    margin: 9px 0 2px;
-}
-
-.trial-section .trial-controls input,
-.trial-section .trial-card input {
-    padding: 7px 9px;
-    font-size: 12px;
-    max-width: 150px;
-}
-
-.trial-section .trial-controls button,
-.trial-section .trial-card button {
-    padding: 7px 10px;
-    font-size: 12px;
-}
-
-.trial-section .refresh-btn {
-    padding: 7px 11px;
-    font-size: 12px;
-    margin: 4px 0 8px;
-}
-
-.trial-section .trial-card {
-    padding: 11px;
-    margin: 8px 0;
-    border-radius: 7px;
-}
-
-.trial-section .trial-card h3 {
-    font-size: 14px;
-    margin-bottom: 6px;
-}
-
-.trial-section .trial-card p {
-    font-size: 12px;
-    line-height: 1.35;
-    margin: 4px 0;
-}
-
-.trial-section .trial-card .trial-controls {
-    margin-top: 8px;
+.notice {
+    background: #fff4d6;
+    padding: 15px;
+    margin: 10px 7% 30px;
+    border-radius: 5px;
+    line-height: 1.5;
 }
 
 footer {
@@ -644,39 +441,30 @@ footer {
     padding: 20px;
 }
 
-@media(max-width: 600px) {
+@media(max-width: 700px) {
     .welcome {
         padding: 25px 5%;
     }
 
     .statistics,
-    .dashboard {
+    .dashboard,
+    .interactive-dashboard {
+        padding-left: 5%;
+        padding-right: 5%;
+        grid-template-columns: 1fr;
+    }
+
+    .section-title,
+    .management-group h2 {
         padding-left: 5%;
         padding-right: 5%;
     }
 
-    .section-title {
-        padding-left: 5%;
-    }
-
-    .activity,
-    .assignment-section,
     .exam-section,
     .results-section,
+    .assignment-section,
     .trial-section {
-        margin-left: 5%;
-        margin-right: 5%;
-    }
-
-    .management-group {
-        margin-left: 5%;
-        margin-right: 5%;
-        padding: 16px;
-    }
-
-    .management-group .dashboard {
-        padding-left: 0;
-        padding-right: 0;
+        padding: 18px;
     }
 
     .notice {
@@ -736,228 +524,198 @@ footer {
 
 </section>
 
-<!-- EXAMINATION APPROVAL MANAGEMENT -->
+<!-- INTERACTIVE MANAGEMENT CARDS -->
 
-<h2 class="section-title">Examination Management</h2>
+<h2 class="section-title">Approvals and Monitoring</h2>
 
-<section class="exam-section">
+<section class="interactive-dashboard">
 
-    <h2>Manage Teacher Examinations</h2>
+    <!-- EXAMINATION APPROVALS CARD -->
 
-    <p>
-        Review examinations submitted by teachers, inspect their questions
-        and marking guides, and approve or reject them.
-    </p>
+    <section class="exam-section">
 
-    <div id="examMessage" aria-live="polite"></div>
-
-    <div class="exam-tabs">
-
-        <button class="active" data-exam-status="pending">
-            Pending (<span id="examPendingCount">0</span>)
-        </button>
-
-        <button data-exam-status="approved">
-            Approved (<span id="examApprovedCount">0</span>)
-        </button>
-
-        <button data-exam-status="rejected">
-            Rejected (<span id="examRejectedCount">0</span>)
-        </button>
-
-        <button data-exam-status="all">All Examinations</button>
-
-    </div>
-
-    <button class="refresh-btn" id="refreshExams">
-        Refresh Examinations
-    </button>
-
-    <div id="examinationsList">
-        <p class="empty-message">Loading examinations...</p>
-    </div>
-
-</section>
-
-<!-- EXAMINATION RESULTS MANAGEMENT -->
-
-<h2 class="section-title">Examination Results Management</h2>
-
-<section class="results-section">
-
-    <h2>Calculate and Release Student Results</h2>
-
-    <p>
-        View submitted examinations, calculate student marks, review the
-        calculated totals and release completed results to students.
-    </p>
-
-    <p style="margin-top:10px;">
-        <strong>Important:</strong> Results are not visible to students
-        until you select Release Result.
-    </p>
-
-    <div id="resultsMessage" aria-live="polite"></div>
-
-    <button class="refresh-btn" id="refreshResults">
-        Refresh Examination Results
-    </button>
-
-    <div id="resultsList">
-        <p class="empty-message">Loading submitted examinations...</p>
-    </div>
-
-</section>
-
-<!-- TEACHER ASSIGNMENT APPROVALS -->
-
-<h2 class="section-title">Teacher Assignment Approvals</h2>
-
-<section class="assignment-section">
-
-    <h2>Manage Teacher Assignments</h2>
-
-    <p>
-        Review assignments submitted by teachers before making them
-        available to students.
-    </p>
-
-    <div id="assignmentMessage" aria-live="polite"></div>
-
-    <div class="assignment-tabs">
-
-        <button class="active" data-status="pending">
-            Pending (<span id="pendingCount">0</span>)
-        </button>
-
-        <button data-status="approved">
-            Approved (<span id="approvedCount">0</span>)
-        </button>
-
-        <button data-status="rejected">
-            Rejected (<span id="rejectedCount">0</span>)
-        </button>
-
-        <button data-status="all">All Assignments</button>
-
-    </div>
-
-    <button class="refresh-btn" id="refreshAssignments">
-        Refresh Assignments
-    </button>
-
-    <div id="assignmentsList">
-        <p class="empty-message">Loading assignments...</p>
-    </div>
-
-</section>
-
-<!-- FREE TRIAL MANAGEMENT -->
-
-<h2 class="section-title">Free Trial Management</h2>
-
-<section class="trial-section">
-
-    <h2>Manage Student Free Trials</h2>
-
-    <p>
-        Monitor student trials, change future trial duration and extend
-        individual student trials.
-    </p>
-
-    <div id="trialMessage" aria-live="polite"></div>
-
-    <div class="trial-stats">
-
-        <div class="trial-stat">
-            Active Trials
-            <strong id="activeTrialsCount">0</strong>
-        </div>
-
-        <div class="trial-stat">
-            Expired Trials
-            <strong id="expiredTrialsCount">0</strong>
-        </div>
-
-        <div class="trial-stat">
-            Converted Trials
-            <strong id="convertedTrialsCount">0</strong>
-        </div>
-
-    </div>
-
-    <div class="detail-box">
-
-        <h3>Future Registration Trial Duration</h3>
+        <h2>Examination Approvals</h2>
 
         <p>
-            Current duration:
-            <strong id="currentTrialDuration">Loading...</strong>
+            Review examinations submitted by teachers, inspect their questions
+            and marking guides, and approve or reject them.
         </p>
 
-        <p>
-            Changing this setting affects new registrations only.
-            Existing trials retain their current expiry dates.
-        </p>
+        <div id="examMessage" aria-live="polite"></div>
 
-        <div class="trial-controls">
+        <div class="exam-tabs">
 
-            <input
-                type="number"
-                id="newTrialDuration"
-                min="1"
-                max="365"
-                value="7"
-                placeholder="Days"
-            >
-
-            <button id="saveTrialDuration">
-                Save Trial Duration
+            <button class="active" data-exam-status="pending">
+                Pending (<span id="examPendingCount">0</span>)
             </button>
 
+            <button data-exam-status="approved">
+                Approved (<span id="examApprovedCount">0</span>)
+            </button>
+
+            <button data-exam-status="rejected">
+                Rejected (<span id="examRejectedCount">0</span>)
+            </button>
+
+            <button data-exam-status="all">All Examinations</button>
+
         </div>
 
-    </div>
+        <button class="refresh-btn" id="refreshExams">
+            Refresh Examinations
+        </button>
 
-    <h3 style="margin-top:25px;">Student Trial Records</h3>
+        <div id="examinationsList">
+            <p class="empty-message">Loading examinations...</p>
+        </div>
 
-    <button class="refresh-btn" id="refreshTrials">
-        Refresh Trial Records
-    </button>
+    </section>
 
-    <div id="trialsList">
-        <p class="empty-message">Loading student trials...</p>
-    </div>
+    <!-- EXAMINATION RESULTS CARD -->
 
-</section>
+    <section class="results-section">
 
-<!-- RECENT PLATFORM ACTIVITY -->
+        <h2>Examination Results</h2>
 
-<h2 class="section-title">Recent Platform Activity</h2>
+        <p>
+            View submitted examinations, calculate student marks, review the
+            calculated totals and release completed results to students.
+        </p>
 
-<section class="activity">
+        <p style="margin-top:10px;">
+            <strong>Important:</strong> Results are not visible to students
+            until you select Release Result.
+        </p>
 
-    <p>Stay updated on the latest activities across ALETECH Learning Hub.</p>
+        <div id="resultsMessage" aria-live="polite"></div>
 
-    <div class="activity-item">
-        <p>👨‍🎓 New student registrations</p>
-        <span>Awaiting database connection</span>
-    </div>
+        <button class="refresh-btn" id="refreshResults">
+            Refresh Examination Results
+        </button>
 
-    <div class="activity-item">
-        <p>👨‍🏫 Teacher account approvals</p>
-        <span>Awaiting database connection</span>
-    </div>
+        <div id="resultsList">
+            <p class="empty-message">Loading submitted examinations...</p>
+        </div>
 
-    <div class="activity-item">
-        <p>💳 Subscription updates</p>
-        <span>Awaiting database connection</span>
-    </div>
+    </section>
 
-    <div class="activity-item">
-        <p>✅ Verified M-Pesa payments</p>
-        <span>Awaiting payment integration</span>
-    </div>
+    <!-- ASSIGNMENT APPROVALS CARD -->
+
+    <section class="assignment-section">
+
+        <h2>Assignment Approvals</h2>
+
+        <p>
+            Review assignments submitted by teachers before making them
+            available to students.
+        </p>
+
+        <div id="assignmentMessage" aria-live="polite"></div>
+
+        <div class="assignment-tabs">
+
+            <button class="active" data-status="pending">
+                Pending (<span id="pendingCount">0</span>)
+            </button>
+
+            <button data-status="approved">
+                Approved (<span id="approvedCount">0</span>)
+            </button>
+
+            <button data-status="rejected">
+                Rejected (<span id="rejectedCount">0</span>)
+            </button>
+
+            <button data-status="all">All Assignments</button>
+
+        </div>
+
+        <button class="refresh-btn" id="refreshAssignments">
+            Refresh Assignments
+        </button>
+
+        <div id="assignmentsList">
+            <p class="empty-message">Loading assignments...</p>
+        </div>
+
+    </section>
+
+    <!-- FREE TRIAL MANAGEMENT CARD -->
+
+    <section class="trial-section">
+
+        <h2>Free Trial Management</h2>
+
+        <p>
+            Monitor student trials, change future trial duration and extend
+            individual student trials.
+        </p>
+
+        <div id="trialMessage" aria-live="polite"></div>
+
+        <div class="trial-stats">
+
+            <div class="trial-stat">
+                Active Trials
+                <strong id="activeTrialsCount">0</strong>
+            </div>
+
+            <div class="trial-stat">
+                Expired Trials
+                <strong id="expiredTrialsCount">0</strong>
+            </div>
+
+            <div class="trial-stat">
+                Converted Trials
+                <strong id="convertedTrialsCount">0</strong>
+            </div>
+
+        </div>
+
+        <div class="detail-box">
+
+            <h3>Future Registration Trial Duration</h3>
+
+            <p>
+                Current duration:
+                <strong id="currentTrialDuration">Loading...</strong>
+            </p>
+
+            <p>
+                Changing this setting affects new registrations only.
+                Existing trials retain their current expiry dates.
+            </p>
+
+            <div class="trial-controls">
+
+                <input
+                    type="number"
+                    id="newTrialDuration"
+                    min="1"
+                    max="365"
+                    value="7"
+                    placeholder="Days"
+                >
+
+                <button id="saveTrialDuration">
+                    Save Trial Duration
+                </button>
+
+            </div>
+
+        </div>
+
+        <h3 style="margin-top:25px;">Student Trial Records</h3>
+
+        <button class="refresh-btn" id="refreshTrials">
+            Refresh Trial Records
+        </button>
+
+        <div id="trialsList">
+            <p class="empty-message">Loading student trials...</p>
+        </div>
+
+    </section>
 
 </section>
 
@@ -1045,11 +803,11 @@ footer {
 
 </div>
 
-<!-- EXAMINATION MANAGEMENT TOOLS -->
+<!-- EXAMINATION TOOLS -->
 
 <div class="management-group">
 
-    <h2>Examination Management Tools</h2>
+    <h2>Examination Tools</h2>
 
     <section class="dashboard">
 
@@ -1122,8 +880,9 @@ footer {
 
 <div class="notice">
     <strong>Administrator Notice:</strong>
-    Statistics and activity records will display actual information after
-    secure database and payment integration.
+    The platform overview statistics currently require database connections
+    to display live totals. The management sections above use their existing
+    database functions.
 </div>
 
 <footer>
