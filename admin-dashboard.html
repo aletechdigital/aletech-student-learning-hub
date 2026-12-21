@@ -1,480 +1,96 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Administrator Dashboard - ALETECH</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f7fb;
-    color: #263445;
-}
-
-header {
-    background: #15345b;
-    color: white;
-    padding: 25px;
-    text-align: center;
-}
-
-nav {
-    background: #102947;
-    padding: 15px 7%;
-    text-align: right;
-}
-
-nav a {
-    color: white;
-    margin-left: 20px;
-    text-decoration: none;
-}
-
-.welcome {
-    padding: 30px 7% 20px;
-}
-
-.welcome h2 {
-    color: #15345b;
-    margin-bottom: 10px;
-}
-
-.section-title,
-.management-group h2 {
-    color: #15345b;
-    padding: 20px 7% 10px;
-    font-size: 20px;
-}
-
-.statistics,
-.dashboard {
-    padding: 10px 7% 25px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 20px;
-}
-
-.stat-card,
-.card,
-.exam-section,
-.results-section,
-.assignment-section,
-.trial-section {
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-    transition: box-shadow 0.2s, transform 0.2s;
-    min-width: 0;
-}
-
-.stat-card {
-    border-left: 5px solid #15345b;
-}
-
-.stat-card h3 {
-    color: #526477;
-    font-size: 15px;
-    margin-bottom: 15px;
-}
-
-.stat-card .number {
-    font-size: 30px;
-    font-weight: bold;
-    color: #15345b;
-}
-
-.card:hover,
-.exam-section:hover,
-.results-section:hover,
-.assignment-section:hover,
-.trial-section:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 5px 14px rgba(0,0,0,0.12);
-}
-
-.card h3,
-.exam-section h2,
-.results-section h2,
-.assignment-section h2,
-.trial-section h2,
-.trial-section h3 {
-    color: #15345b;
-    margin-bottom: 12px;
-}
-
-.card p,
-.exam-section > p,
-.results-section > p,
-.assignment-section > p,
-.trial-section > p {
-    line-height: 1.5;
-    margin-bottom: 18px;
-}
-
-.card a {
-    display: inline-block;
-    background: #15345b;
-    color: white;
-    padding: 10px 16px;
-    text-decoration: none;
-    border-radius: 5px;
-}
-
-.card a:hover {
-    background: #24558b;
-}
-
-/* MANAGEMENT GROUPS */
-
-.management-group {
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-}
-
-.management-group .dashboard {
-    padding-top: 10px;
-}
-
-/* INTERACTIVE MANAGEMENT CARDS */
-
-.interactive-dashboard {
-    padding: 10px 7% 25px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 20px;
-    align-items: start;
-}
-
-.exam-section,
-.results-section,
-.assignment-section,
-.trial-section {
-    margin: 0;
-    padding: 25px;
-    width: 100%;
-}
-
-.assignment-tabs,
-.exam-tabs {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin: 20px 0;
-}
-
-.assignment-tabs button,
-.exam-tabs button {
-    padding: 10px 16px;
-    border: none;
-    border-radius: 5px;
-    background: #e7edf5;
-    color: #15345b;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.assignment-tabs button.active,
-.exam-tabs button.active {
-    background: #15345b;
-    color: white;
-}
-
-.assignment-card,
-.exam-card,
-.result-card {
-    border: 1px solid #dce3ec;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 15px;
-    background: #fbfcfe;
-}
-
-.assignment-card h3,
-.exam-card h3,
-.result-card h3 {
-    color: #15345b;
-    margin-bottom: 12px;
-}
-
-.assignment-card p,
-.exam-card p,
-.result-card p {
-    line-height: 1.6;
-    margin: 7px 0;
-    overflow-wrap: anywhere;
-}
-
-.assignment-status,
-.exam-status,
-.result-status {
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 5px;
-    font-size: 13px;
-    font-weight: bold;
-    margin-top: 10px;
-}
-
-.status-pending {
-    background: #fff0c2;
-    color: #805b00;
-}
-
-.status-approved,
-.status-released {
-    background: #d8f3df;
-    color: #176b32;
-}
-
-.status-rejected {
-    background: #ffe0e0;
-    color: #a12626;
-}
-
-.assignment-actions,
-.exam-actions,
-.result-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 18px;
-}
-
-.assignment-actions button,
-.exam-actions button,
-.result-actions button {
-    padding: 10px 16px;
-    border: none;
-    border-radius: 5px;
-    color: white;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.approve-btn,
-.calculate-btn {
-    background: #198754;
-}
-
-.reject-btn {
-    background: #c0392b;
-}
-
-.release-btn {
-    background: #24558b;
-}
-
-.assignment-actions button:disabled,
-.exam-actions button:disabled,
-.result-actions button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.assignment-message,
-.exam-message,
-.results-message {
-    padding: 12px;
-    margin: 12px 0;
-    border-radius: 5px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.message-error {
-    background: #ffe0e0;
-    color: #a12626;
-}
-
-.message-success {
-    background: #d8f3df;
-    color: #176b32;
-}
-
-.empty-message {
-    padding: 20px 0;
-    color: #68788a;
-    line-height: 1.6;
-}
-
-.refresh-btn {
-    background: #15345b;
-    color: white;
-    border: none;
-    padding: 10px 16px;
-    border-radius: 5px;
-    cursor: pointer;
-    margin: 5px 0 15px;
-}
-
-.detail-box {
-    background: #eef3f8;
-    border-radius: 6px;
-    padding: 14px;
-    margin-top: 15px;
-}
-
-.detail-box h4 {
-    color: #15345b;
-    margin-bottom: 10px;
-}
-
-.question-review {
-    background: white;
-    border: 1px solid #dce3ec;
-    border-radius: 6px;
-    padding: 13px;
-    margin: 10px 0;
-}
-
-.question-review p {
-    margin: 7px 0;
-}
-
-.answer-key {
-    background: #eaf6ed;
-    padding: 10px;
-    border-radius: 5px;
-    margin-top: 10px;
-    overflow-wrap: anywhere;
-}
-
-/* FREE TRIAL MANAGEMENT */
-
-.trial-controls {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin: 15px 0;
-}
-
-.trial-controls input,
-.trial-card input {
-    padding: 10px;
-    border: 1px solid #ccd5e0;
-    border-radius: 5px;
-    max-width: 180px;
-}
-
-.trial-controls button,
-.trial-card button {
-    background: #15345b;
-    color: white;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-.trial-controls button:disabled,
-.trial-card button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.trial-card {
-    border: 1px solid #dce3ec;
-    background: #fbfcfe;
-    padding: 18px;
-    border-radius: 8px;
-    margin: 12px 0;
-    overflow-wrap: anywhere;
-}
-
-.trial-card p {
-    margin: 8px 0;
-    line-height: 1.5;
-}
-
-.trial-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
-    margin: 20px 0;
-}
-
-.trial-stat {
-    background: #eef3f8;
-    padding: 18px;
-    border-radius: 7px;
-}
-
-.trial-stat strong {
-    display: block;
-    font-size: 25px;
-    color: #15345b;
-    margin-top: 8px;
-}
-
-.trial-message {
-    padding: 12px;
-    margin: 12px 0;
-    border-radius: 5px;
-    overflow-wrap: anywhere;
-}
-
-.notice {
-    background: #fff4d6;
-    padding: 15px;
-    margin: 10px 7% 30px;
-    border-radius: 5px;
-    line-height: 1.5;
-}
-
-footer {
-    background: #15345b;
-    color: white;
-    text-align: center;
-    padding: 20px;
-}
-
-@media(max-width: 700px) {
-    .welcome {
-        padding: 25px 5%;
-    }
-
-    .statistics,
-    .dashboard,
-    .interactive-dashboard {
-        padding-left: 5%;
-        padding-right: 5%;
-        grid-template-columns: 1fr;
-    }
-
-    .section-title,
-    .management-group h2 {
-        padding-left: 5%;
-        padding-right: 5%;
-    }
-
-    .exam-section,
-    .results-section,
-    .assignment-section,
-    .trial-section {
-        padding: 18px;
-    }
-
-    .notice {
-        margin-left: 5%;
-        margin-right: 5%;
-    }
-
-    nav {
-        text-align: center;
-    }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
+header{background:#15345b;color:white;padding:25px;text-align:center}
+nav{background:#102947;padding:15px 7%;text-align:right}
+nav a{color:white;margin-left:20px;text-decoration:none}
+.welcome{padding:30px 7% 20px}
+.welcome h2{color:#15345b;margin-bottom:10px}
+.section-title,.management-group h2{color:#15345b;padding:20px 7% 10px;font-size:20px}
+.statistics,.dashboard{padding:10px 7% 25px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.stat-card,.card,.exam-section,.results-section,.assignment-section,.trial-section{background:white;padding:25px;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.08);transition:box-shadow .2s,transform .2s;min-width:0}
+.stat-card{border-left:5px solid #15345b}
+.stat-card h3{color:#526477;font-size:15px;margin-bottom:15px}
+.stat-card .number{font-size:30px;font-weight:bold;color:#15345b}
+.card:hover,.exam-section:hover,.results-section:hover,.assignment-section:hover,.trial-section:hover{transform:translateY(-3px);box-shadow:0 5px 14px rgba(0,0,0,.12)}
+.card h3,.exam-section h2,.results-section h2,.assignment-section h2,.trial-section h2,.trial-section h3{color:#15345b;margin-bottom:12px}
+.card p,.exam-section>p,.results-section>p,.assignment-section>p,.trial-section>p{line-height:1.5;margin-bottom:18px}
+.card a{display:inline-block;background:#15345b;color:white;padding:10px 16px;text-decoration:none;border-radius:5px}
+.card a:hover{background:#24558b}
+.management-group{margin:0;padding:0;background:transparent;box-shadow:none}
+.management-group .dashboard{padding-top:10px}
+.interactive-dashboard{padding:10px 7% 25px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.exam-section,.results-section,.assignment-section,.trial-section{margin:0;padding:25px;width:100%}
+.assignment-tabs,.exam-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.assignment-tabs button,.exam-tabs button{padding:10px 16px;border:none;border-radius:5px;background:#e7edf5;color:#15345b;cursor:pointer;font-weight:bold}
+.assignment-tabs button.active,.exam-tabs button.active{background:#15345b;color:white}
+.assignment-card,.exam-card,.result-card{border:1px solid #dce3ec;border-radius:8px;padding:16px;margin-bottom:12px;background:#fbfcfe;min-width:0}
+.assignment-card h3,.exam-card h3,.result-card h3{color:#15345b;margin-bottom:10px}
+.assignment-card p,.exam-card p,.result-card p{line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.assignment-status,.exam-status,.result-status{display:inline-block;padding:6px 10px;border-radius:5px;font-size:12px;font-weight:bold;margin-top:8px}
+.status-pending{background:#fff0c2;color:#805b00}
+.status-approved,.status-released{background:#d8f3df;color:#176b32}
+.status-rejected{background:#ffe0e0;color:#a12626}
+.assignment-actions,.exam-actions,.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.assignment-actions button,.exam-actions button,.result-actions button{padding:9px 13px;border:none;border-radius:5px;color:white;cursor:pointer;font-weight:bold}
+.approve-btn,.calculate-btn{background:#198754}
+.reject-btn{background:#c0392b}
+.release-btn{background:#24558b}
+.assignment-actions button:disabled,.exam-actions button:disabled,.result-actions button:disabled,.trial-controls button:disabled,.trial-card button:disabled{opacity:.5;cursor:not-allowed}
+.assignment-message,.exam-message,.results-message{padding:12px;margin:12px 0;border-radius:5px;line-height:1.5;overflow-wrap:anywhere}
+.message-error{background:#ffe0e0;color:#a12626}
+.message-success{background:#d8f3df;color:#176b32}
+.empty-message{padding:15px 0;color:#68788a;line-height:1.6}
+.refresh-btn{background:#15345b;color:white;border:none;padding:10px 14px;border-radius:5px;cursor:pointer;margin:5px 0 15px}
+.detail-box{background:#eef3f8;border-radius:6px;padding:14px;margin-top:15px}
+.detail-box h4{color:#15345b;margin-bottom:10px}
+.question-review{background:white;border:1px solid #dce3ec;border-radius:6px;padding:13px;margin:10px 0}
+.question-review p{margin:7px 0}
+.answer-key{background:#eaf6ed;padding:10px;border-radius:5px;margin-top:10px;overflow-wrap:anywhere}
+
+/* COMPACT RESULT AND TRIAL CARDS */
+
+.compact-summary{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.compact-summary-main{flex:1;min-width:180px}
+.compact-summary-main h3{margin-bottom:6px}
+.compact-summary-main p{margin:4px 0}
+.compact-meta{font-size:13px;color:#68788a}
+.compact-toggle{background:#e7edf5;color:#15345b;border:0;border-radius:5px;padding:9px 12px;cursor:pointer;font-weight:bold;margin-top:10px}
+.compact-toggle:hover{background:#d8e3f0}
+.compact-details{display:none;background:#eef3f8;border-radius:7px;padding:14px;margin-top:12px}
+.compact-details.open{display:block}
+.result-card .result-actions{margin-top:12px}
+.result-summary-marks{font-weight:bold;color:#15345b;margin-top:7px}
+.result-status{margin-top:8px}
+.trial-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.trial-controls input,.trial-card input{padding:9px;border:1px solid #ccd5e0;border-radius:5px;max-width:180px;min-width:100px}
+.trial-controls button,.trial-card button{background:#15345b;color:white;border:none;padding:9px 13px;border-radius:5px;cursor:pointer}
+.trial-card{border:1px solid #dce3ec;background:#fbfcfe;padding:14px;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
+.trial-card p{margin:6px 0;line-height:1.5}
+.trial-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:15px 0}
+.trial-stat{background:#eef3f8;padding:13px;border-radius:7px;font-size:13px}
+.trial-stat strong{display:block;font-size:23px;color:#15345b;margin-top:6px}
+.trial-message{padding:12px;margin:12px 0;border-radius:5px;overflow-wrap:anywhere}
+.trial-settings{background:#eef3f8;border-radius:7px;padding:14px;margin:15px 0}
+.trial-settings h3{font-size:16px;margin-bottom:10px}
+.notice{background:#fff4d6;padding:15px;margin:10px 7% 30px;border-radius:5px;line-height:1.5}
+footer{background:#15345b;color:white;text-align:center;padding:20px}
+
+@media(max-width:700px){
+.welcome{padding:25px 5%}
+.statistics,.dashboard,.interactive-dashboard{padding-left:5%;padding-right:5%;grid-template-columns:1fr}
+.section-title,.management-group h2{padding-left:5%;padding-right:5%}
+.exam-section,.results-section,.assignment-section,.trial-section{padding:18px}
+.notice{margin-left:5%;margin-right:5%}
+nav{text-align:center}
 }
 </style>
 </head>
@@ -482,429 +98,173 @@ footer {
 <body>
 
 <header>
-    <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Administrator Dashboard</p>
+<h1>ALETECH STUDENT LEARNING HUB</h1>
+<p>Administrator Dashboard</p>
 </header>
 
 <nav>
-    <a href="index.html">Home</a>
-    <a href="#" id="logoutLink">Logout</a>
+<a href="index.html">Home</a>
+<a href="#" id="logoutLink">Logout</a>
 </nav>
 
 <section class="welcome">
-    <h2>Welcome, Administrator!</h2>
-    <p>Manage and monitor the entire ALETECH learning platform from one place.</p>
+<h2>Welcome, Administrator!</h2>
+<p>Manage and monitor the entire ALETECH learning platform from one place.</p>
 </section>
-
-<!-- PLATFORM OVERVIEW -->
 
 <h2 class="section-title">Platform Overview</h2>
 
 <section class="statistics">
-
-    <div class="stat-card">
-        <h3>Total Students</h3>
-        <p class="number">--</p>
-    </div>
-
-    <div class="stat-card">
-        <h3>Total Teachers</h3>
-        <p class="number">--</p>
-    </div>
-
-    <div class="stat-card">
-        <h3>Active Subscriptions</h3>
-        <p class="number">--</p>
-    </div>
-
-    <div class="stat-card">
-        <h3>Verified Payments</h3>
-        <p class="number">--</p>
-    </div>
-
+<div class="stat-card"><h3>Total Students</h3><p class="number">--</p></div>
+<div class="stat-card"><h3>Total Teachers</h3><p class="number">--</p></div>
+<div class="stat-card"><h3>Active Subscriptions</h3><p class="number">--</p></div>
+<div class="stat-card"><h3>Verified Payments</h3><p class="number">--</p></div>
 </section>
-
-<!-- INTERACTIVE MANAGEMENT CARDS -->
 
 <h2 class="section-title">Approvals and Monitoring</h2>
 
 <section class="interactive-dashboard">
 
-    <!-- EXAMINATION APPROVALS CARD -->
+<section class="exam-section">
+<h2>Examination Approvals</h2>
+<p>Review examinations submitted by teachers, inspect their questions and marking guides, and approve or reject them.</p>
+<div id="examMessage" aria-live="polite"></div>
 
-    <section class="exam-section">
+<div class="exam-tabs">
+<button class="active" data-exam-status="pending">Pending (<span id="examPendingCount">0</span>)</button>
+<button data-exam-status="approved">Approved (<span id="examApprovedCount">0</span>)</button>
+<button data-exam-status="rejected">Rejected (<span id="examRejectedCount">0</span>)</button>
+<button data-exam-status="all">All Examinations</button>
+</div>
 
-        <h2>Examination Approvals</h2>
+<button class="refresh-btn" id="refreshExams">Refresh Examinations</button>
+<div id="examinationsList"><p class="empty-message">Loading examinations...</p></div>
+</section>
 
-        <p>
-            Review examinations submitted by teachers, inspect their questions
-            and marking guides, and approve or reject them.
-        </p>
+<section class="results-section">
+<h2>Examination Results</h2>
+<p>Review submitted examinations, calculate marks and release completed results to students.</p>
+<p><strong>Important:</strong> Students cannot see results until you release them.</p>
+<div id="resultsMessage" aria-live="polite"></div>
+<button class="refresh-btn" id="refreshResults">Refresh Results</button>
+<div id="resultsList"><p class="empty-message">Loading submitted examinations...</p></div>
+</section>
 
-        <div id="examMessage" aria-live="polite"></div>
+<section class="assignment-section">
+<h2>Assignment Approvals</h2>
+<p>Review assignments submitted by teachers before making them available to students.</p>
+<div id="assignmentMessage" aria-live="polite"></div>
 
-        <div class="exam-tabs">
+<div class="assignment-tabs">
+<button class="active" data-status="pending">Pending (<span id="pendingCount">0</span>)</button>
+<button data-status="approved">Approved (<span id="approvedCount">0</span>)</button>
+<button data-status="rejected">Rejected (<span id="rejectedCount">0</span>)</button>
+<button data-status="all">All Assignments</button>
+</div>
 
-            <button class="active" data-exam-status="pending">
-                Pending (<span id="examPendingCount">0</span>)
-            </button>
+<button class="refresh-btn" id="refreshAssignments">Refresh Assignments</button>
+<div id="assignmentsList"><p class="empty-message">Loading assignments...</p></div>
+</section>
 
-            <button data-exam-status="approved">
-                Approved (<span id="examApprovedCount">0</span>)
-            </button>
+<section class="trial-section">
+<h2>Free Trial Management</h2>
+<p>Monitor student trials, change future trial duration and extend individual trials.</p>
+<div id="trialMessage" aria-live="polite"></div>
 
-            <button data-exam-status="rejected">
-                Rejected (<span id="examRejectedCount">0</span>)
-            </button>
+<div class="trial-stats">
+<div class="trial-stat">Active Trials<strong id="activeTrialsCount">0</strong></div>
+<div class="trial-stat">Expired Trials<strong id="expiredTrialsCount">0</strong></div>
+<div class="trial-stat">Converted Trials<strong id="convertedTrialsCount">0</strong></div>
+</div>
 
-            <button data-exam-status="all">All Examinations</button>
+<div class="trial-settings">
+<h3>Future Registration Trial Duration</h3>
+<p>Current duration: <strong id="currentTrialDuration">Loading...</strong></p>
+<p style="font-size:13px;margin-top:7px">This setting affects new registrations only. Existing trials retain their current expiry dates.</p>
+<div class="trial-controls">
+<input type="number" id="newTrialDuration" min="1" max="365" value="7" placeholder="Days">
+<button id="saveTrialDuration">Save Duration</button>
+</div>
+</div>
 
-        </div>
-
-        <button class="refresh-btn" id="refreshExams">
-            Refresh Examinations
-        </button>
-
-        <div id="examinationsList">
-            <p class="empty-message">Loading examinations...</p>
-        </div>
-
-    </section>
-
-    <!-- EXAMINATION RESULTS CARD -->
-
-    <section class="results-section">
-
-        <h2>Examination Results</h2>
-
-        <p>
-            View submitted examinations, calculate student marks, review the
-            calculated totals and release completed results to students.
-        </p>
-
-        <p style="margin-top:10px;">
-            <strong>Important:</strong> Results are not visible to students
-            until you select Release Result.
-        </p>
-
-        <div id="resultsMessage" aria-live="polite"></div>
-
-        <button class="refresh-btn" id="refreshResults">
-            Refresh Examination Results
-        </button>
-
-        <div id="resultsList">
-            <p class="empty-message">Loading submitted examinations...</p>
-        </div>
-
-    </section>
-
-    <!-- ASSIGNMENT APPROVALS CARD -->
-
-    <section class="assignment-section">
-
-        <h2>Assignment Approvals</h2>
-
-        <p>
-            Review assignments submitted by teachers before making them
-            available to students.
-        </p>
-
-        <div id="assignmentMessage" aria-live="polite"></div>
-
-        <div class="assignment-tabs">
-
-            <button class="active" data-status="pending">
-                Pending (<span id="pendingCount">0</span>)
-            </button>
-
-            <button data-status="approved">
-                Approved (<span id="approvedCount">0</span>)
-            </button>
-
-            <button data-status="rejected">
-                Rejected (<span id="rejectedCount">0</span>)
-            </button>
-
-            <button data-status="all">All Assignments</button>
-
-        </div>
-
-        <button class="refresh-btn" id="refreshAssignments">
-            Refresh Assignments
-        </button>
-
-        <div id="assignmentsList">
-            <p class="empty-message">Loading assignments...</p>
-        </div>
-
-    </section>
-
-    <!-- FREE TRIAL MANAGEMENT CARD -->
-
-    <section class="trial-section">
-
-        <h2>Free Trial Management</h2>
-
-        <p>
-            Monitor student trials, change future trial duration and extend
-            individual student trials.
-        </p>
-
-        <div id="trialMessage" aria-live="polite"></div>
-
-        <div class="trial-stats">
-
-            <div class="trial-stat">
-                Active Trials
-                <strong id="activeTrialsCount">0</strong>
-            </div>
-
-            <div class="trial-stat">
-                Expired Trials
-                <strong id="expiredTrialsCount">0</strong>
-            </div>
-
-            <div class="trial-stat">
-                Converted Trials
-                <strong id="convertedTrialsCount">0</strong>
-            </div>
-
-        </div>
-
-        <div class="detail-box">
-
-            <h3>Future Registration Trial Duration</h3>
-
-            <p>
-                Current duration:
-                <strong id="currentTrialDuration">Loading...</strong>
-            </p>
-
-            <p>
-                Changing this setting affects new registrations only.
-                Existing trials retain their current expiry dates.
-            </p>
-
-            <div class="trial-controls">
-
-                <input
-                    type="number"
-                    id="newTrialDuration"
-                    min="1"
-                    max="365"
-                    value="7"
-                    placeholder="Days"
-                >
-
-                <button id="saveTrialDuration">
-                    Save Trial Duration
-                </button>
-
-            </div>
-
-        </div>
-
-        <h3 style="margin-top:25px;">Student Trial Records</h3>
-
-        <button class="refresh-btn" id="refreshTrials">
-            Refresh Trial Records
-        </button>
-
-        <div id="trialsList">
-            <p class="empty-message">Loading student trials...</p>
-        </div>
-
-    </section>
+<h3 style="margin-top:20px">Student Trial Records</h3>
+<button class="refresh-btn" id="refreshTrials">Refresh Trial Records</button>
+<div id="trialsList"><p class="empty-message">Loading student trials...</p></div>
+</section>
 
 </section>
 
 <!-- ACADEMIC MANAGEMENT -->
-
 <div class="management-group">
-
-    <h2>Academic Management</h2>
-
-    <section class="dashboard">
-
-        <div class="card">
-            <h3>Student Management</h3>
-            <p>View and manage student registrations.</p>
-            <a href="manage-students.html">Manage Students</a>
-        </div>
-
-        <div class="card">
-            <h3>Teacher Management</h3>
-            <p>Approve teachers and manage their accounts.</p>
-            <a href="manage-teachers.html">Manage Teachers</a>
-        </div>
-
-        <div class="card">
-            <h3>Curriculum Management</h3>
-            <p>Manage CBC and Kenyan 8-4-4 learning programmes.</p>
-            <a href="manage-curriculum.html">Manage Curriculum</a>
-        </div>
-
-        <div class="card">
-            <h3>Subject Management</h3>
-            <p>Add, edit, delete and manage subjects for each curriculum and class.</p>
-            <a href="manage-subjects.html">Manage Subjects</a>
-        </div>
-
-        <div class="card">
-            <h3>Course Approval</h3>
-            <p>Review courses submitted by teachers and approve or reject them.</p>
-            <a href="manage-courses.html">Manage Courses</a>
-        </div>
-
-    </section>
-
+<h2>Academic Management</h2>
+<section class="dashboard">
+<div class="card"><h3>Student Management</h3><p>View and manage student registrations.</p><a href="manage-students.html">Manage Students</a></div>
+<div class="card"><h3>Teacher Management</h3><p>Approve teachers and manage their accounts.</p><a href="manage-teachers.html">Manage Teachers</a></div>
+<div class="card"><h3>Curriculum Management</h3><p>Manage CBC and Kenyan 8-4-4 learning programmes.</p><a href="manage-curriculum.html">Manage Curriculum</a></div>
+<div class="card"><h3>Subject Management</h3><p>Add, edit, delete and manage subjects for each curriculum and class.</p><a href="manage-subjects.html">Manage Subjects</a></div>
+<div class="card"><h3>Course Approval</h3><p>Review courses submitted by teachers and approve or reject them.</p><a href="manage-courses.html">Manage Courses</a></div>
+</section>
 </div>
 
 <!-- LEARNING RESOURCES MANAGEMENT -->
-
 <div class="management-group">
-
-    <h2>Learning Resources Management</h2>
-
-    <section class="dashboard">
-
-        <div class="card">
-            <h3>Course Resource Approval</h3>
-            <p>Review, approve and reject learning materials submitted by teachers.</p>
-            <a href="manage-course-resources.html">Manage Course Resources</a>
-        </div>
-
-        <div class="card">
-            <h3>Live Lessons</h3>
-            <p>Monitor and manage scheduled online lessons.</p>
-            <a href="manage-live-lessons.html">Manage Lessons</a>
-        </div>
-
-        <div class="card">
-            <h3>Recorded Lessons Management</h3>
-            <p>Review recorded videos uploaded by teachers and approve or reject them.</p>
-            <a href="manage-recorded-lessons.html">Manage Recorded Lessons</a>
-        </div>
-
-        <div class="card">
-            <h3>Learning Materials</h3>
-            <p>Manage notes, videos and revision materials.</p>
-            <a href="manage-materials.html">Manage Materials</a>
-        </div>
-
-        <div class="card">
-            <h3>Revision Questions</h3>
-            <p>Review, approve and manage revision questions uploaded by teachers.</p>
-            <a href="manage-revision.html">Manage Revision Questions</a>
-        </div>
-
-    </section>
-
+<h2>Learning Resources Management</h2>
+<section class="dashboard">
+<div class="card"><h3>Course Resource Approval</h3><p>Review, approve and reject learning materials submitted by teachers.</p><a href="manage-course-resources.html">Manage Course Resources</a></div>
+<div class="card"><h3>Live Lessons</h3><p>Monitor and manage scheduled online lessons.</p><a href="manage-live-lessons.html">Manage Lessons</a></div>
+<div class="card"><h3>Recorded Lessons Management</h3><p>Review recorded videos uploaded by teachers and approve or reject them.</p><a href="manage-recorded-lessons.html">Manage Recorded Lessons</a></div>
+<div class="card"><h3>Learning Materials</h3><p>Manage notes, videos and revision materials.</p><a href="manage-materials.html">Manage Materials</a></div>
+<div class="card"><h3>Revision Questions</h3><p>Review, approve and manage revision questions uploaded by teachers.</p><a href="manage-revision.html">Manage Revision Questions</a></div>
+</section>
 </div>
 
 <!-- EXAMINATION TOOLS -->
-
 <div class="management-group">
-
-    <h2>Examination Tools</h2>
-
-    <section class="dashboard">
-
-        <div class="card">
-            <h3>Examination Marking</h3>
-            <p>Review students' written examination answers, award marks and provide feedback.</p>
-            <a href="manage-exam-marking.html">Mark Examination Answers</a>
-        </div>
-
-        <div class="card">
-            <h3>Examination Session Management</h3>
-            <p>
-                Create and manage additional sessions for approved examinations.
-                Reuse questions for different months, terms and academic years.
-            </p>
-            <a href="manage-exam-sessions.html">Manage Examination Sessions</a>
-        </div>
-
-    </section>
-
+<h2>Examination Tools</h2>
+<section class="dashboard">
+<div class="card"><h3>Examination Marking</h3><p>Review students' written examination answers, award marks and provide feedback.</p><a href="manage-exam-marking.html">Mark Examination Answers</a></div>
+<div class="card"><h3>Examination Session Management</h3><p>Create and manage additional sessions for approved examinations. Reuse questions for different months, terms and academic years.</p><a href="manage-exam-sessions.html">Manage Examination Sessions</a></div>
+</section>
 </div>
 
 <!-- ASSIGNMENT MANAGEMENT -->
-
 <div class="management-group">
-
-    <h2>Assignment Management</h2>
-
-    <section class="dashboard">
-
-        <div class="card">
-            <h3>Assignment Submissions</h3>
-            <p>View student assignment answers, submission dates, student details and submitted links.</p>
-            <a href="manage-assignment-submissions.html">View Assignment Submissions</a>
-        </div>
-
-    </section>
-
+<h2>Assignment Management</h2>
+<section class="dashboard">
+<div class="card"><h3>Assignment Submissions</h3><p>View student assignment answers, submission dates, student details and submitted links.</p><a href="manage-assignment-submissions.html">View Assignment Submissions</a></div>
+</section>
 </div>
 
 <!-- FINANCE AND ADMINISTRATION -->
-
 <div class="management-group">
-
-    <h2>Finance and Administration</h2>
-
-    <section class="dashboard">
-
-        <div class="card">
-            <h3>Subscription Management</h3>
-            <p>Manage monthly subscriptions of KSh 1,500.</p>
-            <a href="manage-subscriptions.html">Manage Subscriptions</a>
-        </div>
-
-        <div class="card">
-            <h3>M-Pesa Payments</h3>
-            <p>Monitor and confirm student payments.</p>
-            <a href="view-payments.html">View Payments</a>
-        </div>
-
-        <div class="card">
-            <h3>Reports</h3>
-            <p>Monitor student progress and platform activity.</p>
-            <a href="view-reports.html">View Reports</a>
-        </div>
-
-    </section>
-
+<h2>Finance and Administration</h2>
+<section class="dashboard">
+<div class="card"><h3>Subscription Management</h3><p>Manage monthly subscriptions of KSh 1,500.</p><a href="manage-subscriptions.html">Manage Subscriptions</a></div>
+<div class="card"><h3>M-Pesa Payments</h3><p>Monitor and confirm student payments.</p><a href="view-payments.html">View Payments</a></div>
+<div class="card"><h3>Reports</h3><p>Monitor student progress and platform activity.</p><a href="view-reports.html">View Reports</a></div>
+</section>
 </div>
 
 <div class="notice">
-    <strong>Administrator Notice:</strong>
-    The platform overview statistics currently require database connections
-    to display live totals. The management sections above use their existing
-    database functions.
+<strong>Administrator Notice:</strong>
+The platform overview statistics currently require database connections to display live totals. The management sections above use their existing database functions.
 </div>
 
 <footer>
-    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
+<p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
+<p>Learn • Connect • Excel</p>
 </footer>
 
 <script>
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ADMINISTRATOR ACCESS */
 
 async function checkAdminAccess() {
-
-    const { data: { user }, error: userError } =
-        await client.auth.getUser();
+    const { data: { user }, error: userError } = await client.auth.getUser();
 
     if (userError || !user) {
         window.location.href = "login.html";
@@ -924,7 +284,6 @@ async function checkAdminAccess() {
     }
 
     if (profile.role !== "administrator") {
-
         if (profile.role === "student") {
             window.location.href = "student-dashboard.html";
         } else if (profile.role === "teacher") {
@@ -933,7 +292,6 @@ async function checkAdminAccess() {
             await client.auth.signOut();
             window.location.href = "login.html";
         }
-
         return false;
     }
 
@@ -943,23 +301,30 @@ async function checkAdminAccess() {
 /* SHARED DETAIL HELPER */
 
 function addExamDetail(container, label, value) {
-
     const paragraph = document.createElement("p");
-
     const strong = document.createElement("strong");
     strong.textContent = label + ": ";
-
     paragraph.appendChild(strong);
-
-    paragraph.appendChild(
-        document.createTextNode(
-            value === null || value === undefined || value === ""
-                ? "Not provided"
-                : String(value)
-        )
-    );
-
+    paragraph.appendChild(document.createTextNode(
+        value === null || value === undefined || value === ""
+            ? "Not provided"
+            : String(value)
+    ));
     container.appendChild(paragraph);
+}
+
+function createDetailsButton(details, buttonText = "View Details") {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "compact-toggle";
+    button.textContent = buttonText;
+
+    button.addEventListener("click", () => {
+        const isOpen = details.classList.toggle("open");
+        button.textContent = isOpen ? "Hide Details" : buttonText;
+    });
+
+    return button;
 }
 
 /* EXAMINATION MANAGEMENT */
@@ -968,30 +333,20 @@ let allExaminations = [];
 let currentExamStatus = "pending";
 
 function showExamMessage(message, type) {
-
     const box = document.getElementById("examMessage");
-
-    box.className = "exam-message " +
-        (type === "error" ? "message-error" : "message-success");
-
+    box.className = "exam-message " + (type === "error" ? "message-error" : "message-success");
     box.textContent = message;
 }
 
 function clearExamMessage() {
-
     const box = document.getElementById("examMessage");
-
     box.textContent = "";
     box.className = "";
 }
 
 async function loadExaminations() {
-
     const list = document.getElementById("examinationsList");
-
-    list.innerHTML =
-        '<p class="empty-message">Loading examinations...</p>';
-
+    list.innerHTML = '<p class="empty-message">Loading examinations...</p>';
     clearExamMessage();
 
     const { data, error } = await client
@@ -1000,74 +355,51 @@ async function loadExaminations() {
         .order("id", { ascending: false });
 
     if (error) {
-
         list.innerHTML = "";
-
-        showExamMessage(
-            "Unable to load examinations: " + error.message,
-            "error"
-        );
-
+        showExamMessage("Unable to load examinations: " + error.message, "error");
         return;
     }
 
     allExaminations = data || [];
-
     updateExamCounts();
     displayExaminations();
 }
 
 function updateExamCounts() {
+    document.getElementById("examPendingCount").textContent =
+        allExaminations.filter(exam => exam.status === "pending").length;
 
-    const pending = allExaminations.filter(
-        exam => exam.status === "pending"
-    ).length;
+    document.getElementById("examApprovedCount").textContent =
+        allExaminations.filter(exam => exam.status === "approved").length;
 
-    const approved = allExaminations.filter(
-        exam => exam.status === "approved"
-    ).length;
-
-    const rejected = allExaminations.filter(
-        exam => exam.status === "rejected"
-    ).length;
-
-    document.getElementById("examPendingCount").textContent = pending;
-    document.getElementById("examApprovedCount").textContent = approved;
-    document.getElementById("examRejectedCount").textContent = rejected;
+    document.getElementById("examRejectedCount").textContent =
+        allExaminations.filter(exam => exam.status === "rejected").length;
 }
 
 function displayExaminations() {
-
     const list = document.getElementById("examinationsList");
 
     let filtered = allExaminations;
 
     if (currentExamStatus !== "all") {
-        filtered = allExaminations.filter(
-            exam => exam.status === currentExamStatus
-        );
+        filtered = allExaminations.filter(exam => exam.status === currentExamStatus);
     }
 
     if (filtered.length === 0) {
-
-        list.innerHTML =
-            '<p class="empty-message">No ' +
+        list.innerHTML = '<p class="empty-message">No ' +
             (currentExamStatus === "all" ? "" : currentExamStatus + " ") +
             'examinations found.</p>';
-
         return;
     }
 
     list.innerHTML = "";
 
     filtered.forEach(exam => {
-
         const card = document.createElement("div");
         card.className = "exam-card";
 
         const title = document.createElement("h3");
         title.textContent = exam.exam_title || "Untitled Examination";
-
         card.appendChild(title);
 
         addExamDetail(card, "Examination ID", exam.id);
@@ -1078,42 +410,21 @@ function displayExaminations() {
         addExamDetail(card, "Instructions", exam.instructions);
         addExamDetail(card, "Duration (Minutes)", exam.duration_minutes);
 
-        addExamDetail(
-            card,
-            "Opening Date and Time",
-            exam.opens_at
-                ? new Date(exam.opens_at).toLocaleString()
-                : "Not provided"
-        );
+        addExamDetail(card, "Opening Date and Time",
+            exam.opens_at ? new Date(exam.opens_at).toLocaleString() : "Not provided");
 
-        addExamDetail(
-            card,
-            "Closing Date and Time",
-            exam.closes_at
-                ? new Date(exam.closes_at).toLocaleString()
-                : "Not provided"
-        );
+        addExamDetail(card, "Closing Date and Time",
+            exam.closes_at ? new Date(exam.closes_at).toLocaleString() : "Not provided");
 
-        addExamDetail(
-            card,
-            "Submitted",
-            exam.created_at
-                ? new Date(exam.created_at).toLocaleString()
-                : "Not available"
-        );
+        addExamDetail(card, "Submitted",
+            exam.created_at ? new Date(exam.created_at).toLocaleString() : "Not available");
 
         const status = document.createElement("span");
-
-        status.className = "exam-status status-" +
-            (exam.status || "pending");
-
-        status.textContent =
-            (exam.status || "pending").toUpperCase();
-
+        status.className = "exam-status status-" + (exam.status || "pending");
+        status.textContent = (exam.status || "pending").toUpperCase();
         card.appendChild(status);
 
         const reviewButton = document.createElement("button");
-
         reviewButton.className = "refresh-btn";
         reviewButton.textContent = "View Questions and Answers";
 
@@ -1124,20 +435,14 @@ function displayExaminations() {
         let reviewLoaded = false;
 
         reviewButton.addEventListener("click", async function() {
-
             if (reviewArea.style.display === "none") {
-
                 reviewArea.style.display = "block";
-
                 if (!reviewLoaded) {
                     await loadExamQuestions(exam.id, reviewArea);
                     reviewLoaded = true;
                 }
-
                 reviewButton.textContent = "Hide Questions and Answers";
-
             } else {
-
                 reviewArea.style.display = "none";
                 reviewButton.textContent = "View Questions and Answers";
             }
@@ -1147,7 +452,6 @@ function displayExaminations() {
         card.appendChild(reviewArea);
 
         if (exam.status === "pending") {
-
             const actions = document.createElement("div");
             actions.className = "exam-actions";
 
@@ -1159,27 +463,16 @@ function displayExaminations() {
             rejectButton.className = "reject-btn";
             rejectButton.textContent = "Reject Examination";
 
-            approveButton.addEventListener("click", function() {
-                updateExamStatus(
-                    exam.id,
-                    "approved",
-                    approveButton,
-                    rejectButton
-                );
-            });
+            approveButton.addEventListener("click", () =>
+                updateExamStatus(exam.id, "approved", approveButton, rejectButton)
+            );
 
-            rejectButton.addEventListener("click", function() {
-                updateExamStatus(
-                    exam.id,
-                    "rejected",
-                    approveButton,
-                    rejectButton
-                );
-            });
+            rejectButton.addEventListener("click", () =>
+                updateExamStatus(exam.id, "rejected", approveButton, rejectButton)
+            );
 
             actions.appendChild(approveButton);
             actions.appendChild(rejectButton);
-
             card.appendChild(actions);
         }
 
@@ -1187,13 +480,8 @@ function displayExaminations() {
     });
 }
 
-/* LOAD QUESTIONS AND ANSWER KEYS */
-
 async function loadExamQuestions(examId, reviewArea) {
-
-    reviewArea.innerHTML =
-        "<h4>Examination Questions and Marking Guides</h4>" +
-        "<p>Loading questions...</p>";
+    reviewArea.innerHTML = "<h4>Examination Questions and Marking Guides</h4><p>Loading questions...</p>";
 
     const { data: questions, error } = await client
         .from("exam_questions")
@@ -1202,13 +490,9 @@ async function loadExamQuestions(examId, reviewArea) {
         .order("question_order", { ascending: true });
 
     if (error) {
-
         reviewArea.innerHTML = "";
-
         const message = document.createElement("p");
-        message.textContent =
-            "Unable to load questions: " + error.message;
-
+        message.textContent = "Unable to load questions: " + error.message;
         reviewArea.appendChild(message);
         return;
     }
@@ -1217,15 +501,11 @@ async function loadExamQuestions(examId, reviewArea) {
 
     const heading = document.createElement("h4");
     heading.textContent = "Examination Questions and Marking Guides";
-
     reviewArea.appendChild(heading);
 
     if (!questions || questions.length === 0) {
-
         const empty = document.createElement("p");
-        empty.textContent =
-            "No questions have been added to this examination yet.";
-
+        empty.textContent = "No questions have been added to this examination yet.";
         reviewArea.appendChild(empty);
         return;
     }
@@ -1238,49 +518,32 @@ async function loadExamQuestions(examId, reviewArea) {
         .in("question_id", questionIds);
 
     if (answerError) {
-
         const message = document.createElement("p");
-        message.textContent =
-            "Questions loaded, but answer keys could not be retrieved: " +
-            answerError.message;
-
+        message.textContent = "Questions loaded, but answer keys could not be retrieved: " + answerError.message;
         reviewArea.appendChild(message);
         return;
     }
 
     questions.forEach((question, index) => {
-
-        const answerKey = (answerKeys || []).find(
-            item => item.question_id === question.id
-        );
+        const answerKey = (answerKeys || []).find(item => item.question_id === question.id);
 
         const box = document.createElement("div");
         box.className = "question-review";
 
-        const heading = document.createElement("strong");
-
-        heading.textContent =
-            "Question " + (index + 1) +
-            " (" + question.marks + " marks)";
-
-        box.appendChild(heading);
+        const questionHeading = document.createElement("strong");
+        questionHeading.textContent = "Question " + (index + 1) + " (" + question.marks + " marks)";
+        box.appendChild(questionHeading);
 
         const questionText = document.createElement("p");
         questionText.textContent = question.question_text;
-
         box.appendChild(questionText);
 
         const type = document.createElement("p");
-        type.textContent =
-            "Question type: " +
-            (question.question_type === "multiple_choice"
-                ? "Multiple Choice"
-                : "Written Answer");
-
+        type.textContent = "Question type: " +
+            (question.question_type === "multiple_choice" ? "Multiple Choice" : "Written Answer");
         box.appendChild(type);
 
         if (question.question_type === "multiple_choice") {
-
             addExamDetail(box, "Option A", question.option_a);
             addExamDetail(box, "Option B", question.option_b);
             addExamDetail(box, "Option C", question.option_c);
@@ -1292,23 +555,15 @@ async function loadExamQuestions(examId, reviewArea) {
 
         const answerHeading = document.createElement("strong");
         answerHeading.textContent = "Correct Answer / Marking Guide: ";
-
         answerBox.appendChild(answerHeading);
 
         const answerText = document.createElement("span");
-
-        answerText.textContent = answerKey
-            ? answerKey.correct_answer
-            : "No answer key has been saved.";
-
+        answerText.textContent = answerKey ? answerKey.correct_answer : "No answer key has been saved.";
         answerBox.appendChild(answerText);
 
         if (answerKey && answerKey.explanation) {
-
             const explanation = document.createElement("p");
-            explanation.textContent =
-                "Explanation: " + answerKey.explanation;
-
+            explanation.textContent = "Explanation: " + answerKey.explanation;
             answerBox.appendChild(explanation);
         }
 
@@ -1316,43 +571,23 @@ async function loadExamQuestions(examId, reviewArea) {
         reviewArea.appendChild(box);
     });
 
-    const totalMarks = questions.reduce(
-        (total, question) => total + Number(question.marks || 0),
-        0
-    );
+    const totalMarks = questions.reduce((total, question) =>
+        total + Number(question.marks || 0), 0);
 
     const total = document.createElement("p");
     total.style.fontWeight = "bold";
     total.style.marginTop = "12px";
-
-    total.textContent =
-        "Number of Questions: " + questions.length +
-        " | Total Marks: " + totalMarks;
-
+    total.textContent = "Number of Questions: " + questions.length + " | Total Marks: " + totalMarks;
     reviewArea.appendChild(total);
 }
 
-/* APPROVE OR REJECT EXAMINATION */
-
-async function updateExamStatus(
-    examId,
-    newStatus,
-    approveButton,
-    rejectButton
-) {
-
+async function updateExamStatus(examId, newStatus, approveButton, rejectButton) {
     const action = newStatus === "approved" ? "approve" : "reject";
 
-    if (!confirm(
-        "Are you sure you want to " + action +
-        " examination ID " + examId + "?"
-    )) {
-        return;
-    }
+    if (!confirm("Are you sure you want to " + action + " examination ID " + examId + "?")) return;
 
     approveButton.disabled = true;
     rejectButton.disabled = true;
-
     clearExamMessage();
 
     const { data, error } = await client
@@ -1363,90 +598,51 @@ async function updateExamStatus(
         .select("id, status");
 
     if (error) {
-
         approveButton.disabled = false;
         rejectButton.disabled = false;
-
-        showExamMessage(
-            "Could not update examination: " + error.message,
-            "error"
-        );
-
+        showExamMessage("Could not update examination: " + error.message, "error");
         return;
     }
 
     if (!data || data.length === 0) {
-
         approveButton.disabled = false;
         rejectButton.disabled = false;
-
-        showExamMessage(
-            "No examination was updated. It may already have been reviewed, or your account may not have permission.",
-            "error"
-        );
-
+        showExamMessage("No examination was updated. It may already have been reviewed, or your account may not have permission.", "error");
         return;
     }
 
-    showExamMessage(
-        "Examination ID " + examId +
-        " has been successfully " + newStatus + ".",
-        "success"
-    );
-
+    showExamMessage("Examination ID " + examId + " has been successfully " + newStatus + ".", "success");
     await loadExaminations();
 }
 
-/* EXAMINATION TABS */
-
 document.querySelectorAll(".exam-tabs button").forEach(button => {
-
     button.addEventListener("click", () => {
-
-        document.querySelectorAll(".exam-tabs button").forEach(tab => {
-            tab.classList.remove("active");
-        });
-
+        document.querySelectorAll(".exam-tabs button").forEach(tab => tab.classList.remove("active"));
         button.classList.add("active");
-
         currentExamStatus = button.dataset.examStatus;
-
         displayExaminations();
     });
 });
 
-document.getElementById("refreshExams").addEventListener(
-    "click",
-    loadExaminations
-);
+document.getElementById("refreshExams").addEventListener("click", loadExaminations);
 
 /* EXAMINATION RESULTS MANAGEMENT */
 
 function showResultsMessage(message, type) {
-
     const box = document.getElementById("resultsMessage");
-
-    box.className = "results-message " +
-        (type === "error" ? "message-error" : "message-success");
-
+    box.className = "results-message " + (type === "error" ? "message-error" : "message-success");
     box.textContent = message;
 }
 
 function clearResultsMessage() {
-
     const box = document.getElementById("resultsMessage");
-
     box.textContent = "";
     box.className = "";
 }
 
 async function loadExaminationResults() {
-
     const list = document.getElementById("resultsList");
-
-    list.innerHTML =
-        '<p class="empty-message">Loading submitted examinations...</p>';
-
+    list.innerHTML = '<p class="empty-message">Loading submitted examinations...</p>';
     clearResultsMessage();
 
     const { data: submissions, error: submissionError } = await client
@@ -1456,38 +652,19 @@ async function loadExaminationResults() {
         .order("id", { ascending: false });
 
     if (submissionError) {
-
         list.innerHTML = "";
-
-        showResultsMessage(
-            "Unable to load submitted examinations: " +
-            submissionError.message,
-            "error"
-        );
-
+        showResultsMessage("Unable to load submitted examinations: " + submissionError.message, "error");
         return;
     }
 
     if (!submissions || submissions.length === 0) {
-
-        list.innerHTML =
-            '<p class="empty-message">There are currently no submitted examinations.</p>';
-
+        list.innerHTML = '<p class="empty-message">There are currently no submitted examinations.</p>';
         return;
     }
 
-    const examIds = [...new Set(
-        submissions.map(item => item.exam_id)
-    )];
-
-    const sessionIds = [...new Set(
-        submissions.map(item => item.session_id)
-    )];
-
-    const studentIds = [...new Set(
-        submissions.map(item => item.student_id)
-    )];
-
+    const examIds = [...new Set(submissions.map(item => item.exam_id))];
+    const sessionIds = [...new Set(submissions.map(item => item.session_id))];
+    const studentIds = [...new Set(submissions.map(item => item.student_id))];
     const submissionIds = submissions.map(item => item.id);
 
     const { data: exams, error: examError } = await client
@@ -1496,15 +673,8 @@ async function loadExaminationResults() {
         .in("id", examIds);
 
     if (examError) {
-
         list.innerHTML = "";
-
-        showResultsMessage(
-            "Unable to retrieve examination details: " +
-            examError.message,
-            "error"
-        );
-
+        showResultsMessage("Unable to retrieve examination details: " + examError.message, "error");
         return;
     }
 
@@ -1514,15 +684,8 @@ async function loadExaminationResults() {
         .in("id", sessionIds);
 
     if (sessionError) {
-
         list.innerHTML = "";
-
-        showResultsMessage(
-            "Unable to retrieve examination session details: " +
-            sessionError.message,
-            "error"
-        );
-
+        showResultsMessage("Unable to retrieve examination session details: " + sessionError.message, "error");
         return;
     }
 
@@ -1532,264 +695,142 @@ async function loadExaminationResults() {
         .in("user_id", studentIds);
 
     if (studentError) {
-
         list.innerHTML = "";
-
-        showResultsMessage(
-            "Unable to retrieve student details: " +
-            studentError.message,
-            "error"
-        );
-
+        showResultsMessage("Unable to retrieve student details: " + studentError.message, "error");
         return;
     }
 
     const { data: results, error: resultError } = await client
         .from("exam_results")
-        .select(
-            "id, submission_id, total_marks, maximum_marks, result_status, released_at"
-        )
+        .select("id, submission_id, total_marks, maximum_marks, result_status, released_at")
         .in("submission_id", submissionIds);
 
     if (resultError) {
-
         list.innerHTML = "";
-
-        showResultsMessage(
-            "Unable to retrieve result records: " +
-            resultError.message,
-            "error"
-        );
-
+        showResultsMessage("Unable to retrieve result records: " + resultError.message, "error");
         return;
     }
 
-    displayExaminationResults(
-        submissions,
-        exams || [],
-        sessions || [],
-        students || [],
-        results || []
-    );
+    displayExaminationResults(submissions, exams || [], sessions || [], students || [], results || []);
 }
 
-/* DISPLAY RESULTS SEPARATELY FOR EACH SESSION */
+/* COMPACT EXAMINATION RESULT CARDS */
 
-function displayExaminationResults(
-    submissions,
-    exams,
-    sessions,
-    students,
-    results
-) {
-
+function displayExaminationResults(submissions, exams, sessions, students, results) {
     const list = document.getElementById("resultsList");
-
     list.innerHTML = "";
 
     submissions.forEach(submission => {
-
-        const exam = exams.find(
-            item => Number(item.id) === Number(submission.exam_id)
-        );
-
-        const session = sessions.find(
-            item => Number(item.id) === Number(submission.session_id)
-        );
-
-        const student = students.find(
-            item => item.user_id === submission.student_id
-        );
-
-        const result = results.find(
-            item => Number(item.submission_id) === Number(submission.id)
-        );
+        const exam = exams.find(item => Number(item.id) === Number(submission.exam_id));
+        const session = sessions.find(item => Number(item.id) === Number(submission.session_id));
+        const student = students.find(item => item.user_id === submission.student_id);
+        const result = results.find(item => Number(item.submission_id) === Number(submission.id));
 
         const card = document.createElement("div");
         card.className = "result-card";
 
+        const summary = document.createElement("div");
+        summary.className = "compact-summary";
+
+        const summaryMain = document.createElement("div");
+        summaryMain.className = "compact-summary-main";
+
         const title = document.createElement("h3");
+        title.textContent = exam ? exam.exam_title : "Examination " + submission.exam_id;
+        summaryMain.appendChild(title);
 
-        title.textContent = exam
-            ? exam.exam_title
-            : "Examination " + submission.exam_id;
+        const studentName = document.createElement("p");
+        studentName.textContent = student && student.full_name ? student.full_name : "Name not available";
+        summaryMain.appendChild(studentName);
 
-        card.appendChild(title);
+        const subject = document.createElement("p");
+        subject.className = "compact-meta";
+        subject.textContent = (exam && exam.subject_name ? exam.subject_name : "Subject unavailable") +
+            " • " + (session ? session.session_name : "Session " + submission.session_id);
+        summaryMain.appendChild(subject);
 
-        addExamDetail(
-            card,
-            "Student Name",
-            student && student.full_name
-                ? student.full_name
-                : "Name not available"
-        );
-
-        addExamDetail(
-            card,
-            "Student Email",
-            student && student.email
-                ? student.email
-                : "Email not available"
-        );
-
-        addExamDetail(
-            card,
-            "Student ID",
-            submission.student_id
-        );
-
-        addExamDetail(
-            card,
-            "Examination ID",
-            submission.exam_id
-        );
-
-        addExamDetail(
-            card,
-            "Subject",
-            exam ? exam.subject_name : "Not available"
-        );
-
-        addExamDetail(
-            card,
-            "Session Name",
-            session
-                ? session.session_name
-                : "Session " + submission.session_id
-        );
-
-        addExamDetail(
-            card,
-            "Session ID",
-            submission.session_id
-        );
-
-        addExamDetail(
-            card,
-            "Submission ID",
-            submission.id
-        );
-
-        addExamDetail(
-            card,
-            "Submission Status",
-            submission.submission_status
-        );
+        const marks = document.createElement("p");
+        marks.className = "result-summary-marks";
 
         if (result) {
-
-            addExamDetail(
-                card,
-                "Total Marks",
-                result.total_marks
-            );
-
-            addExamDetail(
-                card,
-                "Maximum Marks",
-                result.maximum_marks
-            );
-
-            if (Number(result.maximum_marks) > 0) {
-
-                const percentage =
-                    (Number(result.total_marks) /
-                    Number(result.maximum_marks)) * 100;
-
-                addExamDetail(
-                    card,
-                    "Percentage",
-                    percentage.toFixed(2) + "%"
-                );
-            }
-
-            addExamDetail(
-                card,
-                "Released Date",
-                result.released_at
-                    ? new Date(result.released_at).toLocaleString()
-                    : "Not released"
-            );
-
+            marks.textContent = "Marks: " + result.total_marks + " / " + result.maximum_marks;
         } else {
-
-            addExamDetail(
-                card,
-                "Result",
-                "Not calculated yet"
-            );
+            marks.textContent = "Result not calculated yet";
         }
 
+        summaryMain.appendChild(marks);
+
+        const statusValue = result ? result.result_status : "not-calculated";
         const resultStatus = document.createElement("span");
+        resultStatus.className = "result-status " +
+            (statusValue === "released" ? "status-released" : "status-pending");
+        resultStatus.textContent = String(statusValue).replace(/-/g, " ").toUpperCase();
+        summaryMain.appendChild(resultStatus);
 
-        const statusValue = result
-            ? result.result_status
-            : "not-calculated";
+        summary.appendChild(summaryMain);
+        card.appendChild(summary);
 
-        resultStatus.className =
-            "result-status " +
-            (statusValue === "released"
-                ? "status-released"
-                : "status-pending");
+        const details = document.createElement("div");
+        details.className = "compact-details";
 
-        resultStatus.textContent =
-            String(statusValue).replace(/-/g, " ").toUpperCase();
+        addExamDetail(details, "Student Name", student && student.full_name ? student.full_name : "Name not available");
+        addExamDetail(details, "Student Email", student && student.email ? student.email : "Email not available");
+        addExamDetail(details, "Student ID", submission.student_id);
+        addExamDetail(details, "Examination ID", submission.exam_id);
+        addExamDetail(details, "Subject", exam ? exam.subject_name : "Not available");
+        addExamDetail(details, "Session Name", session ? session.session_name : "Session " + submission.session_id);
+        addExamDetail(details, "Session ID", submission.session_id);
+        addExamDetail(details, "Submission ID", submission.id);
+        addExamDetail(details, "Submission Status", submission.submission_status);
 
-        card.appendChild(resultStatus);
+        if (result) {
+            addExamDetail(details, "Total Marks", result.total_marks);
+            addExamDetail(details, "Maximum Marks", result.maximum_marks);
+
+            if (Number(result.maximum_marks) > 0) {
+                const percentage = Number(result.total_marks) / Number(result.maximum_marks) * 100;
+                addExamDetail(details, "Percentage", percentage.toFixed(2) + "%");
+            }
+
+            addExamDetail(details, "Released Date",
+                result.released_at ? new Date(result.released_at).toLocaleString() : "Not released");
+        } else {
+            addExamDetail(details, "Result", "Not calculated yet");
+        }
+
+        card.appendChild(details);
+        card.appendChild(createDetailsButton(details));
 
         const actions = document.createElement("div");
         actions.className = "result-actions";
 
         if (!result || result.result_status !== "released") {
-
             const calculateButton = document.createElement("button");
-
             calculateButton.className = "calculate-btn";
-
-            calculateButton.textContent = result
-                ? "Recalculate Result"
-                : "Calculate Result";
+            calculateButton.textContent = result ? "Recalculate Result" : "Calculate Result";
 
             calculateButton.addEventListener("click", () => {
-
-                calculateStudentResult(
-                    submission.id,
-                    calculateButton
-                );
-
+                calculateStudentResult(submission.id, calculateButton);
             });
 
             actions.appendChild(calculateButton);
 
             if (result && result.result_status === "pending") {
-
                 const releaseButton = document.createElement("button");
-
                 releaseButton.className = "release-btn";
                 releaseButton.textContent = "Release Result";
 
                 releaseButton.addEventListener("click", () => {
-
-                    releaseStudentResult(
-                        submission.id,
-                        releaseButton
-                    );
-
+                    releaseStudentResult(submission.id, releaseButton);
                 });
 
                 actions.appendChild(releaseButton);
             }
-
         } else {
-
             const releasedText = document.createElement("p");
-
             releasedText.style.color = "#176b32";
             releasedText.style.fontWeight = "bold";
-
-            releasedText.textContent =
-                "This result has already been released to the student.";
-
+            releasedText.textContent = "Result released to student.";
             actions.appendChild(releasedText);
         }
 
@@ -1798,46 +839,27 @@ function displayExaminationResults(
     });
 }
 
-/* CALCULATE RESULT */
-
 async function calculateStudentResult(submissionId, button) {
-
-    if (!confirm(
-        "Calculate the result for submission ID " +
-        submissionId + "?"
-    )) {
-        return;
-    }
+    if (!confirm("Calculate the result for submission ID " + submissionId + "?")) return;
 
     button.disabled = true;
     button.textContent = "Calculating...";
-
     clearResultsMessage();
 
-    const { data, error } = await client.rpc(
-        "calculate_exam_result",
-        {
-            p_submission_id: submissionId
-        }
-    );
+    const { data, error } = await client.rpc("calculate_exam_result", {
+        p_submission_id: submissionId
+    });
 
     if (error) {
-
-        showResultsMessage(
-            "Result calculation failed: " + error.message,
-            "error"
-        );
-
+        showResultsMessage("Result calculation failed: " + error.message, "error");
         button.disabled = false;
         button.textContent = "Calculate Result";
-
         return;
     }
 
     showResultsMessage(
         "Result calculated successfully. Total marks: " +
-        data.total_marks + " out of " +
-        data.maximum_marks +
+        data.total_marks + " out of " + data.maximum_marks +
         ". The result is still pending and has NOT been released.",
         "success"
     );
@@ -1845,90 +867,58 @@ async function calculateStudentResult(submissionId, button) {
     await loadExaminationResults();
 }
 
-/* RELEASE RESULT */
-
 async function releaseStudentResult(submissionId, button) {
-
     if (!confirm(
         "Are you sure you want to RELEASE the result for submission ID " +
-        submissionId +
-        "? The student will be able to view the released result."
-    )) {
-        return;
-    }
+        submissionId + "? The student will be able to view the released result."
+    )) return;
 
     button.disabled = true;
     button.textContent = "Releasing...";
-
     clearResultsMessage();
 
-    const { data, error } = await client.rpc(
-        "release_exam_result",
-        {
-            p_submission_id: submissionId
-        }
-    );
+    const { data, error } = await client.rpc("release_exam_result", {
+        p_submission_id: submissionId
+    });
 
     if (error) {
-
-        showResultsMessage(
-            "Result release failed: " + error.message,
-            "error"
-        );
-
+        showResultsMessage("Result release failed: " + error.message, "error");
         button.disabled = false;
         button.textContent = "Release Result";
-
         return;
     }
 
     showResultsMessage(
         "Result successfully released. Final marks: " +
-        data.total_marks + " out of " +
-        data.maximum_marks + ".",
+        data.total_marks + " out of " + data.maximum_marks + ".",
         "success"
     );
 
     await loadExaminationResults();
 }
 
-/* REFRESH RESULTS */
+document.getElementById("refreshResults").addEventListener("click", loadExaminationResults);
 
-document.getElementById("refreshResults").addEventListener(
-    "click",
-    loadExaminationResults
-);
-
-/* TEACHER ASSIGNMENT MANAGEMENT */
+/* ASSIGNMENT MANAGEMENT */
 
 let currentStatus = "pending";
 let allAssignments = [];
 
 function showAssignmentMessage(message, type) {
-
     const box = document.getElementById("assignmentMessage");
-
-    box.className = "assignment-message " +
-        (type === "error" ? "message-error" : "message-success");
-
+    box.className = "assignment-message " + (type === "error" ? "message-error" : "message-success");
     box.textContent = message;
 }
 
 function clearAssignmentMessage() {
-
     const box = document.getElementById("assignmentMessage");
-
     box.textContent = "";
     box.className = "";
 }
 
 async function loadAssignments() {
-
     const list = document.getElementById("assignmentsList");
-
-    list.innerHTML =
-        '<p class="empty-message">Loading assignments...</p>';
-
+    list.innerHTML = '<p class="empty-message">Loading assignments...</p>';
     clearAssignmentMessage();
 
     const { data, error } = await client
@@ -1937,75 +927,51 @@ async function loadAssignments() {
         .order("created_at", { ascending: false });
 
     if (error) {
-
         list.innerHTML = "";
-
-        showAssignmentMessage(
-            "Unable to load assignments: " + error.message,
-            "error"
-        );
-
+        showAssignmentMessage("Unable to load assignments: " + error.message, "error");
         return;
     }
 
     allAssignments = data || [];
-
     updateAssignmentCounts();
     displayAssignments();
 }
 
 function updateAssignmentCounts() {
+    document.getElementById("pendingCount").textContent =
+        allAssignments.filter(item => item.status === "pending").length;
 
-    const pending = allAssignments.filter(
-        item => item.status === "pending"
-    ).length;
+    document.getElementById("approvedCount").textContent =
+        allAssignments.filter(item => item.status === "approved").length;
 
-    const approved = allAssignments.filter(
-        item => item.status === "approved"
-    ).length;
-
-    const rejected = allAssignments.filter(
-        item => item.status === "rejected"
-    ).length;
-
-    document.getElementById("pendingCount").textContent = pending;
-    document.getElementById("approvedCount").textContent = approved;
-    document.getElementById("rejectedCount").textContent = rejected;
+    document.getElementById("rejectedCount").textContent =
+        allAssignments.filter(item => item.status === "rejected").length;
 }
 
 function displayAssignments() {
-
     const list = document.getElementById("assignmentsList");
 
     let filtered = allAssignments;
 
     if (currentStatus !== "all") {
-        filtered = allAssignments.filter(
-            item => item.status === currentStatus
-        );
+        filtered = allAssignments.filter(item => item.status === currentStatus);
     }
 
     if (filtered.length === 0) {
-
-        list.innerHTML =
-            '<p class="empty-message">No ' +
+        list.innerHTML = '<p class="empty-message">No ' +
             (currentStatus === "all" ? "" : currentStatus + " ") +
             'assignments found.</p>';
-
         return;
     }
 
     list.innerHTML = "";
 
     filtered.forEach(assignment => {
-
         const card = document.createElement("div");
         card.className = "assignment-card";
 
         const title = document.createElement("h3");
-        title.textContent =
-            assignment.assignment_title || "Untitled Assignment";
-
+        title.textContent = assignment.assignment_title || "Untitled Assignment";
         card.appendChild(title);
 
         addExamDetail(card, "Subject", assignment.subject_name);
@@ -2013,70 +979,43 @@ function displayAssignments() {
         addExamDetail(card, "Class", assignment.grade_or_form);
         addExamDetail(card, "Instructions", assignment.instructions);
 
-        let deadline = "Not specified";
+        addExamDetail(card, "Deadline",
+            assignment.deadline ? new Date(assignment.deadline).toLocaleString() : "Not specified");
 
-        if (assignment.deadline) {
-            deadline = new Date(assignment.deadline).toLocaleString();
-        }
-
-        addExamDetail(card, "Deadline", deadline);
-
-        let created = "Not available";
-
-        if (assignment.created_at) {
-            created = new Date(assignment.created_at).toLocaleString();
-        }
-
-        addExamDetail(card, "Created", created);
+        addExamDetail(card, "Created",
+            assignment.created_at ? new Date(assignment.created_at).toLocaleString() : "Not available");
 
         const status = document.createElement("span");
-
-        status.className = "assignment-status status-" +
-            (assignment.status || "pending");
-
-        status.textContent =
-            (assignment.status || "pending").toUpperCase();
-
+        status.className = "assignment-status status-" + (assignment.status || "pending");
+        status.textContent = (assignment.status || "pending").toUpperCase();
         card.appendChild(status);
 
         if (assignment.file_url) {
-
             const fileParagraph = document.createElement("p");
             fileParagraph.textContent = "Attachment: ";
 
             const fileLink = document.createElement("a");
 
             try {
-
                 const attachmentURL = new URL(assignment.file_url);
 
-                if (
-                    attachmentURL.protocol === "https:" ||
-                    attachmentURL.protocol === "http:"
-                ) {
+                if (attachmentURL.protocol === "https:" || attachmentURL.protocol === "http:") {
                     fileLink.href = attachmentURL.href;
                     fileLink.target = "_blank";
                     fileLink.rel = "noopener noreferrer";
                     fileLink.textContent = "Open attachment";
-
                     fileParagraph.appendChild(fileLink);
-
                 } else {
-                    fileParagraph.textContent =
-                        "Attachment link is invalid.";
+                    fileParagraph.textContent = "Attachment link is invalid.";
                 }
-
             } catch (error) {
-
-                fileParagraph.textContent =
-                    "Attachment link is invalid.";
+                fileParagraph.textContent = "Attachment link is invalid.";
             }
 
             card.appendChild(fileParagraph);
         }
 
         if (assignment.status === "pending") {
-
             const actions = document.createElement("div");
             actions.className = "assignment-actions";
 
@@ -2088,27 +1027,16 @@ function displayAssignments() {
             rejectButton.className = "reject-btn";
             rejectButton.textContent = "Reject";
 
-            approveButton.addEventListener("click", () => {
-                updateAssignmentStatus(
-                    assignment.id,
-                    "approved",
-                    approveButton,
-                    rejectButton
-                );
-            });
+            approveButton.addEventListener("click", () =>
+                updateAssignmentStatus(assignment.id, "approved", approveButton, rejectButton)
+            );
 
-            rejectButton.addEventListener("click", () => {
-                updateAssignmentStatus(
-                    assignment.id,
-                    "rejected",
-                    approveButton,
-                    rejectButton
-                );
-            });
+            rejectButton.addEventListener("click", () =>
+                updateAssignmentStatus(assignment.id, "rejected", approveButton, rejectButton)
+            );
 
             actions.appendChild(approveButton);
             actions.appendChild(rejectButton);
-
             card.appendChild(actions);
         }
 
@@ -2116,24 +1044,13 @@ function displayAssignments() {
     });
 }
 
-async function updateAssignmentStatus(
-    assignmentId,
-    newStatus,
-    approveButton,
-    rejectButton
-) {
-
+async function updateAssignmentStatus(assignmentId, newStatus, approveButton, rejectButton) {
     const action = newStatus === "approved" ? "approve" : "reject";
 
-    if (!confirm(
-        "Are you sure you want to " + action + " this assignment?"
-    )) {
-        return;
-    }
+    if (!confirm("Are you sure you want to " + action + " this assignment?")) return;
 
     approveButton.disabled = true;
     rejectButton.disabled = true;
-
     clearAssignmentMessage();
 
     const { error } = await client
@@ -2142,63 +1059,36 @@ async function updateAssignmentStatus(
         .eq("id", assignmentId);
 
     if (error) {
-
         approveButton.disabled = false;
         rejectButton.disabled = false;
-
-        showAssignmentMessage(
-            "Could not update assignment: " + error.message,
-            "error"
-        );
-
+        showAssignmentMessage("Could not update assignment: " + error.message, "error");
         return;
     }
 
-    showAssignmentMessage(
-        "Assignment successfully " + newStatus + ".",
-        "success"
-    );
-
+    showAssignmentMessage("Assignment successfully " + newStatus + ".", "success");
     await loadAssignments();
 }
 
-/* ASSIGNMENT TABS */
-
 document.querySelectorAll(".assignment-tabs button").forEach(button => {
-
     button.addEventListener("click", () => {
-
-        document.querySelectorAll(".assignment-tabs button").forEach(tab => {
-            tab.classList.remove("active");
-        });
-
+        document.querySelectorAll(".assignment-tabs button").forEach(tab => tab.classList.remove("active"));
         button.classList.add("active");
-
         currentStatus = button.dataset.status;
-
         displayAssignments();
     });
 });
 
-document.getElementById("refreshAssignments").addEventListener(
-    "click",
-    loadAssignments
-);
+document.getElementById("refreshAssignments").addEventListener("click", loadAssignments);
 
 /* FREE TRIAL MANAGEMENT */
 
 function showTrialMessage(message, type = "success") {
-
     const box = document.getElementById("trialMessage");
-
-    box.className = "trial-message " +
-        (type === "error" ? "message-error" : "message-success");
-
+    box.className = "trial-message " + (type === "error" ? "message-error" : "message-success");
     box.textContent = message;
 }
 
 async function loadTrialSettings() {
-
     const { data, error } = await client
         .from("trial_settings")
         .select("id, trial_duration_days")
@@ -2206,12 +1096,7 @@ async function loadTrialSettings() {
         .single();
 
     if (error) {
-
-        showTrialMessage(
-            "Could not load trial settings: " + error.message,
-            "error"
-        );
-
+        showTrialMessage("Could not load trial settings: " + error.message, "error");
         return;
     }
 
@@ -2223,67 +1108,44 @@ async function loadTrialSettings() {
 }
 
 async function saveTrialDuration() {
-
     const input = document.getElementById("newTrialDuration");
-
     const days = Number(input.value);
 
     if (!Number.isInteger(days) || days < 1 || days > 365) {
-
-        showTrialMessage(
-            "Enter a whole number between 1 and 365 days.",
-            "error"
-        );
-
+        showTrialMessage("Enter a whole number between 1 and 365 days.", "error");
         return;
     }
 
     if (!confirm(
         "Change the free trial duration for future registrations to " +
         days + " days? Existing trials will not change."
-    )) {
-        return;
-    }
+    )) return;
 
     const button = document.getElementById("saveTrialDuration");
-
     button.disabled = true;
     button.textContent = "Saving...";
 
-    const { error } = await client.rpc(
-        "admin_update_trial_duration",
-        {
-            p_duration_days: days
-        }
-    );
+    const { error } = await client.rpc("admin_update_trial_duration", {
+        p_duration_days: days
+    });
 
     button.disabled = false;
-    button.textContent = "Save Trial Duration";
+    button.textContent = "Save Duration";
 
     if (error) {
-
-        showTrialMessage(
-            "Could not update trial duration: " + error.message,
-            "error"
-        );
-
+        showTrialMessage("Could not update trial duration: " + error.message, "error");
         return;
     }
 
-    showTrialMessage(
-        "Future registration trial duration updated to " +
-        days + " days."
-    );
-
+    showTrialMessage("Future registration trial duration updated to " + days + " days.");
     await loadTrialSettings();
 }
 
+/* COMPACT STUDENT TRIAL RECORDS */
+
 async function loadStudentTrials() {
-
     const list = document.getElementById("trialsList");
-
-    list.innerHTML =
-        '<p class="empty-message">Loading student trials...</p>';
+    list.innerHTML = '<p class="empty-message">Loading student trials...</p>';
 
     const { data: trials, error } = await client
         .from("student_trials")
@@ -2291,54 +1153,37 @@ async function loadStudentTrials() {
         .order("created_at", { ascending: false });
 
     if (error) {
-
         list.innerHTML = "";
-
-        showTrialMessage(
-            "Could not load student trials: " + error.message,
-            "error"
-        );
-
+        showTrialMessage("Could not load student trials: " + error.message, "error");
         return;
     }
 
     const records = trials || [];
-
     const now = Date.now();
 
     const active = records.filter(item =>
-        item.trial_status === "active" &&
-        new Date(item.trial_end).getTime() > now
+        item.trial_status === "active" && new Date(item.trial_end).getTime() > now
     ).length;
 
     const expired = records.filter(item =>
         item.trial_status === "expired" ||
-        (
-            item.trial_status === "active" &&
-            new Date(item.trial_end).getTime() <= now
-        )
+        (item.trial_status === "active" && new Date(item.trial_end).getTime() <= now)
     ).length;
 
-    const converted = records.filter(item =>
-        item.trial_status === "converted"
-    ).length;
+    const converted = records.filter(item => item.trial_status === "converted").length;
 
     document.getElementById("activeTrialsCount").textContent = active;
     document.getElementById("expiredTrialsCount").textContent = expired;
     document.getElementById("convertedTrialsCount").textContent = converted;
 
     if (records.length === 0) {
-
-        list.innerHTML =
-            '<p class="empty-message">No student trial records found yet.</p>';
-
+        list.innerHTML = '<p class="empty-message">No student trial records found yet.</p>';
         return;
     }
 
     list.innerHTML = "";
 
     records.forEach(trial => {
-
         const card = document.createElement("div");
         card.className = "trial-card";
 
@@ -2348,170 +1193,126 @@ async function loadStudentTrials() {
                 ? "expired"
                 : trial.trial_status;
 
+        const summary = document.createElement("div");
+        summary.className = "compact-summary";
+
+        const summaryMain = document.createElement("div");
+        summaryMain.className = "compact-summary-main";
+
         const heading = document.createElement("h3");
-        heading.textContent = trial.student_email;
+        heading.textContent = trial.student_email || "Student trial";
+        summaryMain.appendChild(heading);
 
-        card.appendChild(heading);
-
-        addExamDetail(card, "Student ID", trial.user_id);
-
-        addExamDetail(
-            card,
-            "Trial Start",
-            new Date(trial.trial_start).toLocaleString()
-        );
-
-        addExamDetail(
-            card,
-            "Trial Expiry",
-            new Date(trial.trial_end).toLocaleString()
-        );
-
-        addExamDetail(
-            card,
-            "Trial Status",
-            effectiveStatus.toUpperCase()
-        );
+        const expiry = document.createElement("p");
+        expiry.className = "compact-meta";
+        expiry.textContent = "Trial expiry: " +
+            (trial.trial_end ? new Date(trial.trial_end).toLocaleString() : "Not available");
+        summaryMain.appendChild(expiry);
 
         const status = document.createElement("span");
-
         status.className = "assignment-status " +
-            (
-                effectiveStatus === "active"
-                    ? "status-approved"
-                    : effectiveStatus === "expired"
-                        ? "status-rejected"
-                        : "status-pending"
-            );
+            (effectiveStatus === "active"
+                ? "status-approved"
+                : effectiveStatus === "expired"
+                    ? "status-rejected"
+                    : "status-pending");
+        status.textContent = String(effectiveStatus).toUpperCase();
+        summaryMain.appendChild(status);
 
-        status.textContent = effectiveStatus.toUpperCase();
+        summary.appendChild(summaryMain);
+        card.appendChild(summary);
 
-        card.appendChild(status);
+        const details = document.createElement("div");
+        details.className = "compact-details";
 
-        if (
-            trial.trial_status === "active" ||
-            trial.trial_status === "expired"
-        ) {
+        addExamDetail(details, "Student ID", trial.user_id);
 
+        addExamDetail(details, "Trial Start",
+            trial.trial_start ? new Date(trial.trial_start).toLocaleString() : "Not available");
+
+        addExamDetail(details, "Trial Expiry",
+            trial.trial_end ? new Date(trial.trial_end).toLocaleString() : "Not available");
+
+        addExamDetail(details, "Trial Status", effectiveStatus.toUpperCase());
+
+        if (trial.trial_status === "active" || trial.trial_status === "expired") {
             const extensionArea = document.createElement("div");
             extensionArea.className = "trial-controls";
 
             const daysInput = document.createElement("input");
-
             daysInput.type = "number";
             daysInput.min = "1";
             daysInput.max = "365";
             daysInput.placeholder = "Extra days";
 
             const extendButton = document.createElement("button");
-
             extendButton.textContent = "Extend Trial";
 
             extendButton.addEventListener("click", async () => {
-
                 const days = Number(daysInput.value);
 
-                if (
-                    !Number.isInteger(days) ||
-                    days < 1 ||
-                    days > 365
-                ) {
-
-                    showTrialMessage(
-                        "Enter an extension between 1 and 365 days.",
-                        "error"
-                    );
-
+                if (!Number.isInteger(days) || days < 1 || days > 365) {
+                    showTrialMessage("Enter an extension between 1 and 365 days.", "error");
                     return;
                 }
 
-                if (!confirm(
-                    "Extend this student's trial by " +
-                    days + " days?"
-                )) {
-                    return;
-                }
+                if (!confirm("Extend this student's trial by " + days + " days?")) return;
 
                 extendButton.disabled = true;
                 extendButton.textContent = "Extending...";
 
-                const { error: extensionError } = await client.rpc(
-                    "admin_extend_student_trial",
-                    {
-                        p_student_user_id: trial.user_id,
-                        p_extra_days: days
-                    }
-                );
+                const { error: extensionError } = await client.rpc("admin_extend_student_trial", {
+                    p_student_user_id: trial.user_id,
+                    p_extra_days: days
+                });
 
                 extendButton.disabled = false;
                 extendButton.textContent = "Extend Trial";
 
                 if (extensionError) {
-
-                    showTrialMessage(
-                        "Trial extension failed: " +
-                        extensionError.message,
-                        "error"
-                    );
-
+                    showTrialMessage("Trial extension failed: " + extensionError.message, "error");
                     return;
                 }
 
-                showTrialMessage(
-                    "Student trial successfully extended."
-                );
-
+                showTrialMessage("Student trial successfully extended.");
                 await loadStudentTrials();
             });
 
             extensionArea.appendChild(daysInput);
             extensionArea.appendChild(extendButton);
-
-            card.appendChild(extensionArea);
+            details.appendChild(extensionArea);
         }
 
+        card.appendChild(details);
+        card.appendChild(createDetailsButton(details));
         list.appendChild(card);
     });
 }
 
 /* TRIAL BUTTON EVENTS */
 
-document.getElementById("saveTrialDuration")
-    .addEventListener("click", saveTrialDuration);
+document.getElementById("saveTrialDuration").addEventListener("click", saveTrialDuration);
 
-document.getElementById("refreshTrials")
-    .addEventListener("click", async () => {
-
-        await loadTrialSettings();
-        await loadStudentTrials();
-
-    });
+document.getElementById("refreshTrials").addEventListener("click", async () => {
+    await loadTrialSettings();
+    await loadStudentTrials();
+});
 
 /* LOGOUT */
 
-document.getElementById("logoutLink").addEventListener(
-    "click",
-    async function(event) {
-
-        event.preventDefault();
-
-        await client.auth.signOut();
-
-        window.location.href = "login.html";
-    }
-);
+document.getElementById("logoutLink").addEventListener("click", async function(event) {
+    event.preventDefault();
+    await client.auth.signOut();
+    window.location.href = "login.html";
+});
 
 /* START DASHBOARD */
 
 async function startAdminDashboard() {
-
     try {
-
         const authorized = await checkAdminAccess();
 
-        if (!authorized) {
-            return;
-        }
+        if (!authorized) return;
 
         await Promise.all([
             loadExaminations(),
@@ -2522,28 +1323,15 @@ async function startAdminDashboard() {
         ]);
 
     } catch (error) {
-
         console.error("Dashboard error:", error);
 
-        showExamMessage(
-            "Dashboard could not load: " + error.message,
-            "error"
-        );
-
-        showResultsMessage(
-            "Results section could not load: " + error.message,
-            "error"
-        );
-
-        showTrialMessage(
-            "Trial section could not load: " + error.message,
-            "error"
-        );
+        showExamMessage("Dashboard could not load: " + error.message, "error");
+        showResultsMessage("Results section could not load: " + error.message, "error");
+        showTrialMessage("Trial section could not load: " + error.message, "error");
     }
 }
 
 startAdminDashboard();
-
 </script>
 
 </body>
