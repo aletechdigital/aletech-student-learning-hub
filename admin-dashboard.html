@@ -50,22 +50,32 @@ nav a {
 
 .section-title {
     color: #15345b;
-    padding: 15px 7%;
+    padding: 20px 7% 10px;
 }
 
 .statistics {
-    padding: 10px 7% 30px;
+    padding: 10px 7% 20px;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px;
 }
 
-.stat-card {
+.stat-card,
+.card,
+.exam-section,
+.results-section,
+.assignment-section,
+.trial-section {
     background: white;
     padding: 25px;
     border-radius: 10px;
-    border-left: 5px solid #15345b;
     box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    transition: box-shadow 0.2s, transform 0.2s;
+    min-width: 0;
+}
+
+.stat-card {
+    border-left: 5px solid #15345b;
 }
 
 .stat-card h3 {
@@ -81,30 +91,36 @@ nav a {
 }
 
 .dashboard {
-    padding: 10px 7% 40px;
+    padding: 10px 7% 25px;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 20px;
 }
 
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-    transition: transform 0.2s;
+.card:hover,
+.exam-section:hover,
+.results-section:hover,
+.assignment-section:hover,
+.trial-section:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 14px rgba(0,0,0,0.12);
 }
 
-.card:hover {
-    transform: translateY(-4px);
-}
-
-.card h3 {
+.card h3,
+.exam-section h2,
+.results-section h2,
+.assignment-section h2,
+.trial-section h2,
+.trial-section h3 {
     color: #15345b;
     margin-bottom: 12px;
 }
 
-.card p {
+.card p,
+.exam-section > p,
+.results-section > p,
+.assignment-section > p,
+.trial-section > p {
     line-height: 1.5;
     margin-bottom: 18px;
 }
@@ -125,80 +141,31 @@ nav a {
 /* MANAGEMENT GROUPS */
 
 .management-group {
-    margin: 10px 7% 30px;
-    padding: 22px;
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 .management-group h2 {
     color: #15345b;
-    margin-bottom: 18px;
+    padding: 20px 7% 10px;
     font-size: 20px;
 }
 
 .management-group .dashboard {
-    padding: 0;
-    margin: 0;
+    padding-top: 10px;
 }
 
-.management-group .card {
-    border: 1px solid #e1e8f0;
-    border-radius: 10px;
-}
+/* INTERACTIVE MANAGEMENT CARDS */
 
-.management-group .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 5px 14px rgba(0,0,0,0.12);
-}
-
-/* ADMINISTRATION MANAGEMENT PANELS */
-
-.activity,
-.assignment-section,
 .exam-section,
 .results-section,
+.assignment-section,
 .trial-section {
-    background: white;
-    margin: 10px 7% 35px;
+    margin: 10px 7% 20px;
     padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-}
-
-.activity h2,
-.assignment-section h2,
-.exam-section h2,
-.results-section h2,
-.trial-section h2,
-.trial-section h3 {
-    color: #15345b;
-    margin-bottom: 12px;
-}
-
-.activity-item {
-    padding: 15px 0;
-    border-bottom: 1px solid #eeeeee;
-}
-
-.activity-item p {
-    font-weight: bold;
-    color: #333333;
-    margin-bottom: 5px;
-}
-
-.activity-item span {
-    color: #777777;
-    font-size: 13px;
-}
-
-.notice {
-    background: #fff4d6;
-    padding: 15px;
-    margin: 0 7% 35px;
-    border-radius: 5px;
-    line-height: 1.5;
+    width: auto;
 }
 
 .assignment-tabs,
@@ -460,6 +427,14 @@ nav a {
     overflow-wrap: anywhere;
 }
 
+.notice {
+    background: #fff4d6;
+    padding: 15px;
+    margin: 10px 7% 30px;
+    border-radius: 5px;
+    line-height: 1.5;
+}
+
 footer {
     background: #15345b;
     color: white;
@@ -478,28 +453,19 @@ footer {
         padding-right: 5%;
     }
 
-    .section-title {
+    .section-title,
+    .management-group h2 {
         padding-left: 5%;
+        padding-right: 5%;
     }
 
-    .activity,
-    .assignment-section,
     .exam-section,
     .results-section,
+    .assignment-section,
     .trial-section {
         margin-left: 5%;
         margin-right: 5%;
-    }
-
-    .management-group {
-        margin-left: 5%;
-        margin-right: 5%;
-        padding: 16px;
-    }
-
-    .management-group .dashboard {
-        padding-left: 0;
-        padding-right: 0;
+        padding: 18px;
     }
 
     .notice {
@@ -559,13 +525,11 @@ footer {
 
 </section>
 
-<!-- EXAMINATION APPROVAL MANAGEMENT -->
-
-<h2 class="section-title">Examination Management</h2>
+<!-- EXAMINATION APPROVALS CARD -->
 
 <section class="exam-section">
 
-    <h2>Manage Teacher Examinations</h2>
+    <h2>Examination Approvals</h2>
 
     <p>
         Review examinations submitted by teachers, inspect their questions
@@ -602,13 +566,11 @@ footer {
 
 </section>
 
-<!-- EXAMINATION RESULTS MANAGEMENT -->
-
-<h2 class="section-title">Examination Results Management</h2>
+<!-- EXAMINATION RESULTS CARD -->
 
 <section class="results-section">
 
-    <h2>Calculate and Release Student Results</h2>
+    <h2>Examination Results</h2>
 
     <p>
         View submitted examinations, calculate student marks, review the
@@ -632,13 +594,11 @@ footer {
 
 </section>
 
-<!-- TEACHER ASSIGNMENT APPROVALS -->
-
-<h2 class="section-title">Teacher Assignment Approvals</h2>
+<!-- ASSIGNMENT APPROVALS CARD -->
 
 <section class="assignment-section">
 
-    <h2>Manage Teacher Assignments</h2>
+    <h2>Assignment Approvals</h2>
 
     <p>
         Review assignments submitted by teachers before making them
@@ -675,13 +635,11 @@ footer {
 
 </section>
 
-<!-- FREE TRIAL MANAGEMENT -->
-
-<h2 class="section-title">Free Trial Management</h2>
+<!-- FREE TRIAL MANAGEMENT CARD -->
 
 <section class="trial-section">
 
-    <h2>Manage Student Free Trials</h2>
+    <h2>Free Trial Management</h2>
 
     <p>
         Monitor student trials, change future trial duration and extend
@@ -750,36 +708,6 @@ footer {
 
     <div id="trialsList">
         <p class="empty-message">Loading student trials...</p>
-    </div>
-
-</section>
-
-<!-- RECENT PLATFORM ACTIVITY -->
-
-<h2 class="section-title">Recent Platform Activity</h2>
-
-<section class="activity">
-
-    <p>Stay updated on the latest activities across ALETECH Learning Hub.</p>
-
-    <div class="activity-item">
-        <p>👨‍🎓 New student registrations</p>
-        <span>Awaiting database connection</span>
-    </div>
-
-    <div class="activity-item">
-        <p>👨‍🏫 Teacher account approvals</p>
-        <span>Awaiting database connection</span>
-    </div>
-
-    <div class="activity-item">
-        <p>💳 Subscription updates</p>
-        <span>Awaiting database connection</span>
-    </div>
-
-    <div class="activity-item">
-        <p>✅ Verified M-Pesa payments</p>
-        <span>Awaiting payment integration</span>
     </div>
 
 </section>
@@ -868,11 +796,11 @@ footer {
 
 </div>
 
-<!-- EXAMINATION MANAGEMENT TOOLS -->
+<!-- EXAMINATION TOOLS -->
 
 <div class="management-group">
 
-    <h2>Examination Management Tools</h2>
+    <h2>Examination Tools</h2>
 
     <section class="dashboard">
 
