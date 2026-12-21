@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,15 +49,18 @@ nav a {
     margin-bottom: 10px;
 }
 
-.section-title {
+.section-title,
+.management-group h2 {
     color: #15345b;
     padding: 20px 7% 10px;
+    font-size: 20px;
 }
 
-.statistics {
-    padding: 10px 7% 20px;
+.statistics,
+.dashboard {
+    padding: 10px 7% 25px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 20px;
 }
 
@@ -88,13 +92,6 @@ nav a {
     font-size: 30px;
     font-weight: bold;
     color: #15345b;
-}
-
-.dashboard {
-    padding: 10px 7% 25px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 20px;
 }
 
 .card:hover,
@@ -147,25 +144,27 @@ nav a {
     box-shadow: none;
 }
 
-.management-group h2 {
-    color: #15345b;
-    padding: 20px 7% 10px;
-    font-size: 20px;
-}
-
 .management-group .dashboard {
     padding-top: 10px;
 }
 
 /* INTERACTIVE MANAGEMENT CARDS */
 
+.interactive-dashboard {
+    padding: 10px 7% 25px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
 .exam-section,
 .results-section,
 .assignment-section,
 .trial-section {
-    margin: 10px 7% 20px;
+    margin: 0;
     padding: 25px;
-    width: auto;
+    width: 100%;
 }
 
 .assignment-tabs,
@@ -442,15 +441,17 @@ footer {
     padding: 20px;
 }
 
-@media(max-width: 600px) {
+@media(max-width: 700px) {
     .welcome {
         padding: 25px 5%;
     }
 
     .statistics,
-    .dashboard {
+    .dashboard,
+    .interactive-dashboard {
         padding-left: 5%;
         padding-right: 5%;
+        grid-template-columns: 1fr;
     }
 
     .section-title,
@@ -463,8 +464,6 @@ footer {
     .results-section,
     .assignment-section,
     .trial-section {
-        margin-left: 5%;
-        margin-right: 5%;
         padding: 18px;
     }
 
@@ -525,190 +524,198 @@ footer {
 
 </section>
 
-<!-- EXAMINATION APPROVALS CARD -->
+<!-- INTERACTIVE MANAGEMENT CARDS -->
 
-<section class="exam-section">
+<h2 class="section-title">Approvals and Monitoring</h2>
 
-    <h2>Examination Approvals</h2>
+<section class="interactive-dashboard">
 
-    <p>
-        Review examinations submitted by teachers, inspect their questions
-        and marking guides, and approve or reject them.
-    </p>
+    <!-- EXAMINATION APPROVALS CARD -->
 
-    <div id="examMessage" aria-live="polite"></div>
+    <section class="exam-section">
 
-    <div class="exam-tabs">
-
-        <button class="active" data-exam-status="pending">
-            Pending (<span id="examPendingCount">0</span>)
-        </button>
-
-        <button data-exam-status="approved">
-            Approved (<span id="examApprovedCount">0</span>)
-        </button>
-
-        <button data-exam-status="rejected">
-            Rejected (<span id="examRejectedCount">0</span>)
-        </button>
-
-        <button data-exam-status="all">All Examinations</button>
-
-    </div>
-
-    <button class="refresh-btn" id="refreshExams">
-        Refresh Examinations
-    </button>
-
-    <div id="examinationsList">
-        <p class="empty-message">Loading examinations...</p>
-    </div>
-
-</section>
-
-<!-- EXAMINATION RESULTS CARD -->
-
-<section class="results-section">
-
-    <h2>Examination Results</h2>
-
-    <p>
-        View submitted examinations, calculate student marks, review the
-        calculated totals and release completed results to students.
-    </p>
-
-    <p style="margin-top:10px;">
-        <strong>Important:</strong> Results are not visible to students
-        until you select Release Result.
-    </p>
-
-    <div id="resultsMessage" aria-live="polite"></div>
-
-    <button class="refresh-btn" id="refreshResults">
-        Refresh Examination Results
-    </button>
-
-    <div id="resultsList">
-        <p class="empty-message">Loading submitted examinations...</p>
-    </div>
-
-</section>
-
-<!-- ASSIGNMENT APPROVALS CARD -->
-
-<section class="assignment-section">
-
-    <h2>Assignment Approvals</h2>
-
-    <p>
-        Review assignments submitted by teachers before making them
-        available to students.
-    </p>
-
-    <div id="assignmentMessage" aria-live="polite"></div>
-
-    <div class="assignment-tabs">
-
-        <button class="active" data-status="pending">
-            Pending (<span id="pendingCount">0</span>)
-        </button>
-
-        <button data-status="approved">
-            Approved (<span id="approvedCount">0</span>)
-        </button>
-
-        <button data-status="rejected">
-            Rejected (<span id="rejectedCount">0</span>)
-        </button>
-
-        <button data-status="all">All Assignments</button>
-
-    </div>
-
-    <button class="refresh-btn" id="refreshAssignments">
-        Refresh Assignments
-    </button>
-
-    <div id="assignmentsList">
-        <p class="empty-message">Loading assignments...</p>
-    </div>
-
-</section>
-
-<!-- FREE TRIAL MANAGEMENT CARD -->
-
-<section class="trial-section">
-
-    <h2>Free Trial Management</h2>
-
-    <p>
-        Monitor student trials, change future trial duration and extend
-        individual student trials.
-    </p>
-
-    <div id="trialMessage" aria-live="polite"></div>
-
-    <div class="trial-stats">
-
-        <div class="trial-stat">
-            Active Trials
-            <strong id="activeTrialsCount">0</strong>
-        </div>
-
-        <div class="trial-stat">
-            Expired Trials
-            <strong id="expiredTrialsCount">0</strong>
-        </div>
-
-        <div class="trial-stat">
-            Converted Trials
-            <strong id="convertedTrialsCount">0</strong>
-        </div>
-
-    </div>
-
-    <div class="detail-box">
-
-        <h3>Future Registration Trial Duration</h3>
+        <h2>Examination Approvals</h2>
 
         <p>
-            Current duration:
-            <strong id="currentTrialDuration">Loading...</strong>
+            Review examinations submitted by teachers, inspect their questions
+            and marking guides, and approve or reject them.
         </p>
 
-        <p>
-            Changing this setting affects new registrations only.
-            Existing trials retain their current expiry dates.
-        </p>
+        <div id="examMessage" aria-live="polite"></div>
 
-        <div class="trial-controls">
+        <div class="exam-tabs">
 
-            <input
-                type="number"
-                id="newTrialDuration"
-                min="1"
-                max="365"
-                value="7"
-                placeholder="Days"
-            >
-
-            <button id="saveTrialDuration">
-                Save Trial Duration
+            <button class="active" data-exam-status="pending">
+                Pending (<span id="examPendingCount">0</span>)
             </button>
 
+            <button data-exam-status="approved">
+                Approved (<span id="examApprovedCount">0</span>)
+            </button>
+
+            <button data-exam-status="rejected">
+                Rejected (<span id="examRejectedCount">0</span>)
+            </button>
+
+            <button data-exam-status="all">All Examinations</button>
+
         </div>
 
-    </div>
+        <button class="refresh-btn" id="refreshExams">
+            Refresh Examinations
+        </button>
 
-    <h3 style="margin-top:25px;">Student Trial Records</h3>
+        <div id="examinationsList">
+            <p class="empty-message">Loading examinations...</p>
+        </div>
 
-    <button class="refresh-btn" id="refreshTrials">
-        Refresh Trial Records
-    </button>
+    </section>
 
-    <div id="trialsList">
-        <p class="empty-message">Loading student trials...</p>
-    </div>
+    <!-- EXAMINATION RESULTS CARD -->
+
+    <section class="results-section">
+
+        <h2>Examination Results</h2>
+
+        <p>
+            View submitted examinations, calculate student marks, review the
+            calculated totals and release completed results to students.
+        </p>
+
+        <p style="margin-top:10px;">
+            <strong>Important:</strong> Results are not visible to students
+            until you select Release Result.
+        </p>
+
+        <div id="resultsMessage" aria-live="polite"></div>
+
+        <button class="refresh-btn" id="refreshResults">
+            Refresh Examination Results
+        </button>
+
+        <div id="resultsList">
+            <p class="empty-message">Loading submitted examinations...</p>
+        </div>
+
+    </section>
+
+    <!-- ASSIGNMENT APPROVALS CARD -->
+
+    <section class="assignment-section">
+
+        <h2>Assignment Approvals</h2>
+
+        <p>
+            Review assignments submitted by teachers before making them
+            available to students.
+        </p>
+
+        <div id="assignmentMessage" aria-live="polite"></div>
+
+        <div class="assignment-tabs">
+
+            <button class="active" data-status="pending">
+                Pending (<span id="pendingCount">0</span>)
+            </button>
+
+            <button data-status="approved">
+                Approved (<span id="approvedCount">0</span>)
+            </button>
+
+            <button data-status="rejected">
+                Rejected (<span id="rejectedCount">0</span>)
+            </button>
+
+            <button data-status="all">All Assignments</button>
+
+        </div>
+
+        <button class="refresh-btn" id="refreshAssignments">
+            Refresh Assignments
+        </button>
+
+        <div id="assignmentsList">
+            <p class="empty-message">Loading assignments...</p>
+        </div>
+
+    </section>
+
+    <!-- FREE TRIAL MANAGEMENT CARD -->
+
+    <section class="trial-section">
+
+        <h2>Free Trial Management</h2>
+
+        <p>
+            Monitor student trials, change future trial duration and extend
+            individual student trials.
+        </p>
+
+        <div id="trialMessage" aria-live="polite"></div>
+
+        <div class="trial-stats">
+
+            <div class="trial-stat">
+                Active Trials
+                <strong id="activeTrialsCount">0</strong>
+            </div>
+
+            <div class="trial-stat">
+                Expired Trials
+                <strong id="expiredTrialsCount">0</strong>
+            </div>
+
+            <div class="trial-stat">
+                Converted Trials
+                <strong id="convertedTrialsCount">0</strong>
+            </div>
+
+        </div>
+
+        <div class="detail-box">
+
+            <h3>Future Registration Trial Duration</h3>
+
+            <p>
+                Current duration:
+                <strong id="currentTrialDuration">Loading...</strong>
+            </p>
+
+            <p>
+                Changing this setting affects new registrations only.
+                Existing trials retain their current expiry dates.
+            </p>
+
+            <div class="trial-controls">
+
+                <input
+                    type="number"
+                    id="newTrialDuration"
+                    min="1"
+                    max="365"
+                    value="7"
+                    placeholder="Days"
+                >
+
+                <button id="saveTrialDuration">
+                    Save Trial Duration
+                </button>
+
+            </div>
+
+        </div>
+
+        <h3 style="margin-top:25px;">Student Trial Records</h3>
+
+        <button class="refresh-btn" id="refreshTrials">
+            Refresh Trial Records
+        </button>
+
+        <div id="trialsList">
+            <p class="empty-message">Loading student trials...</p>
+        </div>
+
+    </section>
 
 </section>
 
@@ -873,8 +880,9 @@ footer {
 
 <div class="notice">
     <strong>Administrator Notice:</strong>
-    Statistics and activity records will display actual information after
-    secure database and payment integration.
+    The platform overview statistics currently require database connections
+    to display live totals. The management sections above use their existing
+    database functions.
 </div>
 
 <footer>
