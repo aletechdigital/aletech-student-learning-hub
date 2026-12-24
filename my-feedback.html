@@ -1,0 +1,453 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Feedback - ALETECH STUDENT LEARNING HUB</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #263445;
+}
+
+header {
+    background: #123b68;
+    color: white;
+    padding: 22px 15px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 23px;
+}
+
+header p {
+    margin: 7px 0 0;
+    font-size: 14px;
+}
+
+.container {
+    width: 94%;
+    max-width: 950px;
+    margin: 25px auto;
+}
+
+.top-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+button, .back-link {
+    border: none;
+    border-radius: 6px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.back-link {
+    background: #123b68;
+    color: white;
+}
+
+.refresh-btn {
+    background: #087f5b;
+    color: white;
+}
+
+.logout-btn {
+    background: #b42318;
+    color: white;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 9px rgba(0,0,0,0.07);
+    border-left: 5px solid #123b68;
+}
+
+.card h3 {
+    margin: 0 0 12px;
+    color: #123b68;
+    font-size: 19px;
+}
+
+.details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 20px;
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-new {
+    background: #fff0c2;
+    color: #875900;
+}
+
+.status-under-review {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-resolved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-archived {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.message-box {
+    background: #f8fafc;
+    padding: 13px;
+    border-radius: 7px;
+    margin-top: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.response-box {
+    background: #eaf7ef;
+    border-left: 4px solid #16834a;
+    padding: 14px;
+    border-radius: 7px;
+    margin-top: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.response-box h4 {
+    margin: 0 0 8px;
+    color: #166534;
+}
+
+.no-response {
+    background: #f1f5f9;
+    border-left: 4px solid #94a3b8;
+    padding: 12px;
+    border-radius: 7px;
+    margin-top: 15px;
+    color: #64748b;
+}
+
+#message {
+    padding: 15px;
+    border-radius: 7px;
+    background: white;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.empty {
+    background: white;
+    padding: 30px 15px;
+    text-align: center;
+    border-radius: 10px;
+    color: #64748b;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 19px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .top-actions button,
+    .top-actions a {
+        flex: 1;
+        text-align: center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>My Feedback & Administrator Responses</p>
+</header>
+
+<div class="container">
+
+    <div class="top-actions">
+        <a id="backLink" class="back-link" href="student-dashboard.html">
+            Back to Dashboard
+        </a>
+
+        <button class="refresh-btn" onclick="loadFeedback()">
+            Refresh
+        </button>
+
+        <button class="logout-btn" onclick="logout()">
+            Logout
+        </button>
+    </div>
+
+    <div id="message">Checking your account...</div>
+
+    <div id="feedbackList"></div>
+
+</div>
+
+<footer>
+    Development by ALETECH
+</footer>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+let currentRole = null;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
+
+function showMessage(text) {
+    document.getElementById("message").textContent = text;
+}
+
+function statusClass(status) {
+    const value = String(status || "").toLowerCase();
+
+    if (value === "new") return "status-new";
+    if (value === "under review") return "status-under-review";
+    if (value === "resolved") return "status-resolved";
+    if (value === "archived") return "status-archived";
+
+    return "status-new";
+}
+
+function formatDate(dateValue) {
+    if (!dateValue) return "Date unavailable";
+
+    const date = new Date(dateValue);
+
+    if (isNaN(date.getTime())) return "Date unavailable";
+
+    return date.toLocaleString();
+}
+
+async function checkAccount() {
+    const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    currentUser = sessionData.session.user;
+
+    const { data: profile, error: profileError } =
+        await supabaseClient
+            .from("profiles")
+            .select("role, account_status")
+            .eq("user_id", currentUser.id)
+            .maybeSingle();
+
+    if (profileError || !profile) {
+        showMessage("Your account profile could not be found. Please contact the administrator.");
+        return;
+    }
+
+    currentRole = profile.role;
+
+    if (
+        !["student", "teacher"].includes(currentRole) ||
+        profile.account_status !== "active"
+    ) {
+        showMessage("You do not have permission to access this page.");
+        return;
+    }
+
+    if (currentRole === "teacher") {
+        document.getElementById("backLink").href = "teacher-dashboard.html";
+    } else {
+        document.getElementById("backLink").href = "student-dashboard.html";
+    }
+
+    await loadFeedback();
+}
+
+async function loadFeedback() {
+    if (!currentUser) return;
+
+    const list = document.getElementById("feedbackList");
+
+    list.innerHTML = "";
+    showMessage("Loading your feedback...");
+
+    /*
+      IMPORTANT:
+      admin_note is deliberately NOT selected.
+      Only the feedback owner's records are requested.
+    */
+
+    const { data, error } = await supabaseClient
+        .from("user_feedback")
+        .select(`
+            id,
+            user_role,
+            category,
+            subject,
+            rating,
+            message,
+            status,
+            response_to_student,
+            created_at
+        `)
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        showMessage("Unable to load feedback: " + error.message);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        showMessage("You have not submitted any feedback yet.");
+
+        list.innerHTML = `
+            <div class="empty">
+                <h3>No Feedback Found</h3>
+                <p>Your submitted feedback will appear here.</p>
+                <a class="back-link" href="feedback.html">
+                    Submit Feedback
+                </a>
+            </div>
+        `;
+
+        return;
+    }
+
+    showMessage("You have submitted " + data.length + " feedback record(s).");
+
+    data.forEach(function(item) {
+
+        const status = item.status || "New";
+
+        const response = item.response_to_student
+            ? `
+                <div class="response-box">
+                    <h4>Administrator Response</h4>
+                    <div>${escapeHTML(item.response_to_student).replace(/\n/g, "<br>")}</div>
+                </div>
+            `
+            : `
+                <div class="no-response">
+                    <strong>Administrator Response:</strong>
+                    <p>No response has been added yet. Please check again later.</p>
+                </div>
+            `;
+
+        const rating = item.rating
+            ? `<span>Rating: ${escapeHTML(item.rating)} / 5</span>`
+            : "";
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <h3>${escapeHTML(item.subject || "Feedback")}</h3>
+
+            <div class="details">
+                <span>Reference: #${escapeHTML(item.id)}</span>
+                <span>Category: ${escapeHTML(item.category || "General")}</span>
+                <span>Submitted: ${escapeHTML(formatDate(item.created_at))}</span>
+                ${rating}
+            </div>
+
+            <p>
+                <strong>Current Status:</strong>
+                <span class="badge ${statusClass(status)}">
+                    ${escapeHTML(status)}
+                </span>
+            </p>
+
+            <div class="message-box">
+                <strong>Your Feedback:</strong>
+                <p>${escapeHTML(item.message || "").replace(/\n/g, "<br>")}</p>
+            </div>
+
+            ${response}
+        `;
+
+        list.appendChild(card);
+    });
+}
+
+async function logout() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Unable to log out: " + error.message);
+        return;
+    }
+
+    window.location.href = "login.html";
+}
+
+checkAccount();
+</script>
+
+</body>
+</html>
+```
