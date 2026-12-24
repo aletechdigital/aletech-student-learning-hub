@@ -2,170 +2,822 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Platform Reports - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALETECH Reports and Analytics</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
-
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
-
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
-
-        nav a {
-            color: white;
-            margin-right: 20px;
-            text-decoration: none;
-        }
-
-        .container {
-            padding: 30px 7%;
-        }
-
-        h2 {
-            color: #15345b;
-            margin-bottom: 15px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            margin-top: 20px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
-
-        .card p {
-            line-height: 1.6;
-            margin: 12px 0;
-        }
-
-        label {
-            display: block;
-            margin: 15px 0 7px;
-            font-weight: bold;
-        }
-
-        select, input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        button {
-            background: #15345b;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            margin-top: 18px;
-            cursor: pointer;
-        }
-
-        .notice {
-            background: #fff4d6;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 20px;
-            line-height: 1.5;
-        }
-
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-    </style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fa;color:#263445}
+header{background:#15345b;color:white;padding:25px;text-align:center}
+header h1{font-size:25px}
+header p{margin-top:8px}
+nav{background:#102947;padding:14px 5%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav a{color:white;text-decoration:none;font-weight:bold}
+.container{width:92%;max-width:1250px;margin:25px auto}
+h2{color:#15345b;margin-bottom:12px}
+h3{color:#15345b;margin-bottom:12px}
+.filters,.section,.report-card{background:white;border-radius:10px;padding:20px;margin-bottom:20px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-weight:bold;font-size:14px}
+input{padding:10px;border:1px solid #ccd4df;border-radius:5px}
+button{border:0;border-radius:5px;padding:11px 16px;background:#15345b;color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#245486}
+button.secondary{background:#526579}
+button.green{background:#16834a}
+button:disabled{opacity:.6;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:18px 0}
+.report-card{margin:0;border-left:5px solid #15345b}
+.report-card p{color:#637184;font-size:14px;margin-bottom:9px}
+.report-card strong{font-size:28px;color:#15345b;overflow-wrap:anywhere}
+.report-card small{display:block;color:#788697;margin-top:7px}
+.section{margin-top:24px}
+.section h3{border-bottom:1px solid #e3e8ef;padding-bottom:10px}
+.status{padding:12px;border-radius:6px;margin:12px 0;background:#edf4fc;color:#15345b;line-height:1.5}
+.status.error{background:#fff0f0;color:#a12626}
+.status.success{background:#eaf8ef;color:#176b39}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px;margin-top:10px}
+th,td{padding:12px;border:1px solid #e0e5ec;text-align:left}
+th{background:#15345b;color:white}
+td{background:white}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.muted{color:#69798b;font-size:13px;line-height:1.6}
+footer{margin-top:35px;background:#15345b;color:white;text-align:center;padding:20px}
+@media(max-width:600px){
+ header h1{font-size:20px}
+ .container{width:94%}
+ .filters{align-items:stretch}
+ .field{width:100%}
+ .field input{width:100%}
+ .filters button{width:100%}
+}
+@media print{
+ nav,.filters,.actions,.no-print{display:none!important}
+ body{background:white}
+ .container{width:100%;margin:0}
+ .report-card,.section{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+ header{background:#15345b!important;color:white!important;print-color-adjust:exact}
+}
+</style>
 </head>
 
 <body>
 
 <header>
     <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Platform Reports</p>
+    <p>Administrator Reports and Analytics</p>
 </header>
 
 <nav>
-    <a href="admin-dashboard.html">Dashboard</a>
+    <a href="admin-dashboard.html">← Admin Dashboard</a>
     <a href="index.html">Home</a>
 </nav>
 
 <div class="container">
 
-    <h2>Reports and Performance Monitoring</h2>
-    <p>Monitor learning activities and platform performance.</p>
+    <h2>Reports Overview</h2>
+    <p class="muted">
+        View student accounts, teachers, subscriptions, payments,
+        free trials, examinations and assignments.
+    </p>
 
-    <div class="card">
-        <h3>Available Report Categories</h3>
-        <p>Student Reports – Student registrations and learning progress.</p>
-        <p>Teacher Reports – Teacher activities and lesson schedules.</p>
-        <p>Subscription Reports – Student subscription records.</p>
-        <p>Payment Reports – Verified M-Pesa payment records.</p>
-        <p>Examination Reports – Student assessment results.</p>
+    <div id="message" class="status">Checking administrator access...</div>
+
+    <div class="filters">
+        <div class="field">
+            <label for="startDate">Start date</label>
+            <input type="date" id="startDate">
+        </div>
+
+        <div class="field">
+            <label for="endDate">End date</label>
+            <input type="date" id="endDate">
+        </div>
+
+        <button id="filterBtn" onclick="loadReports()" disabled>
+            Apply Dates
+        </button>
+
+        <button class="secondary" onclick="clearDates()" disabled id="clearBtn">
+            Clear Dates
+        </button>
     </div>
 
-    <div class="card">
-        <h3>Generate Report Preview</h3>
-
-        <form onsubmit="event.preventDefault(); alert('Report generation will be activated when the database is connected.');">
-
-            <label>Report Category</label>
-            <select required>
-                <option value="">Select Report Category</option>
-                <option>Student Reports</option>
-                <option>Teacher Reports</option>
-                <option>Subscription Reports</option>
-                <option>Payment Reports</option>
-                <option>Examination Reports</option>
-            </select>
-
-            <label>Report Period</label>
-            <select required>
-                <option value="">Select Report Period</option>
-                <option>Daily</option>
-                <option>Weekly</option>
-                <option>Monthly</option>
-                <option>Yearly</option>
-            </select>
-
-            <button type="submit">Generate Report</button>
-
-        </form>
+    <div class="actions">
+        <button class="green" onclick="exportCSV()">Download CSV Report</button>
+        <button onclick="window.print()">Print / Save PDF</button>
+        <button class="secondary" onclick="loadReports()">Refresh Reports</button>
     </div>
 
-    <div class="notice">
-        <strong>Note:</strong> This is a report page preview. Actual reports, statistics and downloads will become available after secure database integration.
+    <div class="section">
+        <h3>Student and Teacher Statistics</h3>
+        <div class="grid">
+            <div class="report-card">
+                <p>Total Students</p>
+                <strong id="students">--</strong>
+                <small>Student profiles</small>
+            </div>
+
+            <div class="report-card">
+                <p>Active Students</p>
+                <strong id="activeStudents">--</strong>
+                <small>Accounts marked active</small>
+            </div>
+
+            <div class="report-card">
+                <p>Pending Students</p>
+                <strong id="pendingStudents">--</strong>
+                <small>Accounts awaiting approval</small>
+            </div>
+
+            <div class="report-card">
+                <p>Total Teachers</p>
+                <strong id="teachers">--</strong>
+                <small>Teacher profiles</small>
+            </div>
+
+            <div class="report-card">
+                <p>Active Teachers</p>
+                <strong id="activeTeachers">--</strong>
+                <small>Active teacher accounts</small>
+            </div>
+
+            <div class="report-card">
+                <p>Administrators</p>
+                <strong id="administrators">--</strong>
+                <small>Administrator profiles</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Subscription and Payment Statistics</h3>
+        <div class="grid">
+            <div class="report-card">
+                <p>Total Subscription Records</p>
+                <strong id="subscriptions">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Active Subscriptions</p>
+                <strong id="activeSubscriptions">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Total Payment Records</p>
+                <strong id="payments">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Verified Payments</p>
+                <strong id="verifiedPayments">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Pending Payments</p>
+                <strong id="pendingPayments">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Verified Payment Value</p>
+                <strong id="paymentValue">--</strong>
+                <small>Calculated from verified payment amounts</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Free Trial Statistics</h3>
+        <div class="grid">
+            <div class="report-card">
+                <p>Total Trial Records</p>
+                <strong id="trials">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Active Trials</p>
+                <strong id="activeTrials">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Expired Trials</p>
+                <strong id="expiredTrials">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Converted Trials</p>
+                <strong id="convertedTrials">--</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Examination Statistics</h3>
+        <div class="grid">
+            <div class="report-card">
+                <p>Total Examinations</p>
+                <strong id="examinations">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Submitted Examinations</p>
+                <strong id="examSubmissions">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Total Exam Results</p>
+                <strong id="examResults">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Released Results</p>
+                <strong id="releasedResults">--</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Assignment Statistics</h3>
+        <div class="grid">
+            <div class="report-card">
+                <p>Total Assignments</p>
+                <strong id="assignments">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Approved Assignments</p>
+                <strong id="approvedAssignments">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Pending Assignments</p>
+                <strong id="pendingAssignments">--</strong>
+            </div>
+
+            <div class="report-card">
+                <p>Rejected Assignments</p>
+                <strong id="rejectedAssignments">--</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Report Summary</h3>
+        <p class="muted">
+            The table below shows the statistics currently loaded.
+            A value of "Unavailable" means that the relevant database
+            query could not be completed. Check the database table,
+            column names and Row Level Security policies.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Report Category</th>
+                        <th>Statistic</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryTable">
+                    <tr><td colspan="3">Reports have not loaded yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
 </div>
 
 <footer>
-    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
+    <p>ALETECH STUDENT LEARNING HUB</p>
+    <p>Development by ALETECH</p>
 </footer>
+
+<script>
+// ===========================================
+// 1. SUPABASE CONNECTION
+// ===========================================
+
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+// IMPORTANT:
+// Replace the text below with the EXACT public/anon key
+// already used in your working admin-dashboard.html.
+// Never paste a service-role or secret key here.
+
+const SUPABASE_ANON_KEY = "PASTE_YOUR_EXISTING_PUBLIC_KEY_HERE";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+// ===========================================
+// 2. GLOBAL REPORT DATA
+// ===========================================
+
+let reportData = {};
+let administratorVerified = false;
+
+const reportDefinitions = [
+    ["Students","Total Students","students"],
+    ["Students","Active Students","activeStudents"],
+    ["Students","Pending Students","pendingStudents"],
+    ["Teachers","Total Teachers","teachers"],
+    ["Teachers","Active Teachers","activeTeachers"],
+    ["Administrators","Administrators","administrators"],
+
+    ["Subscriptions","Total Subscription Records","subscriptions"],
+    ["Subscriptions","Active Subscriptions","activeSubscriptions"],
+    ["Payments","Total Payment Records","payments"],
+    ["Payments","Verified Payments","verifiedPayments"],
+    ["Payments","Pending Payments","pendingPayments"],
+    ["Payments","Verified Payment Value","paymentValue"],
+
+    ["Free Trials","Total Trial Records","trials"],
+    ["Free Trials","Active Trials","activeTrials"],
+    ["Free Trials","Expired Trials","expiredTrials"],
+    ["Free Trials","Converted Trials","convertedTrials"],
+
+    ["Examinations","Total Examinations","examinations"],
+    ["Examinations","Submitted Examinations","examSubmissions"],
+    ["Examinations","Total Exam Results","examResults"],
+    ["Examinations","Released Results","releasedResults"],
+
+    ["Assignments","Total Assignments","assignments"],
+    ["Assignments","Approved Assignments","approvedAssignments"],
+    ["Assignments","Pending Assignments","pendingAssignments"],
+    ["Assignments","Rejected Assignments","rejectedAssignments"]
+];
+
+// ===========================================
+// 3. MESSAGE DISPLAY
+// ===========================================
+
+function showMessage(message,type="status"){
+    const box=document.getElementById("message");
+    box.textContent=message;
+    box.className="status";
+
+    if(type==="error") box.classList.add("error");
+    if(type==="success") box.classList.add("success");
+}
+
+// ===========================================
+// 4. DATE FILTERS
+// ===========================================
+
+function getDateRange(){
+    return {
+        start:document.getElementById("startDate").value,
+        end:document.getElementById("endDate").value
+    };
+}
+
+function clearDates(){
+    document.getElementById("startDate").value="";
+    document.getElementById("endDate").value="";
+    loadReports();
+}
+
+// ===========================================
+// 5. ADMINISTRATOR ACCESS CHECK
+// ===========================================
+
+async function checkAdministrator(){
+
+    if(SUPABASE_ANON_KEY==="PASTE_YOUR_EXISTING_PUBLIC_KEY_HERE"){
+        showMessage(
+            "Add the existing Supabase public key from admin-dashboard.html before using this page.",
+            "error"
+        );
+        return false;
+    }
+
+    const {data:{user},error:authError}=await db.auth.getUser();
+
+    if(authError || !user){
+        window.location.href="login.html";
+        return false;
+    }
+
+    const {data:profile,error:profileError}=await db
+        .from("profiles")
+        .select("role,account_status")
+        .eq("user_id",user.id)
+        .maybeSingle();
+
+    if(profileError){
+        showMessage(
+            "Could not verify administrator profile: "+profileError.message,
+            "error"
+        );
+        return false;
+    }
+
+    if(!profile || profile.role!=="administrator"){
+        showMessage("Access denied. Administrator account required.","error");
+        setTimeout(()=>window.location.href="login.html",2500);
+        return false;
+    }
+
+    if(profile.account_status && profile.account_status!=="active"){
+        showMessage("Your administrator account is not active.","error");
+        return false;
+    }
+
+    administratorVerified=true;
+
+    document.getElementById("filterBtn").disabled=false;
+    document.getElementById("clearBtn").disabled=false;
+
+    return true;
+}
+
+// ===========================================
+// 6. GENERAL COUNT FUNCTION
+// ===========================================
+
+async function countRecords(table,options={}){
+
+    try{
+        let query=db.from(table).select("*",{count:"exact",head:true});
+
+        const range=getDateRange();
+
+        if(options.dateFilter!==false){
+            if(range.start){
+                query=query.gte("created_at",range.start+"T00:00:00");
+            }
+
+            if(range.end){
+                query=query.lte("created_at",range.end+"T23:59:59");
+            }
+        }
+
+        if(options.filters){
+            for(const filter of options.filters){
+                query=query.eq(filter.column,filter.value);
+            }
+        }
+
+        const {count,error}=await query;
+
+        if(error) return null;
+
+        return count ?? 0;
+
+    }catch(error){
+        return null;
+    }
+}
+
+// ===========================================
+// 7. PAYMENT VALUE FUNCTION
+// ===========================================
+
+async function getVerifiedPaymentValue(){
+
+    try{
+        let query=db
+            .from("payments")
+            .select("amount")
+            .eq("status","verified");
+
+        const range=getDateRange();
+
+        if(range.start){
+            query=query.gte("created_at",range.start+"T00:00:00");
+        }
+
+        if(range.end){
+            query=query.lte("created_at",range.end+"T23:59:59");
+        }
+
+        const {data,error}=await query;
+
+        if(error || !data) return null;
+
+        return data.reduce((total,item)=>{
+            return total+Number(item.amount || 0);
+        },0);
+
+    }catch(error){
+        return null;
+    }
+}
+
+// ===========================================
+// 8. FORMAT VALUES
+// ===========================================
+
+function formatValue(value){
+
+    if(value===null || value===undefined){
+        return "Unavailable";
+    }
+
+    if(typeof value==="number"){
+        return value.toLocaleString("en-KE");
+    }
+
+    return value;
+}
+
+function formatMoney(value){
+
+    if(value===null || value===undefined){
+        return "Unavailable";
+    }
+
+    return "KSh "+Number(value).toLocaleString("en-KE",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+// ===========================================
+// 9. UPDATE REPORT CARD
+// ===========================================
+
+function updateCard(id,value,isMoney=false){
+
+    const element=document.getElementById(id);
+
+    if(!element) return;
+
+    element.textContent=isMoney
+        ?formatMoney(value)
+        :formatValue(value);
+}
+
+// ===========================================
+// 10. LOAD ALL REPORTS
+// ===========================================
+
+async function loadReports(){
+
+    if(!administratorVerified) return;
+
+    const start=document.getElementById("startDate").value;
+    const end=document.getElementById("endDate").value;
+
+    if(start && end && start>end){
+        showMessage("Start date cannot be after the end date.","error");
+        return;
+    }
+
+    showMessage("Loading reports. Please wait...");
+
+    document.getElementById("filterBtn").disabled=true;
+
+    // Each request is independent. A missing table or column
+    // will not prevent the other statistics from loading.
+
+    const requests={
+
+        students:()=>countRecords("profiles",{
+            filters:[{column:"role",value:"student"}]
+        }),
+
+        activeStudents:()=>countRecords("profiles",{
+            filters:[
+                {column:"role",value:"student"},
+                {column:"account_status",value:"active"}
+            ]
+        }),
+
+        pendingStudents:()=>countRecords("profiles",{
+            filters:[
+                {column:"role",value:"student"},
+                {column:"account_status",value:"pending"}
+            ]
+        }),
+
+        teachers:()=>countRecords("profiles",{
+            filters:[{column:"role",value:"teacher"}]
+        }),
+
+        activeTeachers:()=>countRecords("profiles",{
+            filters:[
+                {column:"role",value:"teacher"},
+                {column:"account_status",value:"active"}
+            ]
+        }),
+
+        administrators:()=>countRecords("profiles",{
+            filters:[{column:"role",value:"administrator"}]
+        }),
+
+        subscriptions:()=>countRecords("subscriptions"),
+
+        activeSubscriptions:()=>countRecords("subscriptions",{
+            filters:[{column:"status",value:"active"}]
+        }),
+
+        payments:()=>countRecords("payments"),
+
+        verifiedPayments:()=>countRecords("payments",{
+            filters:[{column:"status",value:"verified"}]
+        }),
+
+        pendingPayments:()=>countRecords("payments",{
+            filters:[{column:"status",value:"pending"}]
+        }),
+
+        paymentValue:()=>getVerifiedPaymentValue(),
+
+        trials:()=>countRecords("student_trials"),
+
+        activeTrials:()=>countRecords("student_trials",{
+            filters:[{column:"trial_status",value:"active"}]
+        }),
+
+        expiredTrials:()=>countRecords("student_trials",{
+            filters:[{column:"trial_status",value:"expired"}]
+        }),
+
+        convertedTrials:()=>countRecords("student_trials",{
+            filters:[{column:"trial_status",value:"converted"}]
+        }),
+
+        examinations:()=>countRecords("examinations"),
+
+        examSubmissions:()=>countRecords("exam_submissions",{
+            filters:[{column:"submission_status",value:"submitted"}]
+        }),
+
+        examResults:()=>countRecords("exam_results"),
+
+        releasedResults:()=>countRecords("exam_results",{
+            filters:[{column:"result_status",value:"released"}]
+        }),
+
+        assignments:()=>countRecords("assignments"),
+
+        approvedAssignments:()=>countRecords("assignments",{
+            filters:[{column:"status",value:"approved"}]
+        }),
+
+        pendingAssignments:()=>countRecords("assignments",{
+            filters:[{column:"status",value:"pending"}]
+        }),
+
+        rejectedAssignments:()=>countRecords("assignments",{
+            filters:[{column:"status",value:"rejected"}]
+        })
+    };
+
+    const keys=Object.keys(requests);
+
+    const results=await Promise.all(
+        keys.map(async key=>{
+            try{
+                return [key,await requests[key]()];
+            }catch(error){
+                return [key,null];
+            }
+        })
+    );
+
+    reportData={};
+
+    for(const [key,value] of results){
+        reportData[key]=value;
+        updateCard(
+            key,
+            value,
+            key==="paymentValue"
+        );
+    }
+
+    buildSummaryTable();
+
+    const unavailable=Object.values(reportData).filter(v=>v===null).length;
+
+    if(unavailable>0){
+        showMessage(
+            "Reports loaded with "+unavailable+
+            " unavailable statistics. Check the database table names, columns and RLS policies.",
+            "error"
+        );
+    }else{
+        showMessage("All report statistics loaded successfully.","success");
+    }
+
+    document.getElementById("filterBtn").disabled=false;
+}
+
+// ===========================================
+// 11. SUMMARY TABLE
+// ===========================================
+
+function buildSummaryTable(){
+
+    const tbody=document.getElementById("summaryTable");
+    tbody.innerHTML="";
+
+    for(const [category,label,key] of reportDefinitions){
+
+        const tr=document.createElement("tr");
+
+        const td1=document.createElement("td");
+        const td2=document.createElement("td");
+        const td3=document.createElement("td");
+
+        td1.textContent=category;
+        td2.textContent=label;
+
+        td3.textContent=key==="paymentValue"
+            ?formatMoney(reportData[key])
+            :formatValue(reportData[key]);
+
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+
+        tbody.appendChild(tr);
+    }
+}
+
+// ===========================================
+// 12. CSV EXPORT
+// ===========================================
+
+function exportCSV(){
+
+    if(!administratorVerified){
+        alert("Administrator access is required.");
+        return;
+    }
+
+    const rows=[
+        ["ALETECH STUDENT LEARNING HUB"],
+        ["Administrator Reports and Analytics"],
+        ["Generated",new Date().toLocaleString()],
+        ["Start Date",document.getElementById("startDate").value||"All dates"],
+        ["End Date",document.getElementById("endDate").value||"All dates"],
+        [],
+        ["Category","Statistic","Value"]
+    ];
+
+    for(const [category,label,key] of reportDefinitions){
+
+        let value=reportData[key];
+
+        if(value===null || value===undefined){
+            value="Unavailable";
+        }else if(key==="paymentValue"){
+            value="KSh "+Number(value).toFixed(2);
+        }
+
+        rows.push([category,label,value]);
+    }
+
+    const csv=rows.map(row=>
+        row.map(value=>{
+            const textValue=String(value??"");
+            return '"'+textValue.replace(/"/g,'""')+'"';
+        }).join(",")
+    ).join("\r\n");
+
+    const blob=new Blob(["\uFEFF"+csv],{
+        type:"text/csv;charset=utf-8;"
+    });
+
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+
+    link.href=url;
+    link.download="ALETECH-Reports-"+new Date().toISOString().slice(0,10)+".csv";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+}
+
+// ===========================================
+// 13. INITIAL PAGE STARTUP
+// ===========================================
+
+async function startReports(){
+
+    const allowed=await checkAdministrator();
+
+    if(allowed){
+        await loadReports();
+    }
+}
+
+startReports();
+
+</script>
 
 </body>
 </html>
