@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -153,13 +153,40 @@ const feedbackList = document.getElementById("feedbackList");
 let allFeedback = [];
 
 const adminActions = {
-    received: "Received",
-    under_investigation: "Under Investigation",
-    developer_notified: "Developer Notified",
-    action_taken: "Action Taken",
-    awaiting_response: "Awaiting Response",
-    resolved: "Resolved",
-    no_action_required: "No Action Required"
+    received: {
+        name: "Received",
+        note: "Feedback received and recorded for review."
+    },
+
+    under_investigation: {
+        name: "Under Investigation",
+        note: "The reported issue is currently under investigation."
+    },
+
+    developer_notified: {
+        name: "Developer Notified",
+        note: "The developer has been notified to investigate this issue."
+    },
+
+    action_taken: {
+        name: "Action Taken",
+        note: "Necessary action has been taken regarding this feedback."
+    },
+
+    awaiting_response: {
+        name: "Awaiting Response",
+        note: "Awaiting further information or a response before proceeding."
+    },
+
+    resolved: {
+        name: "Resolved",
+        note: "The reported issue has been addressed and resolved."
+    },
+
+    no_action_required: {
+        name: "No Action Required",
+        note: "The feedback has been reviewed and no further action is required."
+    }
 };
 
 function showNotice(message,type="error"){
@@ -202,7 +229,7 @@ function statusName(value){
 }
 
 function actionName(value){
-    return adminActions[value] || "Received";
+    return adminActions[value]?.name || "Received";
 }
 
 function formatDate(value){
@@ -213,6 +240,25 @@ function formatDate(value){
     return isNaN(date.getTime())
         ? "Date unavailable"
         : date.toLocaleString();
+}
+
+/* Automatically fill the internal note when an action is selected. */
+function applyAdminAction(id){
+
+    const actionSelect =
+        document.getElementById("admin-action-"+id);
+
+    const noteField =
+        document.getElementById("note-"+id);
+
+    if(!actionSelect || !noteField) return;
+
+    const selectedAction = actionSelect.value;
+    const actionDetails = adminActions[selectedAction];
+
+    if(actionDetails){
+        noteField.value = actionDetails.note;
+    }
 }
 
 async function checkAdminAccess(){
@@ -387,7 +433,7 @@ function renderFeedback(items){
                 Feedback ID:
                 ${escapeHTML(item.id)}<br>
 
-                Admin Action:
+                Current Admin Action:
                 ${escapeHTML(actionName(item.admin_action))}
 
             </div>
@@ -402,44 +448,24 @@ function renderFeedback(items){
                     Administrator Action
                 </label>
 
-                <select id="admin-action-${escapeHTML(item.id)}">
+                <select
+                    id="admin-action-${escapeHTML(item.id)}"
+                    onchange="applyAdminAction(${Number(item.id)})"
+                >
 
-                    <option value="received"
-                        ${item.admin_action==="received" || !item.admin_action?"selected":""}>
-                        Received
-                    </option>
-
-                    <option value="under_investigation"
-                        ${item.admin_action==="under_investigation"?"selected":""}>
-                        Under Investigation
-                    </option>
-
-                    <option value="developer_notified"
-                        ${item.admin_action==="developer_notified"?"selected":""}>
-                        Developer Notified
-                    </option>
-
-                    <option value="action_taken"
-                        ${item.admin_action==="action_taken"?"selected":""}>
-                        Action Taken
-                    </option>
-
-                    <option value="awaiting_response"
-                        ${item.admin_action==="awaiting_response"?"selected":""}>
-                        Awaiting Response
-                    </option>
-
-                    <option value="resolved"
-                        ${item.admin_action==="resolved"?"selected":""}>
-                        Resolved
-                    </option>
-
-                    <option value="no_action_required"
-                        ${item.admin_action==="no_action_required"?"selected":""}>
-                        No Action Required
-                    </option>
+                    ${Object.entries(adminActions).map(([value,details])=>`
+                        <option value="${value}"
+                            ${item.admin_action===value || (!item.admin_action && value==="received")?"selected":""}>
+                            ${details.name}
+                        </option>
+                    `).join("")}
 
                 </select>
+
+                <small style="display:block;color:#64748b;margin-top:6px">
+                    Selecting an action automatically prepares an internal note.
+                    You can edit that note before saving.
+                </small>
 
             </div>
 
@@ -451,7 +477,7 @@ function renderFeedback(items){
 
                 <textarea
                     id="note-${escapeHTML(item.id)}"
-                    placeholder="Record action taken or internal notes..."
+                    placeholder="Select an administrator action or write your own internal note..."
                 >${escapeHTML(item.admin_note || "")}</textarea>
 
             </div>
@@ -574,3 +600,4 @@ checkAdminAccess();
 
 </body>
 </html>
+```
