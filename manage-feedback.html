@@ -35,8 +35,7 @@ textarea{min-height:90px;resize:vertical}
 .tag{display:inline-block;background:#eaf1fb;color:#174a82;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:bold}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .actions button{width:100%}
-.note-area{margin-top:14px}
-.action-area{margin-top:14px}
+.note-area,.action-area,.response-area{margin-top:14px}
 .status-new{border-left-color:#2563eb}
 .status-under_review{border-left-color:#d97706}
 .status-resolved{border-left-color:#16a34a}
@@ -189,6 +188,34 @@ const adminActions = {
     }
 };
 
+/* Messages visible to students and teachers. */
+const studentResponses = {
+
+    received:
+        "Thank you for submitting your feedback. ALETECH has received it and appreciates your contribution.",
+
+    suggestion_received:
+        "Thank you for your suggestion. We appreciate your ideas and will consider them as we improve ALETECH.",
+
+    under_investigation:
+        "Thank you for reporting this issue. Our team is currently investigating it.",
+
+    developer_notified:
+        "Your reported technical issue has been forwarded to the technical team for investigation.",
+
+    resolved:
+        "Your reported issue has been addressed. Thank you for bringing it to our attention.",
+
+    suggestion_implemented:
+        "Thank you for your suggestion. We have implemented the improvement you recommended.",
+
+    more_information:
+        "Thank you for your feedback. We need some additional information to assist you. Please contact your teacher or the ALETECH support team.",
+
+    no_action_required:
+        "Thank you for sharing your feedback. We have reviewed it and no further action is required at this time."
+};
+
 function showNotice(message,type="error"){
     const box = document.getElementById("notice");
     box.textContent = message;
@@ -242,7 +269,7 @@ function formatDate(value){
         : date.toLocaleString();
 }
 
-/* Automatically fill the internal note when an action is selected. */
+/* Automatically fill the private administrator note. */
 function applyAdminAction(id){
 
     const actionSelect =
@@ -253,11 +280,28 @@ function applyAdminAction(id){
 
     if(!actionSelect || !noteField) return;
 
-    const selectedAction = actionSelect.value;
-    const actionDetails = adminActions[selectedAction];
+    const actionDetails = adminActions[actionSelect.value];
 
     if(actionDetails){
         noteField.value = actionDetails.note;
+    }
+}
+
+/* Automatically fill the response visible to the user. */
+function applyStudentResponse(id){
+
+    const responseSelect =
+        document.getElementById("response-template-"+id);
+
+    const responseField =
+        document.getElementById("response-"+id);
+
+    if(!responseSelect || !responseField) return;
+
+    const selectedResponse = responseSelect.value;
+
+    if(studentResponses[selectedResponse]){
+        responseField.value = studentResponses[selectedResponse];
     }
 }
 
@@ -442,6 +486,8 @@ function renderFeedback(items){
                 ${escapeHTML(item.message)}
             </div>
 
+            <!-- ADMINISTRATOR ACTION -->
+
             <div class="action-area">
 
                 <label for="admin-action-${escapeHTML(item.id)}">
@@ -463,24 +509,95 @@ function renderFeedback(items){
                 </select>
 
                 <small style="display:block;color:#64748b;margin-top:6px">
-                    Selecting an action automatically prepares an internal note.
-                    You can edit that note before saving.
+                    Selecting an action automatically prepares a private internal note.
                 </small>
 
             </div>
 
+            <!-- PRIVATE ADMINISTRATOR NOTE -->
+
             <div class="note-area">
 
                 <label for="note-${escapeHTML(item.id)}">
-                    Administrator Internal Note
+                    Administrator Internal Note (Private)
                 </label>
 
                 <textarea
                     id="note-${escapeHTML(item.id)}"
-                    placeholder="Select an administrator action or write your own internal note..."
+                    placeholder="Select an administrator action or write your own private note..."
                 >${escapeHTML(item.admin_note || "")}</textarea>
 
+                <small style="display:block;color:#64748b;margin-top:6px">
+                    This note is for administrators only.
+                </small>
+
             </div>
+
+            <!-- RESPONSE TO STUDENT OR TEACHER -->
+
+            <div class="response-area">
+
+                <label for="response-template-${escapeHTML(item.id)}">
+                    Response to Student / Teacher
+                </label>
+
+                <select
+                    id="response-template-${escapeHTML(item.id)}"
+                    onchange="applyStudentResponse(${Number(item.id)})"
+                >
+
+                    <option value="">Choose a response template</option>
+
+                    <option value="received">
+                        Feedback Received
+                    </option>
+
+                    <option value="suggestion_received">
+                        Suggestion Received
+                    </option>
+
+                    <option value="under_investigation">
+                        Issue Under Investigation
+                    </option>
+
+                    <option value="developer_notified">
+                        Forwarded to Technical Team
+                    </option>
+
+                    <option value="resolved">
+                        Issue Resolved
+                    </option>
+
+                    <option value="suggestion_implemented">
+                        Suggestion Implemented
+                    </option>
+
+                    <option value="more_information">
+                        Request More Information
+                    </option>
+
+                    <option value="no_action_required">
+                        No Further Action Required
+                    </option>
+
+                </select>
+
+                <label for="response-${escapeHTML(item.id)}" style="margin-top:12px">
+                    Message Visible to Student / Teacher
+                </label>
+
+                <textarea
+                    id="response-${escapeHTML(item.id)}"
+                    placeholder="Choose a response above or write your own message..."
+                >${escapeHTML(item.response_to_student || "")}</textarea>
+
+                <small style="display:block;color:#64748b;margin-top:6px">
+                    This message can be viewed by the person who submitted the feedback.
+                </small>
+
+            </div>
+
+            <!-- STATUS AND SAVE -->
 
             <div class="actions">
 
@@ -546,12 +663,16 @@ async function saveFeedback(id){
     const adminAction =
         document.getElementById("admin-action-"+id).value;
 
+    const response =
+        document.getElementById("response-"+id).value.trim();
+
     const {error} = await supabaseClient
         .from("user_feedback")
         .update({
             status: status,
             admin_note: note,
-            admin_action: adminAction
+            admin_action: adminAction,
+            response_to_student: response
         })
         .eq("id",id);
 
@@ -563,7 +684,7 @@ async function saveFeedback(id){
     }
 
     showNotice(
-        "Feedback status, administrator action and internal note saved successfully.",
+        "Feedback status, administrator action, private note and student response saved successfully.",
         "success"
     );
 
