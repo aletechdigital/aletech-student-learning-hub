@@ -36,6 +36,7 @@ textarea{min-height:90px;resize:vertical}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .actions button{width:100%}
 .note-area{margin-top:14px}
+.action-area{margin-top:14px}
 .status-new{border-left-color:#2563eb}
 .status-under_review{border-left-color:#d97706}
 .status-resolved{border-left-color:#16a34a}
@@ -44,17 +45,23 @@ textarea{min-height:90px;resize:vertical}
 .error{background:#fee2e2;color:#991b1b}
 .success{background:#dcfce7;color:#166534}
 .empty{text-align:center;padding:35px;color:#64748b;background:white;border-radius:10px}
-@media(max-width:600px){header h1{font-size:19px}.actions{grid-template-columns:1fr}.feedback-card{padding:15px}}
+@media(max-width:600px){
+header h1{font-size:19px}
+.actions{grid-template-columns:1fr}
+.feedback-card{padding:15px}
+}
 </style>
 </head>
 
 <body>
+
 <header>
 <h1>ALETECH STUDENT LEARNING HUB</h1>
 <p>Student &amp; Teacher Feedback Management</p>
 </header>
 
 <div class="container">
+
 <div class="topbar">
 <div>
 <h2 style="margin:0 0 6px">Manage Feedback</h2>
@@ -70,6 +77,7 @@ textarea{min-height:90px;resize:vertical}
 <div id="loading" class="panel">Checking administrator access...</div>
 
 <div id="adminContent" style="display:none">
+
 <div class="stats">
 <div class="stat">Total Feedback<strong id="totalCount">0</strong></div>
 <div class="stat">New<strong id="newCount">0</strong></div>
@@ -78,6 +86,7 @@ textarea{min-height:90px;resize:vertical}
 </div>
 
 <div class="filters">
+
 <div>
 <label for="roleFilter">User Role</label>
 <select id="roleFilter">
@@ -86,6 +95,7 @@ textarea{min-height:90px;resize:vertical}
 <option value="teacher">Teachers</option>
 </select>
 </div>
+
 <div>
 <label for="categoryFilter">Category</label>
 <select id="categoryFilter">
@@ -97,6 +107,7 @@ textarea{min-height:90px;resize:vertical}
 <option value="general">General Suggestions</option>
 </select>
 </div>
+
 <div>
 <label for="statusFilter">Status</label>
 <select id="statusFilter">
@@ -107,10 +118,12 @@ textarea{min-height:90px;resize:vertical}
 <option value="archived">Archived</option>
 </select>
 </div>
+
 <div>
 <label for="searchInput">Search</label>
 <input id="searchInput" type="search" placeholder="Search subject or message">
 </div>
+
 </div>
 
 <div class="topbar">
@@ -119,212 +132,445 @@ textarea{min-height:90px;resize:vertical}
 </div>
 
 <div id="feedbackList"></div>
+
 </div>
 </div>
 
 <script>
+
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
 const loading = document.getElementById("loading");
 const adminContent = document.getElementById("adminContent");
 const feedbackList = document.getElementById("feedbackList");
+
 let allFeedback = [];
 
+const adminActions = {
+    received: "Received",
+    under_investigation: "Under Investigation",
+    developer_notified: "Developer Notified",
+    action_taken: "Action Taken",
+    awaiting_response: "Awaiting Response",
+    resolved: "Resolved",
+    no_action_required: "No Action Required"
+};
+
 function showNotice(message,type="error"){
-    const box=document.getElementById("notice");
-    box.textContent=message;
-    box.className=type;
-    box.style.display="block";
+    const box = document.getElementById("notice");
+    box.textContent = message;
+    box.className = type;
+    box.style.display = "block";
     window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function escapeHTML(value){
     return String(value ?? "").replace(/[&<>"']/g,char=>({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
     })[char]);
 }
 
 function categoryName(value){
-    const names={
+    const names = {
         registration_login:"Registration / Login",
         navigation:"Website Navigation",
         learning_resources:"Learning Resources",
         technical:"Technical Problems",
         general:"General Suggestions"
     };
-    return names[value]||value||"Not specified";
+    return names[value] || value || "Not specified";
 }
 
 function statusName(value){
-    const names={
+    const names = {
         new:"New",
         under_review:"Under Review",
         resolved:"Resolved",
         archived:"Archived"
     };
-    return names[value]||value;
+    return names[value] || value;
+}
+
+function actionName(value){
+    return adminActions[value] || "Received";
 }
 
 function formatDate(value){
-    if(!value)return "Date unavailable";
-    const date=new Date(value);
-    return isNaN(date.getTime())?"Date unavailable":date.toLocaleString();
+    if(!value) return "Date unavailable";
+
+    const date = new Date(value);
+
+    return isNaN(date.getTime())
+        ? "Date unavailable"
+        : date.toLocaleString();
 }
 
 async function checkAdminAccess(){
+
     try{
-        const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
-        if(sessionError)throw sessionError;
+
+        const {data:{session},error:sessionError} =
+            await supabaseClient.auth.getSession();
+
+        if(sessionError) throw sessionError;
 
         if(!session){
-            window.location.href="login.html";
+            window.location.href = "login.html";
             return;
         }
 
-        const {data:profile,error}=await supabaseClient
+        const {data:profile,error} = await supabaseClient
             .from("profiles")
             .select("role,account_status")
             .eq("user_id",session.user.id)
             .maybeSingle();
 
-        if(error)throw error;
+        if(error) throw error;
 
-        if(!profile || profile.role!=="administrator" || profile.account_status!=="active"){
-            loading.textContent="Access denied. This page is only available to active administrators.";
+        if(
+            !profile ||
+            profile.role !== "administrator" ||
+            profile.account_status !== "active"
+        ){
+            loading.textContent =
+                "Access denied. This page is only available to active administrators.";
+
             await supabaseClient.auth.signOut();
             return;
         }
 
-        loading.style.display="none";
-        adminContent.style.display="block";
+        loading.style.display = "none";
+        adminContent.style.display = "block";
+
         await loadFeedback();
 
     }catch(error){
-        loading.textContent="Unable to verify administrator access: "+error.message;
+
+        loading.textContent =
+            "Unable to verify administrator access: " + error.message;
+
     }
 }
 
 async function loadFeedback(){
-    feedbackList.innerHTML='<div class="panel">Loading feedback...</div>';
 
-    const {data,error}=await supabaseClient
+    feedbackList.innerHTML =
+        '<div class="panel">Loading feedback...</div>';
+
+    const {data,error} = await supabaseClient
         .from("user_feedback")
         .select("*")
         .order("created_at",{ascending:false});
 
     if(error){
-        feedbackList.innerHTML="";
-        showNotice("Could not load feedback: "+error.message);
+
+        feedbackList.innerHTML = "";
+
+        showNotice("Could not load feedback: " + error.message);
+
         return;
     }
 
-    allFeedback=data||[];
+    allFeedback = data || [];
+
     updateStats();
     applyFilters();
 }
 
 function updateStats(){
-    document.getElementById("totalCount").textContent=allFeedback.length;
-    document.getElementById("newCount").textContent=allFeedback.filter(x=>x.status==="new").length;
-    document.getElementById("reviewCount").textContent=allFeedback.filter(x=>x.status==="under_review").length;
-    document.getElementById("resolvedCount").textContent=allFeedback.filter(x=>x.status==="resolved").length;
+
+    document.getElementById("totalCount").textContent =
+        allFeedback.length;
+
+    document.getElementById("newCount").textContent =
+        allFeedback.filter(x=>x.status==="new").length;
+
+    document.getElementById("reviewCount").textContent =
+        allFeedback.filter(x=>x.status==="under_review").length;
+
+    document.getElementById("resolvedCount").textContent =
+        allFeedback.filter(x=>x.status==="resolved").length;
 }
 
 function applyFilters(){
-    const role=document.getElementById("roleFilter").value;
-    const category=document.getElementById("categoryFilter").value;
-    const status=document.getElementById("statusFilter").value;
-    const search=document.getElementById("searchInput").value.trim().toLowerCase();
 
-    const filtered=allFeedback.filter(item=>{
-        const matchesRole=!role||item.user_role===role;
-        const matchesCategory=!category||item.category===category;
-        const matchesStatus=!status||item.status===status;
-        const text=(String(item.subject||"")+" "+String(item.message||"")).toLowerCase();
-        return matchesRole&&matchesCategory&&matchesStatus&&(!search||text.includes(search));
+    const role =
+        document.getElementById("roleFilter").value;
+
+    const category =
+        document.getElementById("categoryFilter").value;
+
+    const status =
+        document.getElementById("statusFilter").value;
+
+    const search =
+        document.getElementById("searchInput").value.trim().toLowerCase();
+
+    const filtered = allFeedback.filter(item=>{
+
+        const matchesRole =
+            !role || item.user_role === role;
+
+        const matchesCategory =
+            !category || item.category === category;
+
+        const matchesStatus =
+            !status || item.status === status;
+
+        const text = (
+            String(item.subject || "") + " " +
+            String(item.message || "")
+        ).toLowerCase();
+
+        return matchesRole &&
+            matchesCategory &&
+            matchesStatus &&
+            (!search || text.includes(search));
+
     });
 
-    document.getElementById("resultsLabel").textContent=
-        filtered.length+" feedback submission(s)";
+    document.getElementById("resultsLabel").textContent =
+        filtered.length + " feedback submission(s)";
 
     renderFeedback(filtered);
 }
 
 function renderFeedback(items){
+
     if(!items.length){
-        feedbackList.innerHTML='<div class="empty">No feedback submissions match your filters.</div>';
+
+        feedbackList.innerHTML =
+            '<div class="empty">No feedback submissions match your filters.</div>';
+
         return;
     }
 
-    feedbackList.innerHTML=items.map(item=>`
+    feedbackList.innerHTML = items.map(item=>`
+
         <article class="feedback-card status-${escapeHTML(item.status)}">
+
             <div class="feedback-head">
-                <span class="tag">${escapeHTML(item.user_role||"User")}</span>
-                <span class="tag">${escapeHTML(statusName(item.status))}</span>
+
+                <span class="tag">
+                    ${escapeHTML(item.user_role || "User")}
+                </span>
+
+                <span class="tag">
+                    ${escapeHTML(statusName(item.status))}
+                </span>
+
             </div>
+
             <h3>${escapeHTML(item.subject)}</h3>
+
             <div class="meta">
-                Category: ${escapeHTML(categoryName(item.category))}<br>
-                Submitted: ${escapeHTML(formatDate(item.created_at))}<br>
-                Rating: ${item.rating ? escapeHTML(item.rating)+"/5" : "Not provided"}<br>
-                Feedback ID: ${escapeHTML(item.id)}
+
+                Category:
+                ${escapeHTML(categoryName(item.category))}<br>
+
+                Submitted:
+                ${escapeHTML(formatDate(item.created_at))}<br>
+
+                Rating:
+                ${item.rating ? escapeHTML(item.rating)+"/5" : "Not provided"}<br>
+
+                Feedback ID:
+                ${escapeHTML(item.id)}<br>
+
+                Admin Action:
+                ${escapeHTML(actionName(item.admin_action))}
+
             </div>
-            <div class="message">${escapeHTML(item.message)}</div>
+
+            <div class="message">
+                ${escapeHTML(item.message)}
+            </div>
+
+            <div class="action-area">
+
+                <label for="admin-action-${escapeHTML(item.id)}">
+                    Administrator Action
+                </label>
+
+                <select id="admin-action-${escapeHTML(item.id)}">
+
+                    <option value="received"
+                        ${item.admin_action==="received" || !item.admin_action?"selected":""}>
+                        Received
+                    </option>
+
+                    <option value="under_investigation"
+                        ${item.admin_action==="under_investigation"?"selected":""}>
+                        Under Investigation
+                    </option>
+
+                    <option value="developer_notified"
+                        ${item.admin_action==="developer_notified"?"selected":""}>
+                        Developer Notified
+                    </option>
+
+                    <option value="action_taken"
+                        ${item.admin_action==="action_taken"?"selected":""}>
+                        Action Taken
+                    </option>
+
+                    <option value="awaiting_response"
+                        ${item.admin_action==="awaiting_response"?"selected":""}>
+                        Awaiting Response
+                    </option>
+
+                    <option value="resolved"
+                        ${item.admin_action==="resolved"?"selected":""}>
+                        Resolved
+                    </option>
+
+                    <option value="no_action_required"
+                        ${item.admin_action==="no_action_required"?"selected":""}>
+                        No Action Required
+                    </option>
+
+                </select>
+
+            </div>
+
             <div class="note-area">
-                <label for="note-${escapeHTML(item.id)}">Administrator Internal Note</label>
-                <textarea id="note-${escapeHTML(item.id)}" placeholder="Record action taken or internal notes...">${escapeHTML(item.admin_note||"")}</textarea>
+
+                <label for="note-${escapeHTML(item.id)}">
+                    Administrator Internal Note
+                </label>
+
+                <textarea
+                    id="note-${escapeHTML(item.id)}"
+                    placeholder="Record action taken or internal notes..."
+                >${escapeHTML(item.admin_note || "")}</textarea>
+
             </div>
+
             <div class="actions">
+
                 <div>
-                    <label for="status-${escapeHTML(item.id)}">Update Status</label>
+
+                    <label for="status-${escapeHTML(item.id)}">
+                        Update Status
+                    </label>
+
                     <select id="status-${escapeHTML(item.id)}">
-                        <option value="new" ${item.status==="new"?"selected":""}>New</option>
-                        <option value="under_review" ${item.status==="under_review"?"selected":""}>Under Review</option>
-                        <option value="resolved" ${item.status==="resolved"?"selected":""}>Resolved</option>
-                        <option value="archived" ${item.status==="archived"?"selected":""}>Archived</option>
+
+                        <option value="new"
+                            ${item.status==="new"?"selected":""}>
+                            New
+                        </option>
+
+                        <option value="under_review"
+                            ${item.status==="under_review"?"selected":""}>
+                            Under Review
+                        </option>
+
+                        <option value="resolved"
+                            ${item.status==="resolved"?"selected":""}>
+                            Resolved
+                        </option>
+
+                        <option value="archived"
+                            ${item.status==="archived"?"selected":""}>
+                            Archived
+                        </option>
+
                     </select>
+
                 </div>
+
                 <div style="display:flex;align-items:end">
-                    <button class="primary" style="width:100%" onclick="saveFeedback(${Number(item.id)})">Save Changes</button>
+
+                    <button
+                        class="primary"
+                        style="width:100%"
+                        onclick="saveFeedback(${Number(item.id)})"
+                    >
+                        Save Changes
+                    </button>
+
                 </div>
+
             </div>
+
         </article>
+
     `).join("");
 }
 
 async function saveFeedback(id){
-    const status=document.getElementById("status-"+id).value;
-    const note=document.getElementById("note-"+id).value.trim();
 
-    const {error}=await supabaseClient
+    const status =
+        document.getElementById("status-"+id).value;
+
+    const note =
+        document.getElementById("note-"+id).value.trim();
+
+    const adminAction =
+        document.getElementById("admin-action-"+id).value;
+
+    const {error} = await supabaseClient
         .from("user_feedback")
-        .update({status:status,admin_note:note})
+        .update({
+            status: status,
+            admin_note: note,
+            admin_action: adminAction
+        })
         .eq("id",id);
 
     if(error){
-        showNotice("Could not save changes: "+error.message);
+
+        showNotice("Could not save changes: " + error.message);
+
         return;
     }
 
-    showNotice("Feedback updated successfully.","success");
+    showNotice(
+        "Feedback status, administrator action and internal note saved successfully.",
+        "success"
+    );
+
     await loadFeedback();
 }
 
-document.getElementById("roleFilter").addEventListener("change",applyFilters);
-document.getElementById("categoryFilter").addEventListener("change",applyFilters);
-document.getElementById("statusFilter").addEventListener("change",applyFilters);
-document.getElementById("searchInput").addEventListener("input",applyFilters);
-document.getElementById("refreshBtn").addEventListener("click",loadFeedback);
+document.getElementById("roleFilter")
+    .addEventListener("change",applyFilters);
 
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
-    await supabaseClient.auth.signOut();
-    window.location.href="login.html";
-});
+document.getElementById("categoryFilter")
+    .addEventListener("change",applyFilters);
+
+document.getElementById("statusFilter")
+    .addEventListener("change",applyFilters);
+
+document.getElementById("searchInput")
+    .addEventListener("input",applyFilters);
+
+document.getElementById("refreshBtn")
+    .addEventListener("click",loadFeedback);
+
+document.getElementById("logoutBtn")
+    .addEventListener("click",async()=>{
+
+        await supabaseClient.auth.signOut();
+
+        window.location.href = "login.html";
+
+    });
 
 checkAdminAccess();
+
 </script>
+
 </body>
 </html>
