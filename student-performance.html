@@ -1,150 +1,1253 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Performance - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<title>Student Performance - ALETECH STUDENT LEARNING HUB</title>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
+header {
+    background: #15345b;
+    color: white;
+    padding: 25px 15px;
+    text-align: center;
+}
 
-        .container {
-            padding: 35px 7%;
-        }
+header h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
 
-        .performance-card {
-            background: white;
-            padding: 25px;
-            margin-top: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+nav {
+    background: #102947;
+    padding: 15px 5%;
+    display: flex;
+    justify-content: flex-end;
+    gap: 22px;
+    flex-wrap: wrap;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            background: white;
-        }
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
 
-        th, td {
-            padding: 14px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
+nav a:hover {
+    text-decoration: underline;
+}
 
-        th {
-            background: #15345b;
-            color: white;
-        }
+.container {
+    width: 90%;
+    max-width: 1400px;
+    margin: auto;
+    padding: 30px 0;
+}
 
-        .notice {
-            margin-top: 20px;
-            color: #765b19;
-            line-height: 1.5;
-        }
+.page-heading {
+    margin-bottom: 25px;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
+.page-heading h2 {
+    color: #15345b;
+    margin-bottom: 8px;
+}
 
-        @media(max-width: 600px) {
-            .container {
-                padding: 25px 5%;
-                overflow-x: auto;
-            }
-        }
-    </style>
+.page-heading p {
+    color: #657386;
+    line-height: 1.5;
+}
+
+.message {
+    display: none;
+    padding: 13px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.message.success {
+    display: block;
+    background: #e5f5e9;
+    color: #176b32;
+}
+
+.message.error {
+    display: block;
+    background: #fdeaea;
+    color: #a12222;
+}
+
+.message.info {
+    display: block;
+    background: #e8f1fc;
+    color: #174b80;
+}
+
+.statistics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 9px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    border-left: 4px solid #15345b;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #667386;
+    margin-bottom: 12px;
+}
+
+.stat-card strong {
+    font-size: 27px;
+    color: #15345b;
+}
+
+.performance-card {
+    background: white;
+    padding: 25px;
+    margin-top: 22px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+
+.performance-card h3 {
+    color: #15345b;
+    margin-bottom: 15px;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+input, select {
+    padding: 12px;
+    border: 1px solid #ccd5df;
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 180px;
+    flex: 1;
+}
+
+button {
+    background: #15345b;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #245184;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 900px;
+}
+
+th, td {
+    padding: 13px;
+    border: 1px solid #e0e5eb;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #15345b;
+    color: white;
+    white-space: nowrap;
+}
+
+tbody tr:nth-child(even) {
+    background: #f7f9fc;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.status.released {
+    background: #e2f5e8;
+    color: #176b32;
+}
+
+.status.calculated {
+    background: #e5efff;
+    color: #245184;
+}
+
+.status.pending {
+    background: #fff1d6;
+    color: #865b0b;
+}
+
+.status.other {
+    background: #eeeeee;
+    color: #555;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #68778a;
+}
+
+.loading {
+    text-align: center;
+    padding: 25px;
+    color: #657386;
+}
+
+.notice {
+    color: #765b19;
+    background: #fff8e7;
+    padding: 15px;
+    border-radius: 7px;
+    margin-top: 20px;
+    line-height: 1.6;
+    font-size: 13px;
+}
+
+footer {
+    background: #15345b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    line-height: 1.7;
+}
+
+@media(max-width: 850px) {
+    .statistics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 20px;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    .container {
+        width: 94%;
+        padding: 22px 0;
+    }
+
+    .statistics {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card strong {
+        font-size: 22px;
+    }
+
+    .performance-card {
+        padding: 16px;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    input, select, button {
+        width: 100%;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
     <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Student Performance</p>
+    <p>Student Performance Reports</p>
 </header>
 
 <nav>
-    <a href="teacher-dashboard.html">Dashboard</a>
+    <a id="dashboardLink" href="teacher-dashboard.html">Dashboard</a>
     <a href="index.html">Home</a>
+    <a href="#" id="logoutLink">Logout</a>
 </nav>
 
-<section class="container">
+<main class="container">
 
-    <h2>Student Performance Reports</h2>
-    <p>Review students' academic progress and assessment results.</p>
-
-    <div class="performance-card">
-
-        <h3>Performance Overview</h3>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Student Name</th>
-                    <th>Subject</th>
-                    <th>Assessment</th>
-                    <th>Score</th>
-                    <th>Grade</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <tr>
-                    <td>Sample Student</td>
-                    <td>Mathematics</td>
-                    <td>Practice Quiz</td>
-                    <td>--</td>
-                    <td>Pending</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <p class="notice">
-            Note: This is a sample layout. Actual student names, scores and reports will appear after the assessment and database systems are connected.
+    <div class="page-heading">
+        <h2>Student Performance Overview</h2>
+        <p>
+            Monitor student examination results, academic progress
+            and released assessment marks.
         </p>
-
     </div>
 
-</section>
+    <div id="pageMessage" class="message"></div>
+
+    <section class="statistics">
+
+        <div class="stat-card">
+            <h3>Students with Results</h3>
+            <strong id="totalStudents">--</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Exam Results</h3>
+            <strong id="totalResults">--</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Released Results</h3>
+            <strong id="releasedResults">--</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Average Performance</h3>
+            <strong id="averagePerformance">--</strong>
+        </div>
+
+    </section>
+
+    <section class="performance-card">
+
+        <h3>Student Examination Performance</h3>
+
+        <p>
+            The table displays examination results recorded
+            in the ALETECH examination system.
+        </p>
+
+        <div class="filters">
+
+            <input
+                type="search"
+                id="studentSearch"
+                placeholder="Search student name, email or subject..."
+            >
+
+            <select id="statusFilter">
+                <option value="all">All Result Statuses</option>
+                <option value="released">Released Results</option>
+                <option value="calculated">Calculated Results</option>
+                <option value="pending">Pending Results</option>
+            </select>
+
+            <button id="refreshButton">Refresh Reports</button>
+
+            <button id="exportButton">Export CSV</button>
+
+        </div>
+
+        <div id="tableLoading" class="loading">
+            Loading student performance reports...
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Subject</th>
+                        <th>Examination</th>
+                        <th>Session</th>
+                        <th>Marks Obtained</th>
+                        <th>Maximum Marks</th>
+                        <th>Percentage</th>
+                        <th>Result Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="performanceTable">
+                    <tr>
+                        <td colspan="9" class="empty">
+                            Loading records...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="notice">
+            <strong>Important:</strong>
+            Only examination results recorded in the database can
+            appear here. Results are identified by their recorded
+            calculation and release status. The system does not
+            invent marks or grades.
+        </div>
+
+    </section>
+
+    <section class="performance-card">
+
+        <h3>Performance Report Information</h3>
+
+        <p style="line-height:1.7;">
+            This report retrieves examination information from
+            the ALETECH examination system.
+
+            Administrators and teachers can use it to review
+            student assessment results and monitor academic progress.
+        </p>
+
+        <p style="margin-top:12px;line-height:1.7;">
+            Revision performance and assignment performance can
+            be incorporated after their respective student attempt
+            and submission database structures are verified.
+        </p>
+
+    </section>
+
+</main>
 
 <footer>
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
 </footer>
+
+<script>
+
+/* ==========================================
+   ALETECH SUPABASE CONNECTION
+========================================== */
+
+const SUPABASE_URL =
+    "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+let currentProfile = null;
+let allPerformanceRecords = [];
+
+
+/* ==========================================
+   PAGE MESSAGES
+========================================== */
+
+function showMessage(message, type = "info") {
+
+    const box = document.getElementById("pageMessage");
+
+    box.textContent = message;
+    box.className = "message " + type;
+
+}
+
+function hideMessage() {
+
+    const box = document.getElementById("pageMessage");
+
+    box.textContent = "";
+    box.className = "message";
+
+}
+
+
+/* ==========================================
+   ACCOUNT ACCESS
+   ADMINISTRATOR AND TEACHER
+========================================== */
+
+async function checkPageAccess() {
+
+    const {
+        data: { user },
+        error: authError
+    } = await client.auth.getUser();
+
+    if (authError || !user) {
+
+        window.location.href = "login.html";
+        return false;
+
+    }
+
+    currentUser = user;
+
+    const {
+        data: profile,
+        error
+    } = await client
+        .from("profiles")
+        .select("user_id, full_name, email, role, account_status")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (error || !profile) {
+
+        showMessage(
+            "Your account profile could not be verified. Please contact the administrator.",
+            "error"
+        );
+
+        return false;
+
+    }
+
+    currentProfile = profile;
+
+    if (
+        profile.role !== "administrator" &&
+        profile.role !== "teacher"
+    ) {
+
+        await client.auth.signOut();
+
+        window.location.href = "login.html";
+
+        return false;
+
+    }
+
+    if (
+        profile.role === "teacher" &&
+        profile.account_status &&
+        profile.account_status !== "active"
+    ) {
+
+        showMessage(
+            "Your teacher account is not active. Please contact the administrator.",
+            "error"
+        );
+
+        return false;
+
+    }
+
+    if (profile.role === "administrator") {
+
+        document.getElementById("dashboardLink").href =
+            "admin-dashboard.html";
+
+    } else {
+
+        document.getElementById("dashboardLink").href =
+            "teacher-dashboard.html";
+
+    }
+
+    return true;
+
+}
+
+
+/* ==========================================
+   LOAD STUDENT EXAMINATION PERFORMANCE
+========================================== */
+
+async function loadStudentPerformance() {
+
+    hideMessage();
+
+    const loading = document.getElementById("tableLoading");
+
+    loading.style.display = "block";
+
+    loading.textContent =
+        "Loading student performance reports...";
+
+    document.getElementById("performanceTable").innerHTML = "";
+
+    try {
+
+        /* Retrieve submitted examinations */
+
+        const {
+            data: submissions,
+            error: submissionError
+        } = await client
+            .from("exam_submissions")
+            .select("id, student_id, submission_status, exam_id, session_id")
+            .eq("submission_status", "submitted");
+
+        if (submissionError) {
+            throw submissionError;
+        }
+
+        if (!submissions || submissions.length === 0) {
+
+            allPerformanceRecords = [];
+
+            updateStatistics([]);
+            renderPerformanceTable([]);
+
+            loading.style.display = "none";
+
+            showMessage(
+                "No submitted examination records were found.",
+                "info"
+            );
+
+            return;
+
+        }
+
+        /* Retrieve calculated examination results */
+
+        const submissionIds = submissions.map(
+            item => item.id
+        );
+
+        const {
+            data: results,
+            error: resultError
+        } = await client
+            .from("exam_results")
+            .select(
+                "id, submission_id, total_marks, maximum_marks, result_status, released_at"
+            )
+            .in("submission_id", submissionIds);
+
+        if (resultError) {
+            throw resultError;
+        }
+
+        if (!results || results.length === 0) {
+
+            allPerformanceRecords = [];
+
+            updateStatistics([]);
+            renderPerformanceTable([]);
+
+            loading.style.display = "none";
+
+            showMessage(
+                "Examination submissions exist, but no calculated results are available yet.",
+                "info"
+            );
+
+            return;
+
+        }
+
+        /* Retrieve student profiles */
+
+        const studentIds = [
+            ...new Set(
+                submissions
+                    .map(item => item.student_id)
+                    .filter(Boolean)
+            )
+        ];
+
+        const {
+            data: profiles,
+            error: profileError
+        } = await client
+            .from("profiles")
+            .select("user_id, full_name, email")
+            .in("user_id", studentIds);
+
+        if (profileError) {
+            throw profileError;
+        }
+
+        /* Retrieve examinations */
+
+        const examIds = [
+            ...new Set(
+                submissions
+                    .map(item => item.exam_id)
+                    .filter(Boolean)
+            )
+        ];
+
+        const {
+            data: examinations,
+            error: examError
+        } = await client
+            .from("examinations")
+            .select("id, exam_title, subject_name")
+            .in("id", examIds);
+
+        if (examError) {
+            throw examError;
+        }
+
+        /* Retrieve examination sessions */
+
+        const sessionIds = [
+            ...new Set(
+                submissions
+                    .map(item => item.session_id)
+                    .filter(Boolean)
+            )
+        ];
+
+        let sessions = [];
+
+        if (sessionIds.length > 0) {
+
+            const {
+                data: sessionData,
+                error: sessionError
+            } = await client
+                .from("exam_sessions")
+                .select("id, exam_id, session_name")
+                .in("id", sessionIds);
+
+            if (sessionError) {
+                throw sessionError;
+            }
+
+            sessions = sessionData || [];
+
+        }
+
+        /* Combine database records */
+
+        allPerformanceRecords = results.map(result => {
+
+            const submission = submissions.find(
+                item => item.id === result.submission_id
+            );
+
+            const student = profiles.find(
+                item => item.user_id === submission?.student_id
+            );
+
+            const exam = examinations.find(
+                item => item.id === submission?.exam_id
+            );
+
+            const session = sessions.find(
+                item => item.id === submission?.session_id
+            );
+
+            const marks = Number(result.total_marks);
+            const maximum = Number(result.maximum_marks);
+
+            const percentage =
+                Number.isFinite(marks) &&
+                Number.isFinite(maximum) &&
+                maximum > 0
+                    ? (marks / maximum) * 100
+                    : null;
+
+            return {
+
+                studentName:
+                    student?.full_name ||
+                    "Student profile unavailable",
+
+                email:
+                    student?.email ||
+                    "Not available",
+
+                subject:
+                    exam?.subject_name ||
+                    "Not available",
+
+                examination:
+                    exam?.exam_title ||
+                    "Not available",
+
+                session:
+                    session?.session_name ||
+                    "Not available",
+
+                marks: result.total_marks,
+
+                maximum: result.maximum_marks,
+
+                percentage: percentage,
+
+                status:
+                    result.result_status ||
+                    "pending",
+
+                releasedAt:
+                    result.released_at || null
+
+            };
+
+        });
+
+        updateStatistics(allPerformanceRecords);
+
+        applyFilters();
+
+        loading.style.display = "none";
+
+        if (allPerformanceRecords.length > 0) {
+
+            showMessage(
+                "Student examination performance loaded successfully.",
+                "success"
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Student performance error:",
+            error
+        );
+
+        loading.style.display = "none";
+
+        showMessage(
+            "Unable to load student performance. Please check your Supabase database permissions and connection. Details: " +
+            (error.message || "Unknown database error"),
+            "error"
+        );
+
+        document.getElementById("performanceTable").innerHTML =
+            '<tr><td colspan="9" class="empty">Unable to retrieve performance records.</td></tr>';
+
+    }
+
+}
+
+
+/* ==========================================
+   PERFORMANCE STATISTICS
+========================================== */
+
+function updateStatistics(records) {
+
+    const students = new Set(
+        records
+            .map(item => item.email)
+            .filter(Boolean)
+    );
+
+    const released = records.filter(item =>
+        String(item.status).toLowerCase() === "released"
+    );
+
+    const percentages = records
+        .map(item => item.percentage)
+        .filter(value =>
+            value !== null &&
+            Number.isFinite(value)
+        );
+
+    const average = percentages.length
+        ? percentages.reduce(
+            (total, value) => total + value,
+            0
+        ) / percentages.length
+        : null;
+
+    document.getElementById("totalStudents").textContent =
+        students.size;
+
+    document.getElementById("totalResults").textContent =
+        records.length;
+
+    document.getElementById("releasedResults").textContent =
+        released.length;
+
+    document.getElementById("averagePerformance").textContent =
+        average === null
+            ? "--"
+            : average.toFixed(1) + "%";
+
+}
+
+
+/* ==========================================
+   DISPLAY PERFORMANCE TABLE
+========================================== */
+
+function renderPerformanceTable(records) {
+
+    const tbody = document.getElementById("performanceTable");
+
+    tbody.innerHTML = "";
+
+    if (!records.length) {
+
+        const row = document.createElement("tr");
+
+        const cell = document.createElement("td");
+
+        cell.colSpan = 9;
+
+        cell.className = "empty";
+
+        cell.textContent =
+            "No matching student performance records found.";
+
+        row.appendChild(cell);
+
+        tbody.appendChild(row);
+
+        return;
+
+    }
+
+    records.forEach(record => {
+
+        const row = document.createElement("tr");
+
+        function addCell(value) {
+
+            const cell = document.createElement("td");
+
+            cell.textContent =
+                value === null || value === undefined
+                    ? "--"
+                    : String(value);
+
+            row.appendChild(cell);
+
+        }
+
+        addCell(record.studentName);
+        addCell(record.email);
+        addCell(record.subject);
+        addCell(record.examination);
+        addCell(record.session);
+        addCell(record.marks);
+        addCell(record.maximum);
+
+        addCell(
+            record.percentage === null
+                ? "--"
+                : record.percentage.toFixed(1) + "%"
+        );
+
+        const statusCell = document.createElement("td");
+
+        const badge = document.createElement("span");
+
+        const status = String(
+            record.status
+        ).toLowerCase();
+
+        badge.className = "status " +
+            (
+                status === "released"
+                    ? "released"
+                    : status === "calculated"
+                        ? "calculated"
+                        : status === "pending"
+                            ? "pending"
+                            : "other"
+            );
+
+        badge.textContent = record.status;
+
+        statusCell.appendChild(badge);
+
+        row.appendChild(statusCell);
+
+        tbody.appendChild(row);
+
+    });
+
+}
+
+
+/* ==========================================
+   SEARCH AND FILTER
+========================================== */
+
+function applyFilters() {
+
+    const search = document
+        .getElementById("studentSearch")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const selectedStatus = document
+        .getElementById("statusFilter")
+        .value
+        .toLowerCase();
+
+    const filtered = allPerformanceRecords.filter(record => {
+
+        const searchText = [
+
+            record.studentName,
+            record.email,
+            record.subject,
+            record.examination
+
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+            searchText.includes(search);
+
+        const status = String(
+            record.status
+        ).toLowerCase();
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+    renderPerformanceTable(filtered);
+
+}
+
+
+/* ==========================================
+   EXPORT PERFORMANCE TO CSV
+========================================== */
+
+function exportPerformanceCSV() {
+
+    const search = document
+        .getElementById("studentSearch")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const selectedStatus = document
+        .getElementById("statusFilter")
+        .value
+        .toLowerCase();
+
+    const records = allPerformanceRecords.filter(record => {
+
+        const searchText = [
+
+            record.studentName,
+            record.email,
+            record.subject,
+            record.examination
+
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+            searchText.includes(search);
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            String(record.status).toLowerCase() === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+    if (!records.length) {
+
+        alert("There are no records to export.");
+
+        return;
+
+    }
+
+    const headers = [
+
+        "Student Name",
+        "Email",
+        "Subject",
+        "Examination",
+        "Session",
+        "Marks Obtained",
+        "Maximum Marks",
+        "Percentage",
+        "Result Status"
+
+    ];
+
+    const rows = records.map(record => [
+
+        record.studentName,
+        record.email,
+        record.subject,
+        record.examination,
+        record.session,
+        record.marks,
+        record.maximum,
+
+        record.percentage === null
+            ? ""
+            : record.percentage.toFixed(1) + "%",
+
+        record.status
+
+    ]);
+
+    function escapeCSV(value) {
+
+        return '"' +
+            String(value ?? "").replace(/"/g, '""') +
+            '"';
+
+    }
+
+    const csv = [
+
+        headers,
+        ...rows
+
+    ].map(row =>
+
+        row.map(escapeCSV).join(",")
+
+    ).join("\n");
+
+    const blob = new Blob(
+
+        ["\uFEFF" + csv],
+
+        {
+            type: "text/csv;charset=utf-8;"
+        }
+
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+        "ALETECH-Student-Performance.csv";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+/* ==========================================
+   BUTTON EVENTS
+========================================== */
+
+document
+    .getElementById("studentSearch")
+    .addEventListener("input", applyFilters);
+
+document
+    .getElementById("statusFilter")
+    .addEventListener("change", applyFilters);
+
+document
+    .getElementById("refreshButton")
+    .addEventListener("click", async function() {
+
+        this.disabled = true;
+
+        this.textContent = "Refreshing...";
+
+        await loadStudentPerformance();
+
+        this.disabled = false;
+
+        this.textContent = "Refresh Reports";
+
+    });
+
+document
+    .getElementById("exportButton")
+    .addEventListener("click", exportPerformanceCSV);
+
+
+/* ==========================================
+   LOGOUT
+========================================== */
+
+document
+    .getElementById("logoutLink")
+    .addEventListener("click", async function(event) {
+
+        event.preventDefault();
+
+        await client.auth.signOut();
+
+        window.location.href = "login.html";
+
+    });
+
+
+/* ==========================================
+   START STUDENT PERFORMANCE PAGE
+========================================== */
+
+async function startPerformancePage() {
+
+    const allowed = await checkPageAccess();
+
+    if (!allowed) {
+        return;
+    }
+
+    await loadStudentPerformance();
+
+}
+
+startPerformancePage();
+
+</script>
 
 </body>
 </html>
