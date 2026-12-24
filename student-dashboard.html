@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,11 +7,7 @@
     <title>Student Dashboard - ALETECH</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: Arial, sans-serif;
@@ -37,20 +33,12 @@
             flex-wrap: wrap;
         }
 
-        nav a {
-            color: white;
-            text-decoration: none;
-        }
-
+        nav a { color: white; text-decoration: none; }
         nav a:hover { text-decoration: underline; }
 
         .welcome { padding: 30px 7% 20px; }
 
-        .welcome h2 {
-            color: #15345b;
-            margin-bottom: 10px;
-        }
-
+        .welcome h2 { color: #15345b; margin-bottom: 10px; }
         .welcome p { line-height: 1.6; }
 
         .refresh-area {
@@ -72,56 +60,36 @@
         }
 
         .refresh-button:hover { background: #245184; }
+        .refresh-button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .refresh-button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        #refreshMessage {
-            color: #52647a;
-            font-size: 14px;
-        }
+        #refreshMessage { color: #52647a; font-size: 14px; }
 
         .section-title {
             color: #15345b;
             margin: 20px 7% 15px;
         }
 
-        .subscription,
-        .trial-section,
-        .notifications-section {
+        .subscription, .trial-section, .notifications-section {
             margin: 0 7% 25px;
             padding: 25px;
             border-radius: 10px;
             line-height: 1.8;
         }
 
-        .subscription {
-            background: #e3efff;
-        }
+        .subscription { background: #e3efff; }
 
-        .trial-section {
+        .trial-section, .notifications-section {
             background: white;
             border: 1px solid #dce5f0;
             box-shadow: 0 3px 12px rgba(0,0,0,0.06);
         }
 
-        .notifications-section {
-            background: white;
-            border: 1px solid #dce5f0;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-        }
-
-        .subscription h3,
-        .trial-section h3,
-        .notifications-section h3 {
+        .subscription h3, .trial-section h3, .notifications-section h3 {
             color: #15345b;
             margin-bottom: 12px;
         }
 
-        .subscription a,
-        .trial-section a {
+        .subscription a, .trial-section a {
             display: inline-block;
             background: #15345b;
             color: white;
@@ -132,10 +100,7 @@
             font-weight: bold;
         }
 
-        .subscription a:hover,
-        .trial-section a:hover {
-            background: #245184;
-        }
+        .subscription a:hover, .trial-section a:hover { background: #245184; }
 
         .trial-status {
             display: inline-block;
@@ -148,20 +113,9 @@
             color: #34465c;
         }
 
-        .trial-status.active {
-            background: #e1f5e8;
-            color: #176b35;
-        }
-
-        .trial-status.expired {
-            background: #fde8e8;
-            color: #a32121;
-        }
-
-        .trial-status.converted {
-            background: #e3efff;
-            color: #15345b;
-        }
+        .trial-status.active { background: #e1f5e8; color: #176b35; }
+        .trial-status.expired { background: #fde8e8; color: #a32121; }
+        .trial-status.converted { background: #e3efff; color: #15345b; }
 
         .trial-details {
             display: grid;
@@ -183,10 +137,7 @@
             margin-bottom: 4px;
         }
 
-        .trial-detail span {
-            color: #52647a;
-            font-size: 13px;
-        }
+        .trial-detail span { color: #52647a; font-size: 13px; }
 
         .access-message {
             padding: 13px 15px;
@@ -196,20 +147,9 @@
             color: #34465c;
         }
 
-        .access-message.success {
-            background: #e5f5e9;
-            color: #176b35;
-        }
-
-        .access-message.warning {
-            background: #fff3d9;
-            color: #805500;
-        }
-
-        .access-message.danger {
-            background: #fde8e8;
-            color: #a32121;
-        }
+        .access-message.success { background: #e5f5e9; color: #176b35; }
+        .access-message.warning { background: #fff3d9; color: #805500; }
+        .access-message.danger { background: #fde8e8; color: #a32121; }
 
         .notification-list {
             display: flex;
@@ -224,24 +164,10 @@
             border-left: 4px solid #15345b;
         }
 
-        .notification-item.unread {
-            background: #eaf2ff;
-        }
-
-        .notification-item h4 {
-            color: #15345b;
-            margin-bottom: 5px;
-        }
-
-        .notification-item p {
-            line-height: 1.5;
-            margin-bottom: 7px;
-        }
-
-        .notification-date {
-            color: #68798d;
-            font-size: 12px;
-        }
+        .notification-item.unread { background: #eaf2ff; }
+        .notification-item h4 { color: #15345b; margin-bottom: 5px; }
+        .notification-item p { line-height: 1.5; margin-bottom: 7px; }
+        .notification-date { color: #68798d; font-size: 12px; }
 
         .mark-read-button {
             background: #15345b;
@@ -253,9 +179,7 @@
             cursor: pointer;
         }
 
-        .mark-read-button:hover {
-            background: #245184;
-        }
+        .mark-read-button:hover { background: #245184; }
 
         .dashboard {
             padding: 10px 7% 40px;
@@ -276,11 +200,7 @@
         }
 
         .card h3 { color: #15345b; }
-
-        .card p {
-            line-height: 1.5;
-            flex-grow: 1;
-        }
+        .card p { line-height: 1.5; flex-grow: 1; }
 
         .card a {
             display: inline-block;
@@ -292,9 +212,7 @@
             border-radius: 5px;
         }
 
-        .card a:hover {
-            background: #245184;
-        }
+        .card a:hover { background: #245184; }
 
         .card-summary {
             display: grid;
@@ -333,13 +251,8 @@
         }
 
         @media(max-width: 600px) {
-            nav {
-                justify-content: center;
-                padding: 15px 5%;
-            }
-
+            nav { justify-content: center; padding: 15px 5%; }
             .welcome { padding: 25px 5%; }
-
             .refresh-area { padding: 0 5% 20px; }
 
             .section-title {
@@ -347,9 +260,7 @@
                 margin-right: 5%;
             }
 
-            .subscription,
-            .trial-section,
-            .notifications-section {
+            .subscription, .trial-section, .notifications-section {
                 margin-left: 5%;
                 margin-right: 5%;
                 padding: 20px;
@@ -357,17 +268,9 @@
 
             .dashboard { padding: 10px 5% 30px; }
 
-            .card-summary-item {
-                padding: 10px 3px;
-            }
-
-            .card-summary-item strong {
-                font-size: 19px;
-            }
-
-            .card-summary-item span {
-                font-size: 10px;
-            }
+            .card-summary-item { padding: 10px 3px; }
+            .card-summary-item strong { font-size: 19px; }
+            .card-summary-item span { font-size: 10px; }
         }
     </style>
 </head>
@@ -398,10 +301,7 @@
     </span>
 </div>
 
-<!-- FREE TRIAL SECTION -->
-
 <section class="trial-section">
-
     <h3>My Free Trial</h3>
 
     <span id="trialStatusBadge" class="trial-status">
@@ -409,64 +309,43 @@
     </span>
 
     <div class="trial-details">
-
         <div class="trial-detail">
             <strong id="trialRemainingDays">--</strong>
             <span>Days Remaining</span>
         </div>
-
         <div class="trial-detail">
             <strong id="trialStartDate">--</strong>
             <span>Trial Start Date</span>
         </div>
-
         <div class="trial-detail">
             <strong id="trialEndDate">--</strong>
             <span>Trial Expiry Date</span>
         </div>
-
     </div>
 
-    <p id="trialMessage">
-        Loading your free-trial information...
-    </p>
+    <p id="trialMessage">Loading your free-trial information...</p>
 
     <p id="learningAccessMessage" class="access-message">
         Checking your learning access...
     </p>
 
     <a href="subscription.html">Manage Subscription</a>
-
 </section>
 
-<!-- SUBSCRIPTION SECTION -->
-
 <section class="subscription">
-
     <h3>My Subscription</h3>
-
     <p id="subscriptionStatus">Loading subscription details...</p>
     <p id="subscriptionAmount"></p>
     <p id="subscriptionPeriod"></p>
     <p id="subscriptionStart"></p>
     <p id="subscriptionEnd"></p>
-
     <a href="subscription.html">Manage Subscription</a>
-
 </section>
 
-<!-- STUDENT NOTIFICATIONS -->
-
 <section class="notifications-section">
-
     <h3>My Notifications</h3>
-
-    <p id="notificationMessage">
-        Loading your notifications...
-    </p>
-
+    <p id="notificationMessage">Loading your notifications...</p>
     <div id="notificationList" class="notification-list"></div>
-
 </section>
 
 <h3 class="section-title">My Learning Sections</h3>
@@ -518,12 +397,10 @@
                 <strong id="cardRevisionAttempts">0</strong>
                 <span>Attempts</span>
             </div>
-
             <div class="card-summary-item">
                 <strong id="cardRevisionCorrect">0</strong>
                 <span>Correct</span>
             </div>
-
             <div class="card-summary-item">
                 <strong id="cardRevisionAccuracy">0%</strong>
                 <span>Accuracy</span>
@@ -542,12 +419,10 @@
                 <strong id="cardAvailableAssignments">0</strong>
                 <span>Available</span>
             </div>
-
             <div class="card-summary-item">
                 <strong id="cardSubmittedAssignments">0</strong>
                 <span>Submitted</span>
             </div>
-
             <div class="card-summary-item">
                 <strong id="cardAwaitingMarking">0</strong>
                 <span>Awaiting Marking</span>
@@ -575,12 +450,18 @@
         <a href="teacher-support.html">Contact Teacher</a>
     </div>
 
-    <!-- NEW STUDENT FEEDBACK CARD -->
-
     <div class="card">
         <h3>Give Feedback</h3>
         <p>Share suggestions, report technical problems and help us improve ALETECH STUDENT LEARNING HUB.</p>
         <a href="feedback.html">Submit Feedback</a>
+    </div>
+
+    <!-- MY FEEDBACK AND RESPONSES -->
+
+    <div class="card">
+        <h3>My Feedback &amp; Responses</h3>
+        <p>Track feedback you have submitted, check its current status and read responses from the administrator.</p>
+        <a href="my-feedback.html">View My Feedback</a>
     </div>
 
 </section>
@@ -594,13 +475,9 @@
 
 <script>
     const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
-
     const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-    const client = supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
+    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
     let currentProfile = null;
@@ -614,9 +491,7 @@
 
         const date = new Date(value);
 
-        if (Number.isNaN(date.getTime())) {
-            return "Not available";
-        }
+        if (Number.isNaN(date.getTime())) return "Not available";
 
         return date.toLocaleDateString("en-KE", {
             day: "numeric",
@@ -632,13 +507,9 @@
         badge.textContent = label;
         badge.className = "trial-status";
 
-        if (status === "active") {
-            badge.classList.add("active");
-        } else if (status === "expired") {
-            badge.classList.add("expired");
-        } else if (status === "converted") {
-            badge.classList.add("converted");
-        }
+        if (status === "active") badge.classList.add("active");
+        else if (status === "expired") badge.classList.add("expired");
+        else if (status === "converted") badge.classList.add("converted");
     }
 
     function setAccessMessage(message, type) {
@@ -647,15 +518,11 @@
         element.textContent = message;
         element.className = "access-message";
 
-        if (type) {
-            element.classList.add(type);
-        }
+        if (type) element.classList.add(type);
     }
 
     async function checkStudentLogin() {
-
-        const { data: userData, error: userError } =
-            await client.auth.getUser();
+        const { data: userData, error: userError } = await client.auth.getUser();
 
         if (userError || !userData.user) {
             window.location.href = "login.html";
@@ -698,7 +565,6 @@
     }
 
     async function loadTrialInformation(user) {
-
         const { data: trial, error } = await client
             .from("student_trials")
             .select("id, trial_start, trial_end, trial_status")
@@ -707,41 +573,23 @@
 
         if (error) {
             console.error("Trial loading error:", error);
-
             setTrialBadge("", "Unable to load trial");
-            setText(
-                "trialMessage",
-                "We could not load your trial information. Please refresh or contact the administrator."
-            );
-
+            setText("trialMessage", "We could not load your trial information. Please refresh or contact the administrator.");
             setText("trialRemainingDays", "--");
             setText("trialStartDate", "--");
             setText("trialEndDate", "--");
 
-            return {
-                hasTrial: false,
-                trial: null,
-                error: true
-            };
+            return { hasTrial: false, trial: null, error: true };
         }
 
         if (!trial) {
-
             setTrialBadge("", "No trial record");
             setText("trialRemainingDays", "--");
             setText("trialStartDate", "--");
             setText("trialEndDate", "--");
+            setText("trialMessage", "No free-trial record is linked to this account. If you are a newly registered student, please contact the administrator.");
 
-            setText(
-                "trialMessage",
-                "No free-trial record is linked to this account. If you are a newly registered student, please contact the administrator."
-            );
-
-            return {
-                hasTrial: false,
-                trial: null,
-                error: false
-            };
+            return { hasTrial: false, trial: null, error: false };
         }
 
         const now = new Date();
@@ -750,91 +598,40 @@
 
         let status = (trial.trial_status || "").toLowerCase();
 
-        if (status === "active" && validDate && end <= now) {
-            status = "expired";
-        }
+        if (status === "active" && validDate && end <= now) status = "expired";
 
-        const remainingMilliseconds = validDate
-            ? end.getTime() - now.getTime()
-            : 0;
+        const remainingMilliseconds = validDate ? end.getTime() - now.getTime() : 0;
 
         const remainingDays = validDate && remainingMilliseconds > 0
             ? Math.ceil(remainingMilliseconds / (1000 * 60 * 60 * 24))
             : 0;
 
-        setText(
-            "trialRemainingDays",
-            status === "active" ? remainingDays : 0
-        );
-
-        setText(
-            "trialStartDate",
-            formatDate(trial.trial_start)
-        );
-
-        setText(
-            "trialEndDate",
-            formatDate(trial.trial_end)
-        );
+        setText("trialRemainingDays", status === "active" ? remainingDays : 0);
+        setText("trialStartDate", formatDate(trial.trial_start));
+        setText("trialEndDate", formatDate(trial.trial_end));
 
         if (status === "active" && remainingDays > 0) {
-
             setTrialBadge("active", "ACTIVE FREE TRIAL");
 
             if (remainingDays <= 1) {
-                setText(
-                    "trialMessage",
-                    "Your free trial expires today or within the next 24 hours. Please arrange your subscription to continue learning."
-                );
+                setText("trialMessage", "Your free trial expires today or within the next 24 hours. Please arrange your subscription to continue learning.");
             } else if (remainingDays <= 3) {
-                setText(
-                    "trialMessage",
-                    "Your free trial is ending soon. You have " +
-                    remainingDays +
-                    " days remaining. Please plan your subscription."
-                );
+                setText("trialMessage", "Your free trial is ending soon. You have " + remainingDays + " days remaining. Please plan your subscription.");
             } else {
-                setText(
-                    "trialMessage",
-                    "Your free trial is active. Enjoy access to your learning resources while your account is approved."
-                );
+                setText("trialMessage", "Your free trial is active. Enjoy access to your learning resources while your account is approved.");
             }
-
         } else if (status === "converted") {
-
             setTrialBadge("converted", "TRIAL CONVERTED");
-
-            setText(
-                "trialMessage",
-                "Your free trial has been converted following a subscription. Check your subscription details below."
-            );
-
+            setText("trialMessage", "Your free trial has been converted following a subscription. Check your subscription details below.");
         } else if (status === "expired" || (validDate && end <= now)) {
-
             setTrialBadge("expired", "TRIAL EXPIRED");
-
-            setText(
-                "trialMessage",
-                "Your free trial has expired. A verified subscription is required to continue accessing learning resources."
-            );
-
+            setText("trialMessage", "Your free trial has expired. A verified subscription is required to continue accessing learning resources.");
         } else if (status === "cancelled") {
-
             setTrialBadge("", "TRIAL CANCELLED");
-
-            setText(
-                "trialMessage",
-                "Your free trial has been cancelled. Please contact the administrator if you need assistance."
-            );
-
+            setText("trialMessage", "Your free trial has been cancelled. Please contact the administrator if you need assistance.");
         } else {
-
             setTrialBadge("", "TRIAL STATUS UNAVAILABLE");
-
-            setText(
-                "trialMessage",
-                "Your trial status could not be determined. Please contact the administrator."
-            );
+            setText("trialMessage", "Your trial status could not be determined. Please contact the administrator.");
         }
 
         return {
@@ -847,9 +644,7 @@
     }
 
     async function loadRevisionPerformance(user) {
-
         try {
-
             const { data: attempts, error: attemptsError } = await client
                 .from("student_revision_attempts")
                 .select("id, question_id, student_answer, is_correct, submitted_at")
@@ -860,15 +655,8 @@
 
             const records = attempts || [];
             const total = records.length;
-
-            const marked = records.filter(
-                item => item.is_correct !== null
-            );
-
-            const correct = marked.filter(
-                item => item.is_correct === true
-            ).length;
-
+            const marked = records.filter(item => item.is_correct !== null);
+            const correct = marked.filter(item => item.is_correct === true).length;
             const accuracy = marked.length > 0
                 ? Math.round((correct / marked.length) * 100)
                 : 0;
@@ -876,17 +664,13 @@
             setText("cardRevisionAttempts", total);
             setText("cardRevisionCorrect", correct);
             setText("cardRevisionAccuracy", accuracy + "%");
-
         } catch (error) {
-
             console.error("Revision performance error:", error);
         }
     }
 
     async function loadAssignmentOverview(user) {
-
         try {
-
             const { data: student, error: studentError } = await client
                 .from("students")
                 .select("curriculum, grade_or_form")
@@ -938,10 +722,7 @@
                 }
             });
 
-            const latestSubmissions = Array.from(
-                latestByAssignment.values()
-            );
-
+            const latestSubmissions = Array.from(latestByAssignment.values());
             const submitted = latestSubmissions.length;
 
             const awaiting = latestSubmissions.filter(record => {
@@ -951,20 +732,15 @@
 
             setText("cardSubmittedAssignments", submitted);
             setText("cardAwaitingMarking", awaiting);
-
         } catch (error) {
-
             console.error("Assignment overview error:", error);
         }
     }
 
     async function loadSubscription(user) {
-
-        const statusElement =
-            document.getElementById("subscriptionStatus");
+        const statusElement = document.getElementById("subscriptionStatus");
 
         try {
-
             const { data, error } = await client
                 .from("subscriptions")
                 .select("*")
@@ -974,29 +750,18 @@
                 .maybeSingle();
 
             if (error) {
-                statusElement.textContent =
-                    "Unable to load subscription details.";
-
+                statusElement.textContent = "Unable to load subscription details.";
                 console.error(error);
-                return {
-                    hasVerifiedSubscription: false,
-                    error: true
-                };
+                return { hasVerifiedSubscription: false, error: true };
             }
 
             if (!data) {
-                statusElement.textContent =
-                    "No subscription record found. You can use an active free trial if your account is approved.";
-
+                statusElement.textContent = "No subscription record found. You can use an active free trial if your account is approved.";
                 setText("subscriptionAmount", "");
                 setText("subscriptionPeriod", "");
                 setText("subscriptionStart", "");
                 setText("subscriptionEnd", "");
-
-                return {
-                    hasVerifiedSubscription: false,
-                    error: false
-                };
+                return { hasVerifiedSubscription: false, error: false };
             }
 
             const status = (data.payment_status || "pending").toLowerCase();
@@ -1017,70 +782,35 @@
 
             let displayStatus = status.toUpperCase();
 
-            if (
-                status === "verified" &&
-                data.end_date &&
-                expiry &&
-                expiry < today
-            ) {
+            if (status === "verified" && data.end_date && expiry && expiry < today) {
                 displayStatus = "EXPIRED";
             }
 
-            statusElement.textContent =
-                "Status: " + displayStatus;
+            statusElement.textContent = "Status: " + displayStatus;
 
-            setText(
-                "subscriptionAmount",
-                "Amount: KSh " +
-                Number(data.amount || 1500).toLocaleString("en-KE")
-            );
-
-            setText(
-                "subscriptionPeriod",
-                "Subscription Period: " +
-                (data.subscription_period || "Not yet assigned")
-            );
-
-            setText(
-                "subscriptionStart",
-                "Start Date: " +
-                (data.start_date || "Not yet assigned")
-            );
-
-            setText(
-                "subscriptionEnd",
-                "Expiry Date: " +
-                (data.end_date || "Not yet assigned")
-            );
+            setText("subscriptionAmount", "Amount: KSh " + Number(data.amount || 1500).toLocaleString("en-KE"));
+            setText("subscriptionPeriod", "Subscription Period: " + (data.subscription_period || "Not yet assigned"));
+            setText("subscriptionStart", "Start Date: " + (data.start_date || "Not yet assigned"));
+            setText("subscriptionEnd", "Expiry Date: " + (data.end_date || "Not yet assigned"));
 
             return {
                 hasVerifiedSubscription: Boolean(hasVerifiedSubscription),
                 error: false
             };
-
         } catch (error) {
-
-            statusElement.textContent =
-                "Something went wrong while loading your subscription.";
-
+            statusElement.textContent = "Something went wrong while loading your subscription.";
             console.error("Subscription error:", error);
-
-            return {
-                hasVerifiedSubscription: false,
-                error: true
-            };
+            return { hasVerifiedSubscription: false, error: true };
         }
     }
 
     async function loadStudentNotifications(user) {
-
         const list = document.getElementById("notificationList");
         const message = document.getElementById("notificationMessage");
 
         list.replaceChildren();
 
         try {
-
             const { data: notifications, error } = await client
                 .from("student_notifications")
                 .select("id, notification_type, title, message, is_read, created_at")
@@ -1097,22 +827,14 @@
                 return;
             }
 
-            const unreadCount = records.filter(
-                item => !item.is_read
-            ).length;
-
-            message.textContent =
-                unreadCount + " unread notification(s).";
+            const unreadCount = records.filter(item => !item.is_read).length;
+            message.textContent = unreadCount + " unread notification(s).";
 
             records.forEach(notification => {
-
                 const item = document.createElement("div");
-
                 item.className = "notification-item";
 
-                if (!notification.is_read) {
-                    item.classList.add("unread");
-                }
+                if (!notification.is_read) item.classList.add("unread");
 
                 const title = document.createElement("h4");
                 title.textContent = notification.title || "ALETECH Notification";
@@ -1122,31 +844,25 @@
 
                 const date = document.createElement("span");
                 date.className = "notification-date";
-                date.textContent =
-                    "Received: " + formatDate(notification.created_at);
+                date.textContent = "Received: " + formatDate(notification.created_at);
 
                 item.appendChild(title);
                 item.appendChild(body);
                 item.appendChild(date);
 
                 if (!notification.is_read) {
-
                     const button = document.createElement("button");
-
                     button.type = "button";
                     button.className = "mark-read-button";
                     button.textContent = "Mark as Read";
 
                     button.addEventListener("click", async function() {
-
                         button.disabled = true;
                         button.textContent = "Updating...";
 
                         const { error: updateError } = await client.rpc(
                             "mark_student_notification_read",
-                            {
-                                p_notification_id: notification.id
-                            }
+                            { p_notification_id: notification.id }
                         );
 
                         if (updateError) {
@@ -1165,79 +881,44 @@
 
                 list.appendChild(item);
             });
-
         } catch (error) {
-
             console.error("Notification loading error:", error);
-
-            message.textContent =
-                "Unable to load notifications. Please refresh the dashboard.";
+            message.textContent = "Unable to load notifications. Please refresh the dashboard.";
         }
     }
 
     async function updateLearningAccess(trialInfo, subscriptionInfo) {
-
-        const accountStatus =
-            (currentProfile?.account_status || "").toLowerCase();
+        const accountStatus = (currentProfile?.account_status || "").toLowerCase();
 
         if (accountStatus !== "active") {
-
-            setAccessMessage(
-                "Your student account is awaiting administrator approval. Learning access will be available after approval.",
-                "warning"
-            );
-
+            setAccessMessage("Your student account is awaiting administrator approval. Learning access will be available after approval.", "warning");
             return;
         }
 
         if (subscriptionInfo?.hasVerifiedSubscription) {
-
-            setAccessMessage(
-                "Your subscription is verified and your learning access is active.",
-                "success"
-            );
-
+            setAccessMessage("Your subscription is verified and your learning access is active.", "success");
             return;
         }
 
         if (trialInfo?.hasTrial && trialInfo.status === "active") {
-
-            setAccessMessage(
-                "Your free trial is active. You can access approved learning resources until your trial expires.",
-                "success"
-            );
-
+            setAccessMessage("Your free trial is active. You can access approved learning resources until your trial expires.", "success");
             return;
         }
 
         if (trialInfo?.hasTrial && trialInfo.status === "expired") {
-
-            setAccessMessage(
-                "Your free trial has expired. Learning access requires a verified subscription. Your saved learning history remains available.",
-                "danger"
-            );
-
+            setAccessMessage("Your free trial has expired. Learning access requires a verified subscription. Your saved learning history remains available.", "danger");
             return;
         }
 
         if (trialInfo?.hasTrial && trialInfo.status === "converted") {
-
-            setAccessMessage(
-                "Your trial has been converted. Please check that your subscription is currently verified.",
-                "warning"
-            );
-
+            setAccessMessage("Your trial has been converted. Please check that your subscription is currently verified.", "warning");
             return;
         }
 
-        setAccessMessage(
-            "No active trial or verified subscription was found. Please contact the administrator for assistance.",
-            "warning"
-        );
+        setAccessMessage("No active trial or verified subscription was found. Please contact the administrator for assistance.", "warning");
     }
 
     async function refreshDashboard() {
-
         const button = document.getElementById("refreshButton");
         const message = document.getElementById("refreshMessage");
 
@@ -1248,7 +929,6 @@
         message.textContent = "Updating your dashboard...";
 
         try {
-
             const results = await Promise.all([
                 loadTrialInformation(currentUser),
                 loadSubscription(currentUser),
@@ -1259,48 +939,33 @@
 
             await updateLearningAccess(results[0], results[1]);
 
-            message.textContent =
-                "Dashboard information refreshed successfully.";
-
+            message.textContent = "Dashboard information refreshed successfully.";
         } catch (error) {
-
-            message.textContent =
-                "Some information could not be refreshed. Please try again.";
-
+            message.textContent = "Some information could not be refreshed. Please try again.";
             console.error("Dashboard refresh error:", error);
-
         } finally {
-
             button.disabled = false;
             button.textContent = "Refresh Dashboard";
         }
     }
 
-    document.getElementById("refreshButton").addEventListener(
-        "click",
-        refreshDashboard
-    );
+    document.getElementById("refreshButton").addEventListener("click", refreshDashboard);
 
-    document.getElementById("logoutButton").addEventListener(
-        "click",
-        async function(event) {
+    document.getElementById("logoutButton").addEventListener("click", async function(event) {
+        event.preventDefault();
 
-            event.preventDefault();
+        const { error } = await client.auth.signOut();
 
-            const { error } = await client.auth.signOut();
-
-            if (error) {
-                alert("Unable to log out. Please try again.");
-                console.error(error);
-                return;
-            }
-
-            window.location.href = "login.html";
+        if (error) {
+            alert("Unable to log out. Please try again.");
+            console.error(error);
+            return;
         }
-    );
+
+        window.location.href = "login.html";
+    });
 
     async function loadDashboard() {
-
         currentUser = await checkStudentLogin();
 
         if (!currentUser) return;
@@ -1313,3 +978,4 @@
 
 </body>
 </html>
+```
