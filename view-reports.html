@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ALETECH Reports and Analytics</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -48,19 +47,19 @@ td{background:white}
 .muted{color:#69798b;font-size:13px;line-height:1.6}
 footer{margin-top:35px;background:#15345b;color:white;text-align:center;padding:20px}
 @media(max-width:600px){
- header h1{font-size:20px}
- .container{width:94%}
- .filters{align-items:stretch}
- .field{width:100%}
- .field input{width:100%}
- .filters button{width:100%}
+header h1{font-size:20px}
+.container{width:94%}
+.filters{align-items:stretch}
+.field{width:100%}
+.field input{width:100%}
+.filters button{width:100%}
 }
 @media print{
- nav,.filters,.actions,.no-print{display:none!important}
- body{background:white}
- .container{width:100%;margin:0}
- .report-card,.section{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
- header{background:#15345b!important;color:white!important;print-color-adjust:exact}
+nav,.filters,.actions,.no-print{display:none!important}
+body{background:white}
+.container{width:100%;margin:0}
+.report-card,.section{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+header{background:#15345b!important;color:white!important;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -68,295 +67,175 @@ footer{margin-top:35px;background:#15345b;color:white;text-align:center;padding:
 <body>
 
 <header>
-    <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Administrator Reports and Analytics</p>
+<h1>ALETECH STUDENT LEARNING HUB</h1>
+<p>Administrator Reports and Analytics</p>
 </header>
 
 <nav>
-    <a href="admin-dashboard.html">← Admin Dashboard</a>
-    <a href="index.html">Home</a>
+<a href="admin-dashboard.html">← Admin Dashboard</a>
+<a href="index.html">Home</a>
 </nav>
 
 <div class="container">
 
-    <h2>Reports Overview</h2>
-    <p class="muted">
-        View student accounts, teachers, subscriptions, payments,
-        free trials, examinations and assignments.
-    </p>
+<h2>Reports Overview</h2>
+<p class="muted">View student accounts, teachers, subscriptions, payments, free trials, examinations and assignments.</p>
 
-    <div id="message" class="status">Checking administrator access...</div>
+<div id="message" class="status">Checking administrator access...</div>
 
-    <div class="filters">
-        <div class="field">
-            <label for="startDate">Start date</label>
-            <input type="date" id="startDate">
-        </div>
+<div class="filters">
+<div class="field">
+<label for="startDate">Start date</label>
+<input type="date" id="startDate">
+</div>
 
-        <div class="field">
-            <label for="endDate">End date</label>
-            <input type="date" id="endDate">
-        </div>
+<div class="field">
+<label for="endDate">End date</label>
+<input type="date" id="endDate">
+</div>
 
-        <button id="filterBtn" onclick="loadReports()" disabled>
-            Apply Dates
-        </button>
+<button id="filterBtn" onclick="loadReports()" disabled>Apply Dates</button>
+<button class="secondary" onclick="clearDates()" disabled id="clearBtn">Clear Dates</button>
+</div>
 
-        <button class="secondary" onclick="clearDates()" disabled id="clearBtn">
-            Clear Dates
-        </button>
-    </div>
+<div class="actions">
+<button class="green" onclick="exportCSV()">Download CSV Report</button>
+<button onclick="window.print()">Print / Save PDF</button>
+<button class="secondary" onclick="loadReports()">Refresh Reports</button>
+</div>
 
-    <div class="actions">
-        <button class="green" onclick="exportCSV()">Download CSV Report</button>
-        <button onclick="window.print()">Print / Save PDF</button>
-        <button class="secondary" onclick="loadReports()">Refresh Reports</button>
-    </div>
+<div class="section">
+<h3>Student and Teacher Statistics</h3>
+<div class="grid">
+<div class="report-card"><p>Total Students</p><strong id="students">--</strong><small>Student profiles</small></div>
+<div class="report-card"><p>Active Students</p><strong id="activeStudents">--</strong><small>Active accounts</small></div>
+<div class="report-card"><p>Pending Students</p><strong id="pendingStudents">--</strong><small>Awaiting approval</small></div>
+<div class="report-card"><p>Total Teachers</p><strong id="teachers">--</strong><small>Teacher profiles</small></div>
+<div class="report-card"><p>Active Teachers</p><strong id="activeTeachers">--</strong><small>Active accounts</small></div>
+<div class="report-card"><p>Administrators</p><strong id="administrators">--</strong><small>Administrator profiles</small></div>
+</div>
+</div>
 
-    <div class="section">
-        <h3>Student and Teacher Statistics</h3>
-        <div class="grid">
-            <div class="report-card">
-                <p>Total Students</p>
-                <strong id="students">--</strong>
-                <small>Student profiles</small>
-            </div>
+<div class="section">
+<h3>Subscription and Payment Statistics</h3>
+<div class="grid">
+<div class="report-card"><p>Total Subscription Records</p><strong id="subscriptions">--</strong></div>
+<div class="report-card"><p>Active Subscriptions</p><strong id="activeSubscriptions">--</strong></div>
+<div class="report-card"><p>Total Payment Records</p><strong id="payments">--</strong></div>
+<div class="report-card"><p>Verified Payments</p><strong id="verifiedPayments">--</strong></div>
+<div class="report-card"><p>Pending Payments</p><strong id="pendingPayments">--</strong></div>
+<div class="report-card"><p>Verified Payment Value</p><strong id="paymentValue">--</strong><small>Based on verified payment records</small></div>
+</div>
+</div>
 
-            <div class="report-card">
-                <p>Active Students</p>
-                <strong id="activeStudents">--</strong>
-                <small>Accounts marked active</small>
-            </div>
+<div class="section">
+<h3>Free Trial Statistics</h3>
+<div class="grid">
+<div class="report-card"><p>Total Trial Records</p><strong id="trials">--</strong></div>
+<div class="report-card"><p>Active Trials</p><strong id="activeTrials">--</strong></div>
+<div class="report-card"><p>Expired Trials</p><strong id="expiredTrials">--</strong></div>
+<div class="report-card"><p>Converted Trials</p><strong id="convertedTrials">--</strong></div>
+</div>
+</div>
 
-            <div class="report-card">
-                <p>Pending Students</p>
-                <strong id="pendingStudents">--</strong>
-                <small>Accounts awaiting approval</small>
-            </div>
+<div class="section">
+<h3>Examination Statistics</h3>
+<div class="grid">
+<div class="report-card"><p>Total Examinations</p><strong id="examinations">--</strong></div>
+<div class="report-card"><p>Submitted Examinations</p><strong id="examSubmissions">--</strong></div>
+<div class="report-card"><p>Total Exam Results</p><strong id="examResults">--</strong></div>
+<div class="report-card"><p>Released Results</p><strong id="releasedResults">--</strong></div>
+</div>
+</div>
 
-            <div class="report-card">
-                <p>Total Teachers</p>
-                <strong id="teachers">--</strong>
-                <small>Teacher profiles</small>
-            </div>
+<div class="section">
+<h3>Assignment Statistics</h3>
+<div class="grid">
+<div class="report-card"><p>Total Assignments</p><strong id="assignments">--</strong></div>
+<div class="report-card"><p>Approved Assignments</p><strong id="approvedAssignments">--</strong></div>
+<div class="report-card"><p>Pending Assignments</p><strong id="pendingAssignments">--</strong></div>
+<div class="report-card"><p>Rejected Assignments</p><strong id="rejectedAssignments">--</strong></div>
+</div>
+</div>
 
-            <div class="report-card">
-                <p>Active Teachers</p>
-                <strong id="activeTeachers">--</strong>
-                <small>Active teacher accounts</small>
-            </div>
-
-            <div class="report-card">
-                <p>Administrators</p>
-                <strong id="administrators">--</strong>
-                <small>Administrator profiles</small>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <h3>Subscription and Payment Statistics</h3>
-        <div class="grid">
-            <div class="report-card">
-                <p>Total Subscription Records</p>
-                <strong id="subscriptions">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Active Subscriptions</p>
-                <strong id="activeSubscriptions">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Total Payment Records</p>
-                <strong id="payments">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Verified Payments</p>
-                <strong id="verifiedPayments">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Pending Payments</p>
-                <strong id="pendingPayments">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Verified Payment Value</p>
-                <strong id="paymentValue">--</strong>
-                <small>Calculated from verified payment amounts</small>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <h3>Free Trial Statistics</h3>
-        <div class="grid">
-            <div class="report-card">
-                <p>Total Trial Records</p>
-                <strong id="trials">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Active Trials</p>
-                <strong id="activeTrials">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Expired Trials</p>
-                <strong id="expiredTrials">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Converted Trials</p>
-                <strong id="convertedTrials">--</strong>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <h3>Examination Statistics</h3>
-        <div class="grid">
-            <div class="report-card">
-                <p>Total Examinations</p>
-                <strong id="examinations">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Submitted Examinations</p>
-                <strong id="examSubmissions">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Total Exam Results</p>
-                <strong id="examResults">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Released Results</p>
-                <strong id="releasedResults">--</strong>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <h3>Assignment Statistics</h3>
-        <div class="grid">
-            <div class="report-card">
-                <p>Total Assignments</p>
-                <strong id="assignments">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Approved Assignments</p>
-                <strong id="approvedAssignments">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Pending Assignments</p>
-                <strong id="pendingAssignments">--</strong>
-            </div>
-
-            <div class="report-card">
-                <p>Rejected Assignments</p>
-                <strong id="rejectedAssignments">--</strong>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <h3>Report Summary</h3>
-        <p class="muted">
-            The table below shows the statistics currently loaded.
-            A value of "Unavailable" means that the relevant database
-            query could not be completed. Check the database table,
-            column names and Row Level Security policies.
-        </p>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Report Category</th>
-                        <th>Statistic</th>
-                        <th>Value</th>
-                    </tr>
-                </thead>
-                <tbody id="summaryTable">
-                    <tr><td colspan="3">Reports have not loaded yet.</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+<div class="section">
+<h3>Report Summary</h3>
+<p class="muted">Unavailable means the corresponding database query could not be completed. Check table names, column names and permissions.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Category</th><th>Statistic</th><th>Value</th></tr>
+</thead>
+<tbody id="summaryTable">
+<tr><td colspan="3">Reports have not loaded yet.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
 
 </div>
 
 <footer>
-    <p>ALETECH STUDENT LEARNING HUB</p>
-    <p>Development by ALETECH</p>
+<p>ALETECH STUDENT LEARNING HUB</p>
+<p>Development by ALETECH</p>
 </footer>
 
 <script>
-// ===========================================
-// 1. SUPABASE CONNECTION
-// ===========================================
+
+// =======================================
+// SUPABASE CONNECTION
+// =======================================
 
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 
-// IMPORTANT:
-// Replace the text below with the EXACT public/anon key
-// already used in your working admin-dashboard.html.
-// Never paste a service-role or secret key here.
-
-const SUPABASE_ANON_KEY = "PASTE_YOUR_EXISTING_PUBLIC_KEY_HERE";
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_ANON_KEY
+    SUPABASE_KEY
 );
 
-// ===========================================
-// 2. GLOBAL REPORT DATA
-// ===========================================
+// =======================================
+// GLOBAL VARIABLES
+// =======================================
 
 let reportData = {};
 let administratorVerified = false;
 
 const reportDefinitions = [
-    ["Students","Total Students","students"],
-    ["Students","Active Students","activeStudents"],
-    ["Students","Pending Students","pendingStudents"],
-    ["Teachers","Total Teachers","teachers"],
-    ["Teachers","Active Teachers","activeTeachers"],
-    ["Administrators","Administrators","administrators"],
+["Students","Total Students","students"],
+["Students","Active Students","activeStudents"],
+["Students","Pending Students","pendingStudents"],
+["Teachers","Total Teachers","teachers"],
+["Teachers","Active Teachers","activeTeachers"],
+["Administrators","Administrators","administrators"],
 
-    ["Subscriptions","Total Subscription Records","subscriptions"],
-    ["Subscriptions","Active Subscriptions","activeSubscriptions"],
-    ["Payments","Total Payment Records","payments"],
-    ["Payments","Verified Payments","verifiedPayments"],
-    ["Payments","Pending Payments","pendingPayments"],
-    ["Payments","Verified Payment Value","paymentValue"],
+["Subscriptions","Total Subscription Records","subscriptions"],
+["Subscriptions","Active Subscriptions","activeSubscriptions"],
+["Payments","Total Payment Records","payments"],
+["Payments","Verified Payments","verifiedPayments"],
+["Payments","Pending Payments","pendingPayments"],
+["Payments","Verified Payment Value","paymentValue"],
 
-    ["Free Trials","Total Trial Records","trials"],
-    ["Free Trials","Active Trials","activeTrials"],
-    ["Free Trials","Expired Trials","expiredTrials"],
-    ["Free Trials","Converted Trials","convertedTrials"],
+["Free Trials","Total Trial Records","trials"],
+["Free Trials","Active Trials","activeTrials"],
+["Free Trials","Expired Trials","expiredTrials"],
+["Free Trials","Converted Trials","convertedTrials"],
 
-    ["Examinations","Total Examinations","examinations"],
-    ["Examinations","Submitted Examinations","examSubmissions"],
-    ["Examinations","Total Exam Results","examResults"],
-    ["Examinations","Released Results","releasedResults"],
+["Examinations","Total Examinations","examinations"],
+["Examinations","Submitted Examinations","examSubmissions"],
+["Examinations","Total Exam Results","examResults"],
+["Examinations","Released Results","releasedResults"],
 
-    ["Assignments","Total Assignments","assignments"],
-    ["Assignments","Approved Assignments","approvedAssignments"],
-    ["Assignments","Pending Assignments","pendingAssignments"],
-    ["Assignments","Rejected Assignments","rejectedAssignments"]
+["Assignments","Total Assignments","assignments"],
+["Assignments","Approved Assignments","approvedAssignments"],
+["Assignments","Pending Assignments","pendingAssignments"],
+["Assignments","Rejected Assignments","rejectedAssignments"]
 ];
 
-// ===========================================
-// 3. MESSAGE DISPLAY
-// ===========================================
+// =======================================
+// MESSAGE DISPLAY
+// =======================================
 
 function showMessage(message,type="status"){
     const box=document.getElementById("message");
@@ -367,9 +246,9 @@ function showMessage(message,type="status"){
     if(type==="success") box.classList.add("success");
 }
 
-// ===========================================
-// 4. DATE FILTERS
-// ===========================================
+// =======================================
+// DATE FILTERS
+// =======================================
 
 function getDateRange(){
     return {
@@ -384,19 +263,11 @@ function clearDates(){
     loadReports();
 }
 
-// ===========================================
-// 5. ADMINISTRATOR ACCESS CHECK
-// ===========================================
+// =======================================
+// ADMIN ACCESS
+// =======================================
 
 async function checkAdministrator(){
-
-    if(SUPABASE_ANON_KEY==="PASTE_YOUR_EXISTING_PUBLIC_KEY_HERE"){
-        showMessage(
-            "Add the existing Supabase public key from admin-dashboard.html before using this page.",
-            "error"
-        );
-        return false;
-    }
 
     const {data:{user},error:authError}=await db.auth.getUser();
 
@@ -412,15 +283,12 @@ async function checkAdministrator(){
         .maybeSingle();
 
     if(profileError){
-        showMessage(
-            "Could not verify administrator profile: "+profileError.message,
-            "error"
-        );
+        showMessage("Could not verify administrator: "+profileError.message,"error");
         return false;
     }
 
     if(!profile || profile.role!=="administrator"){
-        showMessage("Access denied. Administrator account required.","error");
+        showMessage("Administrator access is required.","error");
         setTimeout(()=>window.location.href="login.html",2500);
         return false;
     }
@@ -438,18 +306,20 @@ async function checkAdministrator(){
     return true;
 }
 
-// ===========================================
-// 6. GENERAL COUNT FUNCTION
-// ===========================================
+// =======================================
+// DATABASE COUNT
+// =======================================
 
 async function countRecords(table,options={}){
 
     try{
+
         let query=db.from(table).select("*",{count:"exact",head:true});
 
         const range=getDateRange();
 
         if(options.dateFilter!==false){
+
             if(range.start){
                 query=query.gte("created_at",range.start+"T00:00:00");
             }
@@ -476,13 +346,14 @@ async function countRecords(table,options={}){
     }
 }
 
-// ===========================================
-// 7. PAYMENT VALUE FUNCTION
-// ===========================================
+// =======================================
+// VERIFIED PAYMENT VALUE
+// =======================================
 
 async function getVerifiedPaymentValue(){
 
     try{
+
         let query=db
             .from("payments")
             .select("amount")
@@ -511,9 +382,9 @@ async function getVerifiedPaymentValue(){
     }
 }
 
-// ===========================================
-// 8. FORMAT VALUES
-// ===========================================
+// =======================================
+// FORMATTING
+// =======================================
 
 function formatValue(value){
 
@@ -540,10 +411,6 @@ function formatMoney(value){
     });
 }
 
-// ===========================================
-// 9. UPDATE REPORT CARD
-// ===========================================
-
 function updateCard(id,value,isMoney=false){
 
     const element=document.getElementById(id);
@@ -555,9 +422,9 @@ function updateCard(id,value,isMoney=false){
         :formatValue(value);
 }
 
-// ===========================================
-// 10. LOAD ALL REPORTS
-// ===========================================
+// =======================================
+// LOAD REPORTS
+// =======================================
 
 async function loadReports(){
 
@@ -567,16 +434,13 @@ async function loadReports(){
     const end=document.getElementById("endDate").value;
 
     if(start && end && start>end){
-        showMessage("Start date cannot be after the end date.","error");
+        showMessage("Start date cannot be after end date.","error");
         return;
     }
 
     showMessage("Loading reports. Please wait...");
 
     document.getElementById("filterBtn").disabled=true;
-
-    // Each request is independent. A missing table or column
-    // will not prevent the other statistics from loading.
 
     const requests={
 
@@ -688,11 +552,7 @@ async function loadReports(){
 
     for(const [key,value] of results){
         reportData[key]=value;
-        updateCard(
-            key,
-            value,
-            key==="paymentValue"
-        );
+        updateCard(key,value,key==="paymentValue");
     }
 
     buildSummaryTable();
@@ -702,7 +562,7 @@ async function loadReports(){
     if(unavailable>0){
         showMessage(
             "Reports loaded with "+unavailable+
-            " unavailable statistics. Check the database table names, columns and RLS policies.",
+            " unavailable statistics. Check database table names, columns and RLS permissions.",
             "error"
         );
     }else{
@@ -712,9 +572,9 @@ async function loadReports(){
     document.getElementById("filterBtn").disabled=false;
 }
 
-// ===========================================
-// 11. SUMMARY TABLE
-// ===========================================
+// =======================================
+// SUMMARY TABLE
+// =======================================
 
 function buildSummaryTable(){
 
@@ -744,9 +604,9 @@ function buildSummaryTable(){
     }
 }
 
-// ===========================================
-// 12. CSV EXPORT
-// ===========================================
+// =======================================
+// CSV EXPORT
+// =======================================
 
 function exportCSV(){
 
@@ -802,9 +662,9 @@ function exportCSV(){
     URL.revokeObjectURL(url);
 }
 
-// ===========================================
-// 13. INITIAL PAGE STARTUP
-// ===========================================
+// =======================================
+// START PAGE
+// =======================================
 
 async function startReports(){
 
