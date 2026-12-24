@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Give Feedback | ALETECH STUDENT LEARNING HUB</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#263445}
+header{background:#15345b;color:white;padding:25px 15px;text-align:center}
+header h1{margin:0 0 8px;font-size:25px}
+nav{background:#102947;padding:13px;text-align:center}
+nav a{color:white;text-decoration:none;margin:0 12px;font-weight:bold}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:10px;padding:23px;margin-bottom:22px;box-shadow:0 3px 12px #0000000d}
+h2{color:#15345b;margin-top:0}
+p{line-height:1.6}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5e1;border-radius:6px;font-size:15px;font-family:Arial}
+textarea{min-height:140px;resize:vertical}
+button{background:#15345b;color:white;border:none;border-radius:6px;padding:12px 20px;cursor:pointer;font-weight:bold;margin-top:15px}
+button:hover{background:#24558b}
+button:disabled{opacity:.6;cursor:not-allowed}
+.notice{display:none;padding:13px;border-radius:6px;margin:15px 0;line-height:1.5}
+.notice.show{display:block}
+.success{background:#e5f5e9;color:#176b35}
+.error{background:#fde8e8;color:#a32121}
+.info{background:#eaf2ff;color:#174b80}
+.small{font-size:13px;color:#64748b}
+.feedback-item{border:1px solid #dce5ef;border-radius:8px;padding:16px;margin:13px 0;background:#fbfcfe}
+.feedback-item h3{color:#15345b;margin-top:0}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;background:#e8edf4;font-size:12px;font-weight:bold}
+footer{background:#15345b;color:white;text-align:center;padding:20px;margin-top:35px}
+@media(max-width:600px){
+header h1{font-size:21px}
+.card{padding:17px}
+nav a{display:inline-block;margin:5px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>ALETECH STUDENT LEARNING HUB</h1>
+<p>Student and Teacher Feedback Centre</p>
+</header>
+
+<nav>
+<a href="student-dashboard.html" id="dashboardLink">Dashboard</a>
+<a href="#" id="logoutLink">Logout</a>
+</nav>
+
+<main>
+
+<section class="card">
+<h2>Share Your Feedback</h2>
+
+<p>
+Your feedback helps ALETECH improve learning resources,
+website services and the experience of students and teachers.
+</p>
+
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+<div id="accountInfo" class="notice info"></div>
+
+<form id="feedbackForm">
+
+<label for="category">Feedback Category *</label>
+<select id="category" required>
+<option value="">Select category</option>
+<option value="registration_login">Registration / Login</option>
+<option value="navigation">Website Navigation</option>
+<option value="learning_resources">Learning Resources</option>
+<option value="technical">Technical Problems</option>
+<option value="general">General Suggestions</option>
+</select>
+
+<label for="subject">Subject</label>
+<input
+type="text"
+id="subject"
+maxlength="120"
+placeholder="Enter a short subject"
+>
+
+<label for="rating">Rate Your Experience</label>
+<select id="rating">
+<option value="">Select rating (optional)</option>
+<option value="1">1 - Poor</option>
+<option value="2">2 - Fair</option>
+<option value="3">3 - Good</option>
+<option value="4">4 - Very Good</option>
+<option value="5">5 - Excellent</option>
+</select>
+
+<label for="message">Your Feedback *</label>
+<textarea
+id="message"
+maxlength="5000"
+required
+placeholder="Describe your suggestion, experience or problem here..."
+></textarea>
+
+<p class="small">
+Please do not include passwords, M-Pesa PINs or other private security information.
+</p>
+
+<button type="submit" id="submitButton">Submit Feedback</button>
+
+</form>
+</section>
+
+<section class="card">
+<h2>My Feedback History</h2>
+<p class="small">
+View the feedback you have previously submitted and its progress.
+</p>
+
+<div id="historyList">
+<p>Loading feedback history...</p>
+</div>
+
+<button type="button" id="refreshButton">Refresh History</button>
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 ALETECH STUDENT LEARNING HUB</p>
+<p>Development by ALETECH</p>
+</footer>
+
+<script>
+/* ======================================
+   ALETECH SUPABASE CONFIGURATION
+====================================== */
+
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentRole = null;
+
+/* ======================================
+   MESSAGE DISPLAY
+====================================== */
+
+function showNotice(message, type = "info") {
+    const box = $("notice");
+    box.textContent = message;
+    box.className = "notice show " + type;
+}
+
+/* ======================================
+   CATEGORY DISPLAY
+====================================== */
+
+function categoryName(category) {
+    const categories = {
+        registration_login: "Registration / Login",
+        navigation: "Website Navigation",
+        learning_resources: "Learning Resources",
+        technical: "Technical Problems",
+        general: "General Suggestions"
+    };
+
+    return categories[category] || category || "Not specified";
+}
+
+/* ======================================
+   DATE DISPLAY
+====================================== */
+
+function formatDate(date) {
+    if (!date) return "Date unavailable";
+
+    const d = new Date(date);
+
+    if (Number.isNaN(d.getTime())) {
+        return "Date unavailable";
+    }
+
+    return d.toLocaleString("en-KE", {
+        timeZone: "Africa/Nairobi"
+    });
+}
+
+/* ======================================
+   SAFE HTML ELEMENT CREATION
+====================================== */
+
+function makeElement(tag, text, className) {
+    const element = document.createElement(tag);
+
+    element.textContent = text ?? "";
+
+    if (className) {
+        element.className = className;
+    }
+
+    return element;
+}
+
+/* ======================================
+   VERIFY LOGIN AND USER ROLE
+====================================== */
+
+async function checkUserAccess() {
+
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) {
+        location.replace("login.html");
+        return false;
+    }
+
+    currentUser = data.user;
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("role, account_status, full_name")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (profileError || !profile) {
+        showNotice(
+            "Unable to verify your account. Please contact the administrator.",
+            "error"
+        );
+
+        $("submitButton").disabled = true;
+        return false;
+    }
+
+    currentRole = profile.role;
+
+    if (!["student", "teacher"].includes(currentRole)) {
+
+        if (currentRole === "administrator") {
+            location.replace("admin-dashboard.html");
+        } else {
+            location.replace("login.html");
+        }
+
+        return false;
+    }
+
+    if (profile.account_status !== "active") {
+
+        showNotice(
+            "Your account is not active. Please contact the administrator.",
+            "error"
+        );
+
+        $("submitButton").disabled = true;
+        return false;
+    }
+
+    $("dashboardLink").href =
+        currentRole === "teacher"
+            ? "teacher-dashboard.html"
+            : "student-dashboard.html";
+
+    $("accountInfo").textContent =
+        "Signed in as " +
+        (profile.full_name || currentUser.email) +
+        " (" + currentRole + ")";
+
+    $("accountInfo").className = "notice show info";
+
+    return true;
+}
+
+/* ======================================
+   SUBMIT FEEDBACK
+====================================== */
+
+async function submitFeedback(event) {
+
+    event.preventDefault();
+
+    const category = $("category").value;
+    const subject = $("subject").value.trim();
+    const message = $("message").value.trim();
+    const ratingValue = $("rating").value;
+
+    if (!category) {
+        showNotice("Please select a feedback category.", "error");
+        return;
+    }
+
+    if (!message) {
+        showNotice("Please enter your feedback.", "error");
+        return;
+    }
+
+    if (message.length < 5) {
+        showNotice("Please provide a little more detail.", "error");
+        return;
+    }
+
+    const button = $("submitButton");
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    const feedbackData = {
+        category: category,
+        subject: subject || null,
+        rating: ratingValue ? Number(ratingValue) : null,
+        message: message
+    };
+
+    const { error } = await db
+        .from("user_feedback")
+        .insert(feedbackData);
+
+    button.disabled = false;
+    button.textContent = "Submit Feedback";
+
+    if (error) {
+
+        showNotice(
+            "Your feedback could not be submitted. " + error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    $("feedbackForm").reset();
+
+    showNotice(
+        "Thank you! Your feedback has been submitted successfully.",
+        "success"
+    );
+
+    await loadFeedbackHistory();
+}
+
+/* ======================================
+   LOAD STUDENT OR TEACHER FEEDBACK
+====================================== */
+
+async function loadFeedbackHistory() {
+
+    const history = $("historyList");
+
+    history.replaceChildren(
+        makeElement("p", "Loading feedback history...")
+    );
+
+    const { data, error } = await db
+        .from("user_feedback")
+        .select("id, category, subject, rating, message, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(30);
+
+    if (error) {
+
+        history.replaceChildren(
+            makeElement(
+                "p",
+                "Unable to load your feedback. " + error.message
+            )
+        );
+
+        return;
+    }
+
+    history.replaceChildren();
+
+    if (!data || data.length === 0) {
+
+        history.appendChild(
+            makeElement(
+                "p",
+                "You have not submitted any feedback yet."
+            )
+        );
+
+        return;
+    }
+
+    data.forEach(item => {
+
+        const card = makeElement(
+            "article",
+            "",
+            "feedback-item"
+        );
+
+        card.appendChild(
+            makeElement(
+                "h3",
+                item.subject || categoryName(item.category)
+            )
+        );
+
+        card.appendChild(
+            makeElement(
+                "p",
+                "Category: " + categoryName(item.category),
+                "small"
+            )
+        );
+
+        card.appendChild(
+            makeElement("p", item.message)
+        );
+
+        if (item.rating) {
+            card.appendChild(
+                makeElement(
+                    "p",
+                    "Rating: " + item.rating + "/5",
+                    "small"
+                )
+            );
+        }
+
+        const status = String(item.status || "new")
+            .replaceAll("_", " ")
+            .toUpperCase();
+
+        card.appendChild(
+            makeElement(
+                "span",
+                "Status: " + status,
+                "status"
+            )
+        );
+
+        card.appendChild(
+            makeElement(
+                "p",
+                "Submitted: " + formatDate(item.created_at),
+                "small"
+            )
+        );
+
+        history.appendChild(card);
+
+    });
+}
+
+/* ======================================
+   REFRESH HISTORY
+====================================== */
+
+$("refreshButton").addEventListener(
+    "click",
+    loadFeedbackHistory
+);
+
+/* ======================================
+   FORM SUBMISSION
+====================================== */
+
+$("feedbackForm").addEventListener(
+    "submit",
+    submitFeedback
+);
+
+/* ======================================
+   LOGOUT
+====================================== */
+
+$("logoutLink").addEventListener("click", async function(event) {
+
+    event.preventDefault();
+
+    await db.auth.signOut();
+
+    location.replace("login.html");
+
+});
+
+/* ======================================
+   START PAGE
+====================================== */
+
+(async function initializePage() {
+
+    const allowed = await checkUserAccess();
+
+    if (allowed) {
+        await loadFeedbackHistory();
+    }
+
+})();
+
+</script>
+
+</body>
+</html>
