@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Feedback - ALETECH STUDENT LEARNING HUB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#1f2937}
+header{background:#123b70;color:white;padding:22px}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#dbeafe}
+.container{max-width:1200px;margin:25px auto;padding:0 16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+button,.btn{border:0;border-radius:6px;padding:11px 15px;cursor:pointer;font-weight:bold;text-decoration:none;display:inline-block}
+.primary{background:#1557a0;color:white}
+.secondary{background:#e5e7eb;color:#111827}
+.danger{background:#b91c1c;color:white}
+.filters,.panel{background:white;border-radius:10px;padding:18px;margin-bottom:20px;box-shadow:0 2px 9px #0000000d}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;background:white}
+textarea{min-height:90px;resize:vertical}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:white;border-radius:9px;padding:17px;box-shadow:0 2px 9px #0000000d}
+.stat strong{display:block;font-size:25px;color:#1557a0;margin-top:7px}
+.feedback-card{background:white;border-radius:10px;padding:20px;margin-bottom:15px;border-left:5px solid #2563eb;box-shadow:0 2px 9px #0000000d}
+.feedback-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.feedback-card h3{margin:10px 0;color:#123b70}
+.meta{font-size:13px;color:#64748b;line-height:1.8}
+.message{white-space:pre-wrap;line-height:1.6;margin:15px 0}
+.tag{display:inline-block;background:#eaf1fb;color:#174a82;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:bold}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.actions button{width:100%}
+.note-area{margin-top:14px}
+.status-new{border-left-color:#2563eb}
+.status-under_review{border-left-color:#d97706}
+.status-resolved{border-left-color:#16a34a}
+.status-archived{border-left-color:#64748b}
+#notice{padding:12px;border-radius:7px;margin-bottom:15px;display:none}
+.error{background:#fee2e2;color:#991b1b}
+.success{background:#dcfce7;color:#166534}
+.empty{text-align:center;padding:35px;color:#64748b;background:white;border-radius:10px}
+@media(max-width:600px){header h1{font-size:19px}.actions{grid-template-columns:1fr}.feedback-card{padding:15px}}
+</style>
+</head>
+
+<body>
+<header>
+<h1>ALETECH STUDENT LEARNING HUB</h1>
+<p>Student &amp; Teacher Feedback Management</p>
+</header>
+
+<div class="container">
+<div class="topbar">
+<div>
+<h2 style="margin:0 0 6px">Manage Feedback</h2>
+<p style="margin:0;color:#64748b">Review suggestions and reports submitted by users.</p>
+</div>
+<div>
+<a href="admin-dashboard.html" class="btn secondary">Back to Dashboard</a>
+<button class="danger" id="logoutBtn">Logout</button>
+</div>
+</div>
+
+<div id="notice"></div>
+<div id="loading" class="panel">Checking administrator access...</div>
+
+<div id="adminContent" style="display:none">
+<div class="stats">
+<div class="stat">Total Feedback<strong id="totalCount">0</strong></div>
+<div class="stat">New<strong id="newCount">0</strong></div>
+<div class="stat">Under Review<strong id="reviewCount">0</strong></div>
+<div class="stat">Resolved<strong id="resolvedCount">0</strong></div>
+</div>
+
+<div class="filters">
+<div>
+<label for="roleFilter">User Role</label>
+<select id="roleFilter">
+<option value="">All Roles</option>
+<option value="student">Students</option>
+<option value="teacher">Teachers</option>
+</select>
+</div>
+<div>
+<label for="categoryFilter">Category</label>
+<select id="categoryFilter">
+<option value="">All Categories</option>
+<option value="registration_login">Registration / Login</option>
+<option value="navigation">Website Navigation</option>
+<option value="learning_resources">Learning Resources</option>
+<option value="technical">Technical Problems</option>
+<option value="general">General Suggestions</option>
+</select>
+</div>
+<div>
+<label for="statusFilter">Status</label>
+<select id="statusFilter">
+<option value="">All Statuses</option>
+<option value="new">New</option>
+<option value="under_review">Under Review</option>
+<option value="resolved">Resolved</option>
+<option value="archived">Archived</option>
+</select>
+</div>
+<div>
+<label for="searchInput">Search</label>
+<input id="searchInput" type="search" placeholder="Search subject or message">
+</div>
+</div>
+
+<div class="topbar">
+<strong id="resultsLabel">Feedback submissions</strong>
+<button class="primary" id="refreshBtn">Refresh Feedback</button>
+</div>
+
+<div id="feedbackList"></div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const loading = document.getElementById("loading");
+const adminContent = document.getElementById("adminContent");
+const feedbackList = document.getElementById("feedbackList");
+let allFeedback = [];
+
+function showNotice(message,type="error"){
+    const box=document.getElementById("notice");
+    box.textContent=message;
+    box.className=type;
+    box.style.display="block";
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g,char=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[char]);
+}
+
+function categoryName(value){
+    const names={
+        registration_login:"Registration / Login",
+        navigation:"Website Navigation",
+        learning_resources:"Learning Resources",
+        technical:"Technical Problems",
+        general:"General Suggestions"
+    };
+    return names[value]||value||"Not specified";
+}
+
+function statusName(value){
+    const names={
+        new:"New",
+        under_review:"Under Review",
+        resolved:"Resolved",
+        archived:"Archived"
+    };
+    return names[value]||value;
+}
+
+function formatDate(value){
+    if(!value)return "Date unavailable";
+    const date=new Date(value);
+    return isNaN(date.getTime())?"Date unavailable":date.toLocaleString();
+}
+
+async function checkAdminAccess(){
+    try{
+        const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+        if(sessionError)throw sessionError;
+
+        if(!session){
+            window.location.href="login.html";
+            return;
+        }
+
+        const {data:profile,error}=await supabaseClient
+            .from("profiles")
+            .select("role,account_status")
+            .eq("user_id",session.user.id)
+            .maybeSingle();
+
+        if(error)throw error;
+
+        if(!profile || profile.role!=="administrator" || profile.account_status!=="active"){
+            loading.textContent="Access denied. This page is only available to active administrators.";
+            await supabaseClient.auth.signOut();
+            return;
+        }
+
+        loading.style.display="none";
+        adminContent.style.display="block";
+        await loadFeedback();
+
+    }catch(error){
+        loading.textContent="Unable to verify administrator access: "+error.message;
+    }
+}
+
+async function loadFeedback(){
+    feedbackList.innerHTML='<div class="panel">Loading feedback...</div>';
+
+    const {data,error}=await supabaseClient
+        .from("user_feedback")
+        .select("*")
+        .order("created_at",{ascending:false});
+
+    if(error){
+        feedbackList.innerHTML="";
+        showNotice("Could not load feedback: "+error.message);
+        return;
+    }
+
+    allFeedback=data||[];
+    updateStats();
+    applyFilters();
+}
+
+function updateStats(){
+    document.getElementById("totalCount").textContent=allFeedback.length;
+    document.getElementById("newCount").textContent=allFeedback.filter(x=>x.status==="new").length;
+    document.getElementById("reviewCount").textContent=allFeedback.filter(x=>x.status==="under_review").length;
+    document.getElementById("resolvedCount").textContent=allFeedback.filter(x=>x.status==="resolved").length;
+}
+
+function applyFilters(){
+    const role=document.getElementById("roleFilter").value;
+    const category=document.getElementById("categoryFilter").value;
+    const status=document.getElementById("statusFilter").value;
+    const search=document.getElementById("searchInput").value.trim().toLowerCase();
+
+    const filtered=allFeedback.filter(item=>{
+        const matchesRole=!role||item.user_role===role;
+        const matchesCategory=!category||item.category===category;
+        const matchesStatus=!status||item.status===status;
+        const text=(String(item.subject||"")+" "+String(item.message||"")).toLowerCase();
+        return matchesRole&&matchesCategory&&matchesStatus&&(!search||text.includes(search));
+    });
+
+    document.getElementById("resultsLabel").textContent=
+        filtered.length+" feedback submission(s)";
+
+    renderFeedback(filtered);
+}
+
+function renderFeedback(items){
+    if(!items.length){
+        feedbackList.innerHTML='<div class="empty">No feedback submissions match your filters.</div>';
+        return;
+    }
+
+    feedbackList.innerHTML=items.map(item=>`
+        <article class="feedback-card status-${escapeHTML(item.status)}">
+            <div class="feedback-head">
+                <span class="tag">${escapeHTML(item.user_role||"User")}</span>
+                <span class="tag">${escapeHTML(statusName(item.status))}</span>
+            </div>
+            <h3>${escapeHTML(item.subject)}</h3>
+            <div class="meta">
+                Category: ${escapeHTML(categoryName(item.category))}<br>
+                Submitted: ${escapeHTML(formatDate(item.created_at))}<br>
+                Rating: ${item.rating ? escapeHTML(item.rating)+"/5" : "Not provided"}<br>
+                Feedback ID: ${escapeHTML(item.id)}
+            </div>
+            <div class="message">${escapeHTML(item.message)}</div>
+            <div class="note-area">
+                <label for="note-${escapeHTML(item.id)}">Administrator Internal Note</label>
+                <textarea id="note-${escapeHTML(item.id)}" placeholder="Record action taken or internal notes...">${escapeHTML(item.admin_note||"")}</textarea>
+            </div>
+            <div class="actions">
+                <div>
+                    <label for="status-${escapeHTML(item.id)}">Update Status</label>
+                    <select id="status-${escapeHTML(item.id)}">
+                        <option value="new" ${item.status==="new"?"selected":""}>New</option>
+                        <option value="under_review" ${item.status==="under_review"?"selected":""}>Under Review</option>
+                        <option value="resolved" ${item.status==="resolved"?"selected":""}>Resolved</option>
+                        <option value="archived" ${item.status==="archived"?"selected":""}>Archived</option>
+                    </select>
+                </div>
+                <div style="display:flex;align-items:end">
+                    <button class="primary" style="width:100%" onclick="saveFeedback(${Number(item.id)})">Save Changes</button>
+                </div>
+            </div>
+        </article>
+    `).join("");
+}
+
+async function saveFeedback(id){
+    const status=document.getElementById("status-"+id).value;
+    const note=document.getElementById("note-"+id).value.trim();
+
+    const {error}=await supabaseClient
+        .from("user_feedback")
+        .update({status:status,admin_note:note})
+        .eq("id",id);
+
+    if(error){
+        showNotice("Could not save changes: "+error.message);
+        return;
+    }
+
+    showNotice("Feedback updated successfully.","success");
+    await loadFeedback();
+}
+
+document.getElementById("roleFilter").addEventListener("change",applyFilters);
+document.getElementById("categoryFilter").addEventListener("change",applyFilters);
+document.getElementById("statusFilter").addEventListener("change",applyFilters);
+document.getElementById("searchInput").addEventListener("input",applyFilters);
+document.getElementById("refreshBtn").addEventListener("click",loadFeedback);
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+    await supabaseClient.auth.signOut();
+    window.location.href="login.html";
+});
+
+checkAdminAccess();
+</script>
+</body>
+</html>
