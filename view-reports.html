@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ALETECH Reports and Analytics</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -16,8 +17,7 @@ header p{margin-top:8px}
 nav{background:#102947;padding:14px 5%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 nav a{color:white;text-decoration:none;font-weight:bold}
 .container{width:92%;max-width:1250px;margin:25px auto}
-h2{color:#15345b;margin-bottom:12px}
-h3{color:#15345b;margin-bottom:12px}
+h2,h3{color:#15345b;margin-bottom:12px}
 .filters,.section,.report-card{background:white;border-radius:10px;padding:20px;margin-bottom:20px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
 .filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
 .field{display:flex;flex-direction:column;gap:6px}
@@ -50,12 +50,11 @@ footer{margin-top:35px;background:#15345b;color:white;text-align:center;padding:
 header h1{font-size:20px}
 .container{width:94%}
 .filters{align-items:stretch}
-.field{width:100%}
-.field input{width:100%}
+.field,.field input{width:100%}
 .filters button{width:100%}
 }
 @media print{
-nav,.filters,.actions,.no-print{display:none!important}
+nav,.filters,.actions{display:none!important}
 body{background:white}
 .container{width:100%;margin:0}
 .report-card,.section{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
@@ -79,7 +78,10 @@ header{background:#15345b!important;color:white!important;print-color-adjust:exa
 <div class="container">
 
 <h2>Reports Overview</h2>
-<p class="muted">View student accounts, teachers, subscriptions, payments, free trials, examinations and assignments.</p>
+<p class="muted">
+View student accounts, teachers, subscriptions, M-Pesa payments,
+free trials, examinations and assignments.
+</p>
 
 <div id="message" class="status">Checking administrator access...</div>
 
@@ -95,7 +97,7 @@ header{background:#15345b!important;color:white!important;print-color-adjust:exa
 </div>
 
 <button id="filterBtn" onclick="loadReports()" disabled>Apply Dates</button>
-<button class="secondary" onclick="clearDates()" disabled id="clearBtn">Clear Dates</button>
+<button class="secondary" id="clearBtn" onclick="clearDates()" disabled>Clear Dates</button>
 </div>
 
 <div class="actions">
@@ -104,32 +106,70 @@ header{background:#15345b!important;color:white!important;print-color-adjust:exa
 <button class="secondary" onclick="loadReports()">Refresh Reports</button>
 </div>
 
+<!-- STUDENTS AND TEACHERS -->
+
 <div class="section">
 <h3>Student and Teacher Statistics</h3>
+
 <div class="grid">
-<div class="report-card"><p>Total Students</p><strong id="students">--</strong><small>Student profiles</small></div>
-<div class="report-card"><p>Active Students</p><strong id="activeStudents">--</strong><small>Active accounts</small></div>
-<div class="report-card"><p>Pending Students</p><strong id="pendingStudents">--</strong><small>Awaiting approval</small></div>
-<div class="report-card"><p>Total Teachers</p><strong id="teachers">--</strong><small>Teacher profiles</small></div>
-<div class="report-card"><p>Active Teachers</p><strong id="activeTeachers">--</strong><small>Active accounts</small></div>
-<div class="report-card"><p>Administrators</p><strong id="administrators">--</strong><small>Administrator profiles</small></div>
+<div class="report-card"><p>Total Students</p><strong id="students">--</strong></div>
+<div class="report-card"><p>Active Students</p><strong id="activeStudents">--</strong></div>
+<div class="report-card"><p>Pending Students</p><strong id="pendingStudents">--</strong></div>
+<div class="report-card"><p>Total Teachers</p><strong id="teachers">--</strong></div>
+<div class="report-card"><p>Active Teachers</p><strong id="activeTeachers">--</strong></div>
+<div class="report-card"><p>Administrators</p><strong id="administrators">--</strong></div>
 </div>
 </div>
 
+<!-- SUBSCRIPTIONS AND PAYMENTS -->
+
 <div class="section">
-<h3>Subscription and Payment Statistics</h3>
+<h3>Subscription and M-Pesa Payment Statistics</h3>
+
 <div class="grid">
-<div class="report-card"><p>Total Subscription Records</p><strong id="subscriptions">--</strong></div>
-<div class="report-card"><p>Active Subscriptions</p><strong id="activeSubscriptions">--</strong></div>
-<div class="report-card"><p>Total Payment Records</p><strong id="payments">--</strong></div>
-<div class="report-card"><p>Verified Payments</p><strong id="verifiedPayments">--</strong></div>
-<div class="report-card"><p>Pending Payments</p><strong id="pendingPayments">--</strong></div>
-<div class="report-card"><p>Verified Payment Value</p><strong id="paymentValue">--</strong><small>Based on verified payment records</small></div>
+<div class="report-card">
+<p>Total Subscription Records</p>
+<strong id="subscriptions">--</strong>
+</div>
+
+<div class="report-card">
+<p>Active Subscriptions</p>
+<strong id="activeSubscriptions">--</strong>
+</div>
+
+<div class="report-card">
+<p>Total Payment Records</p>
+<strong id="payments">--</strong>
+</div>
+
+<div class="report-card">
+<p>Verified Payments</p>
+<strong id="verifiedPayments">--</strong>
+</div>
+
+<div class="report-card">
+<p>Pending Payments</p>
+<strong id="pendingPayments">--</strong>
+</div>
+
+<div class="report-card">
+<p>Used Payments</p>
+<strong id="usedPayments">--</strong>
+</div>
+
+<div class="report-card">
+<p>Verified Payment Value</p>
+<strong id="paymentValue">--</strong>
+<small>Sum of verified payment records</small>
 </div>
 </div>
+</div>
+
+<!-- FREE TRIALS -->
 
 <div class="section">
 <h3>Free Trial Statistics</h3>
+
 <div class="grid">
 <div class="report-card"><p>Total Trial Records</p><strong id="trials">--</strong></div>
 <div class="report-card"><p>Active Trials</p><strong id="activeTrials">--</strong></div>
@@ -138,8 +178,11 @@ header{background:#15345b!important;color:white!important;print-color-adjust:exa
 </div>
 </div>
 
+<!-- EXAMINATIONS -->
+
 <div class="section">
 <h3>Examination Statistics</h3>
+
 <div class="grid">
 <div class="report-card"><p>Total Examinations</p><strong id="examinations">--</strong></div>
 <div class="report-card"><p>Submitted Examinations</p><strong id="examSubmissions">--</strong></div>
@@ -148,8 +191,11 @@ header{background:#15345b!important;color:white!important;print-color-adjust:exa
 </div>
 </div>
 
+<!-- ASSIGNMENTS -->
+
 <div class="section">
 <h3>Assignment Statistics</h3>
+
 <div class="grid">
 <div class="report-card"><p>Total Assignments</p><strong id="assignments">--</strong></div>
 <div class="report-card"><p>Approved Assignments</p><strong id="approvedAssignments">--</strong></div>
@@ -158,14 +204,26 @@ header{background:#15345b!important;color:white!important;print-color-adjust:exa
 </div>
 </div>
 
+<!-- SUMMARY -->
+
 <div class="section">
-<h3>Report Summary</h3>
-<p class="muted">Unavailable means the corresponding database query could not be completed. Check table names, column names and permissions.</p>
+<h3>Complete Report Summary</h3>
+
+<p class="muted">
+Unavailable means the database query could not be completed.
+Check the relevant table, column and Supabase permissions.
+</p>
+
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th>Category</th><th>Statistic</th><th>Value</th></tr>
+<tr>
+<th>Category</th>
+<th>Statistic</th>
+<th>Value</th>
+</tr>
 </thead>
+
 <tbody id="summaryTable">
 <tr><td colspan="3">Reports have not loaded yet.</td></tr>
 </tbody>
@@ -182,27 +240,29 @@ header{background:#15345b!important;color:white!important;print-color-adjust:exa
 
 <script>
 
-// =======================================
-// SUPABASE CONNECTION
-// =======================================
+// ==========================================
+// 1. SUPABASE CONNECTION
+// ==========================================
 
-const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_URL =
+"https://pshincksginxlcgyqhrg.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+const SUPABASE_KEY =
+"sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
-// =======================================
-// GLOBAL VARIABLES
-// =======================================
+// ==========================================
+// 2. GLOBAL VARIABLES
+// ==========================================
 
-let reportData = {};
 let administratorVerified = false;
+let reportData = {};
 
-const reportDefinitions = [
+const definitions = [
 ["Students","Total Students","students"],
 ["Students","Active Students","activeStudents"],
 ["Students","Pending Students","pendingStudents"],
@@ -212,9 +272,11 @@ const reportDefinitions = [
 
 ["Subscriptions","Total Subscription Records","subscriptions"],
 ["Subscriptions","Active Subscriptions","activeSubscriptions"],
+
 ["Payments","Total Payment Records","payments"],
 ["Payments","Verified Payments","verifiedPayments"],
 ["Payments","Pending Payments","pendingPayments"],
+["Payments","Used Payments","usedPayments"],
 ["Payments","Verified Payment Value","paymentValue"],
 
 ["Free Trials","Total Trial Records","trials"],
@@ -233,219 +295,280 @@ const reportDefinitions = [
 ["Assignments","Rejected Assignments","rejectedAssignments"]
 ];
 
-// =======================================
-// MESSAGE DISPLAY
-// =======================================
+// ==========================================
+// 3. MESSAGE
+// ==========================================
 
-function showMessage(message,type="status"){
-    const box=document.getElementById("message");
-    box.textContent=message;
-    box.className="status";
+function showMessage(message,type="status") {
 
-    if(type==="error") box.classList.add("error");
-    if(type==="success") box.classList.add("success");
+    const box = document.getElementById("message");
+
+    box.textContent = message;
+    box.className = "status";
+
+    if(type === "error") box.classList.add("error");
+    if(type === "success") box.classList.add("success");
 }
 
-// =======================================
-// DATE FILTERS
-// =======================================
+// ==========================================
+// 4. DATE FILTERS
+// ==========================================
 
-function getDateRange(){
+function getDateRange() {
+
     return {
         start:document.getElementById("startDate").value,
         end:document.getElementById("endDate").value
     };
 }
 
-function clearDates(){
-    document.getElementById("startDate").value="";
-    document.getElementById("endDate").value="";
+function clearDates() {
+
+    document.getElementById("startDate").value = "";
+    document.getElementById("endDate").value = "";
+
     loadReports();
 }
 
-// =======================================
-// ADMIN ACCESS
-// =======================================
+// ==========================================
+// 5. ADMINISTRATOR ACCESS
+// ==========================================
 
-async function checkAdministrator(){
+async function checkAdministrator() {
 
-    const {data:{user},error:authError}=await db.auth.getUser();
+    const {data:{user},error:authError} =
+        await db.auth.getUser();
 
-    if(authError || !user){
-        window.location.href="login.html";
+    if(authError || !user) {
+
+        window.location.href = "login.html";
         return false;
     }
 
-    const {data:profile,error:profileError}=await db
+    const {data:profile,error} = await db
         .from("profiles")
         .select("role,account_status")
         .eq("user_id",user.id)
         .maybeSingle();
 
-    if(profileError){
-        showMessage("Could not verify administrator: "+profileError.message,"error");
+    if(error) {
+
+        showMessage(
+            "Could not verify administrator: " + error.message,
+            "error"
+        );
+
         return false;
     }
 
-    if(!profile || profile.role!=="administrator"){
+    if(!profile || profile.role !== "administrator") {
+
         showMessage("Administrator access is required.","error");
-        setTimeout(()=>window.location.href="login.html",2500);
+
+        setTimeout(()=>{
+            window.location.href = "login.html";
+        },2500);
+
         return false;
     }
 
-    if(profile.account_status && profile.account_status!=="active"){
+    if(profile.account_status &&
+       profile.account_status !== "active") {
+
         showMessage("Your administrator account is not active.","error");
         return false;
     }
 
-    administratorVerified=true;
+    administratorVerified = true;
 
-    document.getElementById("filterBtn").disabled=false;
-    document.getElementById("clearBtn").disabled=false;
+    document.getElementById("filterBtn").disabled = false;
+    document.getElementById("clearBtn").disabled = false;
 
     return true;
 }
 
-// =======================================
-// DATABASE COUNT
-// =======================================
+// ==========================================
+// 6. GENERAL DATABASE COUNT
+// ==========================================
 
-async function countRecords(table,options={}){
+async function countRecords(table,options={}) {
 
-    try{
+    try {
 
-        let query=db.from(table).select("*",{count:"exact",head:true});
+        let query = db
+            .from(table)
+            .select("*",{count:"exact",head:true});
 
-        const range=getDateRange();
+        const range = getDateRange();
 
-        if(options.dateFilter!==false){
+        if(options.dateFilter !== false) {
 
-            if(range.start){
-                query=query.gte("created_at",range.start+"T00:00:00");
+            if(range.start) {
+                query = query.gte(
+                    "created_at",
+                    range.start + "T00:00:00"
+                );
             }
 
-            if(range.end){
-                query=query.lte("created_at",range.end+"T23:59:59");
+            if(range.end) {
+                query = query.lte(
+                    "created_at",
+                    range.end + "T23:59:59"
+                );
             }
         }
 
-        if(options.filters){
-            for(const filter of options.filters){
-                query=query.eq(filter.column,filter.value);
+        if(options.filters) {
+
+            for(const filter of options.filters) {
+
+                query = query.eq(
+                    filter.column,
+                    filter.value
+                );
             }
         }
 
-        const {count,error}=await query;
+        const {count,error} = await query;
 
-        if(error) return null;
+        if(error) {
+            console.error(table,error);
+            return null;
+        }
 
         return count ?? 0;
 
-    }catch(error){
+    } catch(error) {
+
+        console.error(table,error);
         return null;
     }
 }
 
-// =======================================
-// VERIFIED PAYMENT VALUE
-// =======================================
+// ==========================================
+// 7. VERIFIED PAYMENT VALUE
+// IMPORTANT: YOUR CORRECT COLUMN IS
+// payment_status, NOT status.
+// ==========================================
 
-async function getVerifiedPaymentValue(){
+async function getVerifiedPaymentValue() {
 
-    try{
+    try {
 
-        let query=db
+        let query = db
             .from("payments")
             .select("amount")
-            .eq("status","verified");
+            .eq("payment_status","verified");
 
-        const range=getDateRange();
+        const range = getDateRange();
 
-        if(range.start){
-            query=query.gte("created_at",range.start+"T00:00:00");
+        if(range.start) {
+            query = query.gte(
+                "created_at",
+                range.start + "T00:00:00"
+            );
         }
 
-        if(range.end){
-            query=query.lte("created_at",range.end+"T23:59:59");
+        if(range.end) {
+            query = query.lte(
+                "created_at",
+                range.end + "T23:59:59"
+            );
         }
 
-        const {data,error}=await query;
+        const {data,error} = await query;
 
-        if(error || !data) return null;
+        if(error || !data) {
+            console.error("Payment value error:",error);
+            return null;
+        }
 
-        return data.reduce((total,item)=>{
-            return total+Number(item.amount || 0);
+        return data.reduce((total,payment)=>{
+            return total + Number(payment.amount || 0);
         },0);
 
-    }catch(error){
+    } catch(error) {
+
+        console.error(error);
         return null;
     }
 }
 
-// =======================================
-// FORMATTING
-// =======================================
+// ==========================================
+// 8. FORMATTING
+// ==========================================
 
-function formatValue(value){
+function formatValue(value) {
 
-    if(value===null || value===undefined){
+    if(value === null || value === undefined) {
         return "Unavailable";
     }
 
-    if(typeof value==="number"){
+    if(typeof value === "number") {
         return value.toLocaleString("en-KE");
     }
 
     return value;
 }
 
-function formatMoney(value){
+function formatMoney(value) {
 
-    if(value===null || value===undefined){
+    if(value === null || value === undefined) {
         return "Unavailable";
     }
 
-    return "KSh "+Number(value).toLocaleString("en-KE",{
-        minimumFractionDigits:2,
-        maximumFractionDigits:2
-    });
+    return "KSh " + Number(value).toLocaleString(
+        "en-KE",
+        {
+            minimumFractionDigits:2,
+            maximumFractionDigits:2
+        }
+    );
 }
 
-function updateCard(id,value,isMoney=false){
+function updateCard(id,value,isMoney=false) {
 
-    const element=document.getElementById(id);
+    const element = document.getElementById(id);
 
     if(!element) return;
 
-    element.textContent=isMoney
-        ?formatMoney(value)
-        :formatValue(value);
+    element.textContent = isMoney
+        ? formatMoney(value)
+        : formatValue(value);
 }
 
-// =======================================
-// LOAD REPORTS
-// =======================================
+// ==========================================
+// 9. LOAD ALL REPORTS
+// ==========================================
 
-async function loadReports(){
+async function loadReports() {
 
     if(!administratorVerified) return;
 
-    const start=document.getElementById("startDate").value;
-    const end=document.getElementById("endDate").value;
+    const range = getDateRange();
 
-    if(start && end && start>end){
-        showMessage("Start date cannot be after end date.","error");
+    if(range.start && range.end && range.start > range.end) {
+
+        showMessage(
+            "Start date cannot be after end date.",
+            "error"
+        );
+
         return;
     }
 
-    showMessage("Loading reports. Please wait...");
+    showMessage("Loading ALETECH reports...");
 
-    document.getElementById("filterBtn").disabled=true;
+    document.getElementById("filterBtn").disabled = true;
 
-    const requests={
+    const requests = {
+
+        // STUDENTS
 
         students:()=>countRecords("profiles",{
-            filters:[{column:"role",value:"student"}]
+            filters:[
+                {column:"role",value:"student"}
+            ]
         }),
 
         activeStudents:()=>countRecords("profiles",{
@@ -462,8 +585,12 @@ async function loadReports(){
             ]
         }),
 
+        // TEACHERS
+
         teachers:()=>countRecords("profiles",{
-            filters:[{column:"role",value:"teacher"}]
+            filters:[
+                {column:"role",value:"teacher"}
+            ]
         }),
 
         activeTeachers:()=>countRecords("profiles",{
@@ -474,203 +601,272 @@ async function loadReports(){
         }),
 
         administrators:()=>countRecords("profiles",{
-            filters:[{column:"role",value:"administrator"}]
+            filters:[
+                {column:"role",value:"administrator"}
+            ]
         }),
+
+        // SUBSCRIPTIONS
+        // CORRECT COLUMN: payment_status
 
         subscriptions:()=>countRecords("subscriptions"),
 
         activeSubscriptions:()=>countRecords("subscriptions",{
-            filters:[{column:"status",value:"active"}]
+            filters:[
+                {column:"payment_status",value:"active"}
+            ]
         }),
+
+        // PAYMENTS
+        // CORRECT COLUMN: payment_status
 
         payments:()=>countRecords("payments"),
 
         verifiedPayments:()=>countRecords("payments",{
-            filters:[{column:"status",value:"verified"}]
+            filters:[
+                {column:"payment_status",value:"verified"}
+            ]
         }),
 
         pendingPayments:()=>countRecords("payments",{
-            filters:[{column:"status",value:"pending"}]
+            filters:[
+                {column:"payment_status",value:"pending"}
+            ]
+        }),
+
+        usedPayments:()=>countRecords("payments",{
+            filters:[
+                {column:"payment_status",value:"used"}
+            ]
         }),
 
         paymentValue:()=>getVerifiedPaymentValue(),
 
+        // FREE TRIALS
+
         trials:()=>countRecords("student_trials"),
 
         activeTrials:()=>countRecords("student_trials",{
-            filters:[{column:"trial_status",value:"active"}]
+            filters:[
+                {column:"trial_status",value:"active"}
+            ]
         }),
 
         expiredTrials:()=>countRecords("student_trials",{
-            filters:[{column:"trial_status",value:"expired"}]
+            filters:[
+                {column:"trial_status",value:"expired"}
+            ]
         }),
 
         convertedTrials:()=>countRecords("student_trials",{
-            filters:[{column:"trial_status",value:"converted"}]
+            filters:[
+                {column:"trial_status",value:"converted"}
+            ]
         }),
+
+        // EXAMINATIONS
 
         examinations:()=>countRecords("examinations"),
 
         examSubmissions:()=>countRecords("exam_submissions",{
-            filters:[{column:"submission_status",value:"submitted"}]
+            filters:[
+                {column:"submission_status",value:"submitted"}
+            ]
         }),
 
         examResults:()=>countRecords("exam_results"),
 
         releasedResults:()=>countRecords("exam_results",{
-            filters:[{column:"result_status",value:"released"}]
+            filters:[
+                {column:"result_status",value:"released"}
+            ]
         }),
+
+        // ASSIGNMENTS
 
         assignments:()=>countRecords("assignments"),
 
         approvedAssignments:()=>countRecords("assignments",{
-            filters:[{column:"status",value:"approved"}]
+            filters:[
+                {column:"status",value:"approved"}
+            ]
         }),
 
         pendingAssignments:()=>countRecords("assignments",{
-            filters:[{column:"status",value:"pending"}]
+            filters:[
+                {column:"status",value:"pending"}
+            ]
         }),
 
         rejectedAssignments:()=>countRecords("assignments",{
-            filters:[{column:"status",value:"rejected"}]
+            filters:[
+                {column:"status",value:"rejected"}
+            ]
         })
     };
 
-    const keys=Object.keys(requests);
+    const keys = Object.keys(requests);
 
-    const results=await Promise.all(
+    const results = await Promise.all(
         keys.map(async key=>{
-            try{
+
+            try {
                 return [key,await requests[key]()];
-            }catch(error){
+            } catch(error) {
+                console.error(key,error);
                 return [key,null];
             }
+
         })
     );
 
-    reportData={};
+    reportData = {};
 
-    for(const [key,value] of results){
-        reportData[key]=value;
-        updateCard(key,value,key==="paymentValue");
+    for(const [key,value] of results) {
+
+        reportData[key] = value;
+
+        updateCard(
+            key,
+            value,
+            key === "paymentValue"
+        );
     }
 
     buildSummaryTable();
 
-    const unavailable=Object.values(reportData).filter(v=>v===null).length;
+    const unavailable = Object.values(reportData)
+        .filter(value=>value === null).length;
 
-    if(unavailable>0){
+    if(unavailable > 0) {
+
         showMessage(
-            "Reports loaded with "+unavailable+
-            " unavailable statistics. Check database table names, columns and RLS permissions.",
+            "Reports loaded with " + unavailable +
+            " unavailable statistics. Check the relevant database columns and permissions.",
             "error"
         );
-    }else{
-        showMessage("All report statistics loaded successfully.","success");
+
+    } else {
+
+        showMessage(
+            "All ALETECH report statistics loaded successfully.",
+            "success"
+        );
     }
 
-    document.getElementById("filterBtn").disabled=false;
+    document.getElementById("filterBtn").disabled = false;
 }
 
-// =======================================
-// SUMMARY TABLE
-// =======================================
+// ==========================================
+// 10. SUMMARY TABLE
+// ==========================================
 
-function buildSummaryTable(){
+function buildSummaryTable() {
 
-    const tbody=document.getElementById("summaryTable");
-    tbody.innerHTML="";
+    const tbody = document.getElementById("summaryTable");
 
-    for(const [category,label,key] of reportDefinitions){
+    tbody.innerHTML = "";
 
-        const tr=document.createElement("tr");
+    for(const [category,label,key] of definitions) {
 
-        const td1=document.createElement("td");
-        const td2=document.createElement("td");
-        const td3=document.createElement("td");
+        const row = document.createElement("tr");
 
-        td1.textContent=category;
-        td2.textContent=label;
+        const categoryCell = document.createElement("td");
+        const labelCell = document.createElement("td");
+        const valueCell = document.createElement("td");
 
-        td3.textContent=key==="paymentValue"
-            ?formatMoney(reportData[key])
-            :formatValue(reportData[key]);
+        categoryCell.textContent = category;
+        labelCell.textContent = label;
 
-        tr.appendChild(td1);
-        tr.appendChild(td2);
-        tr.appendChild(td3);
+        valueCell.textContent = key === "paymentValue"
+            ? formatMoney(reportData[key])
+            : formatValue(reportData[key]);
 
-        tbody.appendChild(tr);
+        row.appendChild(categoryCell);
+        row.appendChild(labelCell);
+        row.appendChild(valueCell);
+
+        tbody.appendChild(row);
     }
 }
 
-// =======================================
-// CSV EXPORT
-// =======================================
+// ==========================================
+// 11. CSV EXPORT
+// ==========================================
 
-function exportCSV(){
+function exportCSV() {
 
-    if(!administratorVerified){
+    if(!administratorVerified) {
         alert("Administrator access is required.");
         return;
     }
 
-    const rows=[
+    const rows = [
         ["ALETECH STUDENT LEARNING HUB"],
         ["Administrator Reports and Analytics"],
         ["Generated",new Date().toLocaleString()],
-        ["Start Date",document.getElementById("startDate").value||"All dates"],
-        ["End Date",document.getElementById("endDate").value||"All dates"],
+        ["Start Date",document.getElementById("startDate").value || "All dates"],
+        ["End Date",document.getElementById("endDate").value || "All dates"],
         [],
         ["Category","Statistic","Value"]
     ];
 
-    for(const [category,label,key] of reportDefinitions){
+    for(const [category,label,key] of definitions) {
 
-        let value=reportData[key];
+        let value = reportData[key];
 
-        if(value===null || value===undefined){
-            value="Unavailable";
-        }else if(key==="paymentValue"){
-            value="KSh "+Number(value).toFixed(2);
+        if(value === null || value === undefined) {
+            value = "Unavailable";
+        }
+
+        if(key === "paymentValue" && value !== "Unavailable") {
+            value = "KSh " + Number(value).toFixed(2);
         }
 
         rows.push([category,label,value]);
     }
 
-    const csv=rows.map(row=>
+    const csv = rows.map(row=>
         row.map(value=>{
-            const textValue=String(value??"");
-            return '"'+textValue.replace(/"/g,'""')+'"';
+            const textValue = String(value ?? "");
+            return '"' + textValue.replace(/"/g,'""') + '"';
         }).join(",")
     ).join("\r\n");
 
-    const blob=new Blob(["\uFEFF"+csv],{
-        type:"text/csv;charset=utf-8;"
-    });
+    const blob = new Blob(
+        ["\uFEFF" + csv],
+        {type:"text/csv;charset=utf-8;"}
+    );
 
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement("a");
+    const url = URL.createObjectURL(blob);
 
-    link.href=url;
-    link.download="ALETECH-Reports-"+new Date().toISOString().slice(0,10)+".csv";
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+        "ALETECH-Reports-" +
+        new Date().toISOString().slice(0,10) +
+        ".csv";
 
     document.body.appendChild(link);
+
     link.click();
+
     document.body.removeChild(link);
 
     URL.revokeObjectURL(url);
 }
 
-// =======================================
-// START PAGE
-// =======================================
+// ==========================================
+// 12. START REPORTS PAGE
+// ==========================================
 
-async function startReports(){
+async function startReports() {
 
-    const allowed=await checkAdministrator();
+    const allowed = await checkAdministrator();
 
-    if(allowed){
+    if(allowed) {
         await loadReports();
     }
 }
