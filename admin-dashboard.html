@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Administrator Dashboard - ALETECH</title>
+<title>Administrator Dashboard - ALETECH STUDENT LEARNING HUB</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -120,6 +121,27 @@ nav a {
 
 .card a:hover {
     background: #24558b;
+}
+
+/* ADMINISTRATION GROUPS */
+
+.management-group {
+    grid-column: 1 / -1;
+    margin-bottom: 10px;
+}
+
+.management-group h3 {
+    color: #15345b;
+    font-size: 19px;
+    padding: 15px 0;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #dce3ec;
+}
+
+.management-group-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
 }
 
 .activity,
@@ -749,114 +771,161 @@ footer {
 
 </section>
 
-<!-- ADMINISTRATION LINKS -->
+<!-- ADMINISTRATION AND MANAGEMENT -->
 
 <h2 class="section-title">Administration and Management</h2>
 
 <section class="dashboard">
 
-    <div class="card">
-        <h3>Student Management</h3>
-        <p>View and manage student registrations.</p>
-        <a href="manage-students.html">Manage Students</a>
+    <!-- ACADEMIC MANAGEMENT -->
+
+    <div class="management-group">
+
+        <h3>Academic Management</h3>
+
+        <div class="management-group-grid">
+
+            <div class="card">
+                <h3>Student Management</h3>
+                <p>View and manage student registrations.</p>
+                <a href="manage-students.html">Manage Students</a>
+            </div>
+
+            <div class="card">
+                <h3>Teacher Management</h3>
+                <p>Approve teachers and manage their accounts.</p>
+                <a href="manage-teachers.html">Manage Teachers</a>
+            </div>
+
+            <div class="card">
+                <h3>Curriculum Management</h3>
+                <p>Manage CBC and Kenyan 8-4-4 Curriculum learning programmes.</p>
+                <a href="manage-curriculum.html">Manage Curriculum</a>
+            </div>
+
+            <div class="card">
+                <h3>Subject Management</h3>
+                <p>Add, edit, delete and manage subjects for each curriculum and class.</p>
+                <a href="manage-subjects.html">Manage Subjects</a>
+            </div>
+
+            <div class="card">
+                <h3>Course Approval</h3>
+                <p>Review courses submitted by teachers and approve or reject them.</p>
+                <a href="manage-courses.html">Manage Courses</a>
+            </div>
+
+        </div>
     </div>
 
-    <div class="card">
-        <h3>Teacher Management</h3>
-        <p>Approve teachers and manage their accounts.</p>
-        <a href="manage-teachers.html">Manage Teachers</a>
+    <!-- LEARNING RESOURCES -->
+
+    <div class="management-group">
+
+        <h3>Learning Resources</h3>
+
+        <div class="management-group-grid">
+
+            <div class="card">
+                <h3>Course Resource Approval</h3>
+                <p>Review and approve resources submitted by teachers under their courses.</p>
+                <a href="manage-course-resources.html">Manage Course Resources</a>
+            </div>
+
+            <div class="card">
+                <h3>Learning Materials</h3>
+                <p>Manage notes and other learning materials uploaded by teachers.</p>
+                <a href="manage-materials.html">Manage Materials</a>
+            </div>
+
+            <div class="card">
+                <h3>Revision Questions</h3>
+                <p>Review, approve and manage revision questions uploaded by teachers.</p>
+                <a href="manage-revision.html">Manage Revision Questions</a>
+            </div>
+
+            <div class="card">
+                <h3>Live Lessons</h3>
+                <p>Monitor and manage scheduled online lessons.</p>
+                <a href="manage-live-lessons.html">Manage Lessons</a>
+            </div>
+
+            <div class="card">
+                <h3>Recorded Lessons Management</h3>
+                <p>Review recorded videos uploaded by teachers and approve or reject them before students can access them.</p>
+                <a href="manage-recorded-lessons.html">Manage Recorded Lessons</a>
+            </div>
+
+        </div>
     </div>
 
-    <div class="card">
-        <h3>Subscription Management</h3>
-        <p>Manage monthly subscriptions of KSh 1,500.</p>
-        <a href="manage-subscriptions.html">Manage Subscriptions</a>
+    <!-- EXAMINATION TOOLS -->
+
+    <div class="management-group">
+
+        <h3>Examination Tools</h3>
+
+        <div class="management-group-grid">
+
+            <div class="card">
+                <h3>Examination Marking</h3>
+                <p>Review students' written examination answers, award marks and provide feedback.</p>
+                <a href="manage-exam-marking.html">Mark Examination Answers</a>
+            </div>
+
+            <div class="card">
+                <h3>Examination Session Management</h3>
+                <p>Create and manage additional sessions for approved examinations, including different months, terms and academic years.</p>
+                <a href="manage-exam-sessions.html">Manage Examination Sessions</a>
+            </div>
+
+        </div>
     </div>
 
-    <div class="card">
-        <h3>M-Pesa Payments</h3>
-        <p>Monitor and confirm student payments.</p>
-        <a href="view-payments.html">View Payments</a>
-    </div>
+    <!-- ASSIGNMENT SUBMISSIONS -->
 
-    <div class="card">
-        <h3>Curriculum Management</h3>
-        <p>Manage CBC and 8-4-4 learning programmes.</p>
-        <a href="manage-curriculum.html">Manage Curriculum</a>
-    </div>
+    <div class="management-group">
 
-    <div class="card">
-        <h3>Subject Management</h3>
-        <p>Add, edit, delete and manage subjects for each curriculum and class.</p>
-        <a href="manage-subjects.html">Manage Subjects</a>
-    </div>
-
-    <div class="card">
-        <h3>Course Approval</h3>
-        <p>Review courses submitted by teachers and approve or reject them.</p>
-        <a href="manage-courses.html">Manage Courses</a>
-    </div>
-
-    <div class="card">
-        <h3>Course Resource Approval</h3>
-        <p>Review, approve and reject learning materials submitted by teachers.</p>
-        <a href="manage-course-resources.html">Manage Course Resources</a>
-    </div>
-
-    <div class="card">
-        <h3>Live Lessons</h3>
-        <p>Monitor and manage scheduled online lessons.</p>
-        <a href="manage-live-lessons.html">Manage Lessons</a>
-    </div>
-
-    <!-- NEW RECORDED LESSONS MANAGEMENT CARD -->
-
-    <div class="card">
-        <h3>Recorded Lessons Management</h3>
-        <p>
-            Review recorded videos uploaded by teachers and approve or reject
-            them before students can access them.
-        </p>
-        <a href="manage-recorded-lessons.html">Manage Recorded Lessons</a>
-    </div>
-
-    <div class="card">
-        <h3>Learning Materials</h3>
-        <p>Manage notes, videos and revision materials.</p>
-        <a href="manage-materials.html">Manage Materials</a>
-    </div>
-
-    <div class="card">
-        <h3>Revision Questions</h3>
-        <p>Review, approve and manage revision questions uploaded by teachers.</p>
-        <a href="manage-revision.html">Manage Revision Questions</a>
-    </div>
-
-    <div class="card">
         <h3>Assignment Submissions</h3>
-        <p>View student assignment answers, submission dates, student details and submitted links.</p>
-        <a href="manage-assignment-submissions.html">View Assignment Submissions</a>
+
+        <div class="management-group-grid">
+
+            <div class="card">
+                <h3>Assignment Submissions</h3>
+                <p>View student assignment answers, submission dates, student details and submitted links.</p>
+                <a href="manage-assignment-submissions.html">View Assignment Submissions</a>
+            </div>
+
+        </div>
     </div>
 
-    <div class="card">
-        <h3>Examination Marking</h3>
-        <p>Review students' written examination answers, award marks and provide feedback.</p>
-        <a href="manage-exam-marking.html">Mark Examination Answers</a>
-    </div>
+    <!-- FINANCE AND ADMINISTRATION -->
 
-    <div class="card">
-        <h3>Examination Session Management</h3>
-        <p>
-            Create and manage additional sessions for approved examinations.
-            Reuse the same questions for different months, terms and academic years.
-        </p>
-        <a href="manage-exam-sessions.html">Manage Examination Sessions</a>
-    </div>
+    <div class="management-group">
 
-    <div class="card">
-        <h3>Reports</h3>
-        <p>Monitor student progress and platform activity.</p>
-        <a href="view-reports.html">View Reports</a>
+        <h3>Finance &amp; Administration</h3>
+
+        <div class="management-group-grid">
+
+            <div class="card">
+                <h3>Subscription Management</h3>
+                <p>Manage monthly subscriptions of KSh 1,500.</p>
+                <a href="manage-subscriptions.html">Manage Subscriptions</a>
+            </div>
+
+            <div class="card">
+                <h3>M-Pesa Payments</h3>
+                <p>Monitor and confirm student payments.</p>
+                <a href="view-payments.html">View Payments</a>
+            </div>
+
+            <div class="card">
+                <h3>Reports &amp; Analytics</h3>
+                <p>Monitor student progress, subscriptions, payments and platform activity.</p>
+                <a href="view-reports.html">View Reports</a>
+            </div>
+
+        </div>
     </div>
 
 </section>
@@ -2530,8 +2599,3 @@ startAdminDashboard();
 
 </body>
 </html>
-
-
-
-
-⋮⋮⋮⋮
