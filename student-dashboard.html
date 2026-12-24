@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -575,6 +575,14 @@
         <a href="teacher-support.html">Contact Teacher</a>
     </div>
 
+    <!-- NEW STUDENT FEEDBACK CARD -->
+
+    <div class="card">
+        <h3>Give Feedback</h3>
+        <p>Share suggestions, report technical problems and help us improve ALETECH STUDENT LEARNING HUB.</p>
+        <a href="feedback.html">Submit Feedback</a>
+    </div>
+
 </section>
 
 <footer>
@@ -738,8 +746,6 @@
 
         const now = new Date();
         const end = new Date(trial.trial_end);
-        const start = new Date(trial.trial_start);
-
         const validDate = !Number.isNaN(end.getTime());
 
         let status = (trial.trial_status || "").toLowerCase();
@@ -1307,4 +1313,3 @@
 
 </body>
 </html>
-```
