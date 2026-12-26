@@ -1,38 +1,215 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Teacher Dashboard - ALETECH</title>
+<title>Teacher Dashboard - ALETECH STUDENT LEARNING HUB</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
-header{background:#15345b;color:white;padding:25px;text-align:center}
-nav{background:#102947;padding:15px 7%;text-align:right}
-nav a{color:white;text-decoration:none;margin-left:20px}
-nav a:hover{text-decoration:underline}
-.welcome{padding:35px 7% 20px}
-.welcome h2{color:#15345b;margin-bottom:10px}
-.welcome p{line-height:1.6}
-.section-heading{color:#15345b;padding:20px 7% 10px}
-.dashboard{padding:10px 7% 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
-.card{background:white;padding:25px;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.08);transition:transform .2s}
-.card:hover{transform:translateY(-4px)}
-.card h3{color:#15345b;margin-bottom:12px}
-.card p{line-height:1.5;margin-bottom:18px}
-.card a{display:inline-block;background:#15345b;color:white;padding:10px 16px;text-decoration:none;border-radius:5px}
-.card a:hover{background:#287044}
-.notice{background:#fff4d6;border-left:5px solid #e0a12b;padding:18px;margin:20px 7% 35px;border-radius:5px;line-height:1.6}
-footer{background:#15345b;color:white;text-align:center;padding:20px;line-height:1.7}
-@media(max-width:600px){
-.welcome{padding:25px 5%}
-.section-heading{padding-left:5%;padding-right:5%}
-.dashboard{padding:10px 5% 20px}
-.notice{margin-left:5%;margin-right:5%}
-nav{text-align:center}
-nav a{margin:0 10px}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    color: #263238;
+}
+
+header {
+    background: #123b68;
+    color: white;
+    padding: 20px;
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+header p {
+    font-size: 13px;
+    opacity: .9;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+button, .button {
+    border: none;
+    border-radius: 7px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.logout-btn {
+    background: #e53935;
+    color: white;
+}
+
+main {
+    max-width: 1200px;
+    margin: 25px auto;
+    padding: 0 16px;
+}
+
+.welcome {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    color: #123b68;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #607080;
+    line-height: 1.6;
+}
+
+.teacher-details {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.section {
+    margin-bottom: 30px;
+}
+
+.section-title {
+    color: #123b68;
+    font-size: 20px;
+    margin-bottom: 14px;
+    padding-bottom: 9px;
+    border-bottom: 2px solid #dce6f1;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    border: 1px solid #e7edf4;
+    transition: .2s;
+    display: flex;
+    flex-direction: column;
+    min-height: 175px;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 14px rgba(0,0,0,.10);
+}
+
+.card-icon {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    color: #123b68;
+    font-size: 17px;
+    margin-bottom: 9px;
+}
+
+.card p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    flex-grow: 1;
+    margin-bottom: 15px;
+}
+
+.card a {
+    background: #123b68;
+    color: white;
+    text-align: center;
+    padding: 11px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.card a:hover {
+    background: #1d5b91;
+}
+
+.primary-card {
+    border: 2px solid #1d75bd;
+}
+
+.primary-card a {
+    background: #087cbe;
+}
+
+.status-message {
+    background: #fff3cd;
+    color: #664d03;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+    line-height: 1.5;
+}
+
+.hidden {
+    display: none !important;
+}
+
+footer {
+    background: #123b68;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    margin-top: 35px;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 19px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome {
+        padding: 17px;
+    }
 }
 </style>
 </head>
@@ -40,276 +217,341 @@ nav a{margin:0 10px}
 <body>
 
 <header>
-<h1>ALETECH STUDENT LEARNING HUB</h1>
-<p>Teacher Dashboard</p>
+    <div class="header-inner">
+        <div>
+            <h1>ALETECH STUDENT LEARNING HUB</h1>
+            <p>Teacher Dashboard</p>
+        </div>
+
+        <div class="header-actions">
+            <button class="logout-btn" id="logoutBtn" type="button">
+                Logout
+            </button>
+        </div>
+    </div>
 </header>
 
-<nav>
-<a href="index.html">Home</a>
-<a href="login.html" id="logoutLink">Logout</a>
-</nav>
+<main>
 
-<section class="welcome">
-<h2 id="welcomeHeading">Welcome, Teacher!</h2>
-<p>
-Manage your subjects, courses, learning materials,
-lessons and student activities from one place.
-</p>
-</section>
+    <div id="loadingMessage" class="status-message">
+        Checking your teacher account. Please wait...
+    </div>
 
-<h2 class="section-heading">Academic Management</h2>
+    <div id="errorMessage" class="status-message hidden"></div>
 
-<section class="dashboard">
+    <div id="dashboardContent" class="hidden">
 
-<div class="card">
-<h3>My Subjects</h3>
-<p>View and manage your assigned teaching subjects.</p>
-<a href="teacher-subjects.html">Manage Subjects</a>
-</div>
+        <section class="welcome">
+            <h2>Welcome, <span id="teacherName">Teacher</span></h2>
+            <p>
+                Manage your subjects, course content, lessons, assignments,
+                examinations and student support from one place.
+            </p>
 
-<div class="card">
-<h3>Submit New Course</h3>
-<p>Propose new courses for administrator review and approval.</p>
-<a href="teacher-submit-course.html">Submit Course</a>
-</div>
+            <div class="teacher-details">
+                <div><strong>Email:</strong> <span id="teacherEmail">-</span></div>
+                <div><strong>Account:</strong> <span id="teacherStatus">Active</span></div>
+            </div>
+        </section>
 
-<div class="card">
-<h3>My Course Content</h3>
-<p>Create and submit lessons, notes and other learning materials for administrator approval.</p>
-<a href="teacher-content.html">Manage Course Content</a>
-</div>
+        <!-- ACADEMIC MANAGEMENT -->
+        <section class="section">
+            <h2 class="section-title">Academic Management</h2>
 
-</section>
+            <div class="cards">
 
-<h2 class="section-heading">Learning Materials</h2>
+                <div class="card">
+                    <div class="card-icon">📚</div>
+                    <h3>My Subjects</h3>
+                    <p>
+                        View and manage the subjects assigned to your
+                        teacher account.
+                    </p>
+                    <a href="teacher-subjects.html">Open My Subjects</a>
+                </div>
 
-<section class="dashboard">
+                <div class="card">
+                    <div class="card-icon">➕</div>
+                    <h3>Submit New Course</h3>
+                    <p>
+                        Propose a new course when the course you need
+                        is not already available.
+                    </p>
+                    <a href="teacher-submit-course.html">Submit Course</a>
+                </div>
 
-<div class="card">
-<h3>Learning Notes</h3>
-<p>Prepare and upload notes to support student learning.</p>
-<a href="upload-notes.html">Upload Notes</a>
-</div>
+                <div class="card primary-card">
+                    <div class="card-icon">📝</div>
+                    <h3>My Course Content</h3>
+                    <p>
+                        Submit learning notes, materials, lessons,
+                        revision resources and recorded lessons.
+                        Track your submissions and approval status.
+                    </p>
+                    <a href="teacher-content.html">Open Course Content</a>
+                </div>
 
-<div class="card">
-<h3>Recorded Lessons</h3>
-<p>Upload recorded lessons for students to access.</p>
-<a href="upload-recorded-lessons.html">Upload Videos</a>
-</div>
+            </div>
+        </section>
 
-<div class="card">
-<h3>Revision Questions</h3>
-<p>Prepare and upload revision questions for students.</p>
-<a href="upload-revision.html">Upload Questions</a>
-</div>
+        <!-- LEARNING MATERIALS -->
+        <section class="section">
+            <h2 class="section-title">Learning Materials</h2>
 
-<div class="card">
-<h3>Learning Materials</h3>
-<p>View learning materials and resources available through the platform.</p>
-<a href="learning-notes.html">View Materials</a>
-</div>
+            <div class="cards">
 
-</section>
+                <div class="card">
+                    <div class="card-icon">📖</div>
+                    <h3>Learning Materials</h3>
+                    <p>
+                        View available learning notes and approved
+                        educational resources.
+                    </p>
+                    <a href="learning-notes.html">View Learning Materials</a>
+                </div>
 
-<h2 class="section-heading">Teaching Activities</h2>
+            </div>
+        </section>
 
-<section class="dashboard">
+        <!-- TEACHING ACTIVITIES -->
+        <section class="section">
+            <h2 class="section-title">Teaching Activities</h2>
 
-<div class="card">
-<h3>Schedule Live Lessons</h3>
-<p>Organise and schedule online lessons for students.</p>
-<a href="schedule-live-lessons.html">Schedule Lesson</a>
-</div>
+            <div class="cards">
 
-<div class="card">
-<h3>Manage Assignments</h3>
-<p>Create assignments and review student submissions.</p>
-<a href="manage-assignments.html">Manage Assignments</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">🎥</div>
+                    <h3>Schedule Live Lessons</h3>
+                    <p>
+                        Schedule and manage your online live teaching sessions.
+                    </p>
+                    <a href="schedule-live-lessons.html">Schedule Live Lesson</a>
+                </div>
 
-<div class="card">
-<h3>Examinations and Quizzes</h3>
-<p>Create revision tests, quizzes and examinations.</p>
-<a href="create-quizzes.html">Create Quiz</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">📋</div>
+                    <h3>Manage Assignments</h3>
+                    <p>
+                        Create assignments, set deadlines and manage
+                        assignment submissions.
+                    </p>
+                    <a href="manage-assignments.html">Manage Assignments</a>
+                </div>
 
-<div class="card">
-<h3>Manage Examination Sessions</h3>
-<p>Reuse approved examinations by creating new sessions for different months, terms and academic years.</p>
-<a href="manage-exam-sessions.html">Manage Sessions</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">🧠</div>
+                    <h3>Examinations and Quizzes</h3>
+                    <p>
+                        Create and manage online examinations and quizzes
+                        for your students.
+                    </p>
+                    <a href="create-quizzes.html">Open Examinations</a>
+                </div>
 
-<div class="card">
-<h3>Examination Marking</h3>
-<p>Review students' written examination answers, award marks and provide feedback.</p>
-<a href="manage-exam-marking.html">Open Examination Marking</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">🗓️</div>
+                    <h3>Manage Examination Sessions</h3>
+                    <p>
+                        Organise examination sessions and manage
+                        scheduled examinations.
+                    </p>
+                    <a href="manage-exam-sessions.html">Manage Sessions</a>
+                </div>
 
-<div class="card">
-<h3>Recorded Lessons</h3>
-<p>Access recorded lesson resources.</p>
-<a href="recorded-lessons.html">View Lessons</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">✍️</div>
+                    <h3>Examination Marking</h3>
+                    <p>
+                        Review student examination attempts, mark answers
+                        and manage examination results.
+                    </p>
+                    <a href="manage-exam-marking.html">Open Examination Marking</a>
+                </div>
 
-</section>
+            </div>
+        </section>
 
-<h2 class="section-heading">Student Support</h2>
+        <!-- STUDENT SUPPORT -->
+        <section class="section">
+            <h2 class="section-title">Student Support</h2>
 
-<section class="dashboard">
+            <div class="cards">
 
-<div class="card">
-<h3>Student Performance</h3>
-<p>Review student progress and examination results.</p>
-<a href="student-performance.html">View Performance</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h3>Student Performance</h3>
+                    <p>
+                        Monitor student academic performance and
+                        review learning progress.
+                    </p>
+                    <a href="student-performance.html">View Performance</a>
+                </div>
 
-<div class="card">
-<h3>Student Questions</h3>
-<p>View and respond to questions submitted by students.</p>
-<a href="student-questions.html">View Questions</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">❓</div>
+                    <h3>Student Questions</h3>
+                    <p>
+                        View and respond to questions submitted
+                        by your students.
+                    </p>
+                    <a href="student-questions.html">View Questions</a>
+                </div>
 
-<div class="card">
-<h3>Teacher Support</h3>
-<p>Access teacher support and assistance.</p>
-<a href="teacher-support.html">Teacher Support</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">💬</div>
+                    <h3>Teacher Support</h3>
+                    <p>
+                        Access teacher support and assistance.
+                    </p>
+                    <a href="teacher-support.html">Open Teacher Support</a>
+                </div>
 
-<div class="card">
-<h3>Give Feedback</h3>
-<p>Share suggestions, report technical problems and help us improve ALETECH STUDENT LEARNING HUB.</p>
-<a href="feedback.html">Submit Feedback</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">📨</div>
+                    <h3>Give Feedback</h3>
+                    <p>
+                        Send suggestions, comments or feedback
+                        about the learning hub.
+                    </p>
+                    <a href="feedback.html">Submit Feedback</a>
+                </div>
 
-<div class="card">
-<h3>My Feedback &amp; Responses</h3>
-<p>Track feedback you have submitted, check its current status and read responses from the administrator.</p>
-<a href="my-feedback.html">View My Feedback</a>
-</div>
+                <div class="card">
+                    <div class="card-icon">📩</div>
+                    <h3>My Feedback and Responses</h3>
+                    <p>
+                        View feedback you have submitted and
+                        read administrator responses.
+                    </p>
+                    <a href="my-feedback.html">View My Feedback</a>
+                </div>
 
-</section>
+            </div>
+        </section>
 
-<div class="notice">
-<strong>Important Notice:</strong>
-Courses and learning materials submitted by teachers may require administrator approval before students can access them.
-</div>
+    </div>
+</main>
 
 <footer>
-<p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-<p>Learn • Connect • Excel</p>
+    <p>© <span id="currentYear"></span> ALETECH STUDENT LEARNING HUB</p>
+    <p>Development by ALETECH</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
-const SUPABASE_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-const client=window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
 );
 
-let accessVerified=false;
+const loadingMessage = document.getElementById("loadingMessage");
+const errorMessage = document.getElementById("errorMessage");
+const dashboardContent = document.getElementById("dashboardContent");
 
-async function checkTeacherAccess(){
+document.getElementById("currentYear").textContent =
+    new Date().getFullYear();
 
-try{
-
-const {data:sessionData,error:sessionError}=
-await client.auth.getSession();
-
-if(sessionError||!sessionData.session){
-window.location.replace("login.html");
-return;
+function showError(message) {
+    loadingMessage.classList.add("hidden");
+    dashboardContent.classList.add("hidden");
+    errorMessage.textContent = message;
+    errorMessage.classList.remove("hidden");
 }
 
-const user=sessionData.session.user;
+async function checkTeacherAccess() {
+    try {
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabaseClient.auth.getSession();
 
-const {data:profile,error:profileError}=await client
-.from("profiles")
-.select("role,full_name,account_status")
-.eq("user_id",user.id)
-.maybeSingle();
+        if (sessionError) throw sessionError;
 
-if(profileError||!profile){
-await client.auth.signOut();
-window.location.replace("login.html");
-return;
+        if (!session) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const currentUser = session.user;
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("*")
+                .eq("user_id", currentUser.id)
+                .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        if (!profile) {
+            showError(
+                "Your profile could not be found. Please contact the administrator."
+            );
+            return;
+        }
+
+        if (profile.role === "student") {
+            window.location.href = "student-dashboard.html";
+            return;
+        }
+
+        if (profile.role === "administrator") {
+            window.location.href = "admin-dashboard.html";
+            return;
+        }
+
+        if (profile.role !== "teacher") {
+            showError(
+                "You do not have permission to access the teacher dashboard."
+            );
+            return;
+        }
+
+        if (profile.account_status !== "active") {
+            showError(
+                "Your teacher account is not active. Please contact the administrator for assistance."
+            );
+            return;
+        }
+
+        document.getElementById("teacherName").textContent =
+            profile.full_name || "Teacher";
+
+        document.getElementById("teacherEmail").textContent =
+            profile.email || currentUser.email || "-";
+
+        document.getElementById("teacherStatus").textContent =
+            profile.account_status || "Active";
+
+        loadingMessage.classList.add("hidden");
+        errorMessage.classList.add("hidden");
+        dashboardContent.classList.remove("hidden");
+
+    } catch (error) {
+        console.error("Teacher dashboard error:", error);
+
+        showError(
+            "Unable to load your dashboard. Please refresh the page or sign in again. Details: " +
+            (error.message || "Unknown error")
+        );
+    }
 }
 
-if(profile.role==="student"){
-window.location.replace("student-dashboard.html");
-return;
-}
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    const { error } = await supabaseClient.auth.signOut();
 
-if(profile.role==="administrator"){
-window.location.replace("admin-dashboard.html");
-return;
-}
+    if (error) {
+        alert("Unable to log out: " + error.message);
+        return;
+    }
 
-if(profile.role!=="teacher"){
-await client.auth.signOut();
-window.location.replace("login.html");
-return;
-}
-
-if(profile.account_status!=="active"){
-
-await client.auth.signOut();
-
-alert("Your teacher account is currently inactive. Please contact the ALETECH administrator.");
-
-window.location.replace("login.html");
-return;
-
-}
-
-accessVerified=true;
-
-document.getElementById("welcomeHeading").textContent=
-"Welcome, "+(profile.full_name||"Teacher")+"!";
-
-document.body.style.display="block";
-
-}catch(error){
-
-console.error("Teacher access error:",error);
-
-alert("Unable to verify your teacher account. Please log in again.");
-
-await client.auth.signOut();
-
-window.location.replace("login.html");
-
-}
-
-}
-
-document.body.style.display="none";
-
-document.getElementById("logoutLink").addEventListener("click",async function(event){
-
-event.preventDefault();
-
-await client.auth.signOut();
-
-window.location.replace("login.html");
-
+    window.location.href = "login.html";
 });
 
 checkTeacherAccess();
-
-client.auth.onAuthStateChange(function(event,session){
-
-if(event==="SIGNED_OUT"&&accessVerified){
-window.location.replace("login.html");
-}
-
-});
-
 </script>
 
 </body>
 </html>
-```
