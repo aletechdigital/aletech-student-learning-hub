@@ -10,11 +10,12 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263445}
-header{background:#12345a;color:white;text-align:center;padding:22px}
-header h1{margin:0}
+header{background:#12345a;color:white;text-align:center;padding:22px 15px}
+header h1{margin:0;font-size:25px}
+header p{margin-bottom:0}
 nav{background:#102947;padding:13px;text-align:right}
-nav a{color:white;text-decoration:none;margin-right:20px}
-.container{max-width:1100px;width:94%;margin:25px auto}
+nav a{color:white;text-decoration:none;margin-right:20px;font-weight:bold}
+.container{max-width:1150px;width:94%;margin:25px auto}
 .card{background:white;padding:22px;border-radius:10px;box-shadow:0 2px 12px #0000000d;margin-bottom:20px}
 h2,h3{color:#12345a}
 label{display:block;font-weight:bold;margin:13px 0 7px}
@@ -22,8 +23,8 @@ select,input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-ra
 textarea{min-height:90px;resize:vertical}
 button{background:#12345a;color:white;border:0;border-radius:6px;padding:12px 17px;margin:5px 5px 5px 0;font-weight:bold;cursor:pointer}
 button:disabled{background:#9aa5b1;cursor:not-allowed}
-.secondary{background:#526579}
 .green{background:#16803c}
+.secondary{background:#526579}
 .message{padding:13px;border-radius:7px;margin:12px 0;line-height:1.5;overflow-wrap:anywhere}
 .info{background:#e9f2fc;color:#174b80}
 .success{background:#dcfce7;color:#166534}
@@ -33,16 +34,27 @@ button:disabled{background:#9aa5b1;cursor:not-allowed}
 .answer-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;background:white;padding:14px;border-radius:7px;border:1px solid #e2e8f0}
 .meta{color:#64748b;font-size:14px;line-height:1.6}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}
+.stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:15px}
+.stat strong{display:block;font-size:25px;color:#12345a;margin-bottom:5px}
 .badge{display:inline-block;padding:5px 9px;border-radius:5px;background:#e9f2fc;color:#174b80;font-size:12px}
 .badge.pending{background:#fff4d6;color:#805900}
 .badge.review{background:#ede9fe;color:#5b21b6}
 .badge.marked{background:#dcfce7;color:#166534}
+.badge.automatic{background:#e2e8f0;color:#334155}
 .empty{padding:25px;text-align:center;color:#64748b;background:#f8fafc;border-radius:8px}
+.progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress-bar{height:100%;background:#16803c;width:0}
 footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
-@media(max-width:650px){
+.hidden{display:none!important}
+@media(max-width:750px){
 .container{width:96%}
 .card{padding:16px}
 .grid{grid-template-columns:1fr}
+.stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){
+.stats{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -64,21 +76,22 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 Checking your account...
 </div>
 
-<section id="mainContent" style="display:none">
+<section id="mainContent" class="hidden">
 
 <div class="card">
+
 <h2>Manage Examination Marking</h2>
 
 <p class="meta">
 Review written examination answers, award marks and provide feedback.
-Multiple-choice questions are marked automatically.
+Multiple-choice questions are marked separately by the examination system.
 </p>
 
 <div class="message info">
-<strong>How marking works:</strong><br>
-Manual marking: Award marks yourself.<br>
-Automatic marking with review: Check the suggested marks and award or adjust marks as appropriate.<br>
-Automatic marking: Written answers are marked using the configured rubric.
+<strong>Marking instructions</strong><br>
+<strong>Manual:</strong> Award marks yourself according to the marking scheme.<br>
+<strong>Automatic with teacher review:</strong> Check the suggested answer and confirm or adjust the marks.<br>
+<strong>Automatic:</strong> The system marks answers automatically. Manual changes are not available on this page.
 </div>
 
 <div class="grid">
@@ -109,9 +122,37 @@ Automatic marking: Written answers are marked using the configured rubric.
 Loading examination answers...
 </div>
 
+<div class="stats">
+<div class="stat">
+<strong id="totalCount">0</strong>
+<span class="meta">Total answers</span>
+</div>
+<div class="stat">
+<strong id="pendingCount">0</strong>
+<span class="meta">Manual marking</span>
+</div>
+<div class="stat">
+<strong id="reviewCount">0</strong>
+<span class="meta">Teacher review</span>
+</div>
+<div class="stat">
+<strong id="markedCount">0</strong>
+<span class="meta">Marked</span>
+</div>
+</div>
+
+<div>
+<strong>Marking progress</strong>
+<div class="progress">
+<div id="progressBar" class="progress-bar"></div>
+</div>
+<p class="meta" id="progressText">0% completed</p>
+</div>
+
 </div>
 
 <div class="card">
+
 <h2>Written Answers</h2>
 
 <div id="answersList">
@@ -120,14 +161,27 @@ Loading examination answers...
 
 </div>
 
+<div class="card">
+<h2>Important: Examination Results</h2>
+<div class="message warning">
+Saving marks does not release examination results.
+Results remain hidden from students until an authorised administrator completes the result calculation and release process.
+</div>
+</div>
+
 </section>
+
 </main>
 
 <footer>
 © ALETECH STUDENT LEARNING HUB
+<br>
+Development by ALETECH
 </footer>
 
 <script>
+"use strict";
+
 const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
 const SUPABASE_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
@@ -145,6 +199,8 @@ let allAnswers=[];
 let allQuestions=[];
 let allSubmissions=[];
 let allExaminations=[];
+
+let loading=false;
 
 function escapeHTML(v){
 return String(v??"").replace(/[&<>"']/g,c=>({
@@ -177,24 +233,51 @@ function isPending(a){
 return answerStatus(a)==="pending";
 }
 
-function statusLabel(a){
+function getExamMode(exam){
+return String(exam?.written_marking_mode||"").toLowerCase();
+}
+
+function canMark(a,exam){
+
+if(isMarked(a))return false;
+
+const mode=getExamMode(exam);
+
+if(mode==="manual"){
+return isPending(a);
+}
+
+if(mode==="automatic_with_teacher_review"){
+return isAwaitingReview(a);
+}
+
+return false;
+}
+
+function statusLabel(a,exam){
 
 if(isMarked(a))return "Marked";
 
-if(isAwaitingReview(a))return "Awaiting teacher review";
-
-return "Awaiting manual marking";
-
+if(getExamMode(exam)==="automatic"){
+return "Automatic marking";
 }
 
-function statusClass(a){
+if(isAwaitingReview(a))return "Awaiting teacher review";
+
+if(isPending(a))return "Awaiting manual marking";
+
+return "Unrecognised marking status";
+}
+
+function statusClass(a,exam){
 
 if(isMarked(a))return "marked";
+
+if(getExamMode(exam)==="automatic")return "automatic";
 
 if(isAwaitingReview(a))return "review";
 
 return "pending";
-
 }
 
 async function checkAccess(){
@@ -212,30 +295,34 @@ currentUser=data.user;
 
 const {data:p,error:pe}=await db
 .from("profiles")
-.select("role")
+.select("role,account_status")
 .eq("user_id",currentUser.id)
 .single();
 
-if(pe||!p||!["teacher","administrator"].includes(p.role)){
-throw new Error(
-"Only authorised teachers and administrators can access examination marking."
-);
+if(pe||!p){
+throw new Error("Your account profile could not be verified.");
+}
+
+if(!["teacher","administrator"].includes(p.role)){
+throw new Error("Only teachers and administrators can access examination marking.");
+}
+
+if(p.account_status!=="active"){
+throw new Error("Your account is not active. Please contact the administrator.");
 }
 
 currentRole=p.role;
 
-showMessage(
-"Account verified. Loading examination answers...",
-"success"
-);
+showMessage("Account verified. Loading examination answers...","success");
 
-$("mainContent").style.display="block";
+$("mainContent").classList.remove("hidden");
 
 await loadAnswers();
 
 }catch(err){
 
-showMessage(err.message,"error");
+console.error(err);
+showMessage(err.message||"Could not verify your account.","error");
 
 }
 
@@ -243,11 +330,17 @@ showMessage(err.message,"error");
 
 async function loadAnswers(){
 
+if(loading)return;
+
+loading=true;
+
 $("answersList").innerHTML=
 '<div class="empty">Loading answers...</div>';
 
 $("summary").className="message info";
 $("summary").textContent="Loading examination answers...";
+
+$("refreshButton").disabled=true;
 
 try{
 
@@ -270,7 +363,7 @@ db.from("exam_submissions")
 .select("id,exam_id,student_id,submission_status,submitted_at,started_at"),
 
 db.from("examinations")
-.select("id,exam_title,subject_name,grade_or_form,curriculum,created_by")
+.select("id,exam_title,subject_name,grade_or_form,curriculum,created_by,written_marking_mode,exam_format")
 
 ]);
 
@@ -287,16 +380,25 @@ allExaminations=examResult.data||[];
 renderExamFilter();
 renderAnswers();
 
+showMessage("Examination answers loaded successfully.","success");
+
 }catch(err){
 
 console.error(err);
 
-$("answersList").innerHTML="";
+$("answersList").innerHTML=
+'<div class="message error">Could not load answers: '+
+escapeHTML(err.message)+'</div>';
 
 $("summary").className="message error";
+$("summary").textContent="Please check the database permissions and table columns: "+err.message;
 
-$("summary").textContent=
-"Could not load answers: "+err.message;
+}
+
+finally{
+
+loading=false;
+$("refreshButton").disabled=false;
 
 }
 
@@ -306,10 +408,15 @@ function renderExamFilter(){
 
 const previous=$("examFilter").value;
 
+const exams=allExaminations.filter(e=>
+currentRole==="administrator"||
+String(e.created_by)===String(currentUser.id)
+);
+
 $("examFilter").innerHTML=
 '<option value="">All examinations</option>'+
-allExaminations.map(e=>`
-<option value="${e.id}">
+exams.map(e=>`
+<option value="${escapeHTML(e.id)}">
 ${escapeHTML(e.exam_title)} - ${escapeHTML(e.subject_name||"")}
 </option>
 `).join("");
@@ -337,10 +444,7 @@ x=>Number(x.id)===Number(a.submission_id)
 
 if(!q||!s)return false;
 
-// Only submitted examinations can be marked.
-if(
-String(s.submission_status||"").toLowerCase()!=="submitted"
-){
+if(String(s.submission_status||"").toLowerCase()!=="submitted"){
 return false;
 }
 
@@ -350,16 +454,12 @@ x=>Number(x.id)===Number(s.exam_id)
 
 if(!exam)return false;
 
-// Only written questions are handled on this page.
-if(String(q.question_type).toLowerCase()!=="written"){
+if(String(q.question_type||"").toLowerCase()!=="written"){
 return false;
 }
 
-// Teachers only see examinations they created.
-if(
-currentRole==="teacher" &&
-String(exam.created_by)!==String(currentUser.id)
-){
+if(currentRole==="teacher"&&
+String(exam.created_by)!==String(currentUser.id)){
 return false;
 }
 
@@ -367,7 +467,13 @@ if(examId&&Number(exam.id)!==Number(examId)){
 return false;
 }
 
-// Apply marking status filter.
+const mode=getExamMode(exam);
+
+// Exclude records with unknown marking modes.
+if(!["manual","automatic_with_teacher_review","automatic"].includes(mode)){
+return false;
+}
+
 if(status==="awaiting"&&isMarked(a)){
 return false;
 }
@@ -390,18 +496,35 @@ return true;
 
 }
 
-function renderAnswers(){
-
-const records=getAnswerRecords();
+function updateSummary(records){
 
 const pending=records.filter(a=>isPending(a)).length;
 const review=records.filter(a=>isAwaitingReview(a)).length;
 const marked=records.filter(a=>isMarked(a)).length;
+const total=records.length;
+
+$("totalCount").textContent=total;
+$("pendingCount").textContent=pending;
+$("reviewCount").textContent=review;
+$("markedCount").textContent=marked;
+
+const percentage=total?Math.round((marked/total)*100):0;
+
+$("progressBar").style.width=percentage+"%";
+$("progressText").textContent=percentage+"% of displayed answers marked";
 
 $("summary").className="message info";
 
 $("summary").textContent=
-`Written answers displayed: ${records.length} · Awaiting manual marking: ${pending} · Awaiting teacher review: ${review} · Marked: ${marked}`;
+`Displayed answers: ${total} · Manual marking: ${pending} · Teacher review: ${review} · Marked: ${marked}`;
+
+}
+
+function renderAnswers(){
+
+const records=getAnswerRecords();
+
+updateSummary(records);
 
 if(!records.length){
 
@@ -427,10 +550,12 @@ x=>Number(x.id)===Number(s.exam_id)
 );
 
 const alreadyMarked=isMarked(a);
+const allowed=canMark(a,exam);
+const automatic=getExamMode(exam)==="automatic";
 
 return `
 
-<div class="answer-card" id="answer-${a.id}">
+<div class="answer-card" id="answer-${Number(a.id)}">
 
 <div class="grid">
 
@@ -442,23 +567,20 @@ ${escapeHTML(exam.subject_name||"")}
 · ${escapeHTML(exam.grade_or_form||"")}
 </p>
 
-<p class="meta">
-${escapeHTML(exam.curriculum||"")}
-</p>
+<p class="meta">${escapeHTML(exam.curriculum||"")}</p>
+
+<span class="badge automatic">
+${escapeHTML(getExamMode(exam).replaceAll("_"," "))}
+</span>
 </div>
 
 <div>
-<span class="badge ${statusClass(a)}">
-${escapeHTML(statusLabel(a))}
+<span class="badge ${statusClass(a,exam)}">
+${escapeHTML(statusLabel(a,exam))}
 </span>
 
-<p class="meta">
-Submission ID: ${escapeHTML(s.id)}
-</p>
-
-<p class="meta">
-Student ID: ${escapeHTML(s.student_id)}
-</p>
+<p class="meta">Submission ID: ${escapeHTML(s.id)}</p>
+<p class="meta">Student ID: ${escapeHTML(s.student_id)}</p>
 
 </div>
 
@@ -471,21 +593,27 @@ ${escapeHTML(q.section_key||"")}
 · Maximum marks: ${escapeHTML(q.marks)}
 </p>
 
-<div class="answer-text">
-${escapeHTML(q.question_text)}
-</div>
+<div class="answer-text">${escapeHTML(q.question_text)}</div>
 
 <h3>Student's Answer</h3>
 
-<div class="answer-text">
-${escapeHTML(a.student_answer||"No answer provided")}
+<div class="answer-text">${escapeHTML(a.student_answer||"No answer provided")}</div>
+
+${
+automatic
+?`
+<div class="message info">
+This examination uses automatic marking. Marks are not editable on this page.
 </div>
+`
+:""
+}
 
 ${
 isAwaitingReview(a)
 ?`
 <div class="message warning">
-This answer has automatically suggested marks. Please review the answer and confirm or adjust the marks before saving.
+This answer has automatically suggested marks. Review the answer and confirm or adjust the marks before saving.
 </div>
 `
 :""
@@ -503,35 +631,41 @@ alreadyMarked
 :""
 }
 
-<label for="marks-${a.id}">
+${
+allowed
+?`
+<label for="marks-${Number(a.id)}">
 Marks awarded (maximum ${escapeHTML(q.marks)})
 </label>
 
 <input
-id="marks-${a.id}"
+id="marks-${Number(a.id)}"
 type="number"
 min="0"
 max="${Number(q.marks)}"
 step="0.01"
 value="${a.marks_awarded??""}"
 placeholder="Enter marks awarded"
-${alreadyMarked?"disabled":""}
 >
 
-<label for="feedback-${a.id}">
-Teacher feedback
-</label>
+<label for="feedback-${Number(a.id)}">Teacher feedback</label>
 
 <textarea
-id="feedback-${a.id}"
+id="feedback-${Number(a.id)}"
 placeholder="Enter feedback for the student"
-${alreadyMarked?"disabled":""}
 >${escapeHTML(a.marking_feedback||"")}</textarea>
+
+<button class="green" onclick="saveMark(${Number(a.id)},${Number(q.marks)})">
+Save Mark and Feedback
+</button>
+`
+:""
+}
 
 ${
 alreadyMarked
 ?'<p class="meta">This answer has already been marked.</p>'
-:`<button class="green" onclick="saveMark(${Number(a.id)},${Number(q.marks)})">Save Mark and Feedback</button>`
+:""
 }
 
 </div>
@@ -558,23 +692,53 @@ alert("This answer has already been marked.");
 return;
 }
 
+const question=allQuestions.find(
+q=>Number(q.id)===Number(answer.question_id)
+);
+
+const submission=allSubmissions.find(
+s=>Number(s.id)===Number(answer.submission_id)
+);
+
+const exam=allExaminations.find(
+e=>Number(e.id)===Number(submission?.exam_id)
+);
+
+if(!question||!submission||!exam){
+alert("The examination information could not be verified.");
+return;
+}
+
+if(!canMark(answer,exam)){
+alert("This answer is not eligible for manual marking or teacher review.");
+return;
+}
+
+if(currentRole==="teacher"&&
+String(exam.created_by)!==String(currentUser.id)){
+alert("You are not authorised to mark this examination.");
+return;
+}
+
 const marksInput=$("marks-"+answerId);
 const feedbackInput=$("feedback-"+answerId);
+
+if(!marksInput||!feedbackInput){
+alert("The marking fields could not be found.");
+return;
+}
 
 const marks=Number(marksInput.value);
 const feedback=feedbackInput.value.trim();
 
 if(
-marksInput.value==="" ||
-!Number.isFinite(marks) ||
-marks<0 ||
+marksInput.value===""||
+!Number.isFinite(marks)||
+marks<0||
 marks>Number(maxMarks)
 ){
 
-alert(
-"Enter a valid mark between 0 and "+maxMarks+"."
-);
-
+alert("Enter a valid mark between zero and "+maxMarks+".");
 return;
 
 }
@@ -613,9 +777,7 @@ await loadAnswers();
 
 console.error(err);
 
-alert(
-"Could not save marking: "+err.message
-);
+alert("Could not save marking: "+err.message);
 
 if(button){
 button.disabled=false;
@@ -626,20 +788,9 @@ button.textContent="Save Mark and Feedback";
 
 }
 
-$("refreshButton").addEventListener(
-"click",
-loadAnswers
-);
-
-$("examFilter").addEventListener(
-"change",
-renderAnswers
-);
-
-$("statusFilter").addEventListener(
-"change",
-renderAnswers
-);
+$("refreshButton").addEventListener("click",loadAnswers);
+$("examFilter").addEventListener("change",renderAnswers);
+$("statusFilter").addEventListener("change",renderAnswers);
 
 checkAccess();
 
