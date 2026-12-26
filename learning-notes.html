@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Learning Notes - ALETECH</title>
+    <title>Learning Notes - ALETECH STUDENT LEARNING HUB</title>
 
     <style>
         * {
@@ -26,6 +26,11 @@
             text-align: center;
         }
 
+        header h1 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
         nav {
             background: #102947;
             padding: 15px;
@@ -38,8 +43,23 @@
             margin-right: 20px;
         }
 
+        nav a:hover {
+            text-decoration: underline;
+        }
+
         .container {
             padding: 35px 7%;
+            min-height: 65vh;
+        }
+
+        .container h2 {
+            color: #15345b;
+            margin-bottom: 10px;
+        }
+
+        #studentGrade {
+            margin-top: 10px;
+            color: #526477;
         }
 
         .notes-container {
@@ -70,6 +90,12 @@
         .material p {
             line-height: 1.5;
             margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .material-details {
+            color: #68798b;
+            font-size: 13px;
         }
 
         .open-btn {
@@ -87,11 +113,22 @@
             background: #24558a;
         }
 
+        .open-btn:disabled {
+            background: #888;
+            cursor: not-allowed;
+        }
+
         .message {
             margin-top: 20px;
             padding: 15px;
             background: white;
             border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .message.error {
+            color: #a12626;
+            background: #fff0f0;
         }
 
         footer {
@@ -100,6 +137,7 @@
             text-align: center;
             padding: 20px;
             margin-top: 40px;
+            line-height: 1.7;
         }
 
         @media(max-width: 600px) {
@@ -110,6 +148,14 @@
             nav {
                 text-align: center;
             }
+
+            nav a {
+                margin: 0 8px;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
         }
     </style>
 </head>
@@ -118,18 +164,19 @@
 
 <header>
     <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Learning Notes</p>
+    <p>Learning Notes and Approved Materials</p>
 </header>
 
 <nav>
-    <a href="student-dashboard.html">Dashboard</a>
+    <a id="dashboardLink" href="student-dashboard.html">Dashboard</a>
     <a href="index.html">Home</a>
 </nav>
 
 <section class="container">
 
-    <h2>My Learning Notes</h2>
-    <p id="studentGrade">Loading your class information...</p>
+    <h2 id="pageHeading">My Learning Notes</h2>
+
+    <p id="studentGrade">Checking your account...</p>
 
     <div id="message" class="message">
         Loading approved learning materials...
@@ -142,13 +189,16 @@
 <footer>
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
+    <p>Development by ALETECH</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const SUPABASE_KEY =
+    "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
 const client = window.supabase.createClient(
     SUPABASE_URL,
@@ -158,6 +208,10 @@ const client = window.supabase.createClient(
 const container = document.getElementById("notesContainer");
 const message = document.getElementById("message");
 const studentGrade = document.getElementById("studentGrade");
+const pageHeading = document.getElementById("pageHeading");
+const dashboardLink = document.getElementById("dashboardLink");
+
+let currentRole = null;
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, function(char) {
@@ -171,137 +225,317 @@ function escapeHTML(value) {
     });
 }
 
+function showMessage(text, isError = false) {
+    message.textContent = text;
+    message.className = isError
+        ? "message error"
+        : "message";
+}
+
 async function loadLearningMaterials() {
 
-    const { data: { user }, error: authError } =
-        await client.auth.getUser();
+    try {
 
-    if (authError || !user) {
-        window.location.href = "login.html";
-        return;
-    }
+        // 1. Check the logged-in user
+        const {
+            data: { user },
+            error: authError
+        } = await client.auth.getUser();
 
-    // Get the student's class or form
-    const { data: student, error: studentError } = await client
-    .from("students")
-    .select("grade_or_form, curriculum")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-    if (studentError) {
-        message.textContent =
-            "Unable to load your student information. Please try again.";
-        return;
-    }
-
-    if (!student || !student.grade_or_form) {
-        studentGrade.textContent = "";
-        message.textContent =
-            "Your class or form has not been assigned. Please contact the administrator.";
-        return;
-    }
-
-    const grade = student.grade_or_form;
-    const curriculum = student.curriculum;
-
-    studentGrade.textContent = "Your Class: " + grade;
-
-    // Retrieve approved materials for this student's grade or form
-    const { data: materials, error: materialsError } = await client
-    .from("learning_materials")
-    .select("id, material_title, subject_name, curriculum, grade_or_form, description, file_url, created_at")
-    .eq("grade_or_form", grade)
-    .eq("curriculum", curriculum)
-    .eq("status", "approved")
-    .order("created_at", { ascending: false });
-
-    console.log("Student details:", student);
-console.log("Materials returned:", materials);
-console.log("Materials error:", materialsError);
-
-if (materialsError) {
-    message.textContent = materialsError.message;
-    return;
-}
-
-    container.innerHTML = "";
-
-    if (!materials || materials.length === 0) {
-        message.textContent =
-            "No approved learning materials are available for your class yet.";
-        return;
-    }
-
-    message.textContent =
-        "Your approved learning materials are displayed below.";
-
-    // Organise materials by subject
-    const subjects = {};
-
-    materials.forEach(material => {
-        const subject = material.subject_name || "Other Materials";
-
-        if (!subjects[subject]) {
-            subjects[subject] = [];
+        if (authError || !user) {
+            window.location.href = "login.html";
+            return;
         }
 
-        subjects[subject].push(material);
-    });
+        // 2. Get the user's profile and account role
+        const { data: profile, error: profileError } = await client
+            .from("profiles")
+            .select("user_id, full_name, role, account_status")
+            .eq("user_id", user.id)
+            .maybeSingle();
 
-    Object.keys(subjects).sort().forEach(subject => {
+        if (profileError) {
+            showMessage(
+                "Unable to verify your account. Please try again. " +
+                profileError.message,
+                true
+            );
+            return;
+        }
 
-        const card = document.createElement("div");
-        card.className = "note";
+        if (!profile) {
+            showMessage(
+                "Your account profile could not be found. Please contact the administrator.",
+                true
+            );
+            return;
+        }
 
-        card.innerHTML = `
-            <h3>${escapeHTML(subject)}</h3>
-            <p>Approved learning materials for ${escapeHTML(grade)}.</p>
-            <div class="materials-list"></div>
-        `;
+        // 3. Check account status
+        if (profile.account_status !== "active") {
+            showMessage(
+                "Your account is not active. Please contact the administrator.",
+                true
+            );
+            return;
+        }
 
-        const list = card.querySelector(".materials-list");
+        currentRole = profile.role;
 
-        subjects[subject].forEach(material => {
+        // 4. Decide which dashboard link to show
+        if (currentRole === "teacher") {
 
-            const item = document.createElement("div");
-            item.className = "material";
+            dashboardLink.href = "teacher-dashboard.html";
 
-            item.innerHTML = `
-                <p><strong>${escapeHTML(material.material_title)}</strong></p>
-                <p>${escapeHTML(material.description || "")}</p>
-                <button class="open-btn" type="button">
-                    Open / Download Notes
-                </button>
+            pageHeading.textContent = "Approved Learning Materials";
+
+            studentGrade.textContent =
+                "Welcome, " + (profile.full_name || "Teacher") +
+                ". You can view approved learning materials.";
+
+        } else if (currentRole === "student") {
+
+            dashboardLink.href = "student-dashboard.html";
+
+            pageHeading.textContent = "My Learning Notes";
+
+        } else if (currentRole === "administrator") {
+
+            window.location.href = "admin-dashboard.html";
+            return;
+
+        } else {
+
+            showMessage(
+                "Your account does not have permission to access this page.",
+                true
+            );
+            return;
+        }
+
+        // 5. Prepare the learning materials query
+        let materialsQuery = client
+            .from("learning_materials")
+            .select(
+                "id, material_title, subject_name, curriculum, grade_or_form, description, file_url, created_at"
+            )
+            .eq("status", "approved")
+            .order("created_at", { ascending: false });
+
+        // 6. Students see materials for their assigned class.
+        // Teachers can view all approved learning materials.
+        if (currentRole === "student") {
+
+            const { data: student, error: studentError } = await client
+                .from("students")
+                .select("grade_or_form, curriculum")
+                .eq("user_id", user.id)
+                .maybeSingle();
+
+            if (studentError) {
+                showMessage(
+                    "Unable to load your student information. Please try again. " +
+                    studentError.message,
+                    true
+                );
+                return;
+            }
+
+            if (!student || !student.grade_or_form) {
+
+                studentGrade.textContent = "";
+
+                showMessage(
+                    "Your class or form has not been assigned. Please contact the administrator."
+                );
+
+                return;
+            }
+
+            const grade = student.grade_or_form;
+            const curriculum = student.curriculum;
+
+            studentGrade.textContent =
+                "Your Class: " + grade +
+                (curriculum ? " | Curriculum: " + curriculum : "");
+
+            materialsQuery = materialsQuery
+                .eq("grade_or_form", grade)
+                .eq("curriculum", curriculum);
+
+        }
+
+        // 7. Retrieve approved learning materials
+        const {
+            data: materials,
+            error: materialsError
+        } = await materialsQuery;
+
+        console.log("Account role:", currentRole);
+        console.log("Materials returned:", materials);
+        console.log("Materials error:", materialsError);
+
+        if (materialsError) {
+            showMessage(
+                "Unable to load learning materials: " +
+                materialsError.message,
+                true
+            );
+            return;
+        }
+
+        container.innerHTML = "";
+
+        if (!materials || materials.length === 0) {
+
+            showMessage(
+                currentRole === "teacher"
+                    ? "There are currently no approved learning materials available."
+                    : "No approved learning materials are available for your class yet."
+            );
+
+            return;
+        }
+
+        showMessage(
+            currentRole === "teacher"
+                ? "Approved learning materials are displayed below. You can open or download them."
+                : "Your approved learning materials are displayed below."
+        );
+
+        // 8. Organise materials by subject
+        const subjects = {};
+
+        materials.forEach(material => {
+
+            const subject = material.subject_name || "Other Materials";
+
+            if (!subjects[subject]) {
+                subjects[subject] = [];
+            }
+
+            subjects[subject].push(material);
+
+        });
+
+        // 9. Display each subject and its materials
+        Object.keys(subjects).sort().forEach(subject => {
+
+            const card = document.createElement("div");
+            card.className = "note";
+
+            card.innerHTML = `
+                <h3>${escapeHTML(subject)}</h3>
+                <p>Approved learning materials.</p>
+                <div class="materials-list"></div>
             `;
 
-            item.querySelector("button").addEventListener("click", () => {
-                openMaterial(material.file_url);
+            const list = card.querySelector(".materials-list");
+
+            subjects[subject].forEach(material => {
+
+                const item = document.createElement("div");
+                item.className = "material";
+
+                const classDetails = [
+                    material.grade_or_form,
+                    material.curriculum
+                ].filter(Boolean).join(" | ");
+
+                item.innerHTML = `
+                    <p>
+                        <strong>${escapeHTML(material.material_title)}</strong>
+                    </p>
+
+                    <p>${escapeHTML(material.description || "")}</p>
+
+                    ${
+                        classDetails
+                            ? `<p class="material-details">${escapeHTML(classDetails)}</p>`
+                            : ""
+                    }
+
+                    <button class="open-btn" type="button">
+                        Open / Download Notes
+                    </button>
+                `;
+
+                const openButton = item.querySelector("button");
+
+                openButton.addEventListener("click", async () => {
+
+                    openButton.disabled = true;
+                    openButton.textContent = "Opening...";
+
+                    await openMaterial(material.file_url);
+
+                    openButton.disabled = false;
+                    openButton.textContent = "Open / Download Notes";
+
+                });
+
+                list.appendChild(item);
+
             });
 
-            list.appendChild(item);
+            container.appendChild(card);
+
         });
 
-        container.appendChild(card);
-    });
+    } catch (error) {
+
+        console.error("Learning materials error:", error);
+
+        showMessage(
+            "An unexpected error occurred while loading learning materials. Please refresh the page.",
+            true
+        );
+
+    }
 }
 
+// 10. Open or download a learning material
 async function openMaterial(filePath) {
 
-    const { data, error } = await client.storage
-        .from("learning-notes")
-        .createSignedUrl(filePath, 3600, {
-            download: true
-        });
-
-    if (error || !data || !data.signedUrl) {
-        alert("Unable to open this learning material. Please try again.");
+    if (!filePath) {
+        alert("No downloadable file has been attached to this learning material.");
         return;
     }
 
-    window.location.href = data.signedUrl;
+    try {
+
+        const { data, error } = await client.storage
+            .from("learning-notes")
+            .createSignedUrl(filePath, 3600, {
+                download: true
+            });
+
+        if (error || !data || !data.signedUrl) {
+
+            console.error("File opening error:", error);
+
+            alert(
+                "Unable to open this learning material. " +
+                "Please contact the administrator."
+            );
+
+            return;
+        }
+
+        window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+
+    } catch (error) {
+
+        console.error("File opening error:", error);
+
+        alert("Unable to open this learning material. Please try again.");
+
+    }
 }
 
+// Start the page
 loadLearningMaterials();
+
 </script>
 
 </body>
