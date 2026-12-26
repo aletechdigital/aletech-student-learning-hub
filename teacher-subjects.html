@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Teacher Courses - ALETECH</title>
+<title>My Subjects - ALETECH STUDENT LEARNING HUB</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -17,114 +17,333 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #f4f6f9;
-    color: #222;
+    background: #f3f6fb;
+    color: #263238;
 }
 
 header {
-    background: #123c69;
+    background: #123b68;
     color: white;
     padding: 20px;
-    text-align: center;
 }
 
-nav {
-    background: #092b4c;
-    padding: 12px;
-    text-align: center;
+.header-inner {
+    max-width: 1100px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-nav a {
-    color: white;
+header h1 {
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+header p {
+    font-size: 13px;
+    opacity: .9;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.header-buttons a,
+.header-buttons button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 7px;
     text-decoration: none;
-    margin: 0 12px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 13px;
 }
 
-.container {
-    max-width: 850px;
+.back-btn {
+    background: white;
+    color: #123b68;
+}
+
+.logout-btn {
+    background: #e53935;
+    color: white;
+}
+
+main {
+    max-width: 1100px;
     margin: 25px auto;
-    padding: 20px;
+    padding: 0 16px;
 }
 
-.card {
+.welcome {
     background: white;
     padding: 22px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px #00000012;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    margin-bottom: 22px;
 }
 
-h2 {
-    color: #123c69;
+.welcome h2 {
+    color: #123b68;
+    margin-bottom: 9px;
+}
+
+.welcome p {
+    color: #64748b;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.teacher-info {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.summary-card {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    border-left: 4px solid #1d75bd;
+}
+
+.summary-card h3 {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.summary-card strong {
+    font-size: 27px;
+    color: #123b68;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.section-heading h2 {
+    color: #123b68;
+    font-size: 20px;
+}
+
+.add-course-btn {
+    background: #087cbe;
+    color: white;
+    padding: 11px 15px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
     margin-bottom: 18px;
 }
 
-label {
-    display: block;
-    font-weight: bold;
-    margin: 15px 0 7px;
-}
-
-input, select, textarea {
-    width: 100%;
+.filters input,
+.filters select {
     padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 15px;
-}
-
-textarea {
-    min-height: 110px;
-    resize: vertical;
-}
-
-button {
-    background: #123c69;
-    color: white;
-    border: none;
-    padding: 13px 20px;
-    border-radius: 6px;
-    cursor: pointer;
-    margin-top: 18px;
-    font-size: 15px;
-}
-
-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.course {
-    border: 1px solid #ddd;
-    padding: 15px;
+    border: 1px solid #ccd6e0;
     border-radius: 7px;
-    margin-top: 12px;
+    background: white;
+    font-size: 14px;
+    min-width: 180px;
+    flex: 1;
+}
+
+.course-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.course-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e3eaf2;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    display: flex;
+    flex-direction: column;
+}
+
+.course-card h3 {
+    color: #123b68;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.course-subject {
+    color: #087cbe;
+    font-weight: bold;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.course-details {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+.course-description {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
 }
 
 .status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
     font-weight: bold;
-    margin-top: 8px;
+    text-transform: capitalize;
+    align-self: flex-start;
+    margin-bottom: 15px;
 }
 
-.pending {
-    color: #b77900;
+.status-approved {
+    background: #dcfce7;
+    color: #166534;
 }
 
-.approved {
-    color: green;
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
 }
 
-.rejected {
-    color: #c62828;
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
 }
 
-#message {
-    margin-top: 15px;
+.status-other {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.course-action {
+    display: block;
+    text-align: center;
+    background: #123b68;
+    color: white;
+    text-decoration: none;
+    padding: 11px;
+    border-radius: 7px;
+    font-size: 13px;
     font-weight: bold;
+    margin-top: auto;
 }
 
-small {
-    color: #555;
+.course-action:hover {
+    background: #1d5b91;
+}
+
+.waiting-message {
+    background: #fff7df;
+    color: #795600;
+    border-radius: 7px;
+    padding: 11px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: auto;
+}
+
+.empty-state {
+    background: white;
+    padding: 35px 20px;
+    border-radius: 12px;
+    text-align: center;
+    color: #64748b;
+    line-height: 1.7;
+    grid-column: 1 / -1;
+}
+
+.empty-state h3 {
+    color: #123b68;
+    margin-bottom: 10px;
+}
+
+.message {
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.loading {
+    background: #eaf3ff;
+    color: #174b7a;
+}
+
+.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.hidden {
+    display: none !important;
+}
+
+footer {
+    background: #123b68;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    margin-top: 35px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+@media(max-width:650px) {
+    .summary {
+        grid-template-columns: 1fr;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .filters input,
+    .filters select {
+        width: 100%;
+    }
+
+    .section-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .add-course-btn {
+        text-align: center;
+    }
 }
 </style>
 </head>
@@ -132,473 +351,436 @@ small {
 <body>
 
 <header>
-    <h1>ALETECH COMPUTER COLLEGE</h1>
-    <p>Teacher Course Management</p>
+    <div class="header-inner">
+        <div>
+            <h1>ALETECH STUDENT LEARNING HUB</h1>
+            <p>My Subjects and Assigned Courses</p>
+        </div>
+
+        <div class="header-buttons">
+            <a href="teacher-dashboard.html" class="back-btn">
+                Dashboard
+            </a>
+
+            <button type="button" class="logout-btn" id="logoutBtn">
+                Logout
+            </button>
+        </div>
+    </div>
 </header>
 
-<nav>
-    <a href="teacher-dashboard.html">Dashboard</a>
-    <a href="index.html">Home</a>
-</nav>
+<main>
 
-<div class="container">
-
-    <div class="card">
-        <h2>Propose a New Course</h2>
-
-        <p>Choose the curriculum, class and subject, then submit your course for administrator approval.</p>
-
-        <form id="courseForm">
-
-            <label>Curriculum</label>
-            <select id="curriculum" required>
-                <option value="">Select curriculum</option>
-                <option value="CBC">CBC</option>
-                <option value="Kenyan 8-4-4 Curriculum">Kenyan 8-4-4 Curriculum</option>
-            </select>
-
-            <label>Education Level</label>
-            <select id="level" required disabled>
-                <option value="">Select education level</option>
-            </select>
-
-            <label>Class / Grade / Form</label>
-            <select id="className" required disabled>
-                <option value="">Select class</option>
-            </select>
-
-            <label>Subject</label>
-            <select id="subject" required disabled>
-                <option value="">Select subject</option>
-            </select>
-
-            <label>Course Title</label>
-            <input
-                type="text"
-                id="courseTitle"
-                placeholder="Example: Grade 7 Mathematics"
-                required
-            >
-
-            <label>Course Description</label>
-            <textarea
-                id="description"
-                placeholder="Describe what students will learn in this course..."
-            ></textarea>
-
-            <button type="submit" id="submitBtn">
-                Submit for Approval
-            </button>
-
-        </form>
-
-        <p id="message"></p>
+    <div id="loadingMessage" class="message loading">
+        Checking your teacher account...
     </div>
 
-    <div class="card">
-        <h2>My Proposed Courses</h2>
-        <div id="myCourses">Loading your courses...</div>
+    <div id="errorMessage" class="message error hidden"></div>
+
+    <div id="pageContent" class="hidden">
+
+        <section class="welcome">
+            <h2>My Subjects</h2>
+
+            <p>
+                Welcome, <strong id="teacherName">Teacher</strong>.
+                Here you can view the courses registered under your
+                teacher account and check their approval status.
+            </p>
+
+            <div class="teacher-info">
+                <strong>Email:</strong>
+                <span id="teacherEmail">-</span>
+            </div>
+        </section>
+
+        <section class="summary">
+
+            <div class="summary-card">
+                <h3>Total Courses</h3>
+                <strong id="totalCount">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <h3>Approved Courses</h3>
+                <strong id="approvedCount">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <h3>Awaiting Approval</h3>
+                <strong id="pendingCount">0</strong>
+            </div>
+
+        </section>
+
+        <section>
+
+            <div class="section-heading">
+                <h2>My Assigned Courses</h2>
+
+                <a href="teacher-submit-course.html"
+                   class="add-course-btn">
+                    + Submit New Course
+                </a>
+            </div>
+
+            <div class="filters">
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search subject or course..."
+                >
+
+                <select id="statusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="approved">Approved</option>
+                    <option value="pending">Pending</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+
+                <select id="curriculumFilter">
+                    <option value="all">All Curricula</option>
+                    <option value="Kenyan 8-4-4 Curriculum">
+                        Kenyan 8-4-4 Curriculum
+                    </option>
+                    <option value="CBC">CBC</option>
+                </select>
+
+            </div>
+
+            <div id="courseList" class="course-list"></div>
+
+        </section>
+
     </div>
 
-</div>
+</main>
+
+<footer>
+    <p>© <span id="currentYear"></span> ALETECH STUDENT LEARNING HUB</p>
+    <p>Development by ALETECH</p>
+</footer>
 
 <script>
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+const SUPABASE_ANON_KEY =
+"sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_KEY
+    SUPABASE_ANON_KEY
 );
 
-const curriculum = document.getElementById("curriculum");
-const level = document.getElementById("level");
-const className = document.getElementById("className");
-const subject = document.getElementById("subject");
-const form = document.getElementById("courseForm");
-const message = document.getElementById("message");
-const myCourses = document.getElementById("myCourses");
-const submitBtn = document.getElementById("submitBtn");
+const loadingMessage = document.getElementById("loadingMessage");
+const errorMessage = document.getElementById("errorMessage");
+const pageContent = document.getElementById("pageContent");
+const courseList = document.getElementById("courseList");
 
 let currentUser = null;
+let teacherCourses = [];
 
-const courseOptions = {
-    CBC: {
-        "Pre-Primary": {
-            "PP1": [
-                "Language Activities",
-                "Mathematical Activities",
-                "Environmental Activities",
-                "Psychomotor and Creative Activities",
-                "Religious Education Activities"
-            ],
-            "PP2": [
-                "Language Activities",
-                "Mathematical Activities",
-                "Environmental Activities",
-                "Psychomotor and Creative Activities",
-                "Religious Education Activities"
-            ]
-        },
+document.getElementById("currentYear").textContent =
+    new Date().getFullYear();
 
-        "Primary School": {
-            "Grade 1": [
-                "English",
-                "Kiswahili / Kenya Sign Language",
-                "Mathematical Activities",
-                "Environmental Activities",
-                "Creative Activities",
-                "Religious Education"
-            ],
-            "Grade 2": [
-                "English",
-                "Kiswahili / Kenya Sign Language",
-                "Mathematical Activities",
-                "Environmental Activities",
-                "Creative Activities",
-                "Religious Education"
-            ],
-            "Grade 3": [
-                "English",
-                "Kiswahili / Kenya Sign Language",
-                "Mathematical Activities",
-                "Environmental Activities",
-                "Creative Activities",
-                "Religious Education"
-            ],
-            "Grade 4": [
-                "English",
-                "Kiswahili",
-                "Mathematics",
-                "Science and Technology",
-                "Social Studies",
-                "Agriculture",
-                "Creative Arts",
-                "Religious Education",
-                "Optional Foreign Languages"
-            ],
-            "Grade 5": [
-                "English",
-                "Kiswahili",
-                "Mathematics",
-                "Science and Technology",
-                "Social Studies",
-                "Agriculture",
-                "Creative Arts",
-                "Religious Education",
-                "Optional Foreign Languages"
-            ],
-            "Grade 6": [
-                "English",
-                "Kiswahili",
-                "Mathematics",
-                "Science and Technology",
-                "Social Studies",
-                "Agriculture",
-                "Creative Arts",
-                "Religious Education",
-                "Optional Foreign Languages"
-            ]
-        },
+function showError(message) {
+    loadingMessage.classList.add("hidden");
+    pageContent.classList.add("hidden");
+    errorMessage.textContent = message;
+    errorMessage.classList.remove("hidden");
+}
 
-        "Junior School": {
-            "Grade 7": [
-                "English",
-                "Kiswahili",
-                "Mathematics",
-                "Integrated Science",
-                "Health Education",
-                "Pre-Technical Studies",
-                "Social Studies",
-                "Religious Education",
-                "Business Studies",
-                "Agriculture",
-                "Life Skills Education",
-                "Sports and Physical Education",
-                "Creative Arts",
-                "Optional Languages"
-            ],
-            "Grade 8": [
-                "English",
-                "Kiswahili",
-                "Mathematics",
-                "Integrated Science",
-                "Health Education",
-                "Pre-Technical Studies",
-                "Social Studies",
-                "Religious Education",
-                "Business Studies",
-                "Agriculture",
-                "Life Skills Education",
-                "Sports and Physical Education",
-                "Creative Arts",
-                "Optional Languages"
-            ],
-            "Grade 9": [
-                "English",
-                "Kiswahili",
-                "Mathematics",
-                "Integrated Science",
-                "Health Education",
-                "Pre-Technical Studies",
-                "Social Studies",
-                "Religious Education",
-                "Business Studies",
-                "Agriculture",
-                "Life Skills Education",
-                "Sports and Physical Education",
-                "Creative Arts",
-                "Optional Languages"
-            ]
-        },
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
 
-        "Senior School": {
-            "Grade 10": [
-                "STEM - Mathematics",
-                "STEM - Biology",
-                "STEM - Chemistry",
-                "STEM - Physics",
-                "STEM - Computer Science",
-                "STEM - Agriculture",
-                "STEM - General Science",
-                "Social Sciences - History and Citizenship",
-                "Social Sciences - Geography",
-                "Social Sciences - Business Studies",
-                "Social Sciences - Religious Education",
-                "Social Sciences - Literature in English",
-                "Social Sciences - Languages",
-                "Arts and Sports Science - Music",
-                "Arts and Sports Science - Fine Arts",
-                "Arts and Sports Science - Theatre and Film",
-                "Arts and Sports Science - Physical Education",
-                "Arts and Sports Science - Sports"
-            ],
-            "Grade 11": [
-                "STEM - Mathematics",
-                "STEM - Biology",
-                "STEM - Chemistry",
-                "STEM - Physics",
-                "STEM - Computer Science",
-                "STEM - Agriculture",
-                "STEM - General Science",
-                "Social Sciences - History and Citizenship",
-                "Social Sciences - Geography",
-                "Social Sciences - Business Studies",
-                "Social Sciences - Religious Education",
-                "Social Sciences - Literature in English",
-                "Social Sciences - Languages",
-                "Arts and Sports Science - Music",
-                "Arts and Sports Science - Fine Arts",
-                "Arts and Sports Science - Theatre and Film",
-                "Arts and Sports Science - Physical Education",
-                "Arts and Sports Science - Sports"
-            ],
-            "Grade 12": [
-                "STEM - Mathematics",
-                "STEM - Biology",
-                "STEM - Chemistry",
-                "STEM - Physics",
-                "STEM - Computer Science",
-                "STEM - Agriculture",
-                "STEM - General Science",
-                "Social Sciences - History and Citizenship",
-                "Social Sciences - Geography",
-                "Social Sciences - Business Studies",
-                "Social Sciences - Religious Education",
-                "Social Sciences - Literature in English",
-                "Social Sciences - Languages",
-                "Arts and Sports Science - Music",
-                "Arts and Sports Science - Fine Arts",
-                "Arts and Sports Science - Theatre and Film",
-                "Arts and Sports Science - Physical Education",
-                "Arts and Sports Science - Sports"
-            ]
-        }
-    },
-
-    "Kenyan 8-4-4 Curriculum": {
-        "Primary School": {
-            "Standard 1": ["English", "Kiswahili", "Mathematics", "Environmental Activities", "Creative Arts", "Religious Education"],
-            "Standard 2": ["English", "Kiswahili", "Mathematics", "Environmental Activities", "Creative Arts", "Religious Education"],
-            "Standard 3": ["English", "Kiswahili", "Mathematics", "Environmental Activities", "Creative Arts", "Religious Education"],
-            "Standard 4": ["English", "Kiswahili", "Mathematics", "Science", "Social Studies", "Agriculture", "Creative Arts", "Religious Education"],
-            "Standard 5": ["English", "Kiswahili", "Mathematics", "Science", "Social Studies", "Agriculture", "Creative Arts", "Religious Education"],
-            "Standard 6": ["English", "Kiswahili", "Mathematics", "Science", "Social Studies", "Agriculture", "Creative Arts", "Religious Education"],
-            "Standard 7": ["English", "Kiswahili", "Mathematics", "Science", "Social Studies", "Agriculture", "Creative Arts", "Religious Education"],
-            "Standard 8": ["English", "Kiswahili", "Mathematics", "Science", "Social Studies", "Agriculture", "Creative Arts", "Religious Education"]
-        },
-
-        "Secondary School": {
-            "Form 1": ["English", "Kiswahili", "Mathematics", "Biology", "Chemistry", "Physics", "History and Government", "Geography", "Christian Religious Education", "Islamic Religious Education", "Business Studies", "Agriculture", "Computer Studies", "Home Science", "Art and Design", "Music", "French", "German", "Arabic"],
-            "Form 2": ["English", "Kiswahili", "Mathematics", "Biology", "Chemistry", "Physics", "History and Government", "Geography", "Christian Religious Education", "Islamic Religious Education", "Business Studies", "Agriculture", "Computer Studies", "Home Science", "Art and Design", "Music", "French", "German", "Arabic"],
-            "Form 3": ["English", "Kiswahili", "Mathematics", "Biology", "Chemistry", "Physics", "History and Government", "Geography", "Christian Religious Education", "Islamic Religious Education", "Business Studies", "Agriculture", "Computer Studies", "Home Science", "Art and Design", "Music", "French", "German", "Arabic"],
-            "Form 4": ["English", "Kiswahili", "Mathematics", "Biology", "Chemistry", "Physics", "History and Government", "Geography", "Christian Religious Education", "Islamic Religious Education", "Business Studies", "Agriculture", "Computer Studies", "Home Science", "Art and Design", "Music", "French", "German", "Arabic"]
-        }
+function displayCurriculum(value) {
+    if (value === "8-4-4" || value === "Kenyan 8-4-4 Curriculum") {
+        return "Kenyan 8-4-4 Curriculum";
     }
-};
 
-function fillSelect(select, options, placeholder) {
-    select.innerHTML = `<option value="">${placeholder}</option>`;
+    return value || "Not specified";
+}
 
-    options.forEach(item => {
-        const option = document.createElement("option");
-        option.value = item;
-        option.textContent = item;
-        select.appendChild(option);
+function displayStatus(status) {
+    return String(status || "unknown").toLowerCase().trim();
+}
+
+function statusClass(status) {
+    const value = displayStatus(status);
+
+    if (value === "approved") return "status-approved";
+    if (value === "pending") return "status-pending";
+    if (value === "rejected") return "status-rejected";
+
+    return "status-other";
+}
+
+function updateSummary() {
+    document.getElementById("totalCount").textContent =
+        teacherCourses.length;
+
+    document.getElementById("approvedCount").textContent =
+        teacherCourses.filter(course =>
+            displayStatus(course.approval_status) === "approved"
+        ).length;
+
+    document.getElementById("pendingCount").textContent =
+        teacherCourses.filter(course =>
+            displayStatus(course.approval_status) === "pending"
+        ).length;
+}
+
+function renderCourses() {
+    const search = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    const status = document.getElementById("statusFilter").value;
+    const curriculum = document.getElementById("curriculumFilter").value;
+
+    const filteredCourses = teacherCourses.filter(course => {
+        const searchText = [
+            course.subject,
+            course.course_title,
+            course.class_name,
+            course.education_level,
+            course.description,
+            course.curriculum
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchText.includes(search);
+
+        const matchesStatus =
+            status === "all" ||
+            displayStatus(course.approval_status) === status;
+
+        const courseCurriculum = displayCurriculum(course.curriculum);
+
+        const matchesCurriculum =
+            curriculum === "all" ||
+            courseCurriculum === curriculum;
+
+        return matchesSearch && matchesStatus && matchesCurriculum;
     });
 
-    select.disabled = false;
+    courseList.innerHTML = "";
+
+    if (filteredCourses.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+
+        empty.innerHTML = `
+            <h3>No Courses Found</h3>
+            <p>
+                No courses match your search or filters.
+                If you need a course that is not available,
+                you can submit a new course proposal.
+            </p>
+        `;
+
+        courseList.appendChild(empty);
+        return;
+    }
+
+    filteredCourses.forEach(course => {
+        const statusValue = displayStatus(course.approval_status);
+        const curriculumName = displayCurriculum(course.curriculum);
+
+        const className =
+            course.class_name || course.education_level || "Not specified";
+
+        const card = document.createElement("article");
+        card.className = "course-card";
+
+        card.innerHTML = `
+            <h3>${escapeHTML(course.course_title || "Untitled Course")}</h3>
+
+            <div class="course-subject">
+                ${escapeHTML(course.subject || "Subject not specified")}
+            </div>
+
+            <div class="course-details">
+                <div><strong>Curriculum:</strong>
+                    ${escapeHTML(curriculumName)}</div>
+
+                <div><strong>Education Level:</strong>
+                    ${escapeHTML(course.education_level || "Not specified")}</div>
+
+                <div><strong>Class / Grade:</strong>
+                    ${escapeHTML(className)}</div>
+
+                <div><strong>Submitted:</strong>
+                    ${course.created_at
+                        ? escapeHTML(new Date(course.created_at).toLocaleDateString())
+                        : "Not available"}
+                </div>
+            </div>
+
+            <p class="course-description">
+                ${escapeHTML(course.description || "No description provided.")}
+            </p>
+
+            <span class="status ${statusClass(statusValue)}">
+                ${escapeHTML(statusValue)}
+            </span>
+
+            ${
+                statusValue === "approved"
+                ? `<a class="course-action" href="teacher-content.html">
+                    Open Course Content
+                   </a>`
+                : `<div class="waiting-message">
+                    ${
+                        statusValue === "pending"
+                        ? "This course is waiting for administrator approval."
+                        : statusValue === "rejected"
+                        ? "This course proposal was rejected. Contact the administrator if you need clarification."
+                        : "This course is not currently approved for use."
+                    }
+                   </div>`
+            }
+        `;
+
+        courseList.appendChild(card);
+    });
 }
 
-curriculum.addEventListener("change", function() {
-    const selected = curriculum.value;
-
-    fillSelect(
-        level,
-        selected === "CBC"
-            ? ["Pre-Primary", "Primary School", "Junior School", "Senior School"]
-            : ["Primary School", "Secondary School"],
-        "Select education level"
-    );
-
-    className.innerHTML = '<option value="">Select class</option>';
-    className.disabled = true;
-
-    subject.innerHTML = '<option value="">Select subject</option>';
-    subject.disabled = true;
-});
-
-level.addEventListener("change", function() {
-    const classes = courseOptions[curriculum.value][level.value];
-
-    fillSelect(className, Object.keys(classes), "Select class");
-
-    subject.innerHTML = '<option value="">Select subject</option>';
-    subject.disabled = true;
-});
-
-className.addEventListener("change", function() {
-    const subjects = courseOptions[curriculum.value][level.value][className.value];
-
-    fillSelect(subject, subjects, "Select subject");
-});
-
-async function checkTeacher() {
-    const { data: { user }, error } = await supabaseClient.auth.getUser();
-
-    if (error || !user) {
-        document.body.innerHTML =
-            "<h2 style='padding:30px'>Please log in first to access the teacher portal.</h2>";
-        return;
-    }
-
-    const { data: profile, error: profileError } = await supabaseClient
-        .from("profiles")
-        .select("role")
-        .eq("user_id", user.id)
-        .single();
-
-    if (profileError || !profile || profile.role !== "teacher") {
-        document.body.innerHTML =
-            "<h2 style='padding:30px'>Teacher access only. Please use a teacher account.</h2>";
-        return;
-    }
-
-    currentUser = user;
-    loadCourses();
-}
-
-form.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    if (!currentUser) {
-        message.textContent = "Please log in again.";
-        return;
-    }
-
-    submitBtn.disabled = true;
-    message.textContent = "Submitting your course...";
-
-    const courseData = {
-        teacher_id: currentUser.id,
-        teacher_email: currentUser.email,
-        curriculum: curriculum.value,
-        education_level: level.value,
-        class_name: className.value,
-        subject: subject.value,
-        course_title: document.getElementById("courseTitle").value.trim(),
-        description: document.getElementById("description").value.trim() || null,
-        approval_status: "pending"
-    };
-
-    const { error } = await supabaseClient
-        .from("courses")
-        .insert([courseData]);
-
-    submitBtn.disabled = false;
-
-    if (error) {
-        message.textContent = "Submission failed: " + error.message;
-        return;
-    }
-
-    message.textContent = "Course submitted successfully. Waiting for administrator approval.";
-    form.reset();
-
-    level.disabled = true;
-    className.disabled = true;
-    subject.disabled = true;
-
-    loadCourses();
-});
-
-async function loadCourses() {
+async function loadTeacherCourses() {
     const { data, error } = await supabaseClient
         .from("courses")
-        .select("*")
+        .select(`
+            id,
+            teacher_id,
+            teacher_email,
+            curriculum,
+            education_level,
+            class_name,
+            subject,
+            course_title,
+            description,
+            approval_status,
+            created_at
+        `)
         .eq("teacher_id", currentUser.id)
         .order("created_at", { ascending: false });
 
-    myCourses.innerHTML = "";
-
     if (error) {
-        myCourses.textContent = "Unable to load your courses.";
-        return;
+        throw error;
     }
 
-    if (!data || data.length === 0) {
-        myCourses.textContent = "You have not proposed any courses yet.";
-        return;
-    }
+    teacherCourses = data || [];
 
-    data.forEach(course => {
-        const card = document.createElement("div");
-        card.className = "course";
-
-        const title = document.createElement("h3");
-        title.textContent = course.course_title;
-
-        const details = document.createElement("p");
-        details.textContent =
-            course.curriculum + " | " +
-            course.education_level + " | " +
-            course.class_name + " | " +
-            course.subject;
-
-        const description = document.createElement("p");
-        description.textContent = course.description || "No description provided.";
-
-        const status = document.createElement("p");
-        status.className = "status " + course.approval_status;
-        status.textContent = "Status: " + course.approval_status;
-
-        card.append(title, details, description, status);
-        myCourses.appendChild(card);
-    });
+    updateSummary();
+    renderCourses();
 }
 
-checkTeacher();
+async function checkTeacherAccess() {
+    try {
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!session) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        currentUser = session.user;
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("*")
+                .eq("user_id", currentUser.id)
+                .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        if (!profile) {
+            showError(
+                "Your profile could not be found. Please contact the administrator."
+            );
+            return;
+        }
+
+        if (profile.role === "student") {
+            window.location.href = "student-dashboard.html";
+            return;
+        }
+
+        if (profile.role === "administrator") {
+            window.location.href = "admin-dashboard.html";
+            return;
+        }
+
+        if (profile.role !== "teacher") {
+            showError("You do not have permission to access this page.");
+            return;
+        }
+
+        if (profile.account_status !== "active") {
+            showError(
+                "Your teacher account is not active. Please contact the administrator."
+            );
+            return;
+        }
+
+        document.getElementById("teacherName").textContent =
+            profile.full_name || "Teacher";
+
+        document.getElementById("teacherEmail").textContent =
+            profile.email || currentUser.email || "-";
+
+        await loadTeacherCourses();
+
+        loadingMessage.classList.add("hidden");
+        errorMessage.classList.add("hidden");
+        pageContent.classList.remove("hidden");
+
+    } catch (error) {
+        console.error("My Subjects error:", error);
+
+        showError(
+            "Unable to load your subjects. Please refresh the page. Details: " +
+            (error.message || "Unknown error")
+        );
+    }
+}
+
+document.getElementById("searchInput")
+    .addEventListener("input", renderCourses);
+
+document.getElementById("statusFilter")
+    .addEventListener("change", renderCourses);
+
+document.getElementById("curriculumFilter")
+    .addEventListener("change", renderCourses);
+
+document.getElementById("logoutBtn")
+    .addEventListener("click", async function() {
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+            alert("Unable to log out: " + error.message);
+            return;
+        }
+
+        window.location.href = "login.html";
+    });
+
+checkTeacherAccess();
 </script>
 
 </body>
