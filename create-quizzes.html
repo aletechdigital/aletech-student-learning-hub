@@ -73,7 +73,6 @@ questions must be separate examinations.
 
 <div id="accessMessage" class="message">Checking your teacher account...</div>
 
-<!-- EXAMINATION DETAILS -->
 <form id="examForm" style="display:none">
 <div class="step-label">STEP 1: EXAMINATION DETAILS</div>
 
@@ -188,7 +187,6 @@ They remain unavailable to students until approved by an administrator.
 
 <div id="resultMessage" class="message"></div>
 
-<!-- QUESTIONS AND IMPORT AREA -->
 <section id="questionSection" class="hidden">
 <div class="step-label">STEP 2: ADD THE EXAMINATION QUESTIONS</div>
 
@@ -204,7 +202,6 @@ They remain unavailable to students until approved by an administrator.
 <button type="button" class="secondary" id="goToIndividualButton">Go to Individual Question Entry</button>
 </div>
 
-<!-- SECTION CREATION -->
 <div class="panel" id="sectionPanel">
 <h2>Configure Examination Sections and Instructions</h2>
 <p class="description">
@@ -245,7 +242,6 @@ You can create sections here or import them automatically when pasting the whole
 <div id="sectionsList"></div>
 </div>
 
-<!-- WHOLE EXAMINATION IMPORT -->
 <div class="panel" id="bulkImportPanel">
 <div class="step-label">PREFERRED OPTION: PASTE THE WHOLE EXAMINATION</div>
 <h2>Add the Whole Examination at Once</h2>
@@ -266,19 +262,21 @@ If automatic marking is selected, provide a marking rubric for each question.
 <p class="small">
 Separate question blocks with three hyphens (<strong>---</strong>).
 Start each section with SECTION:. Use QUESTION: before each question.
+You may include the question number in the text; the system will remove the
+repeated main number from the question wording.
 </p>
 
 <pre style="white-space:pre-wrap;background:#f1f5f9;padding:13px;border-radius:6px;font-size:13px;line-height:1.5">SECTION: Section A
 INSTRUCTIONS: Answer ALL questions.
 
-QUESTION: Evaluate 3/4 + 2/5, giving your answer in its simplest form.
+QUESTION: 1(a) Evaluate 3/4 + 2/5, giving your answer in its simplest form.
 MARKS: 4
 COMPULSORY: yes
 EXPECTED ANSWER: 23/20.
 
 ---
 
-QUESTION: Solve x² - 5x + 6 = 0 by factorisation.
+QUESTION: 2(a) Solve x² - 5x + 6 = 0 by factorisation.
 MARKS: 6
 COMPULSORY: yes
 EXPECTED ANSWER: (x-2)(x-3)=0; x=2 or x=3.
@@ -289,7 +287,7 @@ SECTION: Section B
 INSTRUCTIONS: Answer any TWO questions.
 SELECTION: choose 2
 
-QUESTION: Find the 20th term of an arithmetic progression with first term 5 and common difference 4.
+QUESTION: 3(a) Find the 20th term of an arithmetic progression with first term 5 and common difference 4.
 MARKS: 5
 COMPULSORY: no
 EXPECTED ANSWER: T20 = 5 + 19(4) = 81.
@@ -304,14 +302,14 @@ Correct answer :: 1 :: 81</pre>
 placeholder="SECTION: Section A
 INSTRUCTIONS: Answer ALL questions.
 
-QUESTION: Type your first question here.
+QUESTION: 1(a) Type your first question here.
 MARKS: 2
 COMPULSORY: yes
 EXPECTED ANSWER: Type the expected answer here.
 
 ---
 
-QUESTION: Type your second question here.
+QUESTION: 2(a) Type your second question here.
 MARKS: 3
 COMPULSORY: yes
 EXPECTED ANSWER: Type the expected answer here.
@@ -322,7 +320,7 @@ SECTION: Section B
 INSTRUCTIONS: Answer any two questions.
 SELECTION: choose 2
 
-QUESTION: Type another question here.
+QUESTION: 3(a) Type another question here.
 MARKS: 5
 COMPULSORY: no
 EXPECTED ANSWER: Type the expected answer here."></textarea>
@@ -350,7 +348,6 @@ SAVE WHOLE EXAMINATION
 </div>
 </div>
 
-<!-- INDIVIDUAL QUESTION ENTRY -->
 <div class="panel" id="addQuestionsPanel">
 <h2>Add Questions Individually</h2>
 <p class="description">Use this option when you want to enter questions one at a time instead of pasting the whole paper.</p>
@@ -427,7 +424,6 @@ This question is compulsory
 </div>
 </section>
 
-<!-- EXAMINATION SESSIONS -->
 <section class="panel" id="sessionSection" style="display:none">
 <h2>Schedule Another Examination Session</h2>
 <p class="description">Reuse an approved examination and its existing questions for another date or term.</p>
@@ -777,6 +773,20 @@ if(Math.abs(total-maxMarks)>0.0001)throw new Error("Rubric marks total ("+total+
 return criteria;
 }
 
+/* QUESTION NUMBER CLEANING */
+
+function cleanQuestionNumber(text){
+let value=String(text||"").trim();
+
+/* Remove a leading main question number but preserve subparts such as (a). */
+value=value.replace(/^\d+\s*(?=\([a-z]\))/i,"");
+
+/* Also remove conventional numbered prefixes such as 1. or 1) where used. */
+value=value.replace(/^\d+\s*[.)]\s*/,"");
+
+return value.trim();
+}
+
 /* INSERT QUESTION */
 
 async function insertQuestion(item,section){
@@ -792,7 +802,7 @@ const nextOrder=(last&&last.length?Number(last[0].question_order):0)+1;
 
 const row={
 exam_id:currentExamId,
-question_text:item.question_text,
+question_text:cleanQuestionNumber(item.question_text),
 question_type:format==="multiple_choice"?"multiple_choice":"written",
 option_a:item.options?.a||null,
 option_b:item.options?.b||null,
@@ -829,7 +839,7 @@ $("questionCount").textContent=questionCount;
 $("savedQuestions").innerHTML+=`
 <div class="question-card">
 <strong>Question ${nextOrder}</strong>
-<p>${escapeHTML(item.question_text)}</p>
+<p>${escapeHTML(cleanQuestionNumber(item.question_text))}</p>
 <span class="small">${item.marks} mark(s) · ${escapeHTML(section.section_title)} · ${item.compulsory?"Compulsory":"Optional"}</span>
 </div>`;
 
@@ -868,7 +878,7 @@ return;
 }
 
 let item={
-question_text:$("questionText").value.trim(),
+question_text:cleanQuestionNumber($("questionText").value),
 marks,
 compulsory:isCompulsory,
 options:{},
@@ -954,6 +964,7 @@ let activeRubric=false;
 function finishQuestion(){
 if(currentQuestion){
 if(!currentSection)throw new Error("A question appears before a SECTION heading. Add a SECTION heading first.");
+currentQuestion.question_text=cleanQuestionNumber(currentQuestion.question_text);
 result.push({section:currentSection,question:currentQuestion});
 currentQuestion=null;
 }
@@ -974,7 +985,7 @@ function startQuestion(text){
 finishQuestion();
 if(!currentSection)newSection("Section A");
 currentQuestion={
-question_text:text.trim(),
+question_text:cleanQuestionNumber(text),
 marks:null,
 compulsory:true,
 options:{},
@@ -1121,12 +1132,14 @@ else q.rubric=null;
 const sectionList=[...sectionMap.values()];
 
 for(const s of sectionList){
+const sectionQuestions=result.filter(x=>x.section===s);
+
 if(s.selection==="choose"){
 if(!Number.isInteger(s.optionalCount)||s.optionalCount<1){
 throw new Error("Invalid optional question count in "+s.title);
 }
 
-const optional=result.filter(x=>x.section===s&&!x.question.compulsory);
+const optional=sectionQuestions.filter(x=>!x.question.compulsory);
 if(optional.length<s.optionalCount){
 throw new Error(s.title+" asks students to choose "+s.optionalCount+" optional questions, but only "+optional.length+" optional questions were pasted.");
 }
@@ -1152,25 +1165,68 @@ if(!$("bulkText").value.trim())throw new Error("Paste your examination paper fir
 
 bulkDraft=parseBulkPaper($("bulkText").value);
 
+let runningQuestionNumber=0;
+
 const groups=bulkDraft.sections.map(s=>{
 const items=bulkDraft.questions.filter(x=>x.section===s);
-return`
-<div class="preview-item">
-<h3>${escapeHTML(s.title)}</h3>
-<p class="small">${escapeHTML(s.instructions||"No section instructions")} · ${s.selection==="all"?"Answer all questions":"Choose "+s.optionalCount+" optional questions plus compulsory questions"}</p>
-${items.map((entry,i)=>`
+
+const questionHTML=items.map(entry=>{
+runningQuestionNumber++;
+
+return `
 <div style="border-top:1px solid #dbe3ed;padding:9px 0">
-<strong>Question ${i+1}</strong>
+<strong>Question ${runningQuestionNumber}</strong>
 <p>${escapeHTML(entry.question.question_text)}</p>
 <span class="small">${entry.question.marks} marks · ${entry.question.compulsory?"Compulsory":"Optional"}</span>
-</div>`).join("")}
+</div>`;
+}).join("");
+
+return `
+<div class="preview-item">
+<h3>${escapeHTML(s.title)}</h3>
+<p class="small">
+${escapeHTML(s.instructions||"No section instructions")}
+·
+${s.selection==="all"
+?"Answer all questions"
+:"Answer "+s.optionalCount+" optional questions plus compulsory questions"}
+</p>
+${questionHTML}
 </div>`;
 }).join("");
 
 $("bulkPreviewContent").innerHTML=groups;
 
-const total=bulkDraft.questions.reduce((n,x)=>n+x.question.marks,0);
-$("bulkSummary").textContent=bulkDraft.sections.length+" section(s) and "+bulkDraft.questions.length+" question(s) detected. Total marks: "+total+". Check the preview before saving.";
+/* Calculate the marks students are required to answer. */
+
+let total=0;
+
+for(const section of bulkDraft.sections){
+
+const questions=bulkDraft.questions
+.filter(x=>x.section===section)
+.map(x=>x.question);
+
+const compulsory=questions.filter(q=>q.compulsory);
+const optional=questions.filter(q=>!q.compulsory);
+
+const compulsoryMarks=compulsory.reduce((sum,q)=>sum+q.marks,0);
+
+if(section.selection==="all"){
+total+=questions.reduce((sum,q)=>sum+q.marks,0);
+}else{
+const required=section.optionalCount;
+const optionalMarks=optional.length?optional[0].marks:0;
+
+total+=compulsoryMarks+(required*optionalMarks);
+}
+}
+
+$("bulkSummary").textContent=
+bulkDraft.sections.length+" section(s) and "+
+bulkDraft.questions.length+" question(s) detected. "+
+"Total examination marks: "+total+". "+
+"Optional questions are counted according to the section selection rules.";
 
 $("bulkPreview").classList.remove("hidden");
 message($("bulkMessage"),"Preview created. Check the sections and questions below before saving.","success");
