@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create Examination | ALETECH STUDENT LEARNING HUB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263238}
@@ -30,7 +31,7 @@ button:disabled{background:#8292a5;cursor:not-allowed}
 .back-link{display:inline-block;margin-bottom:20px;color:#12345a;text-decoration:none;font-weight:bold}
 .panel{border:1px solid #dbe3ed;border-radius:8px;padding:18px;margin-top:22px}
 .question-card,.session-card{background:#f8fafc;border:1px solid #dbe3ed;border-radius:7px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
-.small{font-size:13px;color:#64748b;line-height:1.5}
+.small{font-size:13px;color:#64748b;line-height:1.6}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .inline-check{display:flex;gap:9px;align-items:flex-start;font-weight:normal}
 .inline-check input{width:auto;margin-top:3px}
@@ -43,6 +44,7 @@ hr{border:0;border-top:1px solid #dbe3ed;margin:25px 0}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -148,8 +150,16 @@ Automatic marking with teacher review allows the teacher to review suggested mar
 
 </div>
 
-<label for="instructions">Examination Instructions</label>
-<textarea id="instructions" placeholder="Instructions shown to students"></textarea>
+<label for="instructions">General Examination Instructions</label>
+<textarea id="instructions" placeholder="1. Read all instructions carefully.
+2. Answer the questions as instructed in each section.
+3. Show all necessary working in calculations.
+4. Write your answers clearly.
+5. Observe the time allocated for this examination."></textarea>
+
+<p class="small">
+These instructions apply to the entire examination. Teachers should adjust them to suit the subject and examination.
+</p>
 
 <div class="grid">
 
@@ -182,7 +192,7 @@ Automatic marking with teacher review allows the teacher to review suggested mar
 
 <div class="panel">
 
-<h2>Configure Examination Sections</h2>
+<h2>Configure Examination Sections and Instructions</h2>
 
 <p class="description">
 Every question belongs to one section. Choose whether students answer all questions or a specified number of optional questions. Compulsory questions in a choice section are additional to the optional selection count.
@@ -198,21 +208,29 @@ Every question belongs to one section. Choose whether students answer all questi
 <div class="grid">
 
 <div>
-<label for="sectionTitle">Section title</label>
-<input id="sectionTitle" required placeholder="Section A">
+<label for="sectionTitle">Section Title</label>
+<input id="sectionTitle" required placeholder="e.g. Section A">
 </div>
 
 <div>
-<label for="sectionOrder">Section order</label>
+<label for="sectionOrder">Section Order</label>
 <input id="sectionOrder" type="number" min="1" step="1" required value="1">
 </div>
 
 </div>
 
-<label for="sectionInstructions">Student instructions</label>
-<textarea id="sectionInstructions" placeholder="Answer ALL questions in this section."></textarea>
+<label for="sectionInstructions">Section-Specific Instructions</label>
+<textarea id="sectionInstructions" placeholder="e.g. Answer ALL questions in this section. Show all necessary working where applicable."></textarea>
 
-<label for="selectionMode">Question selection rule</label>
+<p class="small">
+Examples of section-specific instructions:
+<br><strong>Section A:</strong> Answer all questions. Choose the correct answer from the alternatives provided.
+<br><strong>Section B:</strong> Answer all questions in the spaces provided.
+<br><strong>Section C:</strong> Answer the required number of questions. Show all necessary working.
+<br><strong>Section D:</strong> Answer any two questions.
+</p>
+
+<label for="selectionMode">Question Selection Rule</label>
 <select id="selectionMode">
 <option value="all">Answer ALL questions in this section</option>
 <option value="choose">Answer compulsory questions plus a chosen number of optional questions</option>
@@ -220,7 +238,7 @@ Every question belongs to one section. Choose whether students answer all questi
 
 <div id="optionalCountWrap" style="display:none">
 
-<label for="optionalCount">Number of optional questions to answer</label>
+<label for="optionalCount">Number of Optional Questions to Answer</label>
 <input id="optionalCount" type="number" min="1" step="1" value="1">
 
 <p class="small">
@@ -257,7 +275,7 @@ Optional questions in this section must have equal marks. Students' first answer
 </div>
 
 <div>
-<label for="marks">Maximum marks</label>
+<label for="marks">Maximum Marks</label>
 <input id="marks" type="number" min="0.01" step="0.01" required placeholder="For example: 5">
 </div>
 
@@ -282,7 +300,7 @@ This question is compulsory
 <label for="optionD">Option D</label>
 <input id="optionD">
 
-<label for="correctOption">Correct option</label>
+<label for="correctOption">Correct Option</label>
 <select id="correctOption">
 <option value="">Select correct option</option>
 <option>A</option>
@@ -295,13 +313,13 @@ This question is compulsory
 
 <div id="writtenFields" style="display:none">
 
-<label for="expectedAnswer">Expected answer / marking guide</label>
+<label for="expectedAnswer">Expected Answer / Marking Guide</label>
 <textarea id="expectedAnswer" placeholder="Describe the expected answer or provide guidance for the teacher"></textarea>
 
 <div id="automaticRubric">
 
 <div class="notice">
-<strong>Automatic marking rubric</strong>
+<strong>Automatic Marking Rubric</strong>
 <p class="small">
 Add criteria whose marks add up exactly to the question's maximum marks. Enter acceptable phrases for each criterion, separated by a vertical bar (|). Each criterion can award its marks once.
 </p>
@@ -320,7 +338,7 @@ The teacher will review this question and award marks. Automatic marking criteri
 
 </div>
 
-<label for="explanation">Explanation / marking guidance (optional)</label>
+<label for="explanation">Explanation / Marking Guidance (Optional)</label>
 <textarea id="explanation" placeholder="Optional explanation"></textarea>
 
 <button type="submit" id="saveQuestionButton">Save Question and Answer Key</button>
@@ -353,29 +371,29 @@ Reuse an approved examination and its existing questions for another date or ter
 
 <form id="sessionForm">
 
-<label for="sessionExam">Approved examination</label>
+<label for="sessionExam">Approved Examination</label>
 <select id="sessionExam" required>
 <option value="">Loading examinations...</option>
 </select>
 
-<label for="sessionName">Session name</label>
-<input id="sessionName" required placeholder="January 2027 Session">
+<label for="sessionName">Session Name</label>
+<input id="sessionName" required placeholder="e.g. January 2027 Session">
 
 <div class="grid">
 
 <div>
-<label for="sessionOpens">Opening date and time</label>
+<label for="sessionOpens">Opening Date and Time</label>
 <input type="datetime-local" id="sessionOpens" required>
 </div>
 
 <div>
-<label for="sessionCloses">Closing date and time</label>
+<label for="sessionCloses">Closing Date and Time</label>
 <input type="datetime-local" id="sessionCloses" required>
 </div>
 
 </div>
 
-<label for="sessionDuration">Time allowed (minutes)</label>
+<label for="sessionDuration">Time Allowed (Minutes)</label>
 <input type="number" id="sessionDuration" min="1" step="1" required>
 
 <button type="submit" id="createSessionButton">Create Examination Session</button>
@@ -466,10 +484,10 @@ wrap.innerHTML=`
 <label>Marks for this criterion</label>
 <input class="criterion-marks" type="number" min="0.01" step="0.01" required>
 
-<label>Acceptable phrases (separate with |)</label>
+<label>Acceptable Phrases (Separate with |)</label>
 <input class="criterion-phrases" required placeholder="phrase one | phrase two">
 
-<button type="button" class="secondary remove-criterion">Remove criterion</button>
+<button type="button" class="secondary remove-criterion">Remove Criterion</button>
 `;
 
 wrap.querySelector(".remove-criterion").addEventListener("click",()=>wrap.remove());
