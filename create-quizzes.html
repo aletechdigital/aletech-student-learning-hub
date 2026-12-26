@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create Examination | ALETECH STUDENT LEARNING HUB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263238}
@@ -22,6 +23,8 @@ button{padding:13px 16px;margin-top:16px;border:0;border-radius:6px;background:#
 button:hover{background:#1d4d7d}
 button:disabled{background:#8292a5;cursor:not-allowed}
 .secondary{background:#475569}
+.save-button{display:block;width:100%;background:#15803d!important;font-size:17px;padding:17px;margin-top:20px}
+.save-button:hover{background:#166534!important}
 .message{display:none;padding:13px;border-radius:6px;margin-top:16px;line-height:1.5;overflow-wrap:anywhere}
 .message.success,.message.error{display:block}
 .message.success{background:#dcfce7;color:#166534}
@@ -42,6 +45,8 @@ hr{border:0;border-top:1px solid #dbe3ed;margin:25px 0}
 .navigation-buttons{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
 .navigation-buttons button{margin-top:5px;flex:1;min-width:180px}
 .step-label{background:#eaf1f9;color:#12345a;padding:10px 13px;border-radius:6px;font-weight:bold;margin:15px 0}
+#bulkPreview{border:2px solid #15803d;border-radius:9px;padding:15px;margin-top:20px}
+#bulkPreview h3{margin-top:8px}
 @media(max-width:650px){
 .container{margin:14px;padding:17px}
 .grid{grid-template-columns:1fr}
@@ -49,15 +54,14 @@ hr{border:0;border-top:1px solid #dbe3ed;margin:25px 0}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <h1>ALETECH STUDENT LEARNING HUB</h1>
 <p>Teacher Examination Management</p>
 </header>
 
 <main class="container">
-
 <a href="teacher-dashboard.html" class="back-link">← Back to Teacher Dashboard</a>
 
 <h2>Create Examination</h2>
@@ -71,7 +75,6 @@ questions must be separate examinations.
 
 <!-- EXAMINATION DETAILS -->
 <form id="examForm" style="display:none">
-
 <div class="step-label">STEP 1: EXAMINATION DETAILS</div>
 
 <label for="examTitle">Examination Title</label>
@@ -172,7 +175,7 @@ allows the teacher to review suggested marks.
 </div>
 
 <label for="duration">Time Allowed (Minutes)</label>
-<input type="number" id="duration" min="1" step="1" required placeholder="For example: 120">
+<input type="number" id="duration" min="1" step="1" required placeholder="For example: 150">
 
 <div class="notice">
 <strong>Approval:</strong> New examinations are saved as pending.
@@ -181,14 +184,12 @@ They remain unavailable to students until approved by an administrator.
 
 <button type="submit" id="submitButton">Save Examination Details and Continue</button>
 <button type="button" class="secondary hidden" id="cancelEditButton">Cancel Editing and Return to Questions</button>
-
 </form>
 
 <div id="resultMessage" class="message"></div>
 
 <!-- QUESTIONS AND IMPORT AREA -->
 <section id="questionSection" class="hidden">
-
 <div class="step-label">STEP 2: ADD THE EXAMINATION QUESTIONS</div>
 
 <div class="notice">
@@ -211,7 +212,6 @@ You can create sections here or import them automatically when pasting the whole
 </p>
 
 <form id="sectionForm">
-
 <div class="grid">
 <div>
 <label for="sectionTitle">Section Title</label>
@@ -252,19 +252,17 @@ You can create sections here or import them automatically when pasting the whole
 
 <p class="description">
 Paste your complete examination paper below. Include section headings,
-instructions, questions, marks and answers. The system will identify
+instructions, questions, marks and expected answers. The system will identify
 the sections and questions and prepare them for review before saving.
 </p>
 
 <div class="notice">
 <strong>Important:</strong> Use this importer for one examination format
-at a time. For an MCQ examination, provide four options and the correct
-option for each question. For a written examination, provide the expected
-answer. If automatic marking is selected, provide a marking rubric for
-each written question.
+at a time. For written examinations, provide the expected answer.
+If automatic marking is selected, provide a marking rubric for each question.
 </div>
 
-<h3>Example format for your pasted paper</h3>
+<h3>Example format: Written-answer examination</h3>
 <p class="small">
 Separate question blocks with three hyphens (<strong>---</strong>).
 Start each section with SECTION:. Use QUESTION: before each question.
@@ -273,39 +271,33 @@ Start each section with SECTION:. Use QUESTION: before each question.
 <pre style="white-space:pre-wrap;background:#f1f5f9;padding:13px;border-radius:6px;font-size:13px;line-height:1.5">SECTION: Section A
 INSTRUCTIONS: Answer ALL questions.
 
-QUESTION: What is the value of 5 × 4?
-MARKS: 1
+QUESTION: Evaluate 3/4 + 2/5, giving your answer in its simplest form.
+MARKS: 4
 COMPULSORY: yes
-OPTION A: 10
-OPTION B: 15
-OPTION C: 20
-OPTION D: 25
-CORRECT: C
+EXPECTED ANSWER: 23/20.
 
 ---
 
-QUESTION: Which number is a prime number?
-MARKS: 1
+QUESTION: Solve x² - 5x + 6 = 0 by factorisation.
+MARKS: 6
 COMPULSORY: yes
-OPTION A: 4
-OPTION B: 7
-OPTION C: 9
-OPTION D: 12
-CORRECT: B
+EXPECTED ANSWER: (x-2)(x-3)=0; x=2 or x=3.
 
 ---
 
 SECTION: Section B
-INSTRUCTIONS: Answer any two questions.
+INSTRUCTIONS: Answer any TWO questions.
 SELECTION: choose 2
 
-QUESTION: Explain the importance of mathematics.
+QUESTION: Find the 20th term of an arithmetic progression with first term 5 and common difference 4.
 MARKS: 5
 COMPULSORY: no
-EXPECTED ANSWER: Mathematics is used in daily life and problem solving.
+EXPECTED ANSWER: T20 = 5 + 19(4) = 81.
+
 RUBRIC:
-Explains daily use :: 2 :: daily life | everyday activities
-Explains problem solving :: 3 :: problem solving | solving problems</pre>
+Correct formula :: 2 :: a+(n-1)d | arithmetic progression formula
+Correct substitution :: 2 :: 5+19(4) | substitution
+Correct answer :: 1 :: 81</pre>
 
 <label for="bulkText">Paste the Complete Examination Here</label>
 <textarea id="bulkText" style="min-height:330px"
@@ -341,14 +333,18 @@ COMPULSORY, OPTION A, OPTION B, OPTION C, OPTION D, CORRECT,
 EXPECTED ANSWER, RUBRIC and EXPLANATION.
 </p>
 
-<button type="button" id="previewBulkButton">Preview and Check Examination</button>
+<button type="button" id="previewBulkButton">PREVIEW AND CHECK EXAMINATION</button>
 <div id="bulkMessage" class="message"></div>
 
 <div id="bulkPreview" class="hidden">
 <h3>Examination Preview</h3>
 <div id="bulkPreviewContent"></div>
 <div class="notice" id="bulkSummary"></div>
-<button type="button" id="saveBulkButton">Save All Sections and Questions</button>
+
+<button type="button" id="saveBulkButton" class="save-button">
+SAVE WHOLE EXAMINATION
+</button>
+
 <button type="button" class="secondary" id="cancelBulkButton">Cancel Preview</button>
 <div id="bulkSaveMessage" class="message"></div>
 </div>
@@ -365,14 +361,13 @@ You can now add questions to that section below.
 </div>
 
 <form id="questionForm">
-
 <label for="questionText">Question Text</label>
 <textarea id="questionText" required placeholder="Type the examination question"></textarea>
 
 <div class="grid">
 <div>
-<label for="questionSection">Section</label>
-<select id="questionSection" required>
+<label for="questionSectionSelect">Section</label>
+<select id="questionSectionSelect" required>
 <option value="">Create a section first</option>
 </select>
 </div>
@@ -430,7 +425,6 @@ This question is compulsory
 <button type="button" class="secondary" id="finishButton">Finish Adding Questions</button>
 <div id="finishMessage" class="message"></div>
 </div>
-
 </section>
 
 <!-- EXAMINATION SESSIONS -->
@@ -469,7 +463,6 @@ This question is compulsory
 </section>
 
 </main>
-
 <footer>Development by ALETECH</footer>
 
 <script>
@@ -741,7 +734,7 @@ toggleSelection();
 
 message($("sectionMessage"),"Section "+data.section_title+" saved successfully. Add questions below.","success");
 setHidden("addQuestionsNotice",false);
-$("questionSection").value=String(data.id);
+$("questionSectionSelect").value=String(data.id);
 
 $("addQuestionsPanel").scrollIntoView({behavior:"smooth",block:"start"});
 
@@ -760,7 +753,7 @@ $("sectionsList").innerHTML=sections.length?sections.map(s=>`
 <div class="small">${escapeHTML(s.instructions||"No extra instructions")}</div>
 </div>`).join(""):"<p class='small'>No sections created yet.</p>";
 
-$("questionSection").innerHTML='<option value="">Select section</option>'+
+$("questionSectionSelect").innerHTML='<option value="">Select section</option>'+
 sections.map(s=>`<option value="${s.id}">${escapeHTML(s.section_title)}</option>`).join("");
 }
 
@@ -853,7 +846,7 @@ message($("questionMessage"),"Create at least one section first.","error");
 return;
 }
 
-const section=sections.find(s=>String(s.id)===$("questionSection").value);
+const section=sections.find(s=>String(s.id)===$("questionSectionSelect").value);
 if(!section){
 message($("questionMessage"),"Select a section.","error");
 return;
@@ -914,7 +907,7 @@ try{
 await insertQuestion(item,section);
 $("questionForm").reset();
 $("isCompulsory").checked=true;
-$("questionSection").value=String(section.id);
+$("questionSectionSelect").value=String(section.id);
 $("rubricCriteria").innerHTML="";
 toggleFormat();
 message($("questionMessage"),"Question and answer key saved successfully.","success");
@@ -1133,7 +1126,7 @@ if(!Number.isInteger(s.optionalCount)||s.optionalCount<1){
 throw new Error("Invalid optional question count in "+s.title);
 }
 
-const optional=result.filter(x=>x.section.title===s.title&&!x.question.compulsory);
+const optional=result.filter(x=>x.section===s&&!x.question.compulsory);
 if(optional.length<s.optionalCount){
 throw new Error(s.title+" asks students to choose "+s.optionalCount+" optional questions, but only "+optional.length+" optional questions were pasted.");
 }
@@ -1160,7 +1153,7 @@ if(!$("bulkText").value.trim())throw new Error("Paste your examination paper fir
 bulkDraft=parseBulkPaper($("bulkText").value);
 
 const groups=bulkDraft.sections.map(s=>{
-const items=bulkDraft.questions.filter(x=>x.section.title===s.title);
+const items=bulkDraft.questions.filter(x=>x.section===s);
 return`
 <div class="preview-item">
 <h3>${escapeHTML(s.title)}</h3>
@@ -1198,7 +1191,10 @@ $("bulkSaveMessage").className="message";
 /* SAVE IMPORTED EXAMINATION */
 
 $("saveBulkButton").addEventListener("click",async()=>{
-if(!bulkDraft||!currentExamId)return;
+if(!bulkDraft||!currentExamId){
+message($("bulkSaveMessage"),"Examination details are missing. Save the examination details first.","error");
+return;
+}
 
 $("saveBulkButton").disabled=true;
 let savedQuestions=0;
