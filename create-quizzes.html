@@ -256,13 +256,25 @@ Optional questions in this section must have equal marks. Students' first answer
 
 </div>
 
-<div class="panel">
+<div class="panel" id="addQuestionsPanel">
 
 <h2>Add Examination Questions</h2>
 
+<div id="addQuestionsNotice" class="notice" style="display:none">
+<strong>Section saved successfully!</strong>
+<br>
+You can now add questions to this section using the form below.
+</div>
+
 <form id="questionForm">
 
-<label for="questionText">Question</label>
+<h3>Enter Your First Question</h3>
+
+<p class="small">
+Select the section, type your question, enter its maximum marks and complete the answer or marking guide.
+</p>
+
+<label for="questionText">Question Text</label>
 <textarea id="questionText" required placeholder="Type the examination question"></textarea>
 
 <div class="grid">
@@ -653,7 +665,20 @@ $("optionalCount").value=1;
 
 toggleSelection();
 
-message($("sectionMessage"),"Section saved.","success");
+message(
+$("sectionMessage"),
+"Section "+data.section_title+" saved successfully. Now add your questions below.",
+"success"
+);
+
+$("addQuestionsNotice").style.display="block";
+
+$("questionSection").value=String(data.id);
+
+$("addQuestionsPanel").scrollIntoView({
+behavior:"smooth",
+block:"start"
+});
 
 }catch(err){
 
