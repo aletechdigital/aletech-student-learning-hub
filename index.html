@@ -4,7 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>ALETECH STUDENT LEARNING HUB</title>
+
+    <meta name="description" content="ALETECH STUDENT LEARNING HUB provides online learning support, live lessons, recorded lessons, learning notes, revision materials and examinations for CBC and Kenyan 8-4-4 students.">
 
     <style>
         * {
@@ -13,10 +16,16 @@
             box-sizing: border-box;
         }
 
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 75px;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background: #f4f7fb;
             color: #263445;
+            line-height: 1.6;
         }
 
         header {
@@ -35,6 +44,9 @@
             background: #0d2440;
             padding: 15px;
             text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
         nav a {
@@ -42,6 +54,11 @@
             text-decoration: none;
             margin: 0 15px;
             font-weight: bold;
+            display: inline-block;
+        }
+
+        nav a:hover {
+            color: #f5b942;
         }
 
         .hero {
@@ -70,6 +87,7 @@
             border-radius: 6px;
             text-decoration: none;
             font-weight: bold;
+            transition: 0.2s;
         }
 
         .join-button {
@@ -91,6 +109,7 @@
         .login-button:hover,
         .teacher-register-button:hover {
             opacity: 0.85;
+            transform: translateY(-2px);
         }
 
         .features {
@@ -138,19 +157,147 @@
             text-decoration: underline;
         }
 
+        /* ABOUT SECTION */
+
+        .about-section {
+            padding: 55px 8%;
+            text-align: center;
+            background: white;
+        }
+
+        .about-section h2 {
+            color: #15345b;
+            margin-bottom: 20px;
+        }
+
+        .about-section p {
+            max-width: 850px;
+            margin: auto;
+            line-height: 1.9;
+        }
+
+        /* CONTACT SECTION */
+
+        .contact-section {
+            padding: 55px 8%;
+            background: #eaf1f8;
+            text-align: center;
+        }
+
+        .contact-section h2 {
+            color: #15345b;
+            margin-bottom: 12px;
+            font-size: 28px;
+        }
+
+        .contact-intro {
+            max-width: 700px;
+            margin: 0 auto 30px;
+            line-height: 1.8;
+            color: #526174;
+        }
+
+        .contact-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .contact-card {
+            background: white;
+            padding: 28px 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .contact-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .contact-card h3 {
+            color: #15345b;
+            margin-bottom: 12px;
+        }
+
+        .contact-card p {
+            color: #526174;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .contact-card a {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 11px 16px;
+            border-radius: 6px;
+            color: white;
+            background: #15345b;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .contact-card a:hover {
+            opacity: 0.85;
+        }
+
+        .contact-card .email-button {
+            background: #2563eb;
+        }
+
+        .contact-card .call-button {
+            background: #15345b;
+        }
+
+        .contact-card .whatsapp-button {
+            background: #16a34a;
+        }
+
+        .contact-note {
+            margin-top: 30px;
+            line-height: 1.8;
+            color: #526174;
+        }
+
+        /* FOOTER */
+
         footer {
             background: #15345b;
             color: white;
             text-align: center;
-            padding: 20px;
+            padding: 25px 15px;
             margin-top: 30px;
-            line-height: 1.8;
+            line-height: 1.9;
         }
 
+        footer a {
+            color: #f5b942;
+            text-decoration: none;
+            margin: 0 7px;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* MOBILE RESPONSIVENESS */
+
         @media (max-width: 600px) {
+
+            header h1 {
+                font-size: 23px;
+            }
+
+            nav {
+                padding: 10px;
+            }
+
             nav a {
-                display: inline-block;
-                margin: 8px;
+                margin: 7px;
+                font-size: 13px;
             }
 
             .hero {
@@ -164,30 +311,71 @@
             .hero p {
                 font-size: 16px;
             }
+
+            .join-button,
+            .login-button,
+            .teacher-register-button {
+                padding: 13px 17px;
+                margin: 6px;
+            }
+
+            .features {
+                padding: 40px 15px;
+            }
+
+            .about-section,
+            .contact-section {
+                padding: 40px 15px;
+            }
+
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
         }
+
     </style>
 </head>
 
 <body>
 
+<!-- WEBSITE HEADER -->
+
 <header>
+
     <h1>ALETECH STUDENT LEARNING HUB</h1>
+
     <p>Learn • Connect • Excel</p>
+
 </header>
 
+
+<!-- NAVIGATION MENU -->
+
 <nav>
-    <a href="#">Home</a>
+
+    <a href="index.html">Home</a>
+
     <a href="#features">Learning</a>
+
     <a href="#portals">Our Portals</a>
+
     <a href="#about">About Us</a>
+
     <a href="#contact">Contact</a>
+
 </nav>
+
+
+<!-- HERO SECTION -->
 
 <section class="hero">
 
     <h2>Welcome to ALETECH Learning Hub</h2>
 
-    <p>Your online learning centre for CBC and 8-4-4 students.</p>
+    <p>
+        Your online learning centre for CBC and
+        Kenyan 8-4-4 students.
+    </p>
 
     <a href="register.html" class="join-button">
         Student Registration
@@ -203,6 +391,9 @@
 
 </section>
 
+
+<!-- LEARNING SERVICES -->
+
 <section class="features" id="features">
 
     <h2>Explore Our Learning Services</h2>
@@ -210,76 +401,145 @@
     <div class="feature-container">
 
         <div class="feature">
+
             <h3>Live Lessons</h3>
-            <p>Attend online lessons with experienced teachers.</p>
+
+            <p>
+                Attend online lessons with experienced teachers.
+            </p>
+
         </div>
 
+
         <div class="feature">
+
             <h3>Recorded Lessons</h3>
-            <p>Watch recorded lessons whenever you need revision.</p>
+
+            <p>
+                Watch recorded lessons whenever you need revision.
+            </p>
+
         </div>
 
+
         <div class="feature">
+
             <h3>Learning Notes</h3>
-            <p>Access notes and learning materials for your subjects.</p>
+
+            <p>
+                Access notes and learning materials for your subjects.
+            </p>
+
         </div>
 
+
         <div class="feature">
+
             <h3>Online Examinations</h3>
-            <p>Test your understanding through quizzes and examinations.</p>
+
+            <p>
+                Test your understanding through quizzes and examinations.
+            </p>
+
         </div>
 
     </div>
 
 </section>
 
-<section class="features" id="about">
+
+<!-- ABOUT ALETECH -->
+
+<section class="about-section" id="about">
 
     <h2>About ALETECH</h2>
 
     <p>
         ALETECH STUDENT LEARNING HUB provides online learning
-        support for secondary school students through live lessons,
-        recorded classes, revision materials and teacher support.
+        support for students through live lessons, recorded classes,
+        revision materials, learning notes, assignments and
+        examinations.
+
+        <br><br>
+
+        Our platform supports the Kenyan 8-4-4 Curriculum and CBC,
+        connecting students, teachers and administrators through
+        technology.
+
+        <br><br>
+
+        Our goal is to make learning resources and academic support
+        accessible through a convenient online learning platform.
     </p>
 
 </section>
+
+
+<!-- OUR PORTALS -->
 
 <section class="features" id="portals">
 
     <h2>Our Portals</h2>
 
-    <p>Choose your portal to access ALETECH Learning Hub.</p>
+    <p>
+        Choose your portal to access ALETECH Learning Hub.
+    </p>
+
+    <br>
 
     <div class="feature-container">
+
+
+        <!-- STUDENT PORTAL -->
 
         <div class="feature">
 
             <h3>Student Portal</h3>
 
-            <p>Access lessons, notes, assignments and examinations.</p>
+            <p>
+                Access lessons, notes, assignments,
+                revision questions and examinations.
+            </p>
 
-            <a href="login.html">Student Login</a>
+            <a href="login.html">
+                Student Login
+            </a>
 
         </div>
+
+
+        <!-- TEACHER PORTAL -->
 
         <div class="feature">
 
             <h3>Teacher Portal</h3>
 
-            <p>Manage lessons, upload notes and give assignments.</p>
+            <p>
+                Manage lessons, upload learning materials,
+                create examinations and support students.
+            </p>
 
-            <a href="login.html">Teacher Login</a>
+            <a href="login.html">
+                Teacher Login
+            </a>
 
         </div>
+
+
+        <!-- ADMINISTRATOR PORTAL -->
 
         <div class="feature">
 
             <h3>Administrator Portal</h3>
 
-            <p>Manage students, teachers and learning activities.</p>
+            <p>
+                Manage students, teachers, courses,
+                payments and learning activities.
+            </p>
 
-            <a href="admin-dashboard.html">Admin Portal</a>
+            <a href="login.html">
+                Administrator Login
+            </a>
 
         </div>
 
@@ -287,15 +547,198 @@
 
 </section>
 
-<footer id="contact">
 
-    <p>ALETECH STUDENT LEARNING HUB</p>
+<!-- CONTACT ALETECH -->
 
-    <p>Learn • Connect • Excel</p>
+<section class="contact-section" id="contact">
 
-    <p>&copy; 2026 ALETECH. All Rights Reserved.</p>
+    <h2>Contact ALETECH</h2>
+
+    <p class="contact-intro">
+
+        Do you have a question about ALETECH STUDENT LEARNING HUB?
+
+        Need assistance with registration, accessing your account,
+        learning materials or other services?
+
+        Contact us through email, telephone or WhatsApp.
+
+    </p>
+
+
+    <div class="contact-container">
+
+
+        <!-- EMAIL CONTACT -->
+
+        <div class="contact-card">
+
+            <div class="contact-icon">📧</div>
+
+            <h3>Email Us</h3>
+
+            <p>
+                Send us an email for enquiries,
+                assistance and general communication.
+            </p>
+
+            <p>
+                <strong>aletechcollege@gmail.com</strong>
+            </p>
+
+            <a
+                href="mailto:aletechcollege@gmail.com?subject=ALETECH%20Enquiry"
+                class="email-button">
+
+                Send Email
+
+            </a>
+
+        </div>
+
+
+        <!-- PHONE CONTACT -->
+
+        <div class="contact-card">
+
+            <div class="contact-icon">📞</div>
+
+            <h3>Call Us</h3>
+
+            <p>
+                Contact ALETECH by telephone
+                for enquiries and assistance.
+            </p>
+
+            <p>
+                <strong>0797036646</strong>
+            </p>
+
+            <a
+                href="tel:+254797036646"
+                class="call-button">
+
+                Call ALETECH
+
+            </a>
+
+        </div>
+
+
+        <!-- WHATSAPP CONTACT -->
+
+        <div class="contact-card">
+
+            <div class="contact-icon">💬</div>
+
+            <h3>WhatsApp Us</h3>
+
+            <p>
+                Chat with ALETECH directly through WhatsApp
+                for enquiries and assistance.
+            </p>
+
+            <p>
+                <strong>0797036646</strong>
+            </p>
+
+            <a
+                href="https://wa.me/254797036646?text=Hello%20ALETECH%2C%20I%20would%20like%20some%20information%20about%20your%20learning%20hub."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="whatsapp-button">
+
+                Chat on WhatsApp
+
+            </a>
+
+        </div>
+
+
+    </div>
+
+
+    <p class="contact-note">
+
+        <strong>ALETECH STUDENT LEARNING HUB</strong>
+
+        <br>
+
+        Learn • Connect • Excel
+
+        <br>
+
+        We welcome your enquiries and feedback.
+
+    </p>
+
+</section>
+
+
+<!-- WEBSITE FOOTER -->
+
+<footer>
+
+    <p>
+        <strong>ALETECH STUDENT LEARNING HUB</strong>
+    </p>
+
+    <p>
+        Learn • Connect • Excel
+    </p>
+
+    <p>
+
+        <a href="index.html">Home</a>
+
+        |
+
+        <a href="#about">About Us</a>
+
+        |
+
+        <a href="#portals">Our Portals</a>
+
+        |
+
+        <a href="#contact">Contact Us</a>
+
+    </p>
+
+    <p>
+        Email:
+        <a href="mailto:aletechcollege@gmail.com">
+            aletechcollege@gmail.com
+        </a>
+    </p>
+
+    <p>
+        Phone:
+        <a href="tel:+254797036646">
+            0797036646
+        </a>
+    </p>
+
+    <p>
+        &copy; <span id="currentYear"></span>
+        ALETECH. All Rights Reserved.
+    </p>
+
+    <p>
+        Development by ALETECH
+    </p>
 
 </footer>
+
+
+<!-- AUTOMATIC COPYRIGHT YEAR -->
+
+<script>
+
+    document.getElementById("currentYear").textContent =
+        new Date().getFullYear();
+
+</script>
 
 </body>
 </html>
