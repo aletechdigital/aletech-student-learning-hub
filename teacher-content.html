@@ -2,567 +2,1318 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Content Management - ALETECH STUDENT LEARNING HUB</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Course Content - ALETECH STUDENT LEARNING HUB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f7fb;
+    color:#263445;
+    line-height:1.5;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            color: #222;
-            padding: 20px;
-        }
+header{
+    background:#15345b;
+    color:white;
+    padding:24px 15px;
+    text-align:center;
+}
 
-        .container {
-            max-width: 950px;
-            margin: auto;
-        }
+header h1{font-size:25px;margin-bottom:5px}
 
-        header {
-            background: #123b66;
-            color: white;
-            padding: 22px;
-            border-radius: 10px;
-            margin-bottom: 22px;
-        }
+nav{
+    background:#102947;
+    padding:14px 6%;
+    display:flex;
+    justify-content:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+}
 
-        header h1 {
-            margin-bottom: 8px;
-        }
+nav a{
+    color:white;
+    text-decoration:none;
+    font-weight:bold;
+}
 
-        .card {
-            background: white;
-            padding: 22px;
-            border-radius: 10px;
-            margin-bottom: 22px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        }
+nav a:hover{text-decoration:underline}
 
-        h2 {
-            color: #123b66;
-            margin-bottom: 18px;
-        }
+.container{
+    width:92%;
+    max-width:1100px;
+    margin:30px auto;
+}
 
-        label {
-            display: block;
-            font-weight: bold;
-            margin: 15px 0 7px;
-        }
+.intro{
+    background:white;
+    padding:22px;
+    border-radius:10px;
+    margin-bottom:22px;
+    box-shadow:0 3px 12px rgba(0,0,0,.06);
+}
 
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 15px;
-        }
+.intro h2{color:#15345b;margin-bottom:7px}
 
-        textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
+.tabs{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
 
-        button {
-            background: #123b66;
-            color: white;
-            border: none;
-            padding: 13px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 15px;
-            margin-top: 18px;
-        }
+.tab-button{
+    background:#dce6f2;
+    color:#15345b;
+    padding:12px 17px;
+    border:0;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
 
-        button:hover {
-            background: #0b2948;
-        }
+.tab-button.active{
+    background:#15345b;
+    color:white;
+}
 
-        button:disabled {
-            background: #888;
-            cursor: not-allowed;
-        }
+.panel{
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    margin-bottom:25px;
+    box-shadow:0 3px 12px rgba(0,0,0,.07);
+}
 
-        .message {
-            margin-top: 15px;
-            padding: 12px;
-            border-radius: 6px;
-            display: none;
-        }
+.panel h2{
+    color:#15345b;
+    margin-bottom:12px;
+}
 
-        .success {
-            background: #d8f3df;
-            color: #17632b;
-        }
+label{
+    display:block;
+    margin-top:16px;
+    font-weight:bold;
+}
 
-        .error {
-            background: #ffe0e0;
-            color: #a00000;
-        }
+input,select,textarea{
+    width:100%;
+    padding:12px;
+    margin-top:7px;
+    border:1px solid #cbd4df;
+    border-radius:6px;
+    font-size:15px;
+    font-family:Arial,sans-serif;
+}
 
-        .resource {
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 12px;
-        }
+textarea{min-height:110px;resize:vertical}
 
-        .resource h3 {
-            color: #123b66;
-            margin-bottom: 8px;
-        }
+button{
+    background:#15345b;
+    color:white;
+    border:0;
+    padding:13px 20px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:15px;
+    margin-top:20px;
+}
 
-        .status {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            background: #eee;
-            font-size: 13px;
-            margin-top: 8px;
-        }
+button:hover{background:#20558d}
 
-        .pending {
-            background: #fff0c2;
-        }
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
 
-        .approved {
-            background: #d8f3df;
-        }
+.primary-button{
+    width:100%;
+    font-weight:bold;
+}
 
-        .rejected {
-            background: #ffe0e0;
-        }
+.notice{
+    background:#fff8e5;
+    border:1px solid #f0dfa8;
+    color:#765b19;
+    padding:14px;
+    border-radius:7px;
+    margin-top:17px;
+    line-height:1.6;
+}
 
-        .back-link {
-            display: inline-block;
-            margin-bottom: 18px;
-            color: #123b66;
-            text-decoration: none;
-            font-weight: bold;
-        }
+.info-box{
+    background:#eaf2ff;
+    border:1px solid #c8dcf8;
+    color:#174a82;
+    padding:13px;
+    border-radius:7px;
+    margin-top:15px;
+}
 
-        .small-note {
-            color: #666;
-            font-size: 13px;
-            margin-top: 7px;
-        }
+.message{
+    display:none;
+    padding:13px;
+    margin-top:16px;
+    border-radius:6px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
 
-        @media (max-width: 600px) {
-            body {
-                padding: 12px;
-            }
+.success{background:#e5f7eb;color:#176534}
+.error{background:#fdeaea;color:#a32020}
+.info{background:#eaf2ff;color:#174a82}
 
-            .card {
-                padding: 16px;
-            }
-        }
-    </style>
+.hidden{display:none!important}
+
+.resource-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:15px;
+    margin-top:18px;
+}
+
+.resource-card{
+    border:1px solid #dce3eb;
+    border-radius:8px;
+    padding:17px;
+    background:#fff;
+    overflow-wrap:anywhere;
+}
+
+.resource-card h3{
+    color:#15345b;
+    margin-bottom:8px;
+}
+
+.resource-card p{
+    font-size:14px;
+    margin:5px 0;
+}
+
+.status{
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+    margin-top:9px;
+    background:#eaf2ff;
+    color:#174a82;
+}
+
+.status.approved{background:#e5f7eb;color:#176534}
+.status.pending{background:#fff4d6;color:#805d00}
+.status.rejected{background:#fdeaea;color:#a32020}
+
+.section-heading{
+    margin-bottom:15px;
+    color:#15345b;
+}
+
+.empty{
+    padding:18px;
+    background:#f4f7fb;
+    border-radius:7px;
+    color:#596777;
+}
+
+.progress-note{
+    font-size:13px;
+    color:#596777;
+    margin-top:8px;
+}
+
+footer{
+    background:#15345b;
+    color:white;
+    text-align:center;
+    padding:22px;
+    margin-top:40px;
+}
+
+footer p{margin:4px}
+
+@media(max-width:600px){
+    header h1{font-size:20px}
+    nav{justify-content:center}
+    .container{width:94%;margin:20px auto}
+    .panel{padding:18px}
+    .tab-button{flex:1}
+}
+</style>
 </head>
 
 <body>
 
-<div class="container">
+<header>
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>My Course Content</p>
+</header>
 
-    <a href="teacher-dashboard.html" class="back-link">
-        ← Back to Teacher Dashboard
-    </a>
+<nav>
+    <a href="teacher-dashboard.html">Teacher Dashboard</a>
+    <a href="index.html">Home</a>
+    <a href="#" id="logoutButton">Logout</a>
+</nav>
 
-    <header>
-        <h1>ALETECH STUDENT LEARNING HUB</h1>
-        <p>Teacher Content Management</p>
-        <p>Submit lessons, notes, materials and assessments.</p>
-    </header>
+<main class="container">
 
-    <div class="card">
-        <h2>Submit Learning Content</h2>
+    <div class="intro">
+        <h2>Manage Your Learning Content</h2>
+        <p>
+            Use this page to submit learning notes, lesson materials,
+            revision resources and recorded video lessons.
+        </p>
+        <p>
+            Your submissions will be reviewed by the administrator
+            before they become available to students.
+        </p>
+    </div>
 
-        <form id="contentForm">
+    <div id="accountMessage" class="message info">
+        Checking your teacher account...
+    </div>
 
-            <label for="course">Select Approved Course</label>
-            <select id="course" required>
-                <option value="">Loading your courses...</option>
-            </select>
+    <div id="mainContent" class="hidden">
 
-            <label for="resourceType">Content Type</label>
-            <select id="resourceType" required>
-                <option value="">Select content type</option>
-                <option value="lesson">Lesson</option>
-                <option value="note">Learning Notes</option>
-                <option value="material">Learning Materials</option>
-                <option value="assignment">Assignment</option>
-                <option value="revision">Revision Questions</option>
-                <option value="examination">Examination</option>
-            </select>
-
-            <label for="title">Content Title</label>
-            <input
-                type="text"
-                id="title"
-                placeholder="Enter content title"
-                required
-            >
-
-            <label for="description">Description</label>
-            <textarea
-                id="description"
-                placeholder="Describe this learning content"
-            ></textarea>
-
-            <label for="contentText">Learning Content / Instructions</label>
-            <textarea
-                id="contentText"
-                placeholder="Write lesson notes, questions or instructions here"
-            ></textarea>
-
-            <label for="file">Upload Document (Optional)</label>
-            <input
-                type="file"
-                id="file"
-                accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"
-            >
-
-            <p class="small-note">
-                Supported files: PDF, Word, PowerPoint and TXT.
-                Maximum file size: 50 MB.
-            </p>
-
-            <label for="dueDate">Due Date (Optional)</label>
-            <input type="date" id="dueDate">
-
-            <label for="maxScore">Maximum Score (Optional)</label>
-            <input
-                type="number"
-                id="maxScore"
-                min="0"
-                step="0.01"
-                placeholder="Enter maximum marks"
-            >
-
-            <button type="submit" id="submitButton">
-                Submit for Approval
+        <div class="tabs">
+            <button type="button" class="tab-button active" data-tab="coursePanel">
+                Course Resources
             </button>
 
-            <div id="message" class="message"></div>
+            <button type="button" class="tab-button" data-tab="videoPanel">
+                Recorded Lessons
+            </button>
 
-        </form>
-    </div>
-
-    <div class="card">
-        <h2>Learning Content for My Assigned Courses</h2>
-        <p class="small-note">
-            This section includes existing resources belonging to your
-            currently assigned courses, even when another teacher originally
-            submitted them.
-        </p>
-
-        <div id="myResources">
-            Loading learning content...
+            <button type="button" class="tab-button" data-tab="myContentPanel">
+                My Submissions
+            </button>
         </div>
+
+        <!-- COURSE RESOURCES -->
+
+        <section class="panel tab-panel" id="coursePanel">
+
+            <h2>Upload Course Resources</h2>
+
+            <p>
+                Submit notes, lesson content, revision materials and
+                other resources for your approved courses.
+            </p>
+
+            <form id="resourceForm">
+
+                <label for="course">Select Approved Course *</label>
+                <select id="course" required>
+                    <option value="">Loading your approved courses...</option>
+                </select>
+
+                <label for="resourceType">Resource Type *</label>
+                <select id="resourceType" required>
+                    <option value="">Select Resource Type</option>
+                    <option value="lesson">Lesson</option>
+                    <option value="note">Learning Notes</option>
+                    <option value="material">Learning Material</option>
+                    <option value="revision">Revision Resource</option>
+                    <option value="assignment">Assignment</option>
+                    <option value="examination">Examination Resource</option>
+                </select>
+
+                <label for="resourceTitle">Title *</label>
+                <input
+                    type="text"
+                    id="resourceTitle"
+                    maxlength="200"
+                    placeholder="Enter resource title"
+                    required
+                >
+
+                <label for="resourceDescription">Description</label>
+                <textarea
+                    id="resourceDescription"
+                    placeholder="Describe this learning resource"
+                ></textarea>
+
+                <label for="contentText">Learning Content / Instructions</label>
+                <textarea
+                    id="contentText"
+                    placeholder="Type your lesson notes, learning content or instructions here..."
+                ></textarea>
+
+                <label for="resourceFile">Attach Document (Optional)</label>
+                <input
+                    type="file"
+                    id="resourceFile"
+                    accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"
+                >
+
+                <p class="progress-note">
+                    Accepted formats: PDF, DOC, DOCX, PPT, PPTX and TXT.
+                    Maximum file size: 50 MB.
+                </p>
+
+                <label for="dueDate">Due Date (Optional)</label>
+                <input type="date" id="dueDate">
+
+                <label for="maxScore">Maximum Score (Optional)</label>
+                <input
+                    type="number"
+                    id="maxScore"
+                    min="0"
+                    step="0.01"
+                    placeholder="Example: 100"
+                >
+
+                <button type="submit" class="primary-button" id="resourceSubmit">
+                    Submit Course Resource for Approval
+                </button>
+
+            </form>
+
+            <div id="resourceMessage" class="message"></div>
+
+            <div class="notice">
+                <strong>Approval notice:</strong>
+                Course resources are submitted as pending and must be
+                approved by the administrator before student access.
+            </div>
+
+        </section>
+
+        <!-- RECORDED LESSONS -->
+
+        <section class="panel tab-panel hidden" id="videoPanel">
+
+            <h2>Upload Recorded Lessons</h2>
+
+            <p>
+                Submit recorded video lessons for your students.
+                Choose the correct curriculum, subject and class.
+            </p>
+
+            <form id="videoForm">
+
+                <label for="videoTitle">Lesson Title *</label>
+                <input
+                    type="text"
+                    id="videoTitle"
+                    maxlength="200"
+                    placeholder="Enter recorded lesson title"
+                    required
+                >
+
+                <label for="videoCurriculum">Curriculum *</label>
+                <select id="videoCurriculum" required>
+                    <option value="">Select Curriculum</option>
+                    <option value="CBC">CBC</option>
+                    <option value="Kenyan 8-4-4 Curriculum">
+                        Kenyan 8-4-4 Curriculum
+                    </option>
+                </select>
+
+                <label for="videoSubject">Subject *</label>
+                <select id="videoSubject" required>
+                    <option value="">Select Subject</option>
+                    <option>Mathematics</option>
+                    <option>English</option>
+                    <option>Kiswahili</option>
+                    <option>Biology</option>
+                    <option>Chemistry</option>
+                    <option>Physics</option>
+                </select>
+
+                <label for="videoClass">Class / Grade *</label>
+                <select id="videoClass" required>
+                    <option value="">Select curriculum first</option>
+                </select>
+
+                <label for="videoDescription">Lesson Description</label>
+                <textarea
+                    id="videoDescription"
+                    placeholder="Describe what students will learn"
+                ></textarea>
+
+                <label for="videoSource">Video Source *</label>
+                <select id="videoSource" required>
+                    <option value="direct_upload">Upload Video Directly</option>
+                    <option value="external_link">Use External Video Link</option>
+                </select>
+
+                <div id="videoFileSection">
+
+                    <label for="videoFile">Select Video File *</label>
+
+                    <input
+                        type="file"
+                        id="videoFile"
+                        accept="video/*"
+                    >
+
+                    <div class="notice">
+                        Maximum upload size: 50 MB.
+                        Select a video file from your computer or phone.
+                    </div>
+
+                </div>
+
+                <div id="videoLinkSection" class="hidden">
+
+                    <label for="videoUrl">Video Link *</label>
+
+                    <input
+                        type="url"
+                        id="videoUrl"
+                        placeholder="Paste your secure HTTPS video link"
+                    >
+
+                    <div class="info-box">
+                        Only use video links that students are permitted
+                        to access. Check that the link can be opened by
+                        your intended students.
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-button" id="videoSubmit">
+                    Submit Recorded Lesson for Approval
+                </button>
+
+            </form>
+
+            <div id="videoMessage" class="message"></div>
+
+            <div class="notice">
+                <strong>Important:</strong>
+                Recorded lessons remain pending until approved by the
+                administrator.
+            </div>
+
+        </section>
+
+        <!-- MY SUBMISSIONS -->
+
+        <section class="panel tab-panel hidden" id="myContentPanel">
+
+            <h2 class="section-heading">My Submitted Content</h2>
+
+            <p>
+                View the resources and recorded lessons you have submitted.
+            </p>
+
+            <button type="button" id="refreshButton">
+                Refresh My Submissions
+            </button>
+
+            <div id="myResources" class="resource-list">
+                <div class="empty">Loading your submissions...</div>
+            </div>
+
+        </section>
+
     </div>
 
-</div>
+</main>
+
+<footer>
+    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
+    <p>Learn • Connect • Excel</p>
+    <p>Development by ALETECH</p>
+</footer>
 
 <script>
-    const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+/* =====================================================
+   ALETECH CENTRAL TEACHER CONTENT MANAGEMENT
+   Existing tables:
+   - profiles
+   - courses
+   - course_resources
+   - recorded_lessons
 
-    const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+   Existing storage buckets:
+   - course-content
+   - recorded-lessons
+===================================================== */
 
-    const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+let approvedCourses = [];
+
+const accountMessage = document.getElementById("accountMessage");
+const mainContent = document.getElementById("mainContent");
+
+function showMessage(element, message, type) {
+    element.textContent = message;
+    element.className = "message " + type;
+    element.style.display = "block";
+}
+
+function clearMessage(element) {
+    element.textContent = "";
+    element.style.display = "none";
+}
+
+function safeFileName(name) {
+    return name
+        .replace(/[^a-zA-Z0-9._-]/g, "_")
+        .slice(-100);
+}
+
+function formatDate(dateValue) {
+    if (!dateValue) return "Not specified";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) return "Not specified";
+
+    return date.toLocaleString();
+}
+
+function statusClass(status) {
+    const value = String(status || "").toLowerCase();
+
+    if (value === "approved") return "approved";
+    if (value === "rejected") return "rejected";
+
+    return "pending";
+}
+
+function statusText(status) {
+    const value = String(status || "pending").toLowerCase();
+
+    if (value === "approved") return "Approved";
+    if (value === "rejected") return "Rejected";
+
+    return "Pending Approval";
+}
+
+/* =====================================================
+   TAB NAVIGATION
+===================================================== */
+
+document.querySelectorAll(".tab-button").forEach(button => {
+    button.addEventListener("click", function() {
+
+        document.querySelectorAll(".tab-button").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+            panel.classList.add("hidden");
+        });
+
+        this.classList.add("active");
+
+        document.getElementById(
+            this.dataset.tab
+        ).classList.remove("hidden");
+
+        if (this.dataset.tab === "myContentPanel") {
+            loadMySubmissions();
+        }
+    });
+});
+
+/* =====================================================
+   TEACHER ACCOUNT VERIFICATION
+===================================================== */
+
+async function checkTeacherAccount() {
+
+    showMessage(
+        accountMessage,
+        "Checking your teacher account...",
+        "info"
     );
 
-    let currentUser = null;
+    const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
 
-    function showMessage(message, type) {
-        const box = document.getElementById("message");
-
-        box.textContent = message;
-        box.className = "message " + type;
-        box.style.display = "block";
+    if (sessionError || !sessionData.session) {
+        window.location.href = "login.html";
+        return;
     }
 
-    async function initializePage() {
-        const { data: authData, error: authError } =
-            await supabaseClient.auth.getUser();
+    currentUser = sessionData.session.user;
 
-        if (authError || !authData.user) {
-            window.location.href = "index.html";
-            return;
-        }
+    const { data: profile, error } = await db
+        .from("profiles")
+        .select("user_id,full_name,role,account_status")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
 
-        currentUser = authData.user;
-
-        const { data: profile, error: profileError } =
-            await supabaseClient
-                .from("profiles")
-                .select("role, account_status")
-                .eq("user_id", currentUser.id)
-                .single();
-
-        if (
-            profileError ||
-            !profile ||
-            profile.role !== "teacher" ||
-            profile.account_status !== "active"
-        ) {
-            alert("Access denied. Only active teacher accounts can access this page.");
-            await supabaseClient.auth.signOut();
-            window.location.href = "index.html";
-            return;
-        }
-
-        await loadCourses();
-        await loadMyResources();
+    if (error || !profile) {
+        showMessage(
+            accountMessage,
+            "Your teacher profile could not be verified. Please contact the administrator.",
+            "error"
+        );
+        return;
     }
 
-    async function loadCourses() {
-        const courseSelect = document.getElementById("course");
-
-        const { data, error } = await supabaseClient
-            .from("courses")
-            .select("id, curriculum, education_level, class_name, subject, course_title")
-            .eq("teacher_id", currentUser.id)
-            .eq("approval_status", "approved")
-            .order("course_title");
-
-        if (error) {
-            courseSelect.innerHTML =
-                '<option value="">Could not load courses</option>';
-            showMessage(error.message, "error");
+    if (profile.role !== "teacher") {
+        if (profile.role === "student") {
+            window.location.href = "student-dashboard.html";
             return;
         }
 
-        if (!data || data.length === 0) {
-            courseSelect.innerHTML =
-                '<option value="">No approved courses available</option>';
+        if (profile.role === "administrator") {
+            window.location.href = "admin-dashboard.html";
             return;
         }
+
+        showMessage(
+            accountMessage,
+            "This page is available to teachers only.",
+            "error"
+        );
+        return;
+    }
+
+    if (profile.account_status !== "active") {
+        showMessage(
+            accountMessage,
+            "Your teacher account is not active. Please contact the administrator.",
+            "error"
+        );
+        return;
+    }
+
+    accountMessage.style.display = "none";
+    mainContent.classList.remove("hidden");
+
+    await loadApprovedCourses();
+    await loadMySubmissions();
+}
+
+/* =====================================================
+   LOAD APPROVED COURSES
+===================================================== */
+
+async function loadApprovedCourses() {
+
+    const courseSelect = document.getElementById("course");
+
+    courseSelect.innerHTML =
+        '<option value="">Loading approved courses...</option>';
+
+    const { data, error } = await db
+        .from("courses")
+        .select("id,curriculum,education_level,class_name,subject,course_title")
+        .eq("teacher_id", currentUser.id)
+        .eq("approval_status", "approved")
+        .order("course_title", { ascending: true });
+
+    if (error) {
+        console.error("Course loading error:", error);
 
         courseSelect.innerHTML =
-            '<option value="">Select your course</option>';
+            '<option value="">Unable to load courses</option>';
 
-        data.forEach(course => {
-            const option = document.createElement("option");
-
-            option.value = course.id;
-
-            option.textContent =
-                course.course_title +
-                " - " +
-                course.class_name +
-                " - " +
-                course.subject;
-
-            courseSelect.appendChild(option);
-        });
+        return;
     }
 
-    async function loadMyResources() {
-        const container = document.getElementById("myResources");
+    approvedCourses = data || [];
 
-        container.textContent = "Loading learning content...";
+    courseSelect.innerHTML =
+        '<option value="">Select Approved Course</option>';
 
-        const { data, error } = await supabaseClient
-            .from("course_resources")
-            .select("id, course_id, resource_type, title, description, approval_status, created_at")
-            .order("created_at", { ascending: false });
+    if (!approvedCourses.length) {
+        courseSelect.innerHTML =
+            '<option value="">No approved courses available</option>';
 
-        if (error) {
-            container.textContent =
-                "Could not load learning content: " + error.message;
-            return;
-        }
-
-        if (!data || data.length === 0) {
-            container.textContent =
-                "No learning content is available for your assigned courses yet.";
-            return;
-        }
-
-        container.innerHTML = "";
-
-        data.forEach(item => {
-            const div = document.createElement("div");
-            div.className = "resource";
-
-            const heading = document.createElement("h3");
-            heading.textContent = item.title;
-
-            const type = document.createElement("p");
-            type.textContent = "Type: " + item.resource_type;
-
-            const description = document.createElement("p");
-            description.textContent = item.description || "";
-
-            const status = document.createElement("span");
-            status.className =
-                "status " + item.approval_status;
-            status.textContent =
-                "Status: " + item.approval_status.toUpperCase();
-
-            const date = document.createElement("p");
-            date.className = "small-note";
-            date.textContent = item.created_at
-                ? "Submitted: " + new Date(item.created_at).toLocaleDateString()
-                : "";
-
-            div.appendChild(heading);
-            div.appendChild(type);
-            div.appendChild(description);
-            div.appendChild(status);
-            div.appendChild(date);
-
-            container.appendChild(div);
-        });
+        return;
     }
 
-    document.getElementById("contentForm").addEventListener(
-        "submit",
-        async function(event) {
+    approvedCourses.forEach(course => {
 
-            event.preventDefault();
+        const option = document.createElement("option");
 
-            const button = document.getElementById("submitButton");
-            button.disabled = true;
-            button.textContent = "Submitting...";
+        option.value = course.id;
 
-            try {
-                const courseId =
-                    document.getElementById("course").value;
+        option.textContent =
+            course.course_title +
+            " | " +
+            (course.subject || "") +
+            " | " +
+            (course.class_name || "");
 
-                const resourceType =
-                    document.getElementById("resourceType").value;
+        courseSelect.appendChild(option);
+    });
+}
 
-                const title =
-                    document.getElementById("title").value.trim();
+/* =====================================================
+   COURSE RESOURCE UPLOAD
+===================================================== */
 
-                const description =
-                    document.getElementById("description").value.trim();
+document.getElementById("resourceForm")
+.addEventListener("submit", async function(event) {
 
-                const contentText =
-                    document.getElementById("contentText").value.trim();
+    event.preventDefault();
 
-                const file =
-                    document.getElementById("file").files[0];
+    const message = document.getElementById("resourceMessage");
+    const button = document.getElementById("resourceSubmit");
 
-                const dueDate =
-                    document.getElementById("dueDate").value;
+    clearMessage(message);
 
-                const maxScore =
-                    document.getElementById("maxScore").value;
+    const courseId = document.getElementById("course").value;
+    const resourceType = document.getElementById("resourceType").value;
+    const title = document.getElementById("resourceTitle").value.trim();
+    const description = document.getElementById("resourceDescription").value.trim();
+    const contentText = document.getElementById("contentText").value.trim();
+    const file = document.getElementById("resourceFile").files[0];
+    const dueDate = document.getElementById("dueDate").value;
+    const maxScoreValue = document.getElementById("maxScore").value;
 
-                if (!courseId || !resourceType || !title) {
-                    throw new Error(
-                        "Please select a course, content type and title."
-                    );
-                }
+    if (!courseId || !resourceType || !title) {
+        showMessage(
+            message,
+            "Please complete the course, resource type and title.",
+            "error"
+        );
+        return;
+    }
 
-                if (!contentText && !file) {
-                    throw new Error(
-                        "Please enter learning content or select a document."
-                    );
-                }
+    if (!contentText && !file) {
+        showMessage(
+            message,
+            "Please enter learning content or attach a document.",
+            "error"
+        );
+        return;
+    }
 
-                const { data: assignedCourse, error: courseError } =
-                    await supabaseClient
-                        .from("courses")
-                        .select("id")
-                        .eq("id", Number(courseId))
-                        .eq("teacher_id", currentUser.id)
-                        .eq("approval_status", "approved")
-                        .maybeSingle();
-
-                if (courseError) {
-                    throw courseError;
-                }
-
-                if (!assignedCourse) {
-                    throw new Error(
-                        "This course is no longer assigned to your account."
-                    );
-                }
-
-                let filePath = null;
-
-                if (file) {
-                    if (file.size > 50 * 1024 * 1024) {
-                        throw new Error(
-                            "The file is larger than 50 MB."
-                        );
-                    }
-
-                    const safeName = file.name.replace(
-                        /[^a-zA-Z0-9._-]/g,
-                        "_"
-                    );
-
-                    filePath =
-                        courseId + "/" +
-                        Date.now() + "_" + safeName;
-
-                    const { error: uploadError } =
-                        await supabaseClient.storage
-                            .from("course-content")
-                            .upload(filePath, file);
-
-                    if (uploadError) {
-                        throw uploadError;
-                    }
-                }
-
-                const resourceData = {
-                    course_id: Number(courseId),
-                    teacher_id: currentUser.id,
-                    resource_type: resourceType,
-                    title: title,
-                    description: description || null,
-                    content_text: contentText || null,
-                    file_path: filePath,
-                    due_date: dueDate || null,
-                    max_score: maxScore ? Number(maxScore) : null,
-                    approval_status: "pending"
-                };
-
-                const { error: insertError } =
-                    await supabaseClient
-                        .from("course_resources")
-                        .insert([resourceData]);
-
-                if (insertError) {
-                    throw insertError;
-                }
-
-                showMessage(
-                    "Your content has been submitted successfully for administrator approval.",
-                    "success"
-                );
-
-                document.getElementById("contentForm").reset();
-
-                await loadMyResources();
-
-            } catch (error) {
-                showMessage(
-                    error.message || "Something went wrong. Please try again.",
-                    "error"
-                );
-            } finally {
-                button.disabled = false;
-                button.textContent = "Submit for Approval";
-            }
-        }
+    const selectedCourse = approvedCourses.find(
+        course => String(course.id) === String(courseId)
     );
 
-    initializePage();
+    if (!selectedCourse) {
+        showMessage(
+            message,
+            "The selected course is not available under your account. Refresh and select again.",
+            "error"
+        );
+        return;
+    }
+
+    if (file && file.size > 50 * 1024 * 1024) {
+        showMessage(
+            message,
+            "The document exceeds the 50 MB upload limit.",
+            "error"
+        );
+        return;
+    }
+
+    if (maxScoreValue !== "" && Number(maxScoreValue) < 0) {
+        showMessage(
+            message,
+            "Maximum score cannot be negative.",
+            "error"
+        );
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting Resource...";
+
+    let storagePath = null;
+
+    try {
+
+        /* Verify course ownership again */
+
+        const { data: verifiedCourse, error: courseError } = await db
+            .from("courses")
+            .select("id")
+            .eq("id", courseId)
+            .eq("teacher_id", currentUser.id)
+            .eq("approval_status", "approved")
+            .maybeSingle();
+
+        if (courseError || !verifiedCourse) {
+            throw new Error(
+                "You are not permitted to submit resources to this course."
+            );
+        }
+
+        /* Upload optional document */
+
+        if (file) {
+
+            const fileName =
+                Date.now() + "_" + safeFileName(file.name);
+
+            storagePath =
+                courseId + "/" + currentUser.id + "/" + fileName;
+
+            const { error: uploadError } = await db
+                .storage
+                .from("course-content")
+                .upload(storagePath, file, {
+                    cacheControl: "3600",
+                    upsert: false,
+                    contentType: file.type || "application/octet-stream"
+                });
+
+            if (uploadError) throw uploadError;
+        }
+
+        const resourceData = {
+            course_id: courseId,
+            teacher_id: currentUser.id,
+            resource_type: resourceType,
+            title: title,
+            description: description || null,
+            content_text: contentText || null,
+            file_path: storagePath,
+            due_date: dueDate || null,
+            max_score:
+                maxScoreValue === "" ? null : Number(maxScoreValue),
+            approval_status: "pending"
+        };
+
+        const { error: insertError } = await db
+            .from("course_resources")
+            .insert([resourceData]);
+
+        if (insertError) {
+
+            if (storagePath) {
+                await db.storage
+                    .from("course-content")
+                    .remove([storagePath]);
+            }
+
+            throw insertError;
+        }
+
+        this.reset();
+
+        showMessage(
+            message,
+            "Your course resource has been submitted successfully and is awaiting administrator approval.",
+            "success"
+        );
+
+        await loadMySubmissions();
+
+    } catch (error) {
+
+        console.error("Course resource submission error:", error);
+
+        showMessage(
+            message,
+            "Submission failed: " + (error.message || "Please try again."),
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Submit Course Resource for Approval";
+    }
+});
+
+/* =====================================================
+   RECORDED LESSON CLASS OPTIONS
+===================================================== */
+
+function updateVideoClasses() {
+
+    const curriculum =
+        document.getElementById("videoCurriculum").value;
+
+    const classSelect =
+        document.getElementById("videoClass");
+
+    classSelect.innerHTML =
+        '<option value="">Select Class</option>';
+
+    let classes = [];
+
+    if (curriculum === "CBC") {
+        classes = [
+            "Grade 1","Grade 2","Grade 3","Grade 4",
+            "Grade 5","Grade 6","Grade 7","Grade 8",
+            "Grade 9","Grade 10","Grade 11","Grade 12"
+        ];
+    }
+
+    if (curriculum === "Kenyan 8-4-4 Curriculum") {
+        classes = [
+            "Standard 1","Standard 2","Standard 3","Standard 4",
+            "Standard 5","Standard 6","Standard 7","Standard 8",
+            "Form 1","Form 2","Form 3","Form 4"
+        ];
+    }
+
+    classes.forEach(item => {
+
+        const option = document.createElement("option");
+
+        option.value = item;
+        option.textContent = item;
+
+        classSelect.appendChild(option);
+    });
+}
+
+document.getElementById("videoCurriculum")
+.addEventListener("change", updateVideoClasses);
+
+/* =====================================================
+   VIDEO SOURCE SWITCH
+===================================================== */
+
+document.getElementById("videoSource")
+.addEventListener("change", function() {
+
+    const direct = this.value === "direct_upload";
+
+    document.getElementById("videoFileSection")
+        .classList.toggle("hidden", !direct);
+
+    document.getElementById("videoLinkSection")
+        .classList.toggle("hidden", direct);
+
+    document.getElementById("videoFile").required = direct;
+    document.getElementById("videoUrl").required = !direct;
+});
+
+/* =====================================================
+   RECORDED LESSON SUBMISSION
+===================================================== */
+
+document.getElementById("videoForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("videoMessage");
+    const button = document.getElementById("videoSubmit");
+
+    clearMessage(message);
+
+    const title = document.getElementById("videoTitle").value.trim();
+    const curriculum = document.getElementById("videoCurriculum").value;
+    const subject = document.getElementById("videoSubject").value;
+    const className = document.getElementById("videoClass").value;
+    const description = document.getElementById("videoDescription").value.trim();
+    const videoSource = document.getElementById("videoSource").value;
+
+    let videoUrl = null;
+    let storagePath = null;
+
+    if (!title || !curriculum || !subject || !className) {
+        showMessage(
+            message,
+            "Please complete all required recorded lesson details.",
+            "error"
+        );
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting Recorded Lesson...";
+
+    try {
+
+        if (videoSource === "direct_upload") {
+
+            const file =
+                document.getElementById("videoFile").files[0];
+
+            if (!file) {
+                throw new Error("Please select a video file.");
+            }
+
+            if (!file.type.startsWith("video/")) {
+                throw new Error("Please select a valid video file.");
+            }
+
+            if (file.size > 50 * 1024 * 1024) {
+                throw new Error(
+                    "The video exceeds the 50 MB upload limit."
+                );
+            }
+
+            const fileName =
+                Date.now() + "_" + safeFileName(file.name);
+
+            storagePath =
+                currentUser.id + "/" + fileName;
+
+            const { error: uploadError } = await db
+                .storage
+                .from("recorded-lessons")
+                .upload(storagePath, file, {
+                    cacheControl: "3600",
+                    upsert: false,
+                    contentType: file.type
+                });
+
+            if (uploadError) throw uploadError;
+
+        } else {
+
+            videoUrl =
+                document.getElementById("videoUrl").value.trim();
+
+            let parsedUrl;
+
+            try {
+                parsedUrl = new URL(videoUrl);
+            } catch {
+                throw new Error("Please enter a valid video link.");
+            }
+
+            if (parsedUrl.protocol !== "https:") {
+                throw new Error(
+                    "Please use a secure HTTPS video link."
+                );
+            }
+        }
+
+        const lessonData = {
+            teacher_id: currentUser.id,
+            title: title,
+            subject: subject,
+            curriculum: curriculum,
+            class_name: className,
+            description: description || null,
+            video_source: videoSource,
+            video_url: videoUrl,
+            storage_path: storagePath,
+            approval_status: "pending"
+        };
+
+        const { error: insertError } = await db
+            .from("recorded_lessons")
+            .insert([lessonData]);
+
+        if (insertError) {
+
+            if (storagePath) {
+                await db.storage
+                    .from("recorded-lessons")
+                    .remove([storagePath]);
+            }
+
+            throw insertError;
+        }
+
+        this.reset();
+
+        document.getElementById("videoFileSection")
+            .classList.remove("hidden");
+
+        document.getElementById("videoLinkSection")
+            .classList.add("hidden");
+
+        document.getElementById("videoFile").required = true;
+        document.getElementById("videoUrl").required = false;
+
+        updateVideoClasses();
+
+        showMessage(
+            message,
+            "Your recorded lesson has been submitted successfully and is awaiting administrator approval.",
+            "success"
+        );
+
+        await loadMySubmissions();
+
+    } catch (error) {
+
+        console.error("Recorded lesson submission error:", error);
+
+        showMessage(
+            message,
+            "Submission failed: " + (error.message || "Please try again."),
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Submit Recorded Lesson for Approval";
+    }
+});
+
+/* =====================================================
+   LOAD TEACHER'S OWN SUBMISSIONS
+===================================================== */
+
+async function loadMySubmissions() {
+
+    if (!currentUser) return;
+
+    const container = document.getElementById("myResources");
+
+    container.innerHTML =
+        '<div class="empty">Loading your submissions...</div>';
+
+    const [resourceResult, videoResult] = await Promise.all([
+
+        db.from("course_resources")
+            .select("id,course_id,resource_type,title,description,approval_status,created_at")
+            .eq("teacher_id", currentUser.id)
+            .order("created_at", { ascending: false }),
+
+        db.from("recorded_lessons")
+            .select("id,title,subject,curriculum,class_name,description,approval_status,created_at")
+            .eq("teacher_id", currentUser.id)
+            .order("created_at", { ascending: false })
+
+    ]);
+
+    if (resourceResult.error) {
+        console.error("Resource list error:", resourceResult.error);
+    }
+
+    if (videoResult.error) {
+        console.error("Recorded lesson list error:", videoResult.error);
+    }
+
+    const resources = resourceResult.data || [];
+    const videos = videoResult.data || [];
+
+    if (!resources.length && !videos.length) {
+        container.innerHTML =
+            '<div class="empty">You have not submitted any content yet.</div>';
+        return;
+    }
+
+    container.innerHTML = "";
+
+    resources.forEach(resource => {
+
+        const card = document.createElement("div");
+        card.className = "resource-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = resource.title || "Untitled Resource";
+
+        const type = document.createElement("p");
+        type.textContent =
+            "Type: " + (resource.resource_type || "Resource");
+
+        const course = document.createElement("p");
+        course.textContent =
+            "Course ID: " + resource.course_id;
+
+        const date = document.createElement("p");
+        date.textContent =
+            "Submitted: " + formatDate(resource.created_at);
+
+        const status = document.createElement("span");
+        status.className =
+            "status " + statusClass(resource.approval_status);
+        status.textContent = statusText(resource.approval_status);
+
+        card.append(heading, type, course, date, status);
+
+        container.appendChild(card);
+    });
+
+    videos.forEach(video => {
+
+        const card = document.createElement("div");
+        card.className = "resource-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = video.title || "Recorded Lesson";
+
+        const type = document.createElement("p");
+        type.textContent = "Type: Recorded Lesson";
+
+        const subject = document.createElement("p");
+        subject.textContent = "Subject: " + (video.subject || "");
+
+        const className = document.createElement("p");
+        className.textContent = "Class: " + (video.class_name || "");
+
+        const curriculum = document.createElement("p");
+        curriculum.textContent =
+            "Curriculum: " + (video.curriculum || "");
+
+        const date = document.createElement("p");
+        date.textContent =
+            "Submitted: " + formatDate(video.created_at);
+
+        const status = document.createElement("span");
+        status.className =
+            "status " + statusClass(video.approval_status);
+        status.textContent = statusText(video.approval_status);
+
+        card.append(
+            heading,
+            type,
+            subject,
+            className,
+            curriculum,
+            date,
+            status
+        );
+
+        container.appendChild(card);
+    });
+}
+
+/* =====================================================
+   REFRESH BUTTON
+===================================================== */
+
+document.getElementById("refreshButton")
+.addEventListener("click", loadMySubmissions);
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+document.getElementById("logoutButton")
+.addEventListener("click", async function(event) {
+
+    event.preventDefault();
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        alert("Unable to log out. Please try again.");
+        return;
+    }
+
+    window.location.href = "login.html";
+});
+
+/* =====================================================
+   AUTHENTICATION LISTENER
+===================================================== */
+
+db.auth.onAuthStateChange((event, session) => {
+
+    if (event === "SIGNED_OUT" || !session) {
+        window.location.href = "login.html";
+    }
+});
+
+/* =====================================================
+   START PAGE
+===================================================== */
+
+checkTeacherAccount();
+
 </script>
 
 </body>
