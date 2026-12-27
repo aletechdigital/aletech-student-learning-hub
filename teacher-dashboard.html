@@ -15,31 +15,48 @@
     padding: 0;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f3f6fb;
-    color: #263238;
+:root {
+    --navy: #123b68;
+    --navy-dark: #0b2949;
+    --blue: #087cbe;
+    --background: #f3f6fb;
+    --text: #263238;
+    --muted: #64748b;
 }
 
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+/* HEADER */
+
 header {
-    background: #123b68;
+    background: var(--navy);
     color: white;
-    padding: 20px;
+    padding: 15px 22px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
 .header-inner {
-    max-width: 1200px;
-    margin: auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 15px;
-    flex-wrap: wrap;
+}
+
+.brand-area {
+    display: flex;
+    align-items: center;
+    gap: 13px;
 }
 
 header h1 {
-    font-size: 23px;
-    margin-bottom: 5px;
+    font-size: 21px;
+    margin-bottom: 4px;
 }
 
 header p {
@@ -47,10 +64,18 @@ header p {
     opacity: .9;
 }
 
+.menu-btn {
+    background: #ffffff;
+    color: var(--navy);
+    font-size: 21px;
+    padding: 8px 13px;
+    display: none;
+}
+
 .header-actions {
     display: flex;
     gap: 10px;
-    flex-wrap: wrap;
+    align-items: center;
 }
 
 button, .button {
@@ -69,10 +94,93 @@ button, .button {
     color: white;
 }
 
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    top: 65px;
+    left: 0;
+    bottom: 0;
+    width: 255px;
+    background: var(--navy-dark);
+    color: white;
+    overflow-y: auto;
+    padding: 20px 13px;
+    z-index: 90;
+    transition: transform .25s ease;
+}
+
+.sidebar-heading {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #a9c5e3;
+    font-weight: bold;
+    letter-spacing: 1px;
+    padding: 10px 12px;
+}
+
+.sidebar a,
+.sidebar button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #e8f1fb;
+    padding: 13px 12px;
+    border-radius: 7px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    font-size: 14px;
+    font-weight: normal;
+    cursor: pointer;
+    margin-bottom: 4px;
+}
+
+.sidebar a:hover,
+.sidebar button:hover {
+    background: #1c4c79;
+    color: white;
+}
+
+.sidebar .sidebar-logout {
+    background: #a52d2d;
+    color: white;
+    margin-top: 15px;
+}
+
+.sidebar .sidebar-logout:hover {
+    background: #c0392b;
+}
+
+.sidebar-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-divider {
+    height: 1px;
+    background: rgba(255,255,255,.15);
+    margin: 15px 5px;
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 65px 0 0;
+    background: rgba(0,0,0,.5);
+    z-index: 80;
+}
+
+/* MAIN CONTENT */
+
 main {
-    max-width: 1200px;
-    margin: 25px auto;
-    padding: 0 16px;
+    margin-left: 255px;
+    padding: 25px;
+    min-height: calc(100vh - 150px);
+    max-width: 1500px;
 }
 
 .welcome {
@@ -81,10 +189,11 @@ main {
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,.06);
     margin-bottom: 25px;
+    scroll-margin-top: 90px;
 }
 
 .welcome h2 {
-    color: #123b68;
+    color: var(--navy);
     margin-bottom: 8px;
 }
 
@@ -99,17 +208,22 @@ main {
     line-height: 1.8;
 }
 
+/* SECTIONS */
+
 .section {
     margin-bottom: 30px;
+    scroll-margin-top: 90px;
 }
 
 .section-title {
-    color: #123b68;
+    color: var(--navy);
     font-size: 20px;
     margin-bottom: 14px;
     padding-bottom: 9px;
     border-bottom: 2px solid #dce6f1;
 }
+
+/* CARDS */
 
 .cards {
     display: grid;
@@ -140,13 +254,13 @@ main {
 }
 
 .card h3 {
-    color: #123b68;
+    color: var(--navy);
     font-size: 17px;
     margin-bottom: 9px;
 }
 
 .card p {
-    color: #64748b;
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.6;
     flex-grow: 1;
@@ -154,7 +268,7 @@ main {
 }
 
 .card a {
-    background: #123b68;
+    background: var(--navy);
     color: white;
     text-align: center;
     padding: 11px;
@@ -173,8 +287,10 @@ main {
 }
 
 .primary-card a {
-    background: #087cbe;
+    background: var(--blue);
 }
+
+/* MESSAGES */
 
 .status-message {
     background: #fff3cd;
@@ -189,18 +305,64 @@ main {
     display: none !important;
 }
 
+/* FOOTER */
+
 footer {
-    background: #123b68;
+    background: var(--navy);
     color: white;
     text-align: center;
     padding: 18px;
     margin-top: 35px;
     font-size: 13px;
+    margin-left: 255px;
+    line-height: 1.8;
+}
+
+/* MOBILE */
+
+@media(max-width:800px) {
+    .menu-btn {
+        display: inline-block;
+    }
+
+    .sidebar {
+        top: 65px;
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+    }
+
+    main {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    footer {
+        margin-left: 0;
+    }
 }
 
 @media(max-width:600px) {
+    header {
+        padding: 12px;
+    }
+
     header h1 {
-        font-size: 19px;
+        font-size: 16px;
+    }
+
+    header p {
+        font-size: 12px;
+    }
+
+    .header-actions .logout-btn {
+        display: none;
     }
 
     .cards {
@@ -210,6 +372,10 @@ footer {
     .welcome {
         padding: 17px;
     }
+
+    main {
+        padding: 14px;
+    }
 }
 </style>
 </head>
@@ -218,9 +384,15 @@ footer {
 
 <header>
     <div class="header-inner">
-        <div>
-            <h1>ALETECH STUDENT LEARNING HUB</h1>
-            <p>Teacher Dashboard</p>
+
+        <div class="brand-area">
+            <button class="menu-btn" id="menuBtn" type="button"
+                aria-label="Open navigation menu">☰</button>
+
+            <div>
+                <h1>ALETECH STUDENT LEARNING HUB</h1>
+                <p>Teacher Dashboard</p>
+            </div>
         </div>
 
         <div class="header-actions">
@@ -228,8 +400,132 @@ footer {
                 Logout
             </button>
         </div>
+
     </div>
 </header>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-heading">Teacher Menu</div>
+
+    <a href="#overview" class="sidebar-link">
+        <span class="sidebar-icon">🏠</span>
+        Dashboard Overview
+    </a>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-heading">Academic Management</div>
+
+    <a href="#academic" class="sidebar-link">
+        <span class="sidebar-icon">📚</span>
+        My Subjects and Courses
+    </a>
+
+    <a href="teacher-subjects.html">
+        <span class="sidebar-icon">📖</span>
+        My Subjects
+    </a>
+
+    <a href="teacher-submit-course.html">
+        <span class="sidebar-icon">➕</span>
+        Submit New Course
+    </a>
+
+    <a href="teacher-content.html">
+        <span class="sidebar-icon">📝</span>
+        My Course Content
+    </a>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-heading">Learning Materials</div>
+
+    <a href="#materials" class="sidebar-link">
+        <span class="sidebar-icon">📘</span>
+        Learning Materials
+    </a>
+
+    <a href="learning-notes.html">
+        <span class="sidebar-icon">📄</span>
+        View Learning Notes
+    </a>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-heading">Teaching Activities</div>
+
+    <a href="#teaching" class="sidebar-link">
+        <span class="sidebar-icon">🎓</span>
+        Teaching Activities
+    </a>
+
+    <a href="schedule-live-lessons.html">
+        <span class="sidebar-icon">🎥</span>
+        Schedule Live Lessons
+    </a>
+
+    <a href="manage-assignments.html">
+        <span class="sidebar-icon">📋</span>
+        Manage Assignments
+    </a>
+
+    <a href="create-quizzes.html">
+        <span class="sidebar-icon">🧠</span>
+        Examinations and Quizzes
+    </a>
+
+    <a href="manage-exam-sessions.html">
+        <span class="sidebar-icon">🗓️</span>
+        Examination Sessions
+    </a>
+
+    <a href="manage-exam-marking.html">
+        <span class="sidebar-icon">✍️</span>
+        Examination Marking
+    </a>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-heading">Student Engagement</div>
+
+    <a href="#studentEngagement" class="sidebar-link">
+        <span class="sidebar-icon">👨‍🎓</span>
+        Student Engagement
+    </a>
+
+    <a href="student-performance.html">
+        <span class="sidebar-icon">📊</span>
+        Student Performance
+    </a>
+
+    <a href="student-questions.html">
+        <span class="sidebar-icon">❓</span>
+        Student Questions
+    </a>
+
+    <a href="feedback.html">
+        <span class="sidebar-icon">📨</span>
+        Give Feedback
+    </a>
+
+    <a href="my-feedback.html">
+        <span class="sidebar-icon">📩</span>
+        My Feedback
+    </a>
+
+    <div class="sidebar-divider"></div>
+
+    <button class="sidebar-logout" id="sidebarLogoutBtn" type="button">
+        <span class="sidebar-icon">🚪</span>
+        Logout
+    </button>
+
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <main>
 
@@ -241,21 +537,26 @@ footer {
 
     <div id="dashboardContent" class="hidden">
 
-        <section class="welcome">
+        <section class="welcome" id="overview">
+
             <h2>Welcome, <span id="teacherName">Teacher</span></h2>
+
             <p>
                 Manage your subjects, course content, lessons, assignments,
-                examinations and student support from one place.
+                examinations and student activities from one place.
             </p>
 
             <div class="teacher-details">
                 <div><strong>Email:</strong> <span id="teacherEmail">-</span></div>
                 <div><strong>Account:</strong> <span id="teacherStatus">Active</span></div>
             </div>
+
         </section>
 
         <!-- ACADEMIC MANAGEMENT -->
-        <section class="section">
+
+        <section class="section" id="academic">
+
             <h2 class="section-title">Academic Management</h2>
 
             <div class="cards">
@@ -295,7 +596,9 @@ footer {
         </section>
 
         <!-- LEARNING MATERIALS -->
-        <section class="section">
+
+        <section class="section" id="materials">
+
             <h2 class="section-title">Learning Materials</h2>
 
             <div class="cards">
@@ -314,7 +617,9 @@ footer {
         </section>
 
         <!-- TEACHING ACTIVITIES -->
-        <section class="section">
+
+        <section class="section" id="teaching">
+
             <h2 class="section-title">Teaching Activities</h2>
 
             <div class="cards">
@@ -371,9 +676,11 @@ footer {
             </div>
         </section>
 
-        <!-- STUDENT SUPPORT -->
-        <section class="section">
-            <h2 class="section-title">Student Support</h2>
+        <!-- STUDENT ENGAGEMENT -->
+
+        <section class="section" id="studentEngagement">
+
+            <h2 class="section-title">Student Engagement</h2>
 
             <div class="cards">
 
@@ -395,15 +702,6 @@ footer {
                         by your students.
                     </p>
                     <a href="student-questions.html">View Questions</a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">💬</div>
-                    <h3>Teacher Support</h3>
-                    <p>
-                        Access teacher support and assistance.
-                    </p>
-                    <a href="teacher-support.html">Open Teacher Support</a>
                 </div>
 
                 <div class="card">
@@ -453,12 +751,46 @@ const dashboardContent = document.getElementById("dashboardContent");
 document.getElementById("currentYear").textContent =
     new Date().getFullYear();
 
+/* SIDEBAR CONTROLS */
+
+const sidebar = document.getElementById("sidebar");
+const menuBtn = document.getElementById("menuBtn");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+function openSidebar() {
+    sidebar.classList.add("open");
+    sidebarOverlay.classList.add("show");
+}
+
+function closeSidebar() {
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("show");
+}
+
+menuBtn.addEventListener("click", () => {
+    if (sidebar.classList.contains("open")) {
+        closeSidebar();
+    } else {
+        openSidebar();
+    }
+});
+
+sidebarOverlay.addEventListener("click", closeSidebar);
+
+document.querySelectorAll(".sidebar-link").forEach(link => {
+    link.addEventListener("click", closeSidebar);
+});
+
+/* ERROR MESSAGE */
+
 function showError(message) {
     loadingMessage.classList.add("hidden");
     dashboardContent.classList.add("hidden");
     errorMessage.textContent = message;
     errorMessage.classList.remove("hidden");
 }
+
+/* TEACHER ACCOUNT VERIFICATION */
 
 async function checkTeacherAccess() {
     try {
@@ -539,7 +871,9 @@ async function checkTeacherAccess() {
     }
 }
 
-document.getElementById("logoutBtn").addEventListener("click", async () => {
+/* LOGOUT */
+
+async function logoutTeacher() {
     const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
@@ -548,7 +882,19 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
     }
 
     window.location.href = "login.html";
-});
+}
+
+document.getElementById("logoutBtn").addEventListener(
+    "click",
+    logoutTeacher
+);
+
+document.getElementById("sidebarLogoutBtn").addEventListener(
+    "click",
+    logoutTeacher
+);
+
+/* START DASHBOARD */
 
 checkTeacherAccess();
 </script>
