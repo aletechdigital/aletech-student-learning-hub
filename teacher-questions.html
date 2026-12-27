@@ -9,776 +9,398 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-}
-
-body{
-    font-family:Arial,sans-serif;
-    background:#f3f6fb;
-    color:#1f2937;
-    line-height:1.6;
-}
-
-header{
-    background:#123b70;
-    color:white;
-    padding:18px 5%;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
-    flex-wrap:wrap;
-}
-
-header h2{
-    font-size:20px;
-}
-
-header a{
-    color:white;
-    text-decoration:none;
-    background:#ffffff20;
-    padding:9px 14px;
-    border-radius:6px;
-}
-
-.container{
-    max-width:1200px;
-    margin:25px auto;
-    padding:0 15px;
-}
-
-.welcome{
-    background:white;
-    padding:22px;
-    border-radius:10px;
-    margin-bottom:20px;
-    box-shadow:0 2px 8px #0000000d;
-}
-
-.welcome h2{
-    color:#123b70;
-    margin-bottom:5px;
-}
-
-.notice{
-    padding:12px;
-    border-radius:6px;
-    margin-bottom:15px;
-    display:none;
-}
-
-.notice.error{
-    background:#fee2e2;
-    color:#991b1b;
-}
-
-.notice.success{
-    background:#dcfce7;
-    color:#166534;
-}
-
-.notice.info{
-    background:#dbeafe;
-    color:#1e40af;
-}
-
-.stats{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:15px;
-    margin-bottom:20px;
-}
-
-.stat-card{
-    background:white;
-    padding:18px;
-    border-radius:9px;
-    box-shadow:0 2px 8px #0000000d;
-}
-
-.stat-card strong{
-    display:block;
-    font-size:25px;
-    color:#123b70;
-}
-
-.stat-card span{
-    color:#64748b;
-    font-size:14px;
-}
-
-.layout{
-    display:grid;
-    grid-template-columns:380px 1fr;
-    gap:20px;
-}
-
-.panel{
-    background:white;
-    padding:20px;
-    border-radius:10px;
-    box-shadow:0 2px 8px #0000000d;
-    min-width:0;
-}
-
-.panel h3{
-    color:#123b70;
-    margin-bottom:15px;
-}
-
-.filters{
-    display:flex;
-    gap:7px;
-    flex-wrap:wrap;
-    margin-bottom:15px;
-}
-
-.filters button{
-    border:1px solid #d1d9e4;
-    background:white;
-    color:#334155;
-    padding:8px 11px;
-    border-radius:5px;
-    font-size:12px;
-}
-
-.filters button.active{
-    background:#123b70;
-    color:white;
-    border-color:#123b70;
-}
-
-.question-list{
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    max-height:650px;
-    overflow-y:auto;
-}
-
-.question-item{
-    border:1px solid #dce3ec;
-    padding:13px;
-    border-radius:8px;
-    cursor:pointer;
-    background:white;
-}
-
-.question-item:hover,
-.question-item.active{
-    border-color:#123b70;
-    background:#f0f5fc;
-}
-
-.question-item strong{
-    display:block;
-    color:#123b70;
-}
-
-.question-item small{
-    color:#64748b;
-}
-
-.status{
-    display:inline-block;
-    margin-top:7px;
-    padding:3px 9px;
-    border-radius:20px;
-    font-size:12px;
-    background:#fff1c7;
-    color:#805b00;
-}
-
-.status.answered{
-    background:#dcfce7;
-    color:#166534;
-}
-
-.conversation{
-    border:1px solid #e0e6ee;
-    border-radius:8px;
-    padding:15px;
-    min-height:300px;
-    max-height:520px;
-    overflow-y:auto;
-    background:#f8fafc;
-    margin:15px 0;
-}
-
-.original-question{
-    background:#eaf1fb;
-    border-left:4px solid #123b70;
-    padding:13px;
-    border-radius:5px;
-    margin-bottom:15px;
-    overflow-wrap:anywhere;
-}
-
-.original-question strong{
-    color:#123b70;
-}
-
-.message{
-    padding:12px;
-    border-radius:8px;
-    margin-bottom:12px;
-    max-width:90%;
-    overflow-wrap:anywhere;
-}
-
-.message.student{
-    background:#dceafe;
-    margin-left:auto;
-}
-
-.message.teacher{
-    background:#dcfce7;
-    margin-right:auto;
-}
-
-.message .sender{
-    font-size:12px;
-    font-weight:bold;
-    color:#334155;
-    margin-bottom:5px;
-}
-
-.message .date{
-    font-size:11px;
-    color:#64748b;
-    margin-top:7px;
-}
-
-label{
-    display:block;
-    font-weight:bold;
-    margin:12px 0 6px;
-}
-
-textarea{
-    width:100%;
-    min-height:120px;
-    padding:12px;
-    border:1px solid #ccd4df;
-    border-radius:6px;
-    font-size:15px;
-    font-family:Arial,sans-serif;
-    resize:vertical;
-}
-
-button{
-    border:0;
-    border-radius:6px;
-    padding:11px 16px;
-    cursor:pointer;
-    font-size:14px;
-    font-weight:bold;
-}
-
-.primary{
-    background:#123b70;
-    color:white;
-}
-
-.primary:hover{
-    background:#0b2c56;
-}
-
-.primary:disabled{
-    opacity:.6;
-    cursor:not-allowed;
-}
-
-.full{
-    width:100%;
-    margin-top:12px;
-}
-
-.empty{
-    color:#64748b;
-    text-align:center;
-    padding:25px 10px;
-}
-
-.conversation-heading{
-    background:#f0f5fc;
-    padding:12px;
-    border-radius:7px;
-}
-
-.conversation-heading strong{
-    color:#123b70;
-}
-
-.refresh-button{
-    background:#e8eef7;
-    color:#123b70;
-    margin-bottom:12px;
-}
-
-footer{
-    text-align:center;
-    padding:22px;
-    margin-top:30px;
-    color:#64748b;
-    font-size:13px;
-}
-
-@media(max-width:850px){
-    .layout{
-        grid-template-columns:1fr;
-    }
-
-    .stats{
-        grid-template-columns:1fr;
-    }
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#1f2937;line-height:1.6}
+header{background:#123b70;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{font-size:20px}
+header a{color:white;text-decoration:none;background:#ffffff20;padding:9px 14px;border-radius:6px}
+.container{max-width:1200px;margin:25px auto;padding:0 15px}
+.welcome{background:white;padding:22px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px #0000000d}
+.welcome h2{color:#123b70;margin-bottom:5px}
+.notice{padding:12px;border-radius:6px;margin-bottom:15px;display:none}
+.notice.error{background:#fee2e2;color:#991b1b}
+.notice.success{background:#dcfce7;color:#166534}
+.notice.info{background:#dbeafe;color:#1e40af}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px}
+.stat-card{background:white;padding:18px;border-radius:9px;box-shadow:0 2px 8px #0000000d}
+.stat-card strong{display:block;font-size:25px;color:#123b70}
+.stat-card span{color:#64748b;font-size:14px}
+.layout{display:grid;grid-template-columns:380px 1fr;gap:20px}
+.panel{background:white;padding:20px;border-radius:10px;box-shadow:0 2px 8px #0000000d;min-width:0}
+.panel h3{color:#123b70;margin-bottom:15px}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.filters button{border:1px solid #d1d9e4;background:white;color:#334155;padding:8px 11px;border-radius:5px;font-size:12px}
+.filters button.active{background:#123b70;color:white;border-color:#123b70}
+.question-list{display:flex;flex-direction:column;gap:10px;max-height:650px;overflow-y:auto}
+.question-item{border:1px solid #dce3ec;padding:13px;border-radius:8px;cursor:pointer;background:white}
+.question-item:hover,.question-item.active{border-color:#123b70;background:#f0f5fc}
+.question-item strong{display:block;color:#123b70}
+.question-item small{color:#64748b}
+.status{display:inline-block;margin-top:7px;padding:3px 9px;border-radius:20px;font-size:12px;background:#fff1c7;color:#805b00}
+.status.answered{background:#dcfce7;color:#166534}
+.unread-badge{display:inline-block;background:#b91c1c;color:white;padding:2px 7px;border-radius:20px;font-size:11px;margin-left:5px}
+.conversation{border:1px solid #e0e6ee;border-radius:8px;padding:15px;min-height:300px;max-height:520px;overflow-y:auto;background:#f8fafc;margin:15px 0}
+.original-question{background:#eaf1fb;border-left:4px solid #123b70;padding:13px;border-radius:5px;margin-bottom:15px;overflow-wrap:anywhere}
+.original-question strong{color:#123b70}
+.message{padding:12px;border-radius:8px;margin-bottom:12px;max-width:90%;overflow-wrap:anywhere}
+.message.student{background:#dceafe;margin-left:auto}
+.message.teacher{background:#dcfce7;margin-right:auto}
+.message.unread{border:2px solid #2563eb}
+.message .sender{font-size:12px;font-weight:bold;color:#334155;margin-bottom:5px}
+.message .date{font-size:11px;color:#64748b;margin-top:7px}
+label{display:block;font-weight:bold;margin:12px 0 6px}
+textarea{width:100%;min-height:120px;padding:12px;border:1px solid #ccd4df;border-radius:6px;font-size:15px;font-family:Arial,sans-serif;resize:vertical}
+button{border:0;border-radius:6px;padding:11px 16px;cursor:pointer;font-size:14px;font-weight:bold}
+.primary{background:#123b70;color:white}
+.primary:hover{background:#0b2c56}
+.primary:disabled{opacity:.6;cursor:not-allowed}
+.full{width:100%;margin-top:12px}
+.empty{color:#64748b;text-align:center;padding:25px 10px}
+.conversation-heading{background:#f0f5fc;padding:12px;border-radius:7px;overflow-wrap:anywhere}
+.conversation-heading strong{color:#123b70}
+.refresh-button{background:#e8eef7;color:#123b70;margin-bottom:12px}
+footer{text-align:center;padding:22px;margin-top:30px;color:#64748b;font-size:13px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
 </style>
 </head>
 
 <body>
 
 <header>
-    <h2>ALETECH STUDENT LEARNING HUB</h2>
-    <a href="teacher-dashboard.html">Back to Teacher Dashboard</a>
+<h2>ALETECH STUDENT LEARNING HUB</h2>
+<a href="teacher-dashboard.html">Back to Teacher Dashboard</a>
 </header>
 
 <div class="container">
 
-    <section class="welcome">
-        <h2>Student Questions & Teacher Support</h2>
-        <p>View questions submitted by students, provide academic guidance and continue conversations with students.</p>
-    </section>
+<section class="welcome">
+<h2>Student Questions & Teacher Support</h2>
+<p>View questions submitted by students, provide academic guidance and continue conversations with students.</p>
+</section>
 
-    <div id="notice" class="notice"></div>
+<div id="notice" class="notice"></div>
 
-    <section class="stats">
+<section class="stats">
+<div class="stat-card">
+<strong id="totalQuestions">0</strong>
+<span>Total Questions</span>
+</div>
+<div class="stat-card">
+<strong id="pendingQuestions">0</strong>
+<span>Awaiting Reply</span>
+</div>
+<div class="stat-card">
+<strong id="answeredQuestions">0</strong>
+<span>Answered Questions</span>
+</div>
+</section>
 
-        <div class="stat-card">
-            <strong id="totalQuestions">0</strong>
-            <span>Total Questions</span>
-        </div>
+<div class="layout">
 
-        <div class="stat-card">
-            <strong id="pendingQuestions">0</strong>
-            <span>Awaiting Reply</span>
-        </div>
+<section class="panel">
 
-        <div class="stat-card">
-            <strong id="answeredQuestions">0</strong>
-            <span>Answered Questions</span>
-        </div>
+<h3>Student Questions</h3>
 
-    </section>
+<button class="refresh-button" id="refreshButton">Refresh Questions</button>
 
-    <div class="layout">
+<div class="filters">
+<button class="active" data-filter="all">All</button>
+<button data-filter="pending">Awaiting Reply</button>
+<button data-filter="answered">Answered</button>
+</div>
 
-        <section class="panel">
+<div id="questionList" class="question-list">
+<p class="empty">Loading student questions...</p>
+</div>
 
-            <h3>Student Questions</h3>
+</section>
 
-            <button class="refresh-button" id="refreshButton">
-                Refresh Questions
-            </button>
+<section class="panel">
 
-            <div class="filters">
+<h3>Student Conversation</h3>
 
-                <button class="active" data-filter="all">All</button>
+<div id="conversationHeading" class="conversation-heading">
+<p class="empty">Select a student question to view the conversation.</p>
+</div>
 
-                <button data-filter="pending">Awaiting Reply</button>
+<div id="conversation" class="conversation">
+<p class="empty">Conversation history will appear here.</p>
+</div>
 
-                <button data-filter="answered">Answered</button>
+<form id="replyForm" style="display:none">
 
-            </div>
+<label for="replyMessage">Your Response</label>
 
-            <div id="questionList" class="question-list">
-                <p class="empty">Loading student questions...</p>
-            </div>
+<textarea id="replyMessage" maxlength="5000" required
+placeholder="Write your answer or academic explanation here..."></textarea>
 
-        </section>
+<button type="submit" class="primary full" id="sendButton">
+Send Response
+</button>
 
-        <section class="panel">
+</form>
 
-            <h3>Student Conversation</h3>
-
-            <div id="conversationHeading" class="conversation-heading">
-                <p class="empty">Select a student question to view the conversation.</p>
-            </div>
-
-            <div id="conversation" class="conversation">
-                <p class="empty">Conversation history will appear here.</p>
-            </div>
-
-            <form id="replyForm" style="display:none">
-
-                <label for="replyMessage">
-                    Your Response
-                </label>
-
-                <textarea
-                    id="replyMessage"
-                    maxlength="5000"
-                    required
-                    placeholder="Write your answer or academic explanation here...">
-                </textarea>
-
-                <button type="submit" class="primary full" id="sendButton">
-                    Send Response
-                </button>
-
-            </form>
-
-        </section>
-
-    </div>
-
+</section>
+</div>
 </div>
 
 <footer>
-    © <span id="year"></span> ALETECH STUDENT LEARNING HUB
-    <br>
-    Development by ALETECH
+© <span id="year"></span> ALETECH STUDENT LEARNING HUB
+<br>Development by ALETECH
 </footer>
 
 <script>
-const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-const SUPABASE_ANON_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-);
+let currentUser=null;
+let currentQuestionId=null;
+let allQuestions=[];
+let currentFilter="all";
+let refreshTimer=null;
+let openingConversation=false;
 
-let currentUser = null;
-let currentQuestionId = null;
-let allQuestions = [];
-let currentFilter = "all";
-
-document.getElementById("year").textContent =
-    new Date().getFullYear();
-
+document.getElementById("year").textContent=new Date().getFullYear();
 
 function showNotice(message,type="info"){
-
     const box=document.getElementById("notice");
-
     box.textContent=message;
-
     box.className="notice "+type;
-
     box.style.display="block";
-
-    window.scrollTo({
-        top:0,
-        behavior:"smooth"
-    });
-
 }
-
 
 function escapeHTML(value){
-
-    return String(value ?? "").replace(/[&<>"']/g,function(char){
-
-        return {
-            "&":"&amp;",
-            "<":"&lt;",
-            ">":"&gt;",
-            '"':"&quot;",
-            "'":"&#039;"
-        }[char];
-
-    });
-
+    return String(value??"").replace(/[&<>"']/g,char=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[char]));
 }
-
 
 function formatDate(value){
-
-    if(!value) return "";
-
+    if(!value)return "";
     const date=new Date(value);
-
-    if(Number.isNaN(date.getTime())) return "";
-
+    if(Number.isNaN(date.getTime()))return "";
     return date.toLocaleString();
-
 }
 
-
 async function initializePage(){
-
     try{
+        const {data:{session},error:sessionError}=await db.auth.getSession();
 
-        const {
-            data:{session},
-            error:sessionError
-        }=await db.auth.getSession();
-
-        if(sessionError) throw sessionError;
+        if(sessionError)throw sessionError;
 
         if(!session){
-
             window.location.href="login.html";
-
             return;
-
         }
 
         currentUser=session.user;
 
-        const {
-            data:profile,
-            error:profileError
-        }=await db
+        const {data:profile,error:profileError}=await db
             .from("profiles")
             .select("role,account_status,full_name")
             .eq("user_id",currentUser.id)
             .maybeSingle();
 
-        if(profileError) throw profileError;
+        if(profileError)throw profileError;
 
         if(!profile){
-
-            showNotice(
-                "Your account profile could not be found.",
-                "error"
-            );
-
+            showNotice("Your account profile could not be found.","error");
             return;
-
         }
 
         if(profile.role==="student"){
-
             window.location.href="student-questions.html";
-
             return;
-
         }
 
         if(profile.role==="administrator"){
-
             window.location.href="admin-dashboard.html";
-
             return;
-
         }
 
-        if(
-            profile.role!=="teacher" ||
-            profile.account_status!=="active"
-        ){
-
-            showNotice(
-                "This page is only available to active teacher accounts.",
-                "error"
-            );
-
+        if(profile.role!=="teacher"||profile.account_status!=="active"){
+            showNotice("This page is only available to active teacher accounts.","error");
             return;
-
         }
 
         await loadQuestions();
 
+        refreshTimer=setInterval(async()=>{
+            if(!document.hidden){
+                await loadQuestions(true);
+            }
+        },20000);
+
     }catch(error){
-
         console.error(error);
-
-        showNotice(
-            "Unable to load your account: "+error.message,
-            "error"
-        );
-
+        showNotice("Unable to load your account: "+error.message,"error");
     }
-
 }
 
+async function getStudentDetails(questionId){
+    const {data,error}=await db.rpc("get_question_student_details",{
+        p_question_id:Number(questionId)
+    });
 
-async function loadQuestions(){
+    if(error){
+        console.error("Student details error:",error);
+        return {full_name:"Student",email:""};
+    }
+
+    const student=Array.isArray(data)?data[0]:data;
+
+    return {
+        full_name:student?.full_name||"Student",
+        email:student?.email||""
+    };
+}
+
+async function getUnreadCount(questionId){
+    const {data,error}=await db
+        .from("student_question_messages")
+        .select("id")
+        .eq("question_id",questionId)
+        .eq("sender_role","student")
+        .is("read_at",null);
+
+    if(error){
+        console.error("Unread count error:",error);
+        return 0;
+    }
+
+    return (data||[]).length;
+}
+
+async function loadQuestions(silent=false){
+    if(!currentUser)return;
 
     const list=document.getElementById("questionList");
 
-    list.innerHTML=
-        '<p class="empty">Loading student questions...</p>';
+    if(!silent){
+        list.innerHTML='<p class="empty">Loading student questions...</p>';
+    }
 
     const {data,error}=await db
         .from("student_questions")
-        .select(`
-            id,
-            user_id,
-            student_email,
-            subject_name,
-            question,
-            teacher_response,
-            status,
-            created_at
-        `)
+        .select("id,user_id,student_email,subject_name,question,teacher_response,teacher_response_at,status,created_at")
         .order("created_at",{ascending:false});
 
     if(error){
-
         console.error(error);
 
-        list.innerHTML=
-            '<p class="empty">Unable to load student questions.</p>';
-
-        showNotice(
-            "Could not load questions: "+error.message,
-            "error"
-        );
-
+        if(!silent){
+            list.innerHTML='<p class="empty">Unable to load student questions.</p>';
+            showNotice("Could not load questions: "+error.message,"error");
+        }
         return;
-
     }
 
-    allQuestions=data||[];
+    const questions=data||[];
+
+    // Retrieve student identity and unread counts.
+    const enriched=[];
+
+    for(const q of questions){
+        const [student,unreadCount]=await Promise.all([
+            getStudentDetails(q.id),
+            getUnreadCount(q.id)
+        ]);
+
+        enriched.push({
+            ...q,
+            studentName:student.full_name,
+            studentEmail:student.email||q.student_email||"",
+            unreadCount
+        });
+    }
+
+    allQuestions=enriched;
 
     updateStatistics();
-
     renderQuestionList();
 
     if(currentQuestionId){
-
-        const stillExists=allQuestions.some(
-            q=>String(q.id)===String(currentQuestionId)
-        );
+        const stillExists=allQuestions.some(q=>String(q.id)===String(currentQuestionId));
 
         if(stillExists){
-
-            await openConversation(currentQuestionId);
-
+            await openConversation(currentQuestionId,true);
         }else{
-
             currentQuestionId=null;
-
             resetConversation();
-
         }
-
     }
-
 }
 
-
 function updateStatistics(){
-
     const total=allQuestions.length;
 
     const answered=allQuestions.filter(q=>
-        q.status==="answered" || !!q.teacher_response
+        q.status==="answered"||!!q.teacher_response
     ).length;
 
-    const pending=total-answered;
-
     document.getElementById("totalQuestions").textContent=total;
-
-    document.getElementById("pendingQuestions").textContent=pending;
-
+    document.getElementById("pendingQuestions").textContent=total-answered;
     document.getElementById("answeredQuestions").textContent=answered;
-
 }
 
-
 function renderQuestionList(){
-
     const list=document.getElementById("questionList");
 
     let filtered=allQuestions;
 
     if(currentFilter==="pending"){
-
         filtered=allQuestions.filter(q=>
-            q.status!=="answered" && !q.teacher_response
+            q.status!=="answered"&&!q.teacher_response
         );
-
     }
 
     if(currentFilter==="answered"){
-
         filtered=allQuestions.filter(q=>
-            q.status==="answered" || !!q.teacher_response
+            q.status==="answered"||!!q.teacher_response
         );
-
     }
 
     if(!filtered.length){
-
-        list.innerHTML=
-            '<p class="empty">No questions found in this category.</p>';
-
+        list.innerHTML='<p class="empty">No questions found in this category.</p>';
         return;
-
     }
 
     list.innerHTML=filtered.map(q=>{
-
-        const active=
-            String(q.id)===String(currentQuestionId)
-            ?"active":"";
-
-        const answered=
-            q.status==="answered" || !!q.teacher_response;
+        const active=String(q.id)===String(currentQuestionId)?"active":"";
+        const answered=q.status==="answered"||!!q.teacher_response;
+        const unread=q.unreadCount||0;
 
         return `
+        <div class="question-item ${active}" data-id="${escapeHTML(q.id)}">
+            <strong>${escapeHTML(q.subject_name)}
+                ${unread?`<span class="unread-badge">${unread} unread</span>`:""}
+            </strong>
 
-            <div
-                class="question-item ${active}"
-                data-id="${escapeHTML(q.id)}"
-            >
+            <div>${escapeHTML(q.question.substring(0,100))}${q.question.length>100?"...":""}</div>
 
-                <strong>
-                    ${escapeHTML(q.subject_name)}
-                </strong>
+            <small>Student: ${escapeHTML(q.studentName)}</small>
+            <br>
+            <small>${escapeHTML(q.studentEmail||"Email unavailable")}</small>
+            <br>
+            <small>${escapeHTML(formatDate(q.created_at))}</small>
+            <br>
 
-                <div>
-                    ${escapeHTML(
-                        q.question.substring(0,100)
-                    )}${q.question.length>100?"...":""}
-                </div>
-
-                <small>
-                    Student: ${escapeHTML(q.student_email||"Student")}
-                </small>
-
-                <br>
-
-                <small>
-                    ${escapeHTML(formatDate(q.created_at))}
-                </small>
-
-                <br>
-
-                <span class="status ${answered?"answered":""}">
-                    ${answered?"Answered":"Awaiting Reply"}
-                </span>
-
-            </div>
-
-        `;
-
+            <span class="status ${answered?"answered":""}">
+                ${answered?"Answered":"Awaiting Reply"}
+            </span>
+        </div>`;
     }).join("");
 
     list.querySelectorAll(".question-item").forEach(item=>{
-
         item.addEventListener("click",()=>{
-
             openConversation(item.dataset.id);
-
         });
-
     });
-
 }
 
-
 function resetConversation(){
-
     document.getElementById("conversationHeading").innerHTML=
         '<p class="empty">Select a student question.</p>';
 
@@ -788,274 +410,177 @@ function resetConversation(){
     document.getElementById("replyForm").style.display="none";
 
     renderQuestionList();
-
 }
 
-
-async function openConversation(questionId){
-
-    currentQuestionId=questionId;
-
-    renderQuestionList();
-
-    const question=allQuestions.find(
-        q=>String(q.id)===String(questionId)
-    );
-
-    if(!question) return;
-
-    document.getElementById("conversationHeading").innerHTML=`
-
-        <p>
-            <strong>Subject:</strong>
-            ${escapeHTML(question.subject_name)}
-        </p>
-
-        <p>
-            <strong>Student:</strong>
-            ${escapeHTML(question.student_email||"Student")}
-        </p>
-
-        <p>
-            <strong>Status:</strong>
-            ${escapeHTML(question.status||"pending")}
-        </p>
-
-    `;
-
-    const conversation=document.getElementById("conversation");
-
-    conversation.innerHTML=
-        '<p class="empty">Loading conversation...</p>';
-
-    document.getElementById("replyForm").style.display="block";
-
-    const {data:messages,error}=await db
-        .from("student_question_messages")
-        .select(`
-            id,
-            sender_id,
-            sender_role,
-            message,
-            created_at
-        `)
-        .eq("question_id",questionId)
-        .order("created_at",{ascending:true});
-
-    if(error){
-
-        console.error(error);
-
-        conversation.innerHTML=
-            '<p class="empty">Unable to load conversation.</p>';
-
-        showNotice(
-            "Could not load conversation: "+error.message,
-            "error"
-        );
-
-        return;
-
-    }
-
-    let html=`
-
-        <div class="original-question">
-
-            <strong>Student's Original Question</strong>
-
-            <p>
-                ${escapeHTML(question.question).replace(/\n/g,"<br>")}
-            </p>
-
-            <small>
-                ${escapeHTML(formatDate(question.created_at))}
-            </small>
-
-        </div>
-
-    `;
-
-    if(question.teacher_response){
-
-        html+=`
-
-            <div class="message teacher">
-
-                <div class="sender">
-                    Teacher's First Response
-                </div>
-
-                <div>
-                    ${escapeHTML(question.teacher_response).replace(/\n/g,"<br>")}
-                </div>
-
-                <div class="date">
-                    First response
-                </div>
-
-            </div>
-
-        `;
-
-    }
-
-    (messages||[]).forEach(message=>{
-
-        const isTeacher=message.sender_role==="teacher";
-
-        html+=`
-
-            <div class="message ${isTeacher?"teacher":"student"}">
-
-                <div class="sender">
-                    ${isTeacher?"Teacher":"Student"}
-                </div>
-
-                <div>
-                    ${escapeHTML(message.message).replace(/\n/g,"<br>")}
-                </div>
-
-                <div class="date">
-                    ${escapeHTML(formatDate(message.created_at))}
-                </div>
-
-            </div>
-
-        `;
-
+async function markMessagesAsRead(questionId){
+    const {error}=await db.rpc("mark_student_question_messages_read",{
+        p_question_id:Number(questionId)
     });
 
-    conversation.innerHTML=html;
-
-    conversation.scrollTop=conversation.scrollHeight;
-
+    if(error){
+        console.error("Unable to mark messages as read:",error);
+    }
 }
 
+async function openConversation(questionId,silent=false){
+    if(openingConversation)return;
+
+    openingConversation=true;
+    currentQuestionId=questionId;
+    renderQuestionList();
+
+    try{
+        const question=allQuestions.find(q=>String(q.id)===String(questionId));
+
+        if(!question)return;
+
+        document.getElementById("conversationHeading").innerHTML=`
+            <p><strong>Student name:</strong> ${escapeHTML(question.studentName)}</p>
+            <p><strong>Email:</strong> ${escapeHTML(question.studentEmail||"Email unavailable")}</p>
+            <p><strong>Subject:</strong> ${escapeHTML(question.subject_name)}</p>
+            <p><strong>Status:</strong> ${escapeHTML(question.status||"pending")}</p>
+        `;
+
+        const conversation=document.getElementById("conversation");
+
+        if(!silent){
+            conversation.innerHTML='<p class="empty">Loading conversation...</p>';
+        }
+
+        document.getElementById("replyForm").style.display="block";
+
+        // Mark student follow-up messages as read.
+        await markMessagesAsRead(questionId);
+
+        const {data:messages,error}=await db
+            .from("student_question_messages")
+            .select("id,sender_id,sender_role,message,created_at,read_at")
+            .eq("question_id",questionId)
+            .order("created_at",{ascending:true});
+
+        if(error)throw error;
+
+        let html=`
+            <div class="original-question">
+                <strong>Student's Original Question</strong>
+                <p>${escapeHTML(question.question).replace(/\n/g,"<br>")}</p>
+                <small>${escapeHTML(formatDate(question.created_at))}</small>
+            </div>
+        `;
+
+        if(question.teacher_response){
+            html+=`
+                <div class="message teacher">
+                    <div class="sender">Teacher's First Response</div>
+                    <div>${escapeHTML(question.teacher_response).replace(/\n/g,"<br>")}</div>
+                    <div class="date">${escapeHTML(formatDate(question.teacher_response_at||question.created_at))}</div>
+                </div>
+            `;
+        }
+
+        (messages||[]).forEach(message=>{
+            const isTeacher=message.sender_role==="teacher";
+
+            html+=`
+                <div class="message ${isTeacher?"teacher":"student"}">
+                    <div class="sender">${isTeacher?"Teacher":"Student"}</div>
+                    <div>${escapeHTML(message.message).replace(/\n/g,"<br>")}</div>
+                    <div class="date">${escapeHTML(formatDate(message.created_at))}</div>
+                </div>
+            `;
+        });
+
+        conversation.innerHTML=html;
+        conversation.scrollTop=conversation.scrollHeight;
+
+        // Refresh unread counts after marking messages read.
+        question.unreadCount=0;
+        renderQuestionList();
+
+    }catch(error){
+        console.error(error);
+        document.getElementById("conversation").innerHTML=
+            '<p class="empty">Unable to load conversation.</p>';
+        showNotice("Could not load conversation: "+error.message,"error");
+    }finally{
+        openingConversation=false;
+    }
+}
 
 document.querySelectorAll(".filters button").forEach(button=>{
-
     button.addEventListener("click",()=>{
-
         document.querySelectorAll(".filters button").forEach(btn=>
             btn.classList.remove("active")
         );
 
         button.classList.add("active");
-
         currentFilter=button.dataset.filter;
-
         renderQuestionList();
-
     });
-
 });
 
+document.getElementById("refreshButton").addEventListener("click",async()=>{
+    await loadQuestions();
+    showNotice("Student questions refreshed.","success");
+});
 
-document.getElementById("refreshButton").addEventListener(
-    "click",
-    async()=>{
+document.getElementById("replyForm").addEventListener("submit",async function(event){
+    event.preventDefault();
+
+    if(!currentQuestionId){
+        showNotice("Please select a student conversation first.","error");
+        return;
+    }
+
+    const message=document.getElementById("replyMessage").value.trim();
+    const button=document.getElementById("sendButton");
+
+    if(!message){
+        showNotice("Please write your response before sending.","error");
+        return;
+    }
+
+    button.disabled=true;
+    button.textContent="Sending...";
+
+    try{
+        const {error}=await db.rpc("send_student_question_message",{
+            p_question_id:Number(currentQuestionId),
+            p_message:message
+        });
+
+        if(error)throw error;
+
+        document.getElementById("replyMessage").value="";
+        showNotice("Your response has been sent successfully.","success");
 
         await loadQuestions();
 
-        showNotice(
-            "Student questions refreshed.",
-            "success"
-        );
-
+    }catch(error){
+        console.error(error);
+        showNotice("Your response could not be sent: "+error.message,"error");
+    }finally{
+        button.disabled=false;
+        button.textContent="Send Response";
     }
-);
-
-
-document.getElementById("replyForm").addEventListener(
-    "submit",
-    async function(event){
-
-        event.preventDefault();
-
-        if(!currentQuestionId){
-
-            showNotice(
-                "Please select a student conversation first.",
-                "error"
-            );
-
-            return;
-
-        }
-
-        const message=
-            document.getElementById("replyMessage").value.trim();
-
-        const button=document.getElementById("sendButton");
-
-        if(!message){
-
-            showNotice(
-                "Please write your response before sending.",
-                "error"
-            );
-
-            return;
-
-        }
-
-        button.disabled=true;
-
-        button.textContent="Sending...";
-
-        try{
-
-            const {data,error}=await db.rpc(
-                "send_student_question_message",
-                {
-                    p_question_id:Number(currentQuestionId),
-                    p_message:message
-                }
-            );
-
-            if(error) throw error;
-
-            document.getElementById("replyMessage").value="";
-
-            showNotice(
-                "Your response has been sent successfully.",
-                "success"
-            );
-
-            await loadQuestions();
-
-        }catch(error){
-
-            console.error(error);
-
-            showNotice(
-                "Your response could not be sent: "+error.message,
-                "error"
-            );
-
-        }finally{
-
-            button.disabled=false;
-
-            button.textContent="Send Response";
-
-        }
-
-    }
-);
-
-
-db.auth.onAuthStateChange((event,session)=>{
-
-    if(event==="SIGNED_OUT"){
-
-        window.location.href="login.html";
-
-    }
-
 });
 
+document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden&&currentUser){
+        loadQuestions(true);
+    }
+});
+
+db.auth.onAuthStateChange((event)=>{
+    if(event==="SIGNED_OUT"){
+        if(refreshTimer)clearInterval(refreshTimer);
+        window.location.href="login.html";
+    }
+});
+
+window.addEventListener("beforeunload",()=>{
+    if(refreshTimer)clearInterval(refreshTimer);
+});
 
 initializePage();
 </script>
