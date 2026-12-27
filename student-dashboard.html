@@ -585,6 +585,93 @@ a { text-decoration: none; }
     font-size: 11px;
 }
 
+/* TEACHER MESSAGE NOTIFICATIONS */
+
+.message-notification-panel {
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    background: white;
+}
+
+.message-notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.message-notification-header h3 {
+    color: var(--navy);
+    font-size: 16px;
+}
+
+.message-unread-badge {
+    background: #eaf2ff;
+    color: var(--blue);
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.message-notification-item {
+    display: block;
+    background: #f5f7fb;
+    border-left: 4px solid var(--border);
+    border-radius: 7px;
+    padding: 14px;
+    margin-top: 10px;
+    color: var(--text);
+    transition: background .2s;
+}
+
+.message-notification-item:hover {
+    background: #eaf2ff;
+}
+
+.message-notification-item.unread {
+    background: #eaf2ff;
+    border-left-color: var(--blue);
+}
+
+.message-notification-item h4 {
+    color: var(--navy);
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.message-notification-item p {
+    color: #42536a;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.message-notification-meta {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.message-notification-empty {
+    color: var(--muted);
+    font-size: 12px;
+    padding: 12px 0;
+    line-height: 1.6;
+}
+
+.message-notification-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: bold;
+}
+
 .cards-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -778,6 +865,10 @@ a { text-decoration: none; }
     .trial-detail strong { font-size: 16px; }
 
     .trial-detail span { font-size: 9px; }
+
+    .message-notification-panel {
+        padding: 15px;
+    }
 }
 </style>
 </head>
@@ -836,7 +927,6 @@ a { text-decoration: none; }
 
         <div class="nav-heading">SUPPORT</div>
 
-        <!-- UPDATED: Opens the new student questions conversation page -->
         <a href="student-questions.html" class="nav-link">
             <span class="nav-icon">💬</span>
             Teacher Support
@@ -1134,6 +1224,30 @@ a { text-decoration: none; }
 
                 </div>
 
+                <!-- SEPARATE TEACHER MESSAGE NOTIFICATIONS -->
+
+                <div class="message-notification-panel">
+
+                    <div class="message-notification-header">
+                        <h3>💬 Teacher Message Notifications</h3>
+
+                        <span class="message-unread-badge" id="teacherMessageUnreadCount">
+                            0 unread messages
+                        </span>
+                    </div>
+
+                    <p class="panel-description" id="teacherMessageNotificationMessage">
+                        Loading teacher messages...
+                    </p>
+
+                    <div id="teacherMessageNotificationList"></div>
+
+                    <a href="student-questions.html" class="message-notification-link">
+                        Open Teacher Support and View All Conversations →
+                    </a>
+
+                </div>
+
             </section>
 
             <section class="section" id="learning">
@@ -1368,7 +1482,6 @@ a { text-decoration: none; }
                             from your teachers.
                         </p>
 
-                        <!-- UPDATED: Opens student-to-teacher messaging -->
                         <a href="student-questions.html" class="card-link">
                             Contact Teacher →
                         </a>
@@ -1428,6 +1541,8 @@ const client = window.supabase.createClient(
 let currentUser = null;
 let currentProfile = null;
 let currentStudent = null;
+
+let teacherMessageNotificationLoading = false;
 
 const $ = id => document.getElementById(id);
 
@@ -1996,7 +2111,7 @@ async function loadSubscription(user) {
     }
 }
 
-/* NOTIFICATIONS */
+/* EXISTING ALETECH NOTIFICATIONS */
 
 async function loadStudentNotifications(user) {
 
@@ -2119,6 +2234,251 @@ async function loadStudentNotifications(user) {
     }
 }
 
+/* TEACHER MESSAGE NOTIFICATIONS */
+
+async function loadTeacherMessageNotifications(user) {
+
+    if (!user || teacherMessageNotificationLoading) return;
+
+    teacherMessageNotificationLoading = true;
+
+    const list = $("teacherMessageNotificationList");
+    const message = $("teacherMessageNotificationMessage");
+    const countBadge = $("teacherMessageUnreadCount");
+
+    try {
+
+        const { data: questions, error: questionError } = await client
+            .from("student_questions")
+            .select(`
+                id,
+                subject_name,
+                question,
+                teacher_response,
+                teacher_response_at,
+                teacher_response_read_at,
+                created_at
+            `)
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false });
+
+        if (questionError) throw questionError;
+
+        const questionRecords = questions || [];
+
+        if (questionRecords.length === 0) {
+
+            countBadge.textContent = "0 unread messages";
+
+            message.textContent =
+                "You have not started any conversations with your teachers yet.";
+
+            list.replaceChildren();
+
+            return;
+        }
+
+        const questionIds = questionRecords.map(item => item.id);
+
+        const { data: teacherMessages, error: messagesError } = await client
+            .from("student_question_messages")
+            .select(`
+                id,
+                question_id,
+                sender_role,
+                message,
+                created_at,
+                read_at
+            `)
+            .in("question_id", questionIds)
+            .eq("sender_role", "teacher")
+            .order("created_at", { ascending: false });
+
+        if (messagesError) throw messagesError;
+
+        const messageRecords = teacherMessages || [];
+
+        const unreadFirstReplies = questionRecords.filter(question => {
+
+            const hasReply =
+                question.teacher_response &&
+                question.teacher_response.trim() !== "";
+
+            return hasReply && !question.teacher_response_read_at;
+
+        }).length;
+
+        const unreadFollowUps = messageRecords.filter(
+            item => !item.read_at
+        ).length;
+
+        const totalUnread =
+            unreadFirstReplies + unreadFollowUps;
+
+        countBadge.textContent =
+            totalUnread + " unread " +
+            (totalUnread === 1 ? "message" : "messages");
+
+        message.textContent =
+            totalUnread > 0
+                ? "You have " + totalUnread +
+                  " unread teacher message(s). Select a notification to open the conversation."
+                : "You have no unread teacher messages. Your recent teacher messages are shown below.";
+
+        const history = [];
+
+        questionRecords.forEach(question => {
+
+            if (
+                question.teacher_response &&
+                question.teacher_response.trim() !== ""
+            ) {
+
+                history.push({
+
+                    questionId: question.id,
+
+                    subject: question.subject_name || "General Question",
+
+                    content: question.teacher_response,
+
+                    createdAt:
+                        question.teacher_response_at ||
+                        question.created_at,
+
+                    unread: !question.teacher_response_read_at,
+
+                    type: "Teacher Reply"
+
+                });
+
+            }
+
+        });
+
+        messageRecords.forEach(item => {
+
+            const question = questionRecords.find(
+                record => record.id === item.question_id
+            );
+
+            if (!question) return;
+
+            history.push({
+
+                questionId: question.id,
+
+                subject: question.subject_name || "General Question",
+
+                content: item.message,
+
+                createdAt: item.created_at,
+
+                unread: !item.read_at,
+
+                type: "Teacher Follow-up"
+
+            });
+
+        });
+
+        history.sort((a, b) => {
+
+            return new Date(b.createdAt) - new Date(a.createdAt);
+
+        });
+
+        const recentHistory = history.slice(0, 15);
+
+        list.replaceChildren();
+
+        if (recentHistory.length === 0) {
+
+            const empty = document.createElement("p");
+
+            empty.className = "message-notification-empty";
+
+            empty.textContent =
+                "No teacher replies have been received yet. New replies will appear here.";
+
+            list.appendChild(empty);
+
+            return;
+        }
+
+        recentHistory.forEach(notification => {
+
+            const link = document.createElement("a");
+
+            link.className = "message-notification-item";
+
+            if (notification.unread) {
+                link.classList.add("unread");
+            }
+
+            link.href =
+                "student-questions.html?question=" +
+                encodeURIComponent(notification.questionId);
+
+            const title = document.createElement("h4");
+
+            title.textContent =
+                (notification.unread ? "● " : "") +
+                notification.type +
+                " — " +
+                notification.subject;
+
+            const body = document.createElement("p");
+
+            const preview = notification.content || "";
+
+            body.textContent =
+                preview.length > 220
+                    ? preview.substring(0, 220) + "..."
+                    : preview;
+
+            const date = document.createElement("div");
+
+            date.className = "message-notification-meta";
+
+            const dateValue = notification.createdAt
+                ? new Date(notification.createdAt)
+                : null;
+
+            date.textContent =
+                dateValue && !Number.isNaN(dateValue.getTime())
+                    ? "Received: " + dateValue.toLocaleString("en-KE", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "Africa/Nairobi"
+                    })
+                    : "Date not available";
+
+            link.appendChild(title);
+            link.appendChild(body);
+            link.appendChild(date);
+
+            list.appendChild(link);
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Teacher message notification error:",
+            error
+        );
+
+        message.textContent =
+            "Unable to load teacher message notifications. Please refresh the dashboard.";
+
+    } finally {
+
+        teacherMessageNotificationLoading = false;
+
+    }
+}
+
 /* LEARNING ACCESS */
 
 async function updateLearningAccess(trialInfo, subscriptionInfo) {
@@ -2206,7 +2566,8 @@ async function refreshDashboard() {
             loadSubscription(currentUser),
             loadRevisionPerformance(currentUser),
             loadAssignmentOverview(currentUser),
-            loadStudentNotifications(currentUser)
+            loadStudentNotifications(currentUser),
+            loadTeacherMessageNotifications(currentUser)
 
         ]);
 
@@ -2291,6 +2652,34 @@ $("refreshButton").addEventListener(
 );
 
 loadDashboard();
+
+/* AUTOMATIC TEACHER MESSAGE NOTIFICATION UPDATES */
+
+setInterval(() => {
+
+    if (
+        currentUser &&
+        document.visibilityState === "visible"
+    ) {
+
+        loadTeacherMessageNotifications(currentUser);
+
+    }
+
+}, 20000);
+
+document.addEventListener("visibilitychange", () => {
+
+    if (
+        document.visibilityState === "visible" &&
+        currentUser
+    ) {
+
+        loadTeacherMessageNotifications(currentUser);
+
+    }
+
+});
 
 </script>
 
