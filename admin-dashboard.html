@@ -599,7 +599,7 @@ function renderExaminations(){
         const card=document.createElement("div");
         card.className="record-card";
         card.innerHTML=`
-        <h3>${escapeHTML(exam.title||"Untitled Examination")}</h3>
+        <h3>${escapeHTML(exam.exam_title||"Untitled Examination")}</h3>
         ${statusBadge(exam.status)}
         <div class="record-details">
         <p><strong>Subject:</strong> ${escapeHTML(exam.subject_name||"Not provided")}</p>
@@ -735,7 +735,7 @@ async function loadExaminationResults(){
     const submissionIds=submissions.map(s=>s.id);
 
     const [examResponse,profileResponse,sessionResponse,resultResponse]=await Promise.all([
-        examIds.length?client.from("examinations").select("id,title,subject_name").in("id",examIds):Promise.resolve({data:[]}),
+        examIds.length?client.from("examinations").select("id,exam_title,subject_name").in("id",examIds):Promise.resolve({data:[]}),
         studentIds.length?client.from("profiles").select("user_id,full_name,email").in("user_id",studentIds):Promise.resolve({data:[]}),
         sessionIds.length?client.from("exam_sessions").select("*").in("id",sessionIds):Promise.resolve({data:[]}),
         client.from("exam_results").select("*").in("submission_id",submissionIds)
@@ -771,7 +771,7 @@ async function loadExaminationResults(){
         const card=document.createElement("div");
         card.className="record-card";
         card.innerHTML=`
-        <h3>${escapeHTML(exam.title||"Examination submission")}</h3>
+        <h3>${escapeHTML(exam.exam_title||"Examination submission")}</h3>
         ${statusBadge(released?"released":"pending")}
         <div class="record-details">
         <p><strong>Student:</strong> ${escapeHTML(profile.full_name||"Student information unavailable")}</p>
