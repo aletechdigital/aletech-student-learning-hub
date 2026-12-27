@@ -41,7 +41,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .message.teacher{background:#dcfce7;margin-right:auto}
 .message .sender{font-size:12px;font-weight:bold;color:#334155;margin-bottom:5px}
 .message .date{font-size:11px;color:#64748b;margin-top:7px}
-.message.unread{border:2px solid #2563eb}
 .original-question{background:#eaf1fb;border-left:4px solid #123b70;padding:13px;border-radius:5px;margin-bottom:15px;overflow-wrap:anywhere}
 .original-question strong{color:#123b70}
 .empty{color:#64748b;text-align:center;padding:25px 10px}
@@ -155,6 +154,7 @@ let currentQuestionId=null;
 let currentQuestions=[];
 let refreshTimer=null;
 let openingConversation=false;
+let initialDeepLinkHandled=false;
 
 document.getElementById("year").textContent=new Date().getFullYear();
 
@@ -220,8 +220,11 @@ async function initializePage(){
 
         await loadQuestions();
 
+        // Open the conversation requested by a dashboard notification.
+        await openInitialDeepLink();
+
         refreshTimer=setInterval(async()=>{
-            if(!document.hidden){
+            if(!document.hidden&&!openingConversation){
                 await loadQuestions(true);
             }
         },20000);
@@ -241,7 +244,7 @@ async function loadQuestions(silent=false){
 
     const {data,error}=await db
         .from("student_questions")
-        .select("id,subject_name,question,teacher_response,teacher_response_at,status,created_at")
+        .select("id,subject_name,question,teacher_response,teacher_response_at,teacher_response_read_at,status,created_at")
         .eq("user_id",currentUser.id)
         .order("created_at",{ascending:false});
 
@@ -256,7 +259,6 @@ async function loadQuestions(silent=false){
 
     currentQuestions=data||[];
 
-    // Load unread teacher-message counts for each question.
     const unreadCounts={};
 
     for(const q of currentQuestions){
@@ -269,18 +271,27 @@ async function loadQuestions(silent=false){
 
         if(!unreadError){
             unreadCounts[q.id]=(unread||[]).length;
+        }else{
+            console.error("Unable to load unread messages:",unreadError);
         }
     }
 
-    currentQuestions=currentQuestions.map(q=>({
-        ...q,
-        unreadCount:unreadCounts[q.id]||0
-    }));
+    currentQuestions=currentQuestions.map(q=>{
+        const firstReplyUnread=!!q.teacher_response&&!q.teacher_response_read_at;
+
+        return {
+            ...q,
+            unreadFollowUpCount:unreadCounts[q.id]||0,
+            firstReplyUnread:firstReplyUnread,
+            unreadCount:(unreadCounts[q.id]||0)+(firstReplyUnread?1:0)
+        };
+    });
 
     renderQuestionList();
 
     if(currentQuestionId){
         const stillExists=currentQuestions.some(q=>String(q.id)===String(currentQuestionId));
+
         if(stillExists){
             await openConversation(currentQuestionId,true);
         }else{
@@ -288,6 +299,31 @@ async function loadQuestions(silent=false){
             resetConversation();
         }
     }
+}
+
+async function openInitialDeepLink(){
+    if(initialDeepLinkHandled)return;
+
+    initialDeepLinkHandled=true;
+
+    const params=new URLSearchParams(window.location.search);
+    const requestedQuestionId=params.get("question");
+
+    if(!requestedQuestionId)return;
+
+    if(!/^\d+$/.test(requestedQuestionId)){
+        showNotice("The requested conversation link is invalid.","error");
+        return;
+    }
+
+    const question=currentQuestions.find(q=>String(q.id)===String(requestedQuestionId));
+
+    if(!question){
+        showNotice("That conversation could not be found in your account.","error");
+        return;
+    }
+
+    await openConversation(requestedQuestionId);
 }
 
 function renderQuestionList(){
@@ -334,13 +370,17 @@ function resetConversation(){
 }
 
 async function markMessagesAsRead(questionId){
-    const {error}=await db.rpc("mark_student_question_messages_read",{
+    const {error}=await db.rpc("mark_student_question_notifications_read",{
         p_question_id:Number(questionId)
     });
 
     if(error){
-        console.error("Unable to mark messages as read:",error);
+        console.error("Unable to mark incoming messages as read:",error);
+        showNotice("The conversation opened, but its read status could not be updated. "+error.message,"error");
+        return false;
     }
+
+    return true;
 }
 
 async function openConversation(questionId,silent=false){
@@ -352,6 +392,7 @@ async function openConversation(questionId,silent=false){
 
     try{
         const question=currentQuestions.find(q=>String(q.id)===String(questionId));
+
         if(!question)return;
 
         document.getElementById("conversationHeading").innerHTML=`
@@ -367,8 +408,8 @@ async function openConversation(questionId,silent=false){
 
         document.getElementById("replyForm").style.display="block";
 
-        // Mark teacher follow-up messages as read.
-        await markMessagesAsRead(questionId);
+        // Mark the original teacher response and later teacher messages as read.
+        const readSuccessfully=await markMessagesAsRead(questionId);
 
         const {data:messages,error}=await db
             .from("student_question_messages")
@@ -378,7 +419,6 @@ async function openConversation(questionId,silent=false){
 
         if(error)throw error;
 
-        // Refresh read state after the read operation.
         let html=`
             <div class="original-question">
                 <strong>Your original question</strong>
@@ -412,8 +452,7 @@ async function openConversation(questionId,silent=false){
         conversation.innerHTML=html;
         conversation.scrollTop=conversation.scrollHeight;
 
-        // Refresh unread indicators after marking messages read.
-        if(!silent){
+        if(readSuccessfully){
             await loadQuestionUnreadCountsOnly();
         }
 
@@ -437,9 +476,25 @@ async function loadQuestionUnreadCountsOnly(){
             .is("read_at",null);
 
         if(!error){
-            q.unreadCount=(data||[]).length;
+            q.unreadFollowUpCount=(data||[]).length;
         }
+
+        // Refresh the first teacher reply read state from the database.
+        const {data:updatedQuestion,error:questionError}=await db
+            .from("student_questions")
+            .select("teacher_response,teacher_response_read_at")
+            .eq("id",q.id)
+            .maybeSingle();
+
+        if(!questionError&&updatedQuestion){
+            q.teacher_response=updatedQuestion.teacher_response;
+            q.teacher_response_read_at=updatedQuestion.teacher_response_read_at;
+        }
+
+        q.firstReplyUnread=!!q.teacher_response&&!q.teacher_response_read_at;
+        q.unreadCount=(q.unreadFollowUpCount||0)+(q.firstReplyUnread?1:0);
     }
+
     renderQuestionList();
 }
 
