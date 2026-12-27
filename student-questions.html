@@ -39,7 +39,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .message{padding:12px;border-radius:8px;margin-bottom:12px;max-width:90%;overflow-wrap:anywhere}
 .message.student{background:#dceafe;margin-left:auto}
 .message.teacher{background:#dcfce7;margin-right:auto}
-.message .sender{font-size:12px;font-weight:bold;color:#334155;margin-bottom:5px}
+.message .sender{font-size:13px;font-weight:bold;color:#123b70;margin-bottom:7px}
 .message .date{font-size:11px;color:#64748b;margin-top:7px}
 .original-question{background:#eaf1fb;border-left:4px solid #123b70;padding:13px;border-radius:5px;margin-bottom:15px;overflow-wrap:anywhere}
 .original-question strong{color:#123b70}
@@ -167,7 +167,11 @@ function showNotice(message,type="info"){
 
 function escapeHTML(value){
     return String(value??"").replace(/[&<>"']/g,char=>({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
     }[char]));
 }
 
@@ -178,9 +182,46 @@ function formatDate(value){
     return date.toLocaleString();
 }
 
+/*
+  Retrieve actual teacher names securely through
+  the get_teacher_names Supabase function.
+*/
+async function loadTeacherNames(userIds){
+
+    const uniqueIds=[...new Set(
+        (userIds||[]).filter(id=>typeof id==="string"&&id.length>0)
+    )];
+
+    if(!uniqueIds.length)return {};
+
+    const {data,error}=await db.rpc("get_teacher_names",{
+        p_user_ids:uniqueIds
+    });
+
+    if(error){
+        console.error("Teacher name lookup failed:",error);
+        return {};
+    }
+
+    const names={};
+
+    (data||[]).forEach(teacher=>{
+        names[teacher.user_id]=teacher.full_name||"Teacher";
+    });
+
+    return names;
+}
+
+function getTeacherDisplayName(userId,names){
+    if(!userId)return "Teacher (name unavailable)";
+    return names[userId]||"Teacher (name unavailable)";
+}
+
 async function initializePage(){
     try{
+
         const {data:{session},error:sessionError}=await db.auth.getSession();
+
         if(sessionError)throw sessionError;
 
         if(!session){
@@ -220,7 +261,6 @@ async function initializePage(){
 
         await loadQuestions();
 
-        // Open the conversation requested by a dashboard notification.
         await openInitialDeepLink();
 
         refreshTimer=setInterval(async()=>{
@@ -236,24 +276,29 @@ async function initializePage(){
 }
 
 async function loadQuestions(silent=false){
+
     if(!currentUser)return;
 
     const list=document.getElementById("questionList");
 
-    if(!silent)list.innerHTML='<p class="empty">Loading questions...</p>';
+    if(!silent){
+        list.innerHTML='<p class="empty">Loading questions...</p>';
+    }
 
     const {data,error}=await db
         .from("student_questions")
-        .select("id,subject_name,question,teacher_response,teacher_response_at,teacher_response_read_at,status,created_at")
+        .select("id,subject_name,question,teacher_response,teacher_response_by,teacher_response_at,teacher_response_read_at,status,created_at")
         .eq("user_id",currentUser.id)
         .order("created_at",{ascending:false});
 
     if(error){
         console.error(error);
+
         if(!silent){
             list.innerHTML='<p class="empty">Unable to load questions.</p>';
             showNotice("Could not load your questions: "+error.message,"error");
         }
+
         return;
     }
 
@@ -262,6 +307,7 @@ async function loadQuestions(silent=false){
     const unreadCounts={};
 
     for(const q of currentQuestions){
+
         const {data:unread,error:unreadError}=await db
             .from("student_question_messages")
             .select("id")
@@ -277,6 +323,7 @@ async function loadQuestions(silent=false){
     }
 
     currentQuestions=currentQuestions.map(q=>{
+
         const firstReplyUnread=!!q.teacher_response&&!q.teacher_response_read_at;
 
         return {
@@ -290,7 +337,10 @@ async function loadQuestions(silent=false){
     renderQuestionList();
 
     if(currentQuestionId){
-        const stillExists=currentQuestions.some(q=>String(q.id)===String(currentQuestionId));
+
+        const stillExists=currentQuestions.some(
+            q=>String(q.id)===String(currentQuestionId)
+        );
 
         if(stillExists){
             await openConversation(currentQuestionId,true);
@@ -302,6 +352,7 @@ async function loadQuestions(silent=false){
 }
 
 async function openInitialDeepLink(){
+
     if(initialDeepLinkHandled)return;
 
     initialDeepLinkHandled=true;
@@ -316,7 +367,9 @@ async function openInitialDeepLink(){
         return;
     }
 
-    const question=currentQuestions.find(q=>String(q.id)===String(requestedQuestionId));
+    const question=currentQuestions.find(
+        q=>String(q.id)===String(requestedQuestionId)
+    );
 
     if(!question){
         showNotice("That conversation could not be found in your account.","error");
@@ -327,6 +380,7 @@ async function openInitialDeepLink(){
 }
 
 function renderQuestionList(){
+
     const list=document.getElementById("questionList");
 
     if(!currentQuestions.length){
@@ -335,6 +389,7 @@ function renderQuestionList(){
     }
 
     list.innerHTML=currentQuestions.map(q=>{
+
         const active=String(q.id)===String(currentQuestionId)?"active":"";
         const answered=q.status==="answered"||!!q.teacher_response;
         const unread=q.unreadCount||0;
@@ -361,22 +416,32 @@ function renderQuestionList(){
 }
 
 function resetConversation(){
+
     document.getElementById("conversationHeading").innerHTML=
         '<p class="empty">Select a question to view its conversation.</p>';
+
     document.getElementById("conversation").innerHTML=
         '<p class="empty">Your conversation will appear here.</p>';
+
     document.getElementById("replyForm").style.display="none";
+
     renderQuestionList();
 }
 
 async function markMessagesAsRead(questionId){
+
     const {error}=await db.rpc("mark_student_question_notifications_read",{
         p_question_id:Number(questionId)
     });
 
     if(error){
         console.error("Unable to mark incoming messages as read:",error);
-        showNotice("The conversation opened, but its read status could not be updated. "+error.message,"error");
+
+        showNotice(
+            "The conversation opened, but its read status could not be updated. "+error.message,
+            "error"
+        );
+
         return false;
     }
 
@@ -384,14 +449,19 @@ async function markMessagesAsRead(questionId){
 }
 
 async function openConversation(questionId,silent=false){
+
     if(openingConversation)return;
 
     openingConversation=true;
     currentQuestionId=questionId;
+
     renderQuestionList();
 
     try{
-        const question=currentQuestions.find(q=>String(q.id)===String(questionId));
+
+        const question=currentQuestions.find(
+            q=>String(q.id)===String(questionId)
+        );
 
         if(!question)return;
 
@@ -408,9 +478,10 @@ async function openConversation(questionId,silent=false){
 
         document.getElementById("replyForm").style.display="block";
 
-        // Mark the original teacher response and later teacher messages as read.
+        // Mark incoming teacher messages as read.
         const readSuccessfully=await markMessagesAsRead(questionId);
 
+        // Load conversation messages.
         const {data:messages,error}=await db
             .from("student_question_messages")
             .select("id,sender_id,sender_role,message,created_at,read_at")
@@ -418,6 +489,23 @@ async function openConversation(questionId,silent=false){
             .order("created_at",{ascending:true});
 
         if(error)throw error;
+
+        const teacherIds=[];
+
+        // Include the teacher who sent the first answer.
+        if(question.teacher_response_by){
+            teacherIds.push(question.teacher_response_by);
+        }
+
+        // Include teachers who sent follow-up messages.
+        (messages||[]).forEach(message=>{
+            if(message.sender_role==="teacher"&&message.sender_id){
+                teacherIds.push(message.sender_id);
+            }
+        });
+
+        // Securely retrieve the teachers' actual names.
+        const teacherNames=await loadTeacherNames(teacherIds);
 
         let html=`
             <div class="original-question">
@@ -427,22 +515,39 @@ async function openConversation(questionId,silent=false){
             </div>
         `;
 
+        // Display the first teacher response and actual teacher name.
         if(question.teacher_response){
+
+            const firstTeacherName=getTeacherDisplayName(
+                question.teacher_response_by,
+                teacherNames
+            );
+
             html+=`
                 <div class="message teacher">
-                    <div class="sender">Teacher's first response</div>
+                    <div class="sender">
+                        ${escapeHTML(firstTeacherName)} (Teacher)
+                    </div>
                     <div>${escapeHTML(question.teacher_response).replace(/\n/g,"<br>")}</div>
-                    <div class="date">${escapeHTML(formatDate(question.teacher_response_at||question.created_at))}</div>
+                    <div class="date">
+                        ${escapeHTML(formatDate(question.teacher_response_at||question.created_at))}
+                    </div>
                 </div>
             `;
         }
 
+        // Display subsequent messages with actual sender identities.
         (messages||[]).forEach(message=>{
+
             const isTeacher=message.sender_role==="teacher";
+
+            const senderName=isTeacher
+                ?getTeacherDisplayName(message.sender_id,teacherNames)+" (Teacher)"
+                :"You (Student)";
 
             html+=`
                 <div class="message ${isTeacher?"teacher":"student"}">
-                    <div class="sender">${isTeacher?"Teacher":"You"}</div>
+                    <div class="sender">${escapeHTML(senderName)}</div>
                     <div>${escapeHTML(message.message).replace(/\n/g,"<br>")}</div>
                     <div class="date">${escapeHTML(formatDate(message.created_at))}</div>
                 </div>
@@ -457,17 +562,23 @@ async function openConversation(questionId,silent=false){
         }
 
     }catch(error){
+
         console.error(error);
+
         document.getElementById("conversation").innerHTML=
             '<p class="empty">Unable to load conversation.</p>';
+
         showNotice("Could not load conversation: "+error.message,"error");
+
     }finally{
         openingConversation=false;
     }
 }
 
 async function loadQuestionUnreadCountsOnly(){
+
     for(const q of currentQuestions){
+
         const {data,error}=await db
             .from("student_question_messages")
             .select("id")
@@ -479,7 +590,6 @@ async function loadQuestionUnreadCountsOnly(){
             q.unreadFollowUpCount=(data||[]).length;
         }
 
-        // Refresh the first teacher reply read state from the database.
         const {data:updatedQuestion,error:questionError}=await db
             .from("student_questions")
             .select("teacher_response,teacher_response_read_at")
@@ -492,6 +602,7 @@ async function loadQuestionUnreadCountsOnly(){
         }
 
         q.firstReplyUnread=!!q.teacher_response&&!q.teacher_response_read_at;
+
         q.unreadCount=(q.unreadFollowUpCount||0)+(q.firstReplyUnread?1:0);
     }
 
@@ -499,6 +610,7 @@ async function loadQuestionUnreadCountsOnly(){
 }
 
 document.getElementById("questionForm").addEventListener("submit",async function(event){
+
     event.preventDefault();
 
     const subject=document.getElementById("subject").value.trim();
@@ -514,6 +626,7 @@ document.getElementById("questionForm").addEventListener("submit",async function
     button.textContent="Submitting...";
 
     try{
+
         const {data,error}=await db
             .from("student_questions")
             .insert({
@@ -527,6 +640,7 @@ document.getElementById("questionForm").addEventListener("submit",async function
         if(error)throw error;
 
         document.getElementById("questionForm").reset();
+
         showNotice("Your question has been submitted successfully.","success");
 
         await loadQuestions();
@@ -536,15 +650,20 @@ document.getElementById("questionForm").addEventListener("submit",async function
         }
 
     }catch(error){
+
         console.error(error);
+
         showNotice("Question submission failed: "+error.message,"error");
+
     }finally{
+
         button.disabled=false;
         button.textContent="Submit Question";
     }
 });
 
 document.getElementById("replyForm").addEventListener("submit",async function(event){
+
     event.preventDefault();
 
     if(!currentQuestionId){
@@ -564,6 +683,7 @@ document.getElementById("replyForm").addEventListener("submit",async function(ev
     button.textContent="Sending...";
 
     try{
+
         const {error}=await db.rpc("send_student_question_message",{
             p_question_id:Number(currentQuestionId),
             p_message:message
@@ -572,14 +692,19 @@ document.getElementById("replyForm").addEventListener("submit",async function(ev
         if(error)throw error;
 
         document.getElementById("replyMessage").value="";
+
         showNotice("Your message has been sent.","success");
 
         await loadQuestions();
 
     }catch(error){
+
         console.error(error);
+
         showNotice("Message could not be sent: "+error.message,"error");
+
     }finally{
+
         button.disabled=false;
         button.textContent="Send Message";
     }
