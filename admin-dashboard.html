@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -126,6 +126,69 @@ section[id],div[id]{scroll-margin-top:90px}
 footer{text-align:center;padding:25px 15px;color:#7b8797;font-size:11px;line-height:1.8}
 footer strong{color:var(--navy)}
 .sidebar-overlay{display:none}
+
+/* NOTIFICATION BELL */
+.notification-wrapper{position:relative}
+.notification-bell{
+    position:relative;width:42px;height:42px;border:1px solid var(--border);
+    background:#fff;color:var(--navy);border-radius:9px;
+    display:flex;align-items:center;justify-content:center
+}
+.notification-bell:hover{background:#eef4fb}
+.notification-bell svg{width:21px;height:21px}
+.notification-count{
+    position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;
+    padding:0 5px;border-radius:20px;background:#dc3545;color:white;
+    font-size:10px;font-weight:800;display:flex;align-items:center;
+    justify-content:center;border:2px solid white
+}
+.notification-count[hidden]{display:none}
+.notification-panel{
+    display:none;position:absolute;right:0;top:50px;
+    width:min(390px,calc(100vw - 25px));
+    max-height:490px;background:white;border:1px solid var(--border);
+    border-radius:12px;box-shadow:0 12px 35px rgba(15,35,65,.18);
+    z-index:1200;overflow:hidden
+}
+.notification-panel.open{display:block}
+.notification-panel-header{
+    padding:15px;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.notification-panel-header h3{font-size:15px;color:var(--navy)}
+.notification-mark-all{
+    border:0;background:none;color:#2563eb;font-size:11px;
+    font-weight:700;cursor:pointer
+}
+.notification-list{max-height:400px;overflow-y:auto}
+.notification-item{
+    display:flex;gap:11px;padding:13px 15px;
+    border-bottom:1px solid #edf0f5;cursor:pointer
+}
+.notification-item:hover{background:#f7faff}
+.notification-item.unread{background:#f0f6ff}
+.notification-dot{
+    width:9px;height:9px;background:#2563eb;border-radius:50%;
+    flex-shrink:0;margin-top:5px
+}
+.notification-dot.read{background:#cbd5e1}
+.notification-item-content{min-width:0;flex:1}
+.notification-item-content strong{
+    display:block;font-size:12px;color:var(--navy);margin-bottom:5px
+}
+.notification-item-content p{
+    font-size:11px;color:#59687c;line-height:1.5;overflow-wrap:anywhere
+}
+.notification-item-content small{
+    display:block;font-size:10px;color:#8a97a8;margin-top:7px
+}
+.notification-empty{
+    padding:28px 15px;text-align:center;color:var(--muted);font-size:12px
+}
+.notification-error{
+    padding:15px;color:#a51e2b;font-size:12px;line-height:1.5
+}
+
 @media(max-width:1100px){
 .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .management-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -158,6 +221,7 @@ footer strong{color:var(--navy)}
 .panel{padding:14px}
 .topbar-right .home-link{padding:9px}
 .home-link span{display:none}
+.notification-panel{right:-55px}
 }
 </style>
 </head>
@@ -228,7 +292,26 @@ footer strong{color:var(--navy)}
 <div class="topbar-subtitle">ALETECH STUDENT LEARNING HUB</div>
 </div>
 </div>
+
 <div class="topbar-right">
+
+<div class="notification-wrapper">
+<button type="button" class="notification-bell" id="notificationBell" aria-label="Notifications" aria-expanded="false">
+<i data-lucide="bell"></i>
+<span class="notification-count" id="notificationCount" hidden>0</span>
+</button>
+
+<div class="notification-panel" id="notificationPanel">
+<div class="notification-panel-header">
+<h3>Notifications</h3>
+<button type="button" class="notification-mark-all" id="markAllNotificationsRead">Mark all as read</button>
+</div>
+<div class="notification-list" id="notificationList">
+<div class="notification-empty">Loading notifications...</div>
+</div>
+</div>
+</div>
+
 <a href="index.html" class="home-link"><i data-lucide="home"></i><span>Home</span></a>
 </div>
 </header>
@@ -440,6 +523,10 @@ let allTrials=[];
 let examFilter="pending";
 let assignmentFilter="pending";
 
+let notificationUserId=null;
+let notificationChannel=null;
+let notificationRefreshTimer=null;
+
 function renderIcons(){
     if(window.lucide)lucide.createIcons();
 }
@@ -485,7 +572,204 @@ function setEmpty(container,message){
     renderIcons();
 }
 
+/* ADMIN IN-APP NOTIFICATIONS */
+
+function updateNotificationCount(count){
+    const badge=document.getElementById("notificationCount");
+    if(!badge)return;
+    badge.textContent=count>99?"99+":String(count);
+    badge.hidden=count===0;
+}
+
+function safeNotificationUrl(value){
+    if(!value)return null;
+
+    const url=String(value).trim();
+
+    // Allow safe local HTML pages and in-page anchors only.
+    if(/^#[a-zA-Z0-9_-]+$/.test(url))return url;
+
+    if(/^[a-zA-Z0-9_./?=&%-]+\.html(?:\?[a-zA-Z0-9_=&%-]*)?$/.test(url)){
+        if(url.startsWith("/")||url.startsWith("//"))return null;
+        if(url.includes(".."))return null;
+        return url;
+    }
+
+    return null;
+}
+
+function notificationTime(value){
+    if(!value)return "";
+    const date=new Date(value);
+    if(Number.isNaN(date.getTime()))return "";
+    return date.toLocaleString();
+}
+
+async function loadAdminNotifications(){
+    if(!notificationUserId)return;
+
+    const list=document.getElementById("notificationList");
+    if(!list)return;
+
+    const {data,error}=await client
+        .from("notifications")
+        .select("id,title,message,notification_type,action_url,is_read,created_at")
+        .eq("user_id",notificationUserId)
+        .order("created_at",{ascending:false})
+        .limit(30);
+
+    if(error){
+        console.error("Notification loading error:",error);
+        list.innerHTML='<div class="notification-error">Unable to load notifications. Please refresh the page.</div>';
+        return;
+    }
+
+    const notifications=data||[];
+    const unreadCount=notifications.filter(item=>!item.is_read).length;
+
+    updateNotificationCount(unreadCount);
+
+    if(!notifications.length){
+        list.innerHTML='<div class="notification-empty">You have no notifications yet.</div>';
+        return;
+    }
+
+    list.innerHTML="";
+
+    notifications.forEach(item=>{
+        const row=document.createElement("div");
+        row.className="notification-item"+(item.is_read?"":" unread");
+
+        const dot=document.createElement("span");
+        dot.className="notification-dot"+(item.is_read?" read":"");
+
+        const content=document.createElement("div");
+        content.className="notification-item-content";
+
+        const title=document.createElement("strong");
+        title.textContent=item.title||"Notification";
+
+        const message=document.createElement("p");
+        message.textContent=item.message||"You have a new notification.";
+
+        const time=document.createElement("small");
+        time.textContent=notificationTime(item.created_at);
+
+        content.append(title,message,time);
+        row.append(dot,content);
+
+        const safeUrl=safeNotificationUrl(item.action_url);
+
+        row.addEventListener("click",async()=>{
+            if(!item.is_read){
+                const {error:updateError}=await client
+                    .from("notifications")
+                    .update({
+                        is_read:true,
+                        read_at:new Date().toISOString()
+                    })
+                    .eq("id",item.id)
+                    .eq("user_id",notificationUserId);
+
+                if(updateError){
+                    console.error("Unable to mark notification as read:",updateError);
+                    alert("Unable to mark notification as read: "+updateError.message);
+                    return;
+                }
+
+                item.is_read=true;
+            }
+
+            await loadAdminNotifications();
+
+            if(safeUrl){
+                window.location.href=safeUrl;
+            }
+        });
+
+        list.appendChild(row);
+    });
+}
+
+async function markAllAdminNotificationsRead(){
+    if(!notificationUserId)return;
+
+    const button=document.getElementById("markAllNotificationsRead");
+    button.disabled=true;
+
+    const {error}=await client
+        .from("notifications")
+        .update({
+            is_read:true,
+            read_at:new Date().toISOString()
+        })
+        .eq("user_id",notificationUserId)
+        .eq("is_read",false);
+
+    button.disabled=false;
+
+    if(error){
+        console.error("Unable to mark notifications as read:",error);
+        alert("Unable to update notifications: "+error.message);
+        return;
+    }
+
+    await loadAdminNotifications();
+}
+
+function initialiseAdminNotifications(userId){
+    notificationUserId=userId;
+
+    const bell=document.getElementById("notificationBell");
+    const panel=document.getElementById("notificationPanel");
+    const markAll=document.getElementById("markAllNotificationsRead");
+
+    bell.addEventListener("click",async event=>{
+        event.stopPropagation();
+
+        const isOpen=panel.classList.toggle("open");
+        bell.setAttribute("aria-expanded",String(isOpen));
+
+        if(isOpen){
+            await loadAdminNotifications();
+        }
+    });
+
+    panel.addEventListener("click",event=>{
+        event.stopPropagation();
+    });
+
+    document.addEventListener("click",event=>{
+        if(!event.target.closest(".notification-wrapper")){
+            panel.classList.remove("open");
+            bell.setAttribute("aria-expanded","false");
+        }
+    });
+
+    markAll.addEventListener("click",markAllAdminNotificationsRead);
+
+    // Load notifications immediately.
+    loadAdminNotifications();
+
+    // Refresh notification list every 20 seconds.
+    notificationRefreshTimer=setInterval(loadAdminNotifications,20000);
+
+    // Listen for new notifications using Supabase Realtime.
+    notificationChannel=client
+        .channel("admin-notifications-"+userId)
+        .on("postgres_changes",{
+            event:"INSERT",
+            schema:"public",
+            table:"notifications",
+            filter:"user_id=eq."+userId
+        },()=>{
+            loadAdminNotifications();
+        })
+        .subscribe();
+}
+
 /* ADMIN ACCESS */
+
 async function checkAdminAccess(){
     const {data:{user},error:userError}=await client.auth.getUser();
     if(userError||!user){window.location.href="login.html";return false;}
@@ -510,6 +794,7 @@ async function checkAdminAccess(){
 }
 
 /* PLATFORM OVERVIEW */
+
 async function loadPlatformOverview(){
     clearMessage("overviewMessage");
 
@@ -568,6 +853,7 @@ async function loadPlatformOverview(){
 }
 
 /* EXAMINATIONS */
+
 async function loadExaminations(){
     const container=document.getElementById("examinationsList");
     clearMessage("examMessage");
@@ -709,6 +995,7 @@ async function updateExamStatus(examId,newStatus){
 }
 
 /* EXAMINATION RESULTS */
+
 async function loadExaminationResults(){
     const container=document.getElementById("resultsList");
     clearMessage("resultsMessage");
@@ -816,6 +1103,7 @@ async function loadExaminationResults(){
 }
 
 /* ASSIGNMENTS */
+
 async function loadAssignments(){
     const container=document.getElementById("assignmentsList");
     clearMessage("assignmentMessage");
@@ -889,6 +1177,7 @@ async function updateAssignmentStatus(assignmentId,newStatus){
 }
 
 /* FREE TRIAL SETTINGS */
+
 async function loadTrialSettings(){
     const {data,error}=await client.from("trial_settings")
         .select("id,trial_duration_days").eq("id",1).single();
@@ -1006,6 +1295,7 @@ function renderStudentTrials(){
 }
 
 /* FILTER BUTTONS */
+
 document.querySelectorAll("[data-exam-status]").forEach(button=>{
     button.addEventListener("click",()=>{
         document.querySelectorAll("[data-exam-status]").forEach(b=>b.classList.remove("active"));
@@ -1025,6 +1315,7 @@ document.querySelectorAll("[data-status]").forEach(button=>{
 });
 
 /* REFRESH BUTTONS */
+
 document.getElementById("refreshOverview").addEventListener("click",loadPlatformOverview);
 document.getElementById("refreshExams").addEventListener("click",loadExaminations);
 document.getElementById("refreshResults").addEventListener("click",loadExaminationResults);
@@ -1038,9 +1329,20 @@ document.getElementById("refreshTrials").addEventListener("click",async()=>{
 document.getElementById("saveTrialDuration").addEventListener("click",saveTrialDuration);
 
 /* LOGOUT */
+
 document.getElementById("logoutLink").addEventListener("click",async event=>{
     event.preventDefault();
     if(!confirm("Are you sure you want to log out?"))return;
+
+    if(notificationChannel){
+        await client.removeChannel(notificationChannel);
+        notificationChannel=null;
+    }
+
+    if(notificationRefreshTimer){
+        clearInterval(notificationRefreshTimer);
+        notificationRefreshTimer=null;
+    }
 
     const {error}=await client.auth.signOut();
     if(error){alert("Unable to log out: "+error.message);return;}
@@ -1048,6 +1350,7 @@ document.getElementById("logoutLink").addEventListener("click",async event=>{
 });
 
 /* MOBILE SIDEBAR */
+
 const sidebar=document.getElementById("sidebar");
 const sidebarToggle=document.getElementById("sidebarToggle");
 const sidebarOverlay=document.getElementById("sidebarOverlay");
@@ -1075,9 +1378,19 @@ document.querySelectorAll(".sidebar-link").forEach(link=>{
 });
 
 /* INITIALISE DASHBOARD */
+
 async function startAdminDashboard(){
     const allowed=await checkAdminAccess();
     if(!allowed)return;
+
+    const {data:{user},error}=await client.auth.getUser();
+
+    if(error||!user){
+        window.location.href="login.html";
+        return;
+    }
+
+    initialiseAdminNotifications(user.id);
 
     renderIcons();
 
@@ -1102,3 +1415,4 @@ startAdminDashboard();
 </script>
 </body>
 </html>
+```
