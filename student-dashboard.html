@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,9 +31,7 @@
     padding: 0;
 }
 
-html {
-    scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
     font-family: Arial, Helvetica, sans-serif;
@@ -43,19 +40,9 @@ body {
     min-height: 100vh;
 }
 
-button, a {
-    font-family: inherit;
-}
-
-button {
-    cursor: pointer;
-}
-
-a {
-    text-decoration: none;
-}
-
-/* SIDEBAR */
+button, a { font-family: inherit; }
+button { cursor: pointer; }
+a { text-decoration: none; }
 
 .sidebar {
     width: var(--sidebar-width);
@@ -150,8 +137,6 @@ a {
     line-height: 1.7;
 }
 
-/* MAIN AREA */
-
 .main-wrapper {
     margin-left: var(--sidebar-width);
     min-height: 100vh;
@@ -241,8 +226,6 @@ a {
     font-weight: bold;
 }
 
-/* CONTENT */
-
 .main-content {
     max-width: 1500px;
     margin: auto;
@@ -264,11 +247,7 @@ a {
     color: #a32121;
 }
 
-.hidden {
-    display: none !important;
-}
-
-/* WELCOME */
+.hidden { display: none !important; }
 
 .welcome-banner {
     background: linear-gradient(120deg, #123b68, #087cbe);
@@ -304,8 +283,6 @@ a {
     min-width: 180px;
 }
 
-/* STUDENT DETAILS */
-
 .student-info-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -333,8 +310,6 @@ a {
     overflow-wrap: anywhere;
 }
 
-/* SECTION HEADINGS */
-
 .section {
     margin-bottom: 30px;
     scroll-margin-top: 90px;
@@ -358,8 +333,6 @@ a {
     font-size: 11px;
     margin-top: 5px;
 }
-
-/* SUMMARY CARDS */
 
 .summary-grid {
     display: grid;
@@ -405,8 +378,6 @@ a {
     margin-top: 5px;
 }
 
-/* GENERAL PANELS */
-
 .panel-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -432,8 +403,6 @@ a {
     color: var(--muted);
     line-height: 1.6;
 }
-
-/* TRIAL */
 
 .trial-badge {
     display: inline-block;
@@ -511,8 +480,6 @@ a {
     color: #a32121;
 }
 
-/* SUBSCRIPTION */
-
 .subscription-details {
     margin: 13px 0;
     display: grid;
@@ -528,17 +495,13 @@ a {
     font-size: 12px;
 }
 
-.subscription-row span:first-child {
-    color: var(--muted);
-}
+.subscription-row span:first-child { color: var(--muted); }
 
 .subscription-row span:last-child {
     font-weight: bold;
     color: var(--navy);
     text-align: right;
 }
-
-/* BUTTONS */
 
 .action-button {
     display: inline-block;
@@ -552,9 +515,7 @@ a {
     margin-top: 12px;
 }
 
-.action-button:hover {
-    background: #245184;
-}
+.action-button:hover { background: #245184; }
 
 .refresh-button {
     background: var(--blue);
@@ -575,8 +536,6 @@ a {
     color: var(--muted);
     font-size: 11px;
 }
-
-/* NOTIFICATIONS */
 
 .notification-list {
     display: flex;
@@ -625,8 +584,6 @@ a {
     margin-top: 9px;
     font-size: 11px;
 }
-
-/* LEARNING CARDS */
 
 .cards-grid {
     display: grid;
@@ -687,11 +644,7 @@ a {
     transition: .2s;
 }
 
-.card-link:hover {
-    background: var(--blue);
-}
-
-/* MINI STATISTICS */
+.card-link:hover { background: var(--blue); }
 
 .card-summary {
     display: grid;
@@ -720,8 +673,6 @@ a {
     line-height: 1.3;
 }
 
-/* REFRESH */
-
 .refresh-area {
     display: flex;
     align-items: center;
@@ -729,8 +680,6 @@ a {
     flex-wrap: wrap;
     margin-bottom: 23px;
 }
-
-/* FOOTER */
 
 .footer {
     background: white;
@@ -742,8 +691,6 @@ a {
     line-height: 1.8;
 }
 
-/* OVERLAY */
-
 .sidebar-overlay {
     display: none;
     position: fixed;
@@ -751,8 +698,6 @@ a {
     background: rgba(0,0,0,.45);
     z-index: 900;
 }
-
-/* RESPONSIVE */
 
 @media(max-width:1100px) {
     .summary-grid,
@@ -766,34 +711,22 @@ a {
 }
 
 @media(max-width:760px) {
-    .sidebar {
-        transform: translateX(-100%);
-    }
+    .sidebar { transform: translateX(-100%); }
 
-    .sidebar.open {
-        transform: translateX(0);
-    }
+    .sidebar.open { transform: translateX(0); }
 
-    .sidebar-overlay.show {
-        display: block;
-    }
+    .sidebar-overlay.show { display: block; }
 
-    .main-wrapper {
-        margin-left: 0;
-    }
+    .main-wrapper { margin-left: 0; }
 
-    .menu-toggle {
-        display: block;
-    }
+    .menu-toggle { display: block; }
 
     .topbar {
         padding: 0 15px;
         height: 65px;
     }
 
-    .main-content {
-        padding: 20px 15px 35px;
-    }
+    .main-content { padding: 20px 15px 35px; }
 
     .welcome-banner {
         padding: 22px;
@@ -801,26 +734,18 @@ a {
         align-items: flex-start;
     }
 
-    .welcome-text h1 {
-        font-size: 21px;
-    }
+    .welcome-text h1 { font-size: 21px; }
 
-    .welcome-tag {
-        width: 100%;
-    }
+    .welcome-tag { width: 100%; }
 
-    .panel-grid {
-        grid-template-columns: 1fr;
-    }
+    .panel-grid { grid-template-columns: 1fr; }
 
     .cards-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
     }
 
-    .learning-card {
-        padding: 15px;
-    }
+    .learning-card { padding: 15px; }
 }
 
 @media(max-width:480px) {
@@ -830,13 +755,9 @@ a {
         gap: 9px;
     }
 
-    .cards-grid {
-        grid-template-columns: 1fr;
-    }
+    .cards-grid { grid-template-columns: 1fr; }
 
-    .topbar-subtitle {
-        display: none;
-    }
+    .topbar-subtitle { display: none; }
 
     .profile-name {
         max-width: 95px;
@@ -850,28 +771,18 @@ a {
         font-size: 11px;
     }
 
-    .trial-details {
-        gap: 6px;
-    }
+    .trial-details { gap: 6px; }
 
-    .trial-detail {
-        padding: 10px 4px;
-    }
+    .trial-detail { padding: 10px 4px; }
 
-    .trial-detail strong {
-        font-size: 16px;
-    }
+    .trial-detail strong { font-size: 16px; }
 
-    .trial-detail span {
-        font-size: 9px;
-    }
+    .trial-detail span { font-size: 9px; }
 }
 </style>
 </head>
 
 <body>
-
-<!-- SIDEBAR -->
 
 <aside class="sidebar" id="sidebar">
 
@@ -925,7 +836,8 @@ a {
 
         <div class="nav-heading">SUPPORT</div>
 
-        <a href="teacher-support.html" class="nav-link">
+        <!-- UPDATED: Opens the new student questions conversation page -->
+        <a href="student-questions.html" class="nav-link">
             <span class="nav-icon">💬</span>
             Teacher Support
         </a>
@@ -956,11 +868,7 @@ a {
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<!-- MAIN WRAPPER -->
-
 <div class="main-wrapper">
-
-    <!-- TOPBAR -->
 
     <header class="topbar">
 
@@ -996,8 +904,6 @@ a {
 
     </header>
 
-    <!-- CONTENT -->
-
     <main class="main-content">
 
         <div id="loadingMessage" class="loading-box">
@@ -1007,8 +913,6 @@ a {
         <div id="errorMessage" class="error-box hidden"></div>
 
         <div id="dashboardContent" class="hidden">
-
-            <!-- WELCOME -->
 
             <section class="welcome-banner" id="overview">
 
@@ -1029,8 +933,6 @@ a {
                 </div>
 
             </section>
-
-            <!-- STUDENT DETAILS -->
 
             <section class="student-info-grid">
 
@@ -1056,8 +958,6 @@ a {
 
             </section>
 
-            <!-- REFRESH -->
-
             <div class="refresh-area">
 
                 <button type="button" class="refresh-button" id="refreshButton">
@@ -1069,8 +969,6 @@ a {
                 </span>
 
             </div>
-
-            <!-- OVERVIEW STATISTICS -->
 
             <section class="section">
 
@@ -1119,8 +1017,6 @@ a {
 
             </section>
 
-            <!-- ACCOUNT AND TRIAL -->
-
             <section class="section">
 
                 <div class="section-heading">
@@ -1131,8 +1027,6 @@ a {
                 </div>
 
                 <div class="panel-grid">
-
-                    <!-- FREE TRIAL -->
 
                     <div class="panel" id="trial-section">
 
@@ -1174,8 +1068,6 @@ a {
                         </a>
 
                     </div>
-
-                    <!-- SUBSCRIPTION -->
 
                     <div class="panel" id="subscription-section">
 
@@ -1223,8 +1115,6 @@ a {
 
             </section>
 
-            <!-- NOTIFICATIONS -->
-
             <section class="section" id="notifications-section">
 
                 <div class="section-heading">
@@ -1245,8 +1135,6 @@ a {
                 </div>
 
             </section>
-
-            <!-- MY LEARNING -->
 
             <section class="section" id="learning">
 
@@ -1322,8 +1210,6 @@ a {
                 </div>
 
             </section>
-
-            <!-- ASSESSMENT CENTRE -->
 
             <section class="section" id="assessment">
 
@@ -1412,8 +1298,6 @@ a {
 
             </section>
 
-            <!-- ASSIGNMENTS -->
-
             <section class="section" id="assignments">
 
                 <div class="section-heading">
@@ -1465,8 +1349,6 @@ a {
 
             </section>
 
-            <!-- STUDENT SUPPORT -->
-
             <section class="section" id="support">
 
                 <div class="section-heading">
@@ -1485,7 +1367,9 @@ a {
                             Get academic guidance and assistance
                             from your teachers.
                         </p>
-                        <a href="teacher-support.html" class="card-link">
+
+                        <!-- UPDATED: Opens student-to-teacher messaging -->
+                        <a href="student-questions.html" class="card-link">
                             Contact Teacher →
                         </a>
                     </div>
@@ -1531,11 +1415,6 @@ a {
 </div>
 
 <script>
-/* =====================================================
-   ALETECH STUDENT DASHBOARD
-   SUPABASE CONFIGURATION
-===================================================== */
-
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 
 const SUPABASE_KEY =
@@ -1552,27 +1431,17 @@ let currentStudent = null;
 
 const $ = id => document.getElementById(id);
 
-/* =====================================================
-   GENERAL HELPERS
-===================================================== */
-
 function setText(id, value) {
     const element = $(id);
-
-    if (element) {
-        element.textContent = value ?? "";
-    }
+    if (element) element.textContent = value ?? "";
 }
 
 function formatDate(value) {
-
     if (!value) return "Not available";
 
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) {
-        return "Not available";
-    }
+    if (Number.isNaN(date.getTime())) return "Not available";
 
     return date.toLocaleDateString("en-KE", {
         day: "numeric",
@@ -1583,23 +1452,19 @@ function formatDate(value) {
 }
 
 function showError(message) {
-
     $("loadingMessage").classList.add("hidden");
     $("dashboardContent").classList.add("hidden");
-
     $("errorMessage").textContent = message;
     $("errorMessage").classList.remove("hidden");
 }
 
 function showDashboard() {
-
     $("loadingMessage").classList.add("hidden");
     $("errorMessage").classList.add("hidden");
     $("dashboardContent").classList.remove("hidden");
 }
 
 function getInitials(name) {
-
     return (name || "Student")
         .trim()
         .split(/\s+/)
@@ -1609,9 +1474,7 @@ function getInitials(name) {
         .join("");
 }
 
-/* =====================================================
-   SIDEBAR MOBILE NAVIGATION
-===================================================== */
+/* MOBILE SIDEBAR */
 
 const sidebar = $("sidebar");
 const overlay = $("sidebarOverlay");
@@ -1629,24 +1492,17 @@ $("menuToggle").addEventListener("click", () => {
 overlay.addEventListener("click", closeSidebar);
 
 document.querySelectorAll(".nav-link[href^='#']").forEach(link => {
-
     link.addEventListener("click", () => {
-
         document.querySelectorAll(".nav-link").forEach(item => {
             item.classList.remove("active");
         });
 
         link.classList.add("active");
-
         closeSidebar();
-
     });
-
 });
 
-/* =====================================================
-   STUDENT AUTHENTICATION AND PROFILE
-===================================================== */
+/* STUDENT AUTHENTICATION */
 
 async function checkStudentLogin() {
 
@@ -1673,11 +1529,9 @@ async function checkStudentLogin() {
     if (profileError) throw profileError;
 
     if (!profile) {
-
         showError(
             "Your student profile could not be found. Please contact the administrator."
         );
-
         return null;
     }
 
@@ -1692,11 +1546,7 @@ async function checkStudentLogin() {
     }
 
     if (profile.role !== "student") {
-
-        showError(
-            "This dashboard is only available to student accounts."
-        );
-
+        showError("This dashboard is only available to student accounts.");
         return null;
     }
 
@@ -1710,7 +1560,6 @@ async function checkStudentLogin() {
         "Student";
 
     setText("welcomeMessage", "Welcome, " + displayName + "!");
-
     setText("studentFullName", displayName);
     setText("topStudentName", displayName);
     setText("studentEmail", profile.email || user.email || "Not available");
@@ -1725,9 +1574,7 @@ async function checkStudentLogin() {
     return user;
 }
 
-/* =====================================================
-   LOAD STUDENT ACADEMIC DETAILS
-===================================================== */
+/* STUDENT DETAILS */
 
 async function loadStudentDetails(user) {
 
@@ -1755,7 +1602,6 @@ async function loadStudentDetails(user) {
 
         setText("studentCurriculum", curriculum);
         setText("welcomeCurriculum", "Curriculum: " + curriculum);
-
         setText("welcomeClass", "Class: " + studentClass);
 
         return student;
@@ -1764,7 +1610,10 @@ async function loadStudentDetails(user) {
 
         console.error("Student details error:", error);
 
-        setText("studentCurriculum", currentProfile?.curriculum || "Not available");
+        setText(
+            "studentCurriculum",
+            currentProfile?.curriculum || "Not available"
+        );
 
         setText(
             "welcomeCurriculum",
@@ -1780,9 +1629,7 @@ async function loadStudentDetails(user) {
     }
 }
 
-/* =====================================================
-   FREE TRIAL INFORMATION
-===================================================== */
+/* FREE TRIAL */
 
 function setTrialBadge(status, label) {
 
@@ -1791,13 +1638,9 @@ function setTrialBadge(status, label) {
     badge.textContent = label;
     badge.className = "trial-badge";
 
-    if (status === "active") {
-        badge.classList.add("active");
-    } else if (status === "expired") {
-        badge.classList.add("expired");
-    } else if (status === "converted") {
-        badge.classList.add("converted");
-    }
+    if (status === "active") badge.classList.add("active");
+    else if (status === "expired") badge.classList.add("expired");
+    else if (status === "converted") badge.classList.add("converted");
 }
 
 function setAccessMessage(message, type) {
@@ -1807,9 +1650,7 @@ function setAccessMessage(message, type) {
     element.textContent = message;
     element.className = "access-message";
 
-    if (type) {
-        element.classList.add(type);
-    }
+    if (type) element.classList.add(type);
 }
 
 async function loadTrialInformation(user) {
@@ -1834,16 +1675,12 @@ async function loadTrialInformation(user) {
             "Unable to load your free-trial information. Please refresh or contact the administrator."
         );
 
-        return {
-            hasTrial: false,
-            error: true
-        };
+        return { hasTrial: false, error: true };
     }
 
     if (!trial) {
 
         setTrialBadge("", "NO TRIAL RECORD");
-
         setText("trialRemainingDays", "--");
         setText("trialStartDate", "--");
         setText("trialEndDate", "--");
@@ -1853,15 +1690,11 @@ async function loadTrialInformation(user) {
             "No free-trial record is linked to this account. Please contact the administrator if you expected a trial."
         );
 
-        return {
-            hasTrial: false,
-            error: false
-        };
+        return { hasTrial: false, error: false };
     }
 
     const now = new Date();
     const end = new Date(trial.trial_end);
-
     const validDate = !Number.isNaN(end.getTime());
 
     let status = (trial.trial_status || "").toLowerCase();
@@ -1891,28 +1724,21 @@ async function loadTrialInformation(user) {
         setTrialBadge("active", "ACTIVE FREE TRIAL");
 
         if (remainingDays <= 1) {
-
             setText(
                 "trialMessage",
                 "Your free trial expires within the next 24 hours. Please arrange your subscription to continue learning."
             );
-
         } else if (remainingDays <= 3) {
-
             setText(
                 "trialMessage",
                 "Your free trial is ending soon. You have " +
-                remainingDays +
-                " days remaining."
+                remainingDays + " days remaining."
             );
-
         } else {
-
             setText(
                 "trialMessage",
                 "Your free trial is active. Enjoy access to approved learning resources while your account is approved."
             );
-
         }
 
     } else if (status === "converted") {
@@ -1950,7 +1776,6 @@ async function loadTrialInformation(user) {
             "trialMessage",
             "Your trial status could not be determined. Please contact the administrator."
         );
-
     }
 
     return {
@@ -1962,9 +1787,7 @@ async function loadTrialInformation(user) {
     };
 }
 
-/* =====================================================
-   REVISION PERFORMANCE
-===================================================== */
+/* REVISION PERFORMANCE */
 
 async function loadRevisionPerformance(user) {
 
@@ -1979,7 +1802,6 @@ async function loadRevisionPerformance(user) {
         if (error) throw error;
 
         const records = attempts || [];
-
         const total = records.length;
 
         const marked = records.filter(
@@ -1997,19 +1819,14 @@ async function loadRevisionPerformance(user) {
         setText("cardRevisionAttempts", total);
         setText("cardRevisionCorrect", correct);
         setText("cardRevisionAccuracy", accuracy + "%");
-
         setText("overviewRevision", total);
 
     } catch (error) {
-
         console.error("Revision performance error:", error);
-
     }
 }
 
-/* =====================================================
-   ASSIGNMENT OVERVIEW
-===================================================== */
+/* ASSIGNMENTS */
 
 async function loadAssignmentOverview(user) {
 
@@ -2018,9 +1835,7 @@ async function loadAssignmentOverview(user) {
         const student = currentStudent;
 
         if (!student || !student.curriculum || !student.grade_or_form) {
-
             console.warn("Student curriculum or class is unavailable.");
-
             return;
         }
 
@@ -2034,17 +1849,14 @@ async function loadAssignmentOverview(user) {
         if (assignmentError) throw assignmentError;
 
         const available = assignments || [];
-
         const assignmentIds = available.map(item => item.id);
 
         setText("cardAvailableAssignments", available.length);
         setText("overviewAssignments", available.length);
 
         if (assignmentIds.length === 0) {
-
             setText("cardSubmittedAssignments", 0);
             setText("cardAwaitingMarking", 0);
-
             return;
         }
 
@@ -2058,15 +1870,12 @@ async function loadAssignmentOverview(user) {
         if (submissionError) throw submissionError;
 
         const records = submissions || [];
-
         const latestByAssignment = new Map();
 
         records.forEach(record => {
-
             if (!latestByAssignment.has(record.assignment_id)) {
                 latestByAssignment.set(record.assignment_id, record);
             }
-
         });
 
         const latestSubmissions = Array.from(
@@ -2074,28 +1883,22 @@ async function loadAssignmentOverview(user) {
         );
 
         const awaiting = latestSubmissions.filter(record => {
-
             const status = (
                 record.submission_status || ""
             ).toLowerCase();
 
             return !record.reviewed_at && status !== "reviewed";
-
         }).length;
 
         setText("cardSubmittedAssignments", latestSubmissions.length);
         setText("cardAwaitingMarking", awaiting);
 
     } catch (error) {
-
         console.error("Assignment overview error:", error);
-
     }
 }
 
-/* =====================================================
-   SUBSCRIPTION DETAILS
-===================================================== */
+/* SUBSCRIPTION */
 
 async function loadSubscription(user) {
 
@@ -2134,7 +1937,6 @@ async function loadSubscription(user) {
         ).toLowerCase();
 
         const today = new Date();
-
         today.setHours(0, 0, 0, 0);
 
         const expiry = data.end_date
@@ -2151,11 +1953,7 @@ async function loadSubscription(user) {
 
         let displayStatus = status.toUpperCase();
 
-        if (
-            status === "verified" &&
-            validExpiry &&
-            expiry < today
-        ) {
+        if (status === "verified" && validExpiry && expiry < today) {
             displayStatus = "EXPIRED";
         }
 
@@ -2174,15 +1972,8 @@ async function loadSubscription(user) {
             data.subscription_period || "Not assigned"
         );
 
-        setText(
-            "subscriptionStart",
-            formatDate(data.start_date)
-        );
-
-        setText(
-            "subscriptionEnd",
-            formatDate(data.end_date)
-        );
+        setText("subscriptionStart", formatDate(data.start_date));
+        setText("subscriptionEnd", formatDate(data.end_date));
 
         return {
             hasVerifiedSubscription: Boolean(hasVerifiedSubscription),
@@ -2205,9 +1996,7 @@ async function loadSubscription(user) {
     }
 }
 
-/* =====================================================
-   STUDENT NOTIFICATIONS
-===================================================== */
+/* NOTIFICATIONS */
 
 async function loadStudentNotifications(user) {
 
@@ -2264,19 +2053,13 @@ async function loadStudentNotifications(user) {
             }
 
             const title = document.createElement("h4");
-
-            title.textContent =
-                notification.title || "ALETECH Notification";
+            title.textContent = notification.title || "ALETECH Notification";
 
             const body = document.createElement("p");
-
-            body.textContent =
-                notification.message || "";
+            body.textContent = notification.message || "";
 
             const date = document.createElement("span");
-
             date.className = "notification-date";
-
             date.textContent =
                 "Received: " + formatDate(notification.created_at);
 
@@ -2319,15 +2102,12 @@ async function loadStudentNotifications(user) {
                     }
 
                     await loadStudentNotifications(user);
-
                 });
 
                 item.appendChild(button);
-
             }
 
             list.appendChild(item);
-
         });
 
     } catch (error) {
@@ -2336,13 +2116,10 @@ async function loadStudentNotifications(user) {
 
         message.textContent =
             "Unable to load notifications. Please refresh the dashboard.";
-
     }
 }
 
-/* =====================================================
-   LEARNING ACCESS STATUS
-===================================================== */
+/* LEARNING ACCESS */
 
 async function updateLearningAccess(trialInfo, subscriptionInfo) {
 
@@ -2370,10 +2147,7 @@ async function updateLearningAccess(trialInfo, subscriptionInfo) {
         return;
     }
 
-    if (
-        trialInfo?.hasTrial &&
-        trialInfo.status === "active"
-    ) {
+    if (trialInfo?.hasTrial && trialInfo.status === "active") {
 
         setAccessMessage(
             "Your free trial is active. You can access approved learning resources until your trial expires.",
@@ -2383,10 +2157,7 @@ async function updateLearningAccess(trialInfo, subscriptionInfo) {
         return;
     }
 
-    if (
-        trialInfo?.hasTrial &&
-        trialInfo.status === "expired"
-    ) {
+    if (trialInfo?.hasTrial && trialInfo.status === "expired") {
 
         setAccessMessage(
             "Your free trial has expired. A verified subscription is required for continued learning access. Your saved learning history remains available.",
@@ -2396,10 +2167,7 @@ async function updateLearningAccess(trialInfo, subscriptionInfo) {
         return;
     }
 
-    if (
-        trialInfo?.hasTrial &&
-        trialInfo.status === "converted"
-    ) {
+    if (trialInfo?.hasTrial && trialInfo.status === "converted") {
 
         setAccessMessage(
             "Your trial has been converted. Please check that your subscription is currently verified.",
@@ -2415,9 +2183,7 @@ async function updateLearningAccess(trialInfo, subscriptionInfo) {
     );
 }
 
-/* =====================================================
-   REFRESH DASHBOARD
-===================================================== */
+/* REFRESH DASHBOARD */
 
 async function refreshDashboard() {
 
@@ -2437,13 +2203,9 @@ async function refreshDashboard() {
         const results = await Promise.all([
 
             loadTrialInformation(currentUser),
-
             loadSubscription(currentUser),
-
             loadRevisionPerformance(currentUser),
-
             loadAssignmentOverview(currentUser),
-
             loadStudentNotifications(currentUser)
 
         ]);
@@ -2467,13 +2229,10 @@ async function refreshDashboard() {
 
         button.disabled = false;
         button.textContent = "↻ Refresh Dashboard";
-
     }
 }
 
-/* =====================================================
-   LOGOUT
-===================================================== */
+/* LOGOUT */
 
 $("logoutButton").addEventListener("click", async function() {
 
@@ -2495,12 +2254,9 @@ $("logoutButton").addEventListener("click", async function() {
     }
 
     window.location.replace("login.html");
-
 });
 
-/* =====================================================
-   INITIALISE DASHBOARD
-===================================================== */
+/* INITIALISE DASHBOARD */
 
 async function loadDashboard() {
 
@@ -2526,7 +2282,6 @@ async function loadDashboard() {
             "Unable to load your student dashboard. Please refresh the page or sign in again. Details: " +
             (error.message || "Unknown error")
         );
-
     }
 }
 
