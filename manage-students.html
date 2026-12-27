@@ -1,10 +1,12 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Manage Students - ALETECH STUDENT LEARNING HUB</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -80,7 +82,6 @@ header{padding:18px 10px}
 <input type="text" id="searchInput" placeholder="Enter student details">
 
 <div class="grid-two">
-
 <div>
 <label for="statusFilter">Account Status</label>
 <select id="statusFilter">
@@ -115,7 +116,6 @@ header{padding:18px 10px}
 <option value="rejected">Rejected</option>
 </select>
 </div>
-
 </div>
 
 <button type="button" onclick="loadStudents()">Refresh Students</button>
@@ -128,13 +128,17 @@ header{padding:18px 10px}
 <h3>Assign Subjects to Students</h3>
 
 <p class="small-text">
-Select one or more students from the student table below. Then choose a subject and assign it to the selected students.
+Select one or more students from the student table below. Choose any available subject from the dropdown and assign it to the selected students. Subjects already assigned to a student will be skipped automatically.
 </p>
 
-<label for="assignmentSubject">Choose Subject</label>
+<label for="assignmentSubject">Choose Subject - All Available Subjects</label>
 <select id="assignmentSubject">
 <option value="">Loading subjects...</option>
 </select>
+
+<p class="small-text" id="subjectCount">
+Loading available subjects...
+</p>
 
 <button type="button" class="assign" id="assignButton" onclick="assignSubject()" disabled>
 Assign Subject to Selected Students
@@ -224,9 +228,8 @@ A subscription is displayed as Active only when its payment status is verified a
 <footer>
 <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
 <p>Learn • Connect • Excel</p>
+<p>Development by ALETECH</p>
 </footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
@@ -331,6 +334,8 @@ async function loadStudents(){
                 `)
                 .order("created_at",{ascending:false}),
 
+            // Corrected: grade_or_form removed.
+            // Manage Subjects uses class_name.
             supabaseClient
                 .from("subjects")
                 .select(`
@@ -339,7 +344,7 @@ async function loadStudents(){
                     curriculum,
                     education_level,
                     class_name,
-                    grade_or_form
+                    description
                 `)
                 .order("subject_name"),
 
@@ -386,8 +391,8 @@ async function loadStudents(){
         populateSubjectFilters();
         populateAssignmentSubject();
 
-        // Remove selections for students no longer in the records.
         const existingIds = new Set(allStudents.map(s=>s.user_id));
+
         selectedStudents = new Set(
             [...selectedStudents].filter(id=>existingIds.has(id))
         );
@@ -401,9 +406,15 @@ async function loadStudents(){
             allSubjects.length + " subject(s) loaded.";
 
     }catch(error){
+        console.error(error);
+
         message.textContent = "Unable to load records: " + error.message;
+
         tableBody.innerHTML =
             '<tr><td colspan="16">Could not load records.</td></tr>';
+
+        document.getElementById("assignmentMessage").textContent =
+            "Could not load subjects: " + error.message;
     }
 }
 
@@ -461,6 +472,7 @@ function populateSubjectFilters(){
     filter.value = currentValue;
 }
 
+// Displays ALL subjects, not just subjects for one class.
 function populateAssignmentSubject(){
     const select = document.getElementById("assignmentSubject");
 
@@ -472,14 +484,24 @@ function populateAssignmentSubject(){
 
         let label = subject.subject_name;
 
-        const className = subject.class_name || subject.grade_or_form;
-        if(className)label += " - " + className;
+        if(subject.class_name){
+            label += " - " + subject.class_name;
+        }
 
-        if(subject.curriculum)label += " (" + subject.curriculum + ")";
+        if(subject.education_level){
+            label += " - " + subject.education_level;
+        }
+
+        if(subject.curriculum){
+            label += " (" + subject.curriculum + ")";
+        }
 
         option.textContent = label;
         select.appendChild(option);
     });
+
+    document.getElementById("subjectCount").textContent =
+        allSubjects.length + " subject(s) available in the dropdown.";
 
     document.getElementById("assignButton").disabled =
         allSubjects.length === 0;
@@ -768,6 +790,7 @@ async function loadAssignments(){
     }
 }
 
+// Assign only missing student-subject combinations.
 async function assignSubject(){
     const subjectId = document.getElementById("assignmentSubject").value;
 
@@ -783,8 +806,48 @@ async function assignSubject(){
 
     const studentIds = [...selectedStudents];
 
+    const subject = allSubjects.find(
+        s=>String(s.id)===String(subjectId)
+    );
+
+    if(!subject){
+        alert("The selected subject could not be found. Refresh the page.");
+        return;
+    }
+
+    const alreadyAssigned = [];
+    const records = [];
+
+    studentIds.forEach(studentId=>{
+        const exists = allAssignments.some(a=>
+            a.student_id===studentId &&
+            String(a.subject_id)===String(subjectId)
+        );
+
+        if(exists){
+            alreadyAssigned.push(studentId);
+        }else{
+            records.push({
+                student_id:studentId,
+                subject_id:Number(subjectId)
+            });
+        }
+    });
+
+    if(records.length===0){
+        document.getElementById("assignmentMessage").textContent =
+            subject.subject_name +
+            " is already assigned to all selected students. No duplicate was created.";
+        return;
+    }
+
     if(!confirm(
-        "Assign the selected subject to "+studentIds.length+" student(s)?"
+        "Assign "+subject.subject_name+" to "+
+        records.length+" student(s)?"+
+        (alreadyAssigned.length
+            ? "\n\n"+alreadyAssigned.length+
+              " student(s) already have this subject and will be skipped."
+            : "")
     )){
         return;
     }
@@ -803,25 +866,37 @@ async function assignSubject(){
             throw new Error("Administrator session not found.");
         }
 
-        const records = studentIds.map(studentId=>({
-            student_id:studentId,
-            subject_id:Number(subjectId),
+        const recordsWithAdmin = records.map(record=>({
+            ...record,
             assigned_by:userData.user.id
         }));
 
         const {error} = await supabaseClient
             .from("student_subjects")
-            .upsert(records,{
+            .upsert(recordsWithAdmin,{
                 onConflict:"student_id,subject_id",
                 ignoreDuplicates:true
             });
 
         if(error)throw error;
 
-        document.getElementById("assignmentMessage").textContent =
-            "Subject assignment completed for "+studentIds.length+" student(s).";
+        // Reload assignments from the database.
+        const {data:updatedAssignments,error:refreshError} =
+            await supabaseClient
+                .from("student_subjects")
+                .select("id,student_id,subject_id");
 
-        await loadAssignments();
+        if(refreshError)throw refreshError;
+
+        allAssignments = updatedAssignments || [];
+
+        displayStudents();
+
+        document.getElementById("assignmentMessage").textContent =
+            "Assignment completed. New assignments: "+
+            records.length+
+            ". Already assigned and skipped: "+
+            alreadyAssigned.length+".";
 
     }catch(error){
         document.getElementById("assignmentMessage").textContent =
@@ -869,7 +944,7 @@ function prepareReminder(){
 
     if(mailto.length>8000){
         alert(
-            "The selected group is too large for one email link. " +
+            "The selected group is too large for one email link. "+
             "Please select a smaller group."
         );
         return;
@@ -957,3 +1032,4 @@ loadStudents();
 
 </body>
 </html>
+```
