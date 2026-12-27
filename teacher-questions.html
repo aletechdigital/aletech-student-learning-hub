@@ -45,7 +45,6 @@ header a{color:white;text-decoration:none;background:#ffffff20;padding:9px 14px;
 .message{padding:12px;border-radius:8px;margin-bottom:12px;max-width:90%;overflow-wrap:anywhere}
 .message.student{background:#dceafe;margin-left:auto}
 .message.teacher{background:#dcfce7;margin-right:auto}
-.message.unread{border:2px solid #2563eb}
 .message .sender{font-size:12px;font-weight:bold;color:#334155;margin-bottom:5px}
 .message .date{font-size:11px;color:#64748b;margin-top:7px}
 label{display:block;font-weight:bold;margin:12px 0 6px}
@@ -161,6 +160,7 @@ let allQuestions=[];
 let currentFilter="all";
 let refreshTimer=null;
 let openingConversation=false;
+let initialDeepLinkHandled=false;
 
 document.getElementById("year").textContent=new Date().getFullYear();
 
@@ -227,8 +227,11 @@ async function initializePage(){
 
         await loadQuestions();
 
+        // Open the conversation requested by a dashboard notification.
+        await openInitialDeepLink();
+
         refreshTimer=setInterval(async()=>{
-            if(!document.hidden){
+            if(!document.hidden&&!openingConversation){
                 await loadQuestions(true);
             }
         },20000);
@@ -257,20 +260,28 @@ async function getStudentDetails(questionId){
     };
 }
 
-async function getUnreadCount(questionId){
+async function getUnreadCount(question){
+    let count=0;
+
+    // Count the original student question if it has not been read.
+    if(!question.initial_question_read_at){
+        count++;
+    }
+
+    // Count subsequent unread student messages.
     const {data,error}=await db
         .from("student_question_messages")
         .select("id")
-        .eq("question_id",questionId)
+        .eq("question_id",question.id)
         .eq("sender_role","student")
         .is("read_at",null);
 
     if(error){
         console.error("Unread count error:",error);
-        return 0;
+        return count;
     }
 
-    return (data||[]).length;
+    return count+(data||[]).length;
 }
 
 async function loadQuestions(silent=false){
@@ -284,7 +295,7 @@ async function loadQuestions(silent=false){
 
     const {data,error}=await db
         .from("student_questions")
-        .select("id,user_id,student_email,subject_name,question,teacher_response,teacher_response_at,status,created_at")
+        .select("id,user_id,student_email,subject_name,question,teacher_response,teacher_response_at,initial_question_read_at,status,created_at")
         .order("created_at",{ascending:false});
 
     if(error){
@@ -298,14 +309,12 @@ async function loadQuestions(silent=false){
     }
 
     const questions=data||[];
-
-    // Retrieve student identity and unread counts.
     const enriched=[];
 
     for(const q of questions){
         const [student,unreadCount]=await Promise.all([
             getStudentDetails(q.id),
-            getUnreadCount(q.id)
+            getUnreadCount(q)
         ]);
 
         enriched.push({
@@ -331,6 +340,31 @@ async function loadQuestions(silent=false){
             resetConversation();
         }
     }
+}
+
+async function openInitialDeepLink(){
+    if(initialDeepLinkHandled)return;
+
+    initialDeepLinkHandled=true;
+
+    const params=new URLSearchParams(window.location.search);
+    const requestedQuestionId=params.get("question");
+
+    if(!requestedQuestionId)return;
+
+    if(!/^\d+$/.test(requestedQuestionId)){
+        showNotice("The requested conversation link is invalid.","error");
+        return;
+    }
+
+    const question=allQuestions.find(q=>String(q.id)===String(requestedQuestionId));
+
+    if(!question){
+        showNotice("That student conversation could not be found.","error");
+        return;
+    }
+
+    await openConversation(requestedQuestionId);
 }
 
 function updateStatistics(){
@@ -413,13 +447,17 @@ function resetConversation(){
 }
 
 async function markMessagesAsRead(questionId){
-    const {error}=await db.rpc("mark_student_question_messages_read",{
+    const {error}=await db.rpc("mark_student_question_notifications_read",{
         p_question_id:Number(questionId)
     });
 
     if(error){
-        console.error("Unable to mark messages as read:",error);
+        console.error("Unable to mark incoming messages as read:",error);
+        showNotice("The conversation opened, but its read status could not be updated. "+error.message,"error");
+        return false;
     }
+
+    return true;
 }
 
 async function openConversation(questionId,silent=false){
@@ -449,8 +487,8 @@ async function openConversation(questionId,silent=false){
 
         document.getElementById("replyForm").style.display="block";
 
-        // Mark student follow-up messages as read.
-        await markMessagesAsRead(questionId);
+        // Mark original student question and subsequent student messages as read.
+        const readSuccessfully=await markMessagesAsRead(questionId);
 
         const {data:messages,error}=await db
             .from("student_question_messages")
@@ -493,9 +531,11 @@ async function openConversation(questionId,silent=false){
         conversation.innerHTML=html;
         conversation.scrollTop=conversation.scrollHeight;
 
-        // Refresh unread counts after marking messages read.
-        question.unreadCount=0;
-        renderQuestionList();
+        if(readSuccessfully){
+            question.initial_question_read_at=question.initial_question_read_at||new Date().toISOString();
+            question.unreadCount=0;
+            renderQuestionList();
+        }
 
     }catch(error){
         console.error(error);
