@@ -1,10 +1,10 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Subjects - ALETECH</title>
+    <title>My Subjects - ALETECH STUDENT LEARNING HUB</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -119,6 +119,7 @@
             padding: 20px;
             margin-top: 25px;
             border-radius: 10px;
+            line-height: 1.6;
         }
 
         footer {
@@ -127,6 +128,20 @@
             text-align: center;
             padding: 20px;
             margin-top: 40px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 25px 5%;
+            }
+
+            nav {
+                text-align: center;
+            }
+
+            nav a {
+                margin: 0 10px;
+            }
         }
     </style>
 </head>
@@ -146,7 +161,10 @@
 <section class="container">
 
     <h2>My Subjects</h2>
-    <p>Explore the subjects and approved learning courses available for your class.</p>
+
+    <p>
+        Explore your assigned subjects and approved learning courses.
+    </p>
 
     <div class="student-info" id="studentInfo">
         Loading your student information...
@@ -163,6 +181,7 @@
 <footer>
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
+    <p>Development by ALETECH</p>
 </footer>
 
 <script>
@@ -176,23 +195,34 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
+
 async function loadSubjects() {
 
     const studentInfo = document.getElementById("studentInfo");
-    const subjectContainer = document.getElementById("subjectContainer");
+
+    const subjectContainer =
+        document.getElementById("subjectContainer");
+
     const message = document.getElementById("message");
 
     try {
+
+        // 1. Check logged-in user
 
         const { data: authData, error: authError } =
             await supabaseClient.auth.getUser();
 
         if (authError || !authData.user) {
+
             window.location.href = "login.html";
             return;
+
         }
 
         const user = authData.user;
+
+
+        // 2. Load student profile
 
         const { data: profile, error: profileError } =
             await supabaseClient
@@ -203,12 +233,18 @@ async function loadSubjects() {
 
         if (profileError) throw profileError;
 
+
         if (profile.role !== "student") {
+
             studentInfo.textContent =
                 "This page is for student accounts only.";
+
             message.textContent = "";
+
             return;
+
         }
+
 
         if (!profile.curriculum ||
             !profile.education_level ||
@@ -221,66 +257,143 @@ async function loadSubjects() {
                 "Please contact the administrator.";
 
             return;
+
         }
 
+
+        // 3. Display student information
+
         studentInfo.innerHTML = `
-            <p><strong>Curriculum:</strong> ${escapeHTML(profile.curriculum)}</p>
-            <p><strong>Education Level:</strong> ${escapeHTML(profile.education_level)}</p>
-            <p><strong>Class:</strong> ${escapeHTML(profile.class_name)}</p>
+            <p><strong>Curriculum:</strong>
+                ${escapeHTML(profile.curriculum)}
+            </p>
+
+            <p><strong>Education Level:</strong>
+                ${escapeHTML(profile.education_level)}
+            </p>
+
+            <p><strong>Class:</strong>
+                ${escapeHTML(profile.class_name)}
+            </p>
         `;
+
+
+        // 4. Load ONLY subjects assigned to this student
+
+        const { data: assignments, error: assignmentError } =
+            await supabaseClient
+                .from("student_subjects")
+                .select("subject_id")
+                .eq("student_id", user.id);
+
+        if (assignmentError) throw assignmentError;
+
+
+        subjectContainer.innerHTML = "";
+
+
+        // 5. Check whether the student has assignments
+
+        if (!assignments || assignments.length === 0) {
+
+            message.textContent =
+                "No subjects have been assigned to your account yet. Please contact your administrator.";
+
+            return;
+
+        }
+
+
+        // 6. Get the assigned subject IDs
+
+        const subjectIds = [
+            ...new Set(
+                assignments.map(item => item.subject_id)
+            )
+        ];
+
+
+        if (subjectIds.length === 0) {
+
+            message.textContent =
+                "No subjects have been assigned to your account yet.";
+
+            return;
+
+        }
+
+
+        // 7. Load only the assigned subjects
 
         const { data: subjects, error: subjectsError } =
             await supabaseClient
                 .from("subjects")
                 .select("*")
-                .eq("curriculum", profile.curriculum)
-                .eq("education_level", profile.education_level)
-                .eq("class_name", profile.class_name)
+                .in("id", subjectIds)
                 .order("subject_name", { ascending: true });
 
         if (subjectsError) throw subjectsError;
 
-        subjectContainer.innerHTML = "";
 
         if (!subjects || subjects.length === 0) {
+
             message.textContent =
-                "No subjects have been added for your class yet.";
+                "Your assigned subjects could not be found. Please contact the administrator.";
+
             return;
+
         }
+
+
+        // 8. Load approved courses for each assigned subject
 
         let courseCount = 0;
 
         for (const subject of subjects) {
 
             const card = document.createElement("div");
+
             card.className = "subject";
 
+
             const heading = document.createElement("h3");
+
             heading.textContent =
                 profile.class_name + " – " + subject.subject_name;
 
+
             const level = document.createElement("p");
+
             level.className = "class-label";
+
             level.textContent = profile.education_level;
 
+
             const description = document.createElement("p");
+
             description.textContent =
                 subject.description || "Explore this subject.";
 
+
             card.appendChild(heading);
+
             card.appendChild(level);
+
             card.appendChild(description);
 
-            /*
-              Support the older 8-4-4 curriculum value
-              used by some existing teacher courses.
-            */
+
+            // Support older 8-4-4 curriculum records
 
             let curriculumOptions = [profile.curriculum];
 
             if (profile.curriculum === "Kenyan 8-4-4 Curriculum") {
+
                 curriculumOptions.push("8-4-4");
+
             }
+
+
+            // Find approved courses belonging to this subject
 
             const { data: courses, error: coursesError } =
                 await supabaseClient
@@ -295,31 +408,51 @@ async function loadSubjects() {
 
             if (coursesError) throw coursesError;
 
+
             if (courses && courses.length > 0) {
 
                 courses.forEach(course => {
 
                     courseCount++;
 
-                    const courseBox = document.createElement("div");
+
+                    const courseBox =
+                        document.createElement("div");
+
                     courseBox.className = "course";
 
-                    const courseTitle = document.createElement("h4");
-                    courseTitle.textContent = course.course_title;
 
-                    const courseDescription = document.createElement("p");
+                    const courseTitle =
+                        document.createElement("h4");
+
+                    courseTitle.textContent =
+                        course.course_title;
+
+
+                    const courseDescription =
+                        document.createElement("p");
+
                     courseDescription.textContent =
-                        course.description || "Approved learning course.";
+                        course.description ||
+                        "Approved learning course.";
 
-                    const openLink = document.createElement("a");
+
+                    const openLink =
+                        document.createElement("a");
+
                     openLink.className = "open-button";
+
                     openLink.textContent = "Open Course";
+
                     openLink.href =
                         "course-learning.html?id=" +
                         encodeURIComponent(course.id);
 
+
                     courseBox.appendChild(courseTitle);
+
                     courseBox.appendChild(courseDescription);
+
                     courseBox.appendChild(openLink);
 
                     card.appendChild(courseBox);
@@ -328,20 +461,30 @@ async function loadSubjects() {
 
             } else {
 
-                const comingSoon = document.createElement("p");
+                const comingSoon =
+                    document.createElement("p");
+
                 comingSoon.className = "course";
+
                 comingSoon.textContent =
                     "Learning materials coming soon.";
 
                 card.appendChild(comingSoon);
+
             }
 
+
             subjectContainer.appendChild(card);
+
         }
 
+
+        // 9. Display final results
+
         message.textContent =
-            subjects.length + " subject(s) and " +
+            subjects.length + " assigned subject(s) and " +
             courseCount + " approved course(s) available.";
+
 
     } catch (error) {
 
@@ -349,23 +492,32 @@ async function loadSubjects() {
 
         message.textContent =
             "Unable to load subjects or courses. Please contact the administrator.";
+
     }
+
 }
+
+
+// Safely display database text
 
 function escapeHTML(value) {
 
     return String(value ?? "").replace(/[&<>"']/g, function(character) {
 
         return {
+
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
             "'": "&#039;"
+
         }[character];
 
     });
+
 }
+
 
 loadSubjects();
 
@@ -373,3 +525,4 @@ loadSubjects();
 
 </body>
 </html>
+```
