@@ -1,90 +1,84 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Teacher Dashboard - ALETECH STUDENT LEARNING HUB</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{
-    --navy:#123b68;
-    --navy-dark:#0b2949;
-    --blue:#087cbe;
-    --background:#f3f6fb;
-    --text:#263238;
-    --muted:#64748b;
-}
+:root{--navy:#123b68;--navy-dark:#0b2949;--blue:#087cbe;--background:#f3f6fb;--text:#263238;--muted:#64748b}
 body{font-family:Arial,sans-serif;background:var(--background);color:var(--text)}
-header{
-    background:var(--navy);color:white;padding:15px 22px;
-    position:sticky;top:0;z-index:100;
-}
+header{background:var(--navy);color:white;padding:15px 22px;position:sticky;top:0;z-index:100}
 .header-inner{display:flex;justify-content:space-between;align-items:center;gap:15px}
 .brand-area{display:flex;align-items:center;gap:13px}
 header h1{font-size:21px;margin-bottom:4px}
 header p{font-size:13px;opacity:.9}
 .menu-btn{background:#fff;color:var(--navy);font-size:21px;padding:8px 13px;display:none}
 .header-actions{display:flex;gap:10px;align-items:center}
-button,.button{
-    border:none;border-radius:7px;padding:11px 16px;cursor:pointer;
-    font-size:14px;font-weight:bold;text-decoration:none;display:inline-block;
-}
+button,.button{border:none;border-radius:7px;padding:11px 16px;cursor:pointer;font-size:14px;font-weight:bold;text-decoration:none;display:inline-block}
 .logout-btn{background:#e53935;color:white}
 
-/* SHARED NOTIFICATION BELL */
+/* PROFILE PICTURE */
+
+.profile-area{display:flex;align-items:center;gap:9px}
+.profile-avatar{
+    width:43px;height:43px;border-radius:50%;background:#fff;color:var(--navy);
+    display:flex;align-items:center;justify-content:center;font-size:17px;
+    font-weight:bold;overflow:hidden;border:2px solid #d8e9f8;flex-shrink:0;
+}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-change-btn{background:#eaf3fb;color:var(--navy);padding:8px 10px;font-size:11px}
+.profile-modal{
+    position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;
+    display:flex;align-items:center;justify-content:center;padding:15px;
+}
+.profile-modal[hidden]{display:none}
+.profile-modal-content{
+    background:white;width:100%;max-width:390px;padding:23px;
+    border-radius:13px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+.profile-modal-content h2{color:var(--navy);font-size:20px;margin-bottom:9px}
+.profile-modal-content p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:15px}
+.profile-preview{
+    width:125px;height:125px;border-radius:50%;margin:15px auto;
+    background:#eaf3fb;color:var(--navy);display:flex;align-items:center;
+    justify-content:center;font-size:38px;font-weight:bold;overflow:hidden;
+    border:3px solid #d5e5f3;
+}
+.profile-preview img{width:100%;height:100%;object-fit:cover}
+.profile-file{width:100%;font-size:13px;margin:12px 0}
+.profile-modal-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+.profile-save{background:var(--navy);color:white}
+.profile-cancel{background:#e8edf3;color:#334155}
+.profile-status{font-size:12px;margin-top:12px;line-height:1.5}
+.profile-status.error{color:#b42318}
+.profile-status.success{color:#087443}
+.profile-save:disabled{opacity:.55;cursor:not-allowed}
+
+/* NOTIFICATIONS */
 
 .notification-wrap{position:relative}
-.notification-bell{
-    width:43px;height:43px;padding:0;border-radius:50%;
-    background:#fff;color:var(--navy);font-size:21px;
-    display:flex;align-items:center;justify-content:center;
-    position:relative;
-}
+.notification-bell{width:43px;height:43px;padding:0;border-radius:50%;background:#fff;color:var(--navy);font-size:21px;display:flex;align-items:center;justify-content:center;position:relative}
 .notification-bell:hover{background:#eaf3fb}
-.notification-badge{
-    position:absolute;top:-5px;right:-5px;
-    min-width:19px;height:19px;padding:0 5px;
-    border-radius:20px;background:#e53935;color:white;
-    font-size:11px;display:flex;align-items:center;justify-content:center;
-    border:2px solid var(--navy);
-}
+.notification-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#e53935;color:white;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid var(--navy)}
 .notification-badge[hidden]{display:none}
-.notification-panel{
-    position:absolute;right:0;top:52px;width:370px;
-    max-width:calc(100vw - 24px);max-height:470px;
-    background:white;color:var(--text);border-radius:11px;
-    box-shadow:0 8px 28px rgba(0,0,0,.22);
-    border:1px solid #dce5ef;z-index:200;overflow:hidden;
-}
+.notification-panel{position:absolute;right:0;top:52px;width:370px;max-width:calc(100vw - 24px);max-height:470px;background:white;color:var(--text);border-radius:11px;box-shadow:0 8px 28px rgba(0,0,0,.22);border:1px solid #dce5ef;z-index:200;overflow:hidden}
 .notification-panel[hidden]{display:none}
-.notification-header{
-    display:flex;justify-content:space-between;align-items:center;
-    gap:10px;padding:15px;border-bottom:1px solid #e5eaf0;
-}
+.notification-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px;border-bottom:1px solid #e5eaf0}
 .notification-header strong{display:block;color:var(--navy);font-size:16px}
 .notification-header small{display:block;color:var(--muted);margin-top:4px}
-.notification-mark-all{
-    background:#eaf3fb;color:var(--navy);padding:8px;
-    font-size:11px;white-space:nowrap;
-}
+.notification-mark-all{background:#eaf3fb;color:var(--navy);padding:8px;font-size:11px;white-space:nowrap}
 .notification-list{max-height:340px;overflow-y:auto}
-.notification-item{
-    padding:13px 15px;border-bottom:1px solid #edf0f4;
-    background:white;
-}
+.notification-item{padding:13px 15px;border-bottom:1px solid #edf0f4;background:white}
 .notification-item.unread{background:#f0f8ff;border-left:4px solid var(--blue)}
 .notification-item h3{font-size:13px;color:var(--navy);margin-bottom:6px}
 .notification-item p{font-size:12px;line-height:1.5;color:#526477;overflow-wrap:anywhere}
 .notification-meta{font-size:11px;color:var(--muted);margin-top:8px}
 .notification-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.notification-actions button,.notification-actions a{
-    padding:7px 10px;border-radius:5px;font-size:11px;
-    text-decoration:none;font-weight:bold;
-}
+.notification-actions button,.notification-actions a{padding:7px 10px;border-radius:5px;font-size:11px;text-decoration:none;font-weight:bold}
 .notification-open{background:var(--navy);color:white}
 .notification-read{background:#e9eef4;color:var(--navy)}
 .notification-empty{padding:25px 15px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
@@ -94,149 +88,80 @@ button,.button{
 
 /* SIDEBAR */
 
-.sidebar{
-    position:fixed;top:65px;left:0;bottom:0;width:255px;
-    background:var(--navy-dark);color:white;overflow-y:auto;
-    padding:20px 13px;z-index:90;transition:transform .25s ease;
-}
-.sidebar-heading{
-    font-size:11px;text-transform:uppercase;color:#a9c5e3;
-    font-weight:bold;letter-spacing:1px;padding:10px 12px;
-}
-.sidebar a,.sidebar button{
-    width:100%;display:flex;align-items:center;gap:12px;
-    text-decoration:none;color:#e8f1fb;padding:13px 12px;
-    border-radius:7px;background:transparent;border:none;
-    text-align:left;font-size:14px;font-weight:normal;
-    cursor:pointer;margin-bottom:4px;
-}
+.sidebar{position:fixed;top:65px;left:0;bottom:0;width:255px;background:var(--navy-dark);color:white;overflow-y:auto;padding:20px 13px;z-index:90;transition:transform .25s ease}
+.sidebar-heading{font-size:11px;text-transform:uppercase;color:#a9c5e3;font-weight:bold;letter-spacing:1px;padding:10px 12px}
+.sidebar a,.sidebar button{width:100%;display:flex;align-items:center;gap:12px;text-decoration:none;color:#e8f1fb;padding:13px 12px;border-radius:7px;background:transparent;border:none;text-align:left;font-size:14px;font-weight:normal;cursor:pointer;margin-bottom:4px}
 .sidebar a:hover,.sidebar button:hover{background:#1c4c79;color:white}
 .sidebar .sidebar-logout{background:#a52d2d;color:white;margin-top:15px}
 .sidebar .sidebar-logout:hover{background:#c0392b}
 .sidebar-icon{width:22px;text-align:center;font-size:17px}
 .sidebar-divider{height:1px;background:rgba(255,255,255,.15);margin:15px 5px}
-.sidebar-overlay{
-    display:none;position:fixed;inset:65px 0 0;
-    background:rgba(0,0,0,.5);z-index:80;
-}
-.sidebar-message-count{
-    display:inline-flex;align-items:center;justify-content:center;
-    min-width:22px;height:22px;padding:0 6px;margin-left:auto;
-    border-radius:20px;background:#e53935;color:white;
-    font-size:11px;font-weight:bold;
-}
+.sidebar-overlay{display:none;position:fixed;inset:65px 0 0;background:rgba(0,0,0,.5);z-index:80}
+.sidebar-message-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-left:auto;border-radius:20px;background:#e53935;color:white;font-size:11px;font-weight:bold}
 .sidebar-message-count.hidden{display:none!important}
 
 /* MAIN CONTENT */
 
 main{margin-left:255px;padding:25px;min-height:calc(100vh - 150px);max-width:1500px}
-.welcome{
-    background:white;padding:22px;border-radius:12px;
-    box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:25px;
-    scroll-margin-top:90px;
-}
+.welcome{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:25px;scroll-margin-top:90px}
 .welcome h2{color:var(--navy);margin-bottom:8px}
 .welcome p{color:#607080;line-height:1.6}
 .teacher-details{margin-top:12px;font-size:14px;line-height:1.8}
 .section{margin-bottom:30px;scroll-margin-top:90px}
-.section-title{
-    color:var(--navy);font-size:20px;margin-bottom:14px;
-    padding-bottom:9px;border-bottom:2px solid #dce6f1;
-}
+.section-title{color:var(--navy);font-size:20px;margin-bottom:14px;padding-bottom:9px;border-bottom:2px solid #dce6f1}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{
-    background:white;border-radius:12px;padding:20px;
-    box-shadow:0 2px 8px rgba(0,0,0,.06);
-    border:1px solid #e7edf4;transition:.2s;
-    display:flex;flex-direction:column;min-height:175px;
-}
+.card{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #e7edf4;transition:.2s;display:flex;flex-direction:column;min-height:175px}
 .card:hover{transform:translateY(-3px);box-shadow:0 5px 14px rgba(0,0,0,.10)}
 .card-icon{font-size:30px;margin-bottom:12px}
 .card h3{color:var(--navy);font-size:17px;margin-bottom:9px}
 .card p{color:var(--muted);font-size:13px;line-height:1.6;flex-grow:1;margin-bottom:15px}
-.card a{
-    background:var(--navy);color:white;text-align:center;padding:11px;
-    border-radius:7px;text-decoration:none;font-weight:bold;font-size:13px;
-}
+.card a{background:var(--navy);color:white;text-align:center;padding:11px;border-radius:7px;text-decoration:none;font-weight:bold;font-size:13px}
 .card a:hover{background:#1d5b91}
 .primary-card{border:2px solid #1d75bd}
 .primary-card a{background:var(--blue)}
 
-/* EXISTING STUDENT MESSAGE NOTIFICATIONS */
+/* STUDENT MESSAGE NOTIFICATIONS */
 
-.message-notification-summary{
-    background:#eaf3fb;border:1px solid #cbdff1;border-radius:10px;
-    padding:16px;margin-bottom:16px;display:flex;
-    justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
-}
+.message-notification-summary{background:#eaf3fb;border:1px solid #cbdff1;border-radius:10px;padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .message-notification-summary p{color:#40566c;font-size:14px;line-height:1.6}
-.message-count{
-    background:var(--navy);color:white;min-width:42px;height:42px;
-    padding:0 12px;border-radius:30px;display:flex;
-    align-items:center;justify-content:center;font-size:17px;font-weight:bold;
-}
+.message-count{background:var(--navy);color:white;min-width:42px;height:42px;padding:0 12px;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:bold}
 .message-notification-list{display:grid;gap:12px}
-.message-notification-item{
-    background:white;border:1px solid #e0e8f0;
-    border-left:4px solid #aab8c7;border-radius:9px;
-    padding:16px;transition:.2s;
-}
+.message-notification-item{background:white;border:1px solid #e0e8f0;border-left:4px solid #aab8c7;border-radius:9px;padding:16px;transition:.2s}
 .message-notification-item.unread{border-left-color:#087cbe;background:#f0f8ff}
 .message-notification-item:hover{box-shadow:0 3px 10px rgba(0,0,0,.07)}
 .message-notification-item h3{color:var(--navy);font-size:15px;margin-bottom:7px}
 .message-notification-item p{color:#526477;font-size:13px;line-height:1.6;margin-bottom:9px;overflow-wrap:anywhere}
-.message-notification-meta{
-    display:flex;justify-content:space-between;align-items:center;
-    flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;
-}
+.message-notification-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px}
 .message-status{font-weight:bold;color:#087cbe}
 .message-status.read{color:#64748b}
-.message-open-link{
-    display:inline-block;margin-top:12px;padding:9px 13px;
-    border-radius:6px;background:var(--navy);color:white;
-    text-decoration:none;font-size:12px;font-weight:bold;
-}
+.message-open-link{display:inline-block;margin-top:12px;padding:9px 13px;border-radius:6px;background:var(--navy);color:white;text-decoration:none;font-size:12px;font-weight:bold}
 .message-open-link:hover{background:#1d5b91}
-.message-empty{
-    background:white;border:1px dashed #cbd5e1;border-radius:9px;
-    padding:22px;text-align:center;color:var(--muted);
-    line-height:1.7;font-size:14px;
-}
-.message-error{
-    color:#9b2525;background:#fff0f0;border:1px solid #f2caca;
-    border-radius:8px;padding:13px;font-size:13px;line-height:1.5;
-}
-.status-message{
-    background:#fff3cd;color:#664d03;padding:15px;
-    border-radius:8px;margin:20px 0;line-height:1.5;
-}
+.message-empty{background:white;border:1px dashed #cbd5e1;border-radius:9px;padding:22px;text-align:center;color:var(--muted);line-height:1.7;font-size:14px}
+.message-error{color:#9b2525;background:#fff0f0;border:1px solid #f2caca;border-radius:8px;padding:13px;font-size:13px;line-height:1.5}
+.status-message{background:#fff3cd;color:#664d03;padding:15px;border-radius:8px;margin:20px 0;line-height:1.5}
 .hidden{display:none!important}
-footer{
-    background:var(--navy);color:white;text-align:center;
-    padding:18px;margin-top:35px;font-size:13px;
-    margin-left:255px;line-height:1.8;
-}
-
-/* MOBILE */
+footer{background:var(--navy);color:white;text-align:center;padding:18px;margin-top:35px;font-size:13px;margin-left:255px;line-height:1.8}
 
 @media(max-width:800px){
-    .menu-btn{display:inline-block}
-    .sidebar{top:65px;transform:translateX(-100%)}
-    .sidebar.open{transform:translateX(0)}
-    .sidebar-overlay.show{display:block}
-    main{margin-left:0;padding:18px}
-    footer{margin-left:0}
+.menu-btn{display:inline-block}
+.sidebar{top:65px;transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.sidebar-overlay.show{display:block}
+main{margin-left:0;padding:18px}
+footer{margin-left:0}
 }
 @media(max-width:600px){
-    header{padding:12px}
-    header h1{font-size:16px}
-    header p{font-size:12px}
-    .header-actions .logout-btn{display:none}
-    .cards{grid-template-columns:1fr}
-    .welcome{padding:17px}
-    main{padding:14px}
-    .message-notification-summary{align-items:flex-start}
-    .notification-panel{right:-5px;width:calc(100vw - 24px)}
+header{padding:12px}
+header h1{font-size:16px}
+header p{font-size:12px}
+.header-actions .logout-btn{display:none}
+.cards{grid-template-columns:1fr}
+.welcome{padding:17px}
+main{padding:14px}
+.message-notification-summary{align-items:flex-start}
+.notification-panel{right:-5px;width:calc(100vw - 24px)}
+.profile-change-btn{font-size:10px;padding:7px}
+.profile-avatar{width:38px;height:38px}
 }
 </style>
 </head>
@@ -244,344 +169,373 @@ footer{
 <body>
 
 <header>
-    <div class="header-inner">
-        <div class="brand-area">
-            <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation menu">☰</button>
-            <div>
-                <h1>ALETECH STUDENT LEARNING HUB</h1>
-                <p>Teacher Dashboard</p>
-            </div>
-        </div>
+<div class="header-inner">
+<div class="brand-area">
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation menu">☰</button>
+<div>
+<h1>ALETECH STUDENT LEARNING HUB</h1>
+<p>Teacher Dashboard</p>
+</div>
+</div>
 
-        <div class="header-actions">
+<div class="header-actions">
 
-            <!-- SHARED NOTIFICATION BELL -->
-            <div class="notification-wrap">
-                <button class="notification-bell" id="notificationBell"
-                    type="button" aria-label="Notifications"
-                    aria-expanded="false" title="Notifications">
-                    🔔
-                    <span class="notification-badge" id="notificationBadge" hidden>0</span>
-                </button>
+<div class="profile-area">
+<div class="profile-avatar" id="profileAvatar">T</div>
+<button type="button" class="profile-change-btn" id="changePhotoBtn">Change Photo</button>
+</div>
 
-                <div class="notification-panel" id="notificationPanel" hidden>
-                    <div class="notification-header">
-                        <div>
-                            <strong>Notifications</strong>
-                            <small id="notificationSummary">Loading notifications...</small>
-                        </div>
-                        <button type="button" class="notification-mark-all"
-                            id="markAllNotificationsRead">Mark all read</button>
-                    </div>
+<div class="notification-wrap">
+<button class="notification-bell" id="notificationBell" type="button" aria-label="Notifications" aria-expanded="false" title="Notifications">
+🔔 <span class="notification-badge" id="notificationBadge" hidden>0</span>
+</button>
+<div class="notification-panel" id="notificationPanel" hidden>
+<div class="notification-header">
+<div><strong>Notifications</strong><small id="notificationSummary">Loading notifications...</small></div>
+<button type="button" class="notification-mark-all" id="markAllNotificationsRead">Mark all read</button>
+</div>
+<div class="notification-list" id="notificationList">
+<div class="notification-empty">Loading notifications...</div>
+</div>
+<div class="notification-footer"><button type="button" id="refreshNotifications">Refresh</button></div>
+</div>
+</div>
 
-                    <div class="notification-list" id="notificationList">
-                        <div class="notification-empty">Loading notifications...</div>
-                    </div>
-
-                    <div class="notification-footer">
-                        <button type="button" id="refreshNotifications">Refresh</button>
-                    </div>
-                </div>
-            </div>
-
-            <button class="logout-btn" id="logoutBtn" type="button">Logout</button>
-        </div>
-    </div>
+<button class="logout-btn" id="logoutBtn" type="button">Logout</button>
+</div>
+</div>
 </header>
 
-<!-- SIDEBAR -->
+<!-- PROFILE PICTURE UPLOAD WINDOW -->
+
+<div class="profile-modal" id="profileModal" hidden>
+<div class="profile-modal-content">
+<h2>Update Profile Picture</h2>
+<p>Select a picture, preview it, then press Save Picture to upload it.</p>
+<div class="profile-preview" id="profilePreview">T</div>
+<input class="profile-file" type="file" id="profileFile" accept="image/jpeg,image/png,image/webp">
+<p>Maximum file size: 3 MB. Supported formats: JPG, PNG and WEBP.</p>
+<div class="profile-modal-actions">
+<button type="button" class="profile-save" id="saveProfilePhotoBtn" disabled>Save Picture</button>
+<button type="button" class="profile-cancel" id="cancelProfilePhotoBtn">Cancel</button>
+</div>
+<div class="profile-status" id="profileUploadStatus"></div>
+</div>
+</div>
 
 <aside class="sidebar" id="sidebar">
-    <div class="sidebar-heading">Teacher Menu</div>
-
-    <a href="#overview" class="sidebar-link">
-        <span class="sidebar-icon">🏠</span>Dashboard Overview
-    </a>
-
-    <div class="sidebar-divider"></div>
-    <div class="sidebar-heading">Academic Management</div>
-
-    <a href="#academic" class="sidebar-link">
-        <span class="sidebar-icon">📚</span>My Subjects and Courses
-    </a>
-    <a href="teacher-subjects.html"><span class="sidebar-icon">📖</span>My Subjects</a>
-    <a href="teacher-submit-course.html"><span class="sidebar-icon">➕</span>Submit New Course</a>
-    <a href="teacher-content.html"><span class="sidebar-icon">📝</span>My Course Content</a>
-
-    <div class="sidebar-divider"></div>
-    <div class="sidebar-heading">Learning Materials</div>
-
-    <a href="#materials" class="sidebar-link">
-        <span class="sidebar-icon">📘</span>Learning Materials
-    </a>
-    <a href="learning-notes.html"><span class="sidebar-icon">📄</span>View Learning Notes</a>
-
-    <div class="sidebar-divider"></div>
-    <div class="sidebar-heading">Teaching Activities</div>
-
-    <a href="#teaching" class="sidebar-link">
-        <span class="sidebar-icon">🎓</span>Teaching Activities
-    </a>
-    <a href="schedule-live-lessons.html"><span class="sidebar-icon">🎥</span>Schedule Live Lessons</a>
-    <a href="manage-assignments.html"><span class="sidebar-icon">📋</span>Manage Assignments</a>
-    <a href="create-quizzes.html"><span class="sidebar-icon">🧠</span>Examinations and Quizzes</a>
-    <a href="manage-exam-sessions.html"><span class="sidebar-icon">🗓️</span>Examination Sessions</a>
-    <a href="manage-exam-marking.html"><span class="sidebar-icon">✍️</span>Examination Marking</a>
-
-    <div class="sidebar-divider"></div>
-    <div class="sidebar-heading">Student Engagement</div>
-
-    <a href="#studentEngagement" class="sidebar-link">
-        <span class="sidebar-icon">👨‍🎓</span>Student Engagement
-    </a>
-    <a href="student-performance.html"><span class="sidebar-icon">📊</span>Student Performance</a>
-    <a href="#student-message-notifications" class="sidebar-link">
-        <span class="sidebar-icon">🔔</span>
-        Student Message Alerts
-        <span id="sidebarMessageCount" class="sidebar-message-count hidden">0</span>
-    </a>
-    <a href="teacher-questions.html"><span class="sidebar-icon">❓</span>Student Questions</a>
-    <a href="feedback.html"><span class="sidebar-icon">📨</span>Give Feedback</a>
-    <a href="my-feedback.html"><span class="sidebar-icon">📩</span>My Feedback</a>
-
-    <div class="sidebar-divider"></div>
-    <button class="sidebar-logout" id="sidebarLogoutBtn" type="button">
-        <span class="sidebar-icon">🚪</span>Logout
-    </button>
+<div class="sidebar-heading">Teacher Menu</div>
+<a href="#overview" class="sidebar-link"><span class="sidebar-icon">🏠</span>Dashboard Overview</a>
+<div class="sidebar-divider"></div>
+<div class="sidebar-heading">Academic Management</div>
+<a href="#academic" class="sidebar-link"><span class="sidebar-icon">📚</span>My Subjects and Courses</a>
+<a href="teacher-subjects.html"><span class="sidebar-icon">📖</span>My Subjects</a>
+<a href="teacher-submit-course.html"><span class="sidebar-icon">➕</span>Submit New Course</a>
+<a href="teacher-content.html"><span class="sidebar-icon">📝</span>My Course Content</a>
+<div class="sidebar-divider"></div>
+<div class="sidebar-heading">Learning Materials</div>
+<a href="#materials" class="sidebar-link"><span class="sidebar-icon">📘</span>Learning Materials</a>
+<a href="learning-notes.html"><span class="sidebar-icon">📄</span>View Learning Notes</a>
+<div class="sidebar-divider"></div>
+<div class="sidebar-heading">Teaching Activities</div>
+<a href="#teaching" class="sidebar-link"><span class="sidebar-icon">🎓</span>Teaching Activities</a>
+<a href="schedule-live-lessons.html"><span class="sidebar-icon">🎥</span>Schedule Live Lessons</a>
+<a href="manage-assignments.html"><span class="sidebar-icon">📋</span>Manage Assignments</a>
+<a href="create-quizzes.html"><span class="sidebar-icon">🧠</span>Examinations and Quizzes</a>
+<a href="manage-exam-sessions.html"><span class="sidebar-icon">🗓️</span>Examination Sessions</a>
+<a href="manage-exam-marking.html"><span class="sidebar-icon">✍️</span>Examination Marking</a>
+<div class="sidebar-divider"></div>
+<div class="sidebar-heading">Student Engagement</div>
+<a href="#studentEngagement" class="sidebar-link"><span class="sidebar-icon">👨‍🎓</span>Student Engagement</a>
+<a href="student-performance.html"><span class="sidebar-icon">📊</span>Student Performance</a>
+<a href="#student-message-notifications" class="sidebar-link"><span class="sidebar-icon">🔔</span>Student Message Alerts <span id="sidebarMessageCount" class="sidebar-message-count hidden">0</span></a>
+<a href="teacher-questions.html"><span class="sidebar-icon">❓</span>Student Questions</a>
+<a href="feedback.html"><span class="sidebar-icon">📨</span>Give Feedback</a>
+<a href="my-feedback.html"><span class="sidebar-icon">📩</span>My Feedback</a>
+<div class="sidebar-divider"></div>
+<button class="sidebar-logout" id="sidebarLogoutBtn" type="button"><span class="sidebar-icon">🚪</span>Logout</button>
 </aside>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <main>
-    <div id="loadingMessage" class="status-message">
-        Checking your teacher account. Please wait...
-    </div>
+<div id="loadingMessage" class="status-message">Checking your teacher account. Please wait...</div>
+<div id="errorMessage" class="status-message hidden"></div>
 
-    <div id="errorMessage" class="status-message hidden"></div>
+<div id="dashboardContent" class="hidden">
 
-    <div id="dashboardContent" class="hidden">
+<section class="welcome" id="overview">
+<h2>Welcome, <span id="teacherName">Teacher</span></h2>
+<p>Manage your subjects, course content, lessons, assignments, examinations and student activities from one place.</p>
+<div class="teacher-details">
+<div><strong>Email:</strong> <span id="teacherEmail">-</span></div>
+<div><strong>Account:</strong> <span id="teacherStatus">Active</span></div>
+</div>
+</section>
 
-        <section class="welcome" id="overview">
-            <h2>Welcome, <span id="teacherName">Teacher</span></h2>
-            <p>
-                Manage your subjects, course content, lessons, assignments,
-                examinations and student activities from one place.
-            </p>
-            <div class="teacher-details">
-                <div><strong>Email:</strong> <span id="teacherEmail">-</span></div>
-                <div><strong>Account:</strong> <span id="teacherStatus">Active</span></div>
-            </div>
-        </section>
+<section class="section" id="student-message-notifications">
+<h2 class="section-title">🔔 Student Message Notifications</h2>
+<div class="message-notification-summary">
+<div>
+<p>Receive notifications when students submit new questions or send follow-up messages.</p>
+<p>Open a notification to view and respond to the conversation.</p>
+</div>
+<div class="message-count" id="studentMessageUnreadCount">0</div>
+</div>
+<div id="studentMessageNotificationMessage" class="message-empty">Loading student message notifications...</div>
+<div id="studentMessageNotificationList" class="message-notification-list"></div>
+<div style="margin-top:16px"><a href="teacher-questions.html" class="message-open-link">Open All Student Questions</a></div>
+</section>
 
-        <!-- EXISTING STUDENT MESSAGE NOTIFICATIONS -->
+<section class="section" id="academic">
+<h2 class="section-title">Academic Management</h2>
+<div class="cards">
+<div class="card"><div class="card-icon">📚</div><h3>My Subjects</h3><p>View and manage the subjects assigned to your teacher account.</p><a href="teacher-subjects.html">Open My Subjects</a></div>
+<div class="card"><div class="card-icon">➕</div><h3>Submit New Course</h3><p>Propose a new course when the course you need is not already available.</p><a href="teacher-submit-course.html">Submit Course</a></div>
+<div class="card primary-card"><div class="card-icon">📝</div><h3>My Course Content</h3><p>Submit learning notes, materials, lessons, revision resources and recorded lessons. Track your submissions and approval status.</p><a href="teacher-content.html">Open Course Content</a></div>
+</div>
+</section>
 
-        <section class="section" id="student-message-notifications">
-            <h2 class="section-title">🔔 Student Message Notifications</h2>
+<section class="section" id="materials">
+<h2 class="section-title">Learning Materials</h2>
+<div class="cards">
+<div class="card"><div class="card-icon">📖</div><h3>Learning Materials</h3><p>View available learning notes and approved educational resources.</p><a href="learning-notes.html">View Learning Materials</a></div>
+</div>
+</section>
 
-            <div class="message-notification-summary">
-                <div>
-                    <p>Receive notifications when students submit new questions or send follow-up messages.</p>
-                    <p>Open a notification to view and respond to the conversation.</p>
-                </div>
-                <div class="message-count" id="studentMessageUnreadCount">0</div>
-            </div>
+<section class="section" id="teaching">
+<h2 class="section-title">Teaching Activities</h2>
+<div class="cards">
+<div class="card"><div class="card-icon">🎥</div><h3>Schedule Live Lessons</h3><p>Schedule and manage your online live teaching sessions.</p><a href="schedule-live-lessons.html">Schedule Live Lesson</a></div>
+<div class="card"><div class="card-icon">📋</div><h3>Manage Assignments</h3><p>Create assignments, set deadlines and manage assignment submissions.</p><a href="manage-assignments.html">Manage Assignments</a></div>
+<div class="card"><div class="card-icon">🧠</div><h3>Examinations and Quizzes</h3><p>Create and manage online examinations and quizzes for your students.</p><a href="create-quizzes.html">Open Examinations</a></div>
+<div class="card"><div class="card-icon">🗓️</div><h3>Manage Examination Sessions</h3><p>Organise examination sessions and manage scheduled examinations.</p><a href="manage-exam-sessions.html">Manage Sessions</a></div>
+<div class="card"><div class="card-icon">✍️</div><h3>Examination Marking</h3><p>Review student examination attempts, mark answers and manage examination results.</p><a href="manage-exam-marking.html">Open Examination Marking</a></div>
+</div>
+</section>
 
-            <div id="studentMessageNotificationMessage" class="message-empty">
-                Loading student message notifications...
-            </div>
-            <div id="studentMessageNotificationList" class="message-notification-list"></div>
+<section class="section" id="studentEngagement">
+<h2 class="section-title">Student Engagement</h2>
+<div class="cards">
+<div class="card"><div class="card-icon">📊</div><h3>Student Performance</h3><p>Monitor student academic performance and review learning progress.</p><a href="student-performance.html">View Performance</a></div>
+<div class="card"><div class="card-icon">❓</div><h3>Student Questions</h3><p>View and respond to questions submitted by your students.</p><a href="teacher-questions.html">View Questions</a></div>
+<div class="card"><div class="card-icon">📨</div><h3>Give Feedback</h3><p>Send suggestions, comments or feedback about the learning hub.</p><a href="feedback.html">Submit Feedback</a></div>
+<div class="card"><div class="card-icon">📩</div><h3>My Feedback and Responses</h3><p>View feedback you have submitted and read administrator responses.</p><a href="my-feedback.html">View My Feedback</a></div>
+</div>
+</section>
 
-            <div style="margin-top:16px;">
-                <a href="teacher-questions.html" class="message-open-link">
-                    Open All Student Questions
-                </a>
-            </div>
-        </section>
-
-        <!-- ACADEMIC MANAGEMENT -->
-
-        <section class="section" id="academic">
-            <h2 class="section-title">Academic Management</h2>
-            <div class="cards">
-
-                <div class="card">
-                    <div class="card-icon">📚</div>
-                    <h3>My Subjects</h3>
-                    <p>View and manage the subjects assigned to your teacher account.</p>
-                    <a href="teacher-subjects.html">Open My Subjects</a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">➕</div>
-                    <h3>Submit New Course</h3>
-                    <p>Propose a new course when the course you need is not already available.</p>
-                    <a href="teacher-submit-course.html">Submit Course</a>
-                </div>
-
-                <div class="card primary-card">
-                    <div class="card-icon">📝</div>
-                    <h3>My Course Content</h3>
-                    <p>
-                        Submit learning notes, materials, lessons, revision resources
-                        and recorded lessons. Track your submissions and approval status.
-                    </p>
-                    <a href="teacher-content.html">Open Course Content</a>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- LEARNING MATERIALS -->
-
-        <section class="section" id="materials">
-            <h2 class="section-title">Learning Materials</h2>
-            <div class="cards">
-                <div class="card">
-                    <div class="card-icon">📖</div>
-                    <h3>Learning Materials</h3>
-                    <p>View available learning notes and approved educational resources.</p>
-                    <a href="learning-notes.html">View Learning Materials</a>
-                </div>
-            </div>
-        </section>
-
-        <!-- TEACHING ACTIVITIES -->
-
-        <section class="section" id="teaching">
-            <h2 class="section-title">Teaching Activities</h2>
-            <div class="cards">
-
-                <div class="card">
-                    <div class="card-icon">🎥</div>
-                    <h3>Schedule Live Lessons</h3>
-                    <p>Schedule and manage your online live teaching sessions.</p>
-                    <a href="schedule-live-lessons.html">Schedule Live Lesson</a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">📋</div>
-                    <h3>Manage Assignments</h3>
-                    <p>Create assignments, set deadlines and manage assignment submissions.</p>
-                    <a href="manage-assignments.html">Manage Assignments</a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">🧠</div>
-                    <h3>Examinations and Quizzes</h3>
-                    <p>Create and manage online examinations and quizzes for your students.</p>
-                    <a href="create-quizzes.html">Open Examinations</a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">🗓️</div>
-                    <h3>Manage Examination Sessions</h3>
-                    <p>Organise examination sessions and manage scheduled examinations.</p>
-                    <a href="manage-exam-sessions.html">Manage Sessions</a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">✍️</div>
-                    <h3>Examination Marking</h3>
-                    <p>Review student examination attempts, mark answers and manage examination results.</p>
-                    <a href="manage-exam-marking.html">Open Examination Marking</a>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- STUDENT ENGAGEMENT -->
-
-        <section class="section" id="studentEngagement">
-            <h2 class="section-title">Student Engagement</h2>
-            <div class="cards">
-
-                <div class="card">
-                    <div class="card-icon">📊</div>
-                    <h3>Student Performance</h3>
-                    <p>Monitor student academic performance and review learning progress.</p>
-                    <a href="student-performance.html">View Performance</a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">❓</div>
-                    <h3>Student Questions</h3>
-                    <p>View and respond to questions submitted by your students.</p>
-                    <a href="teacher-questions.html">View Questions</a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">📨</div>
-                    <h3>Give Feedback</h3>
-                    <p>Send suggestions, comments or feedback about the learning hub.</p>
-                    <a href="feedback.html">Submit Feedback</a>
-                </div>
-
-                <div class="card">
-                    <div class="card-icon">📩</div>
-                    <h3>My Feedback and Responses</h3>
-                    <p>View feedback you have submitted and read administrator responses.</p>
-                    <a href="my-feedback.html">View My Feedback</a>
-                </div>
-
-            </div>
-        </section>
-    </div>
+</div>
 </main>
 
 <footer>
-    <p>© <span id="currentYear"></span> ALETECH STUDENT LEARNING HUB</p>
-    <p>Development by ALETECH</p>
+<p>© <span id="currentYear"></span> ALETECH STUDENT LEARNING HUB</p>
+<p>Development by ALETECH</p>
 </footer>
 
 <script>
-const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-);
+const loadingMessage=document.getElementById("loadingMessage");
+const errorMessage=document.getElementById("errorMessage");
+const dashboardContent=document.getElementById("dashboardContent");
+document.getElementById("currentYear").textContent=new Date().getFullYear();
 
-const loadingMessage = document.getElementById("loadingMessage");
-const errorMessage = document.getElementById("errorMessage");
-const dashboardContent = document.getElementById("dashboardContent");
+let currentTeacherUser=null;
+let currentTeacherProfile=null;
+let messageNotificationTimer=null;
+let messageNotificationLoading=false;
+let sharedNotificationTimer=null;
+let sharedNotificationChannel=null;
+let sharedNotificationLoading=false;
+let selectedProfileFile=null;
+let previewObjectUrl=null;
 
-document.getElementById("currentYear").textContent = new Date().getFullYear();
+/* PROFILE PICTURE */
 
-/* CURRENT TEACHER AND REFRESH CONTROL */
-
-let currentTeacherUser = null;
-let messageNotificationTimer = null;
-let messageNotificationLoading = false;
-
-let sharedNotificationTimer = null;
-let sharedNotificationChannel = null;
-let sharedNotificationLoading = false;
-
-/* SIDEBAR CONTROLS */
-
-const sidebar = document.getElementById("sidebar");
-const menuBtn = document.getElementById("menuBtn");
-const sidebarOverlay = document.getElementById("sidebarOverlay");
-
-function openSidebar(){
-    sidebar.classList.add("open");
-    sidebarOverlay.classList.add("show");
+function getTeacherInitials(name){
+    const parts=String(name||"Teacher").trim().split(/\s+/).filter(Boolean);
+    return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("")||"T";
 }
-function closeSidebar(){
-    sidebar.classList.remove("open");
-    sidebarOverlay.classList.remove("show");
+
+function displayTeacherAvatar(url,name){
+    const avatar=document.getElementById("profileAvatar");
+    avatar.replaceChildren();
+
+    if(url){
+        const image=document.createElement("img");
+        image.src=url;
+        image.alt="Teacher profile picture";
+        image.onerror=()=>{
+            avatar.textContent=getTeacherInitials(name);
+        };
+        avatar.appendChild(image);
+    }else{
+        avatar.textContent=getTeacherInitials(name);
+    }
 }
-menuBtn.addEventListener("click",()=>{
-    if(sidebar.classList.contains("open")) closeSidebar();
-    else openSidebar();
+
+function openProfileModal(){
+    if(!currentTeacherUser)return;
+    selectedProfileFile=null;
+    document.getElementById("profileFile").value="";
+    document.getElementById("saveProfilePhotoBtn").disabled=true;
+    document.getElementById("profileUploadStatus").textContent="";
+    document.getElementById("profileUploadStatus").className="profile-status";
+    showProfilePreview(currentTeacherProfile?.avatar_url||"",currentTeacherProfile?.full_name||"Teacher");
+    document.getElementById("profileModal").hidden=false;
+}
+
+function closeProfileModal(){
+    document.getElementById("profileModal").hidden=true;
+    if(previewObjectUrl){
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl=null;
+    }
+}
+
+function showProfilePreview(url,name){
+    const preview=document.getElementById("profilePreview");
+    preview.replaceChildren();
+
+    if(url){
+        const image=document.createElement("img");
+        image.src=url;
+        image.alt="Selected profile picture preview";
+        image.onerror=()=>{preview.textContent=getTeacherInitials(name);};
+        preview.appendChild(image);
+    }else{
+        preview.textContent=getTeacherInitials(name);
+    }
+}
+
+document.getElementById("changePhotoBtn").addEventListener("click",openProfileModal);
+document.getElementById("cancelProfilePhotoBtn").addEventListener("click",closeProfileModal);
+
+document.getElementById("profileModal").addEventListener("click",event=>{
+    if(event.target.id==="profileModal")closeProfileModal();
 });
+
+document.getElementById("profileFile").addEventListener("change",event=>{
+    const file=event.target.files?.[0];
+    const status=document.getElementById("profileUploadStatus");
+    const saveButton=document.getElementById("saveProfilePhotoBtn");
+
+    selectedProfileFile=null;
+    saveButton.disabled=true;
+
+    if(previewObjectUrl){
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl=null;
+    }
+
+    if(!file){
+        showProfilePreview(currentTeacherProfile?.avatar_url||"",currentTeacherProfile?.full_name||"Teacher");
+        status.textContent="";
+        return;
+    }
+
+    const allowedTypes=["image/jpeg","image/png","image/webp"];
+
+    if(!allowedTypes.includes(file.type)){
+        status.textContent="Please select a JPG, PNG or WEBP image.";
+        status.className="profile-status error";
+        event.target.value="";
+        return;
+    }
+
+    if(file.size>3*1024*1024){
+        status.textContent="The selected image is larger than 3 MB. Please choose a smaller image.";
+        status.className="profile-status error";
+        event.target.value="";
+        return;
+    }
+
+    selectedProfileFile=file;
+    previewObjectUrl=URL.createObjectURL(file);
+    showProfilePreview(previewObjectUrl,currentTeacherProfile?.full_name||"Teacher");
+    saveButton.disabled=false;
+    status.textContent="Preview ready. Press Save Picture to upload.";
+    status.className="profile-status success";
+});
+
+async function saveTeacherProfilePhoto(){
+    if(!currentTeacherUser||!selectedProfileFile)return;
+
+    const saveButton=document.getElementById("saveProfilePhotoBtn");
+    const status=document.getElementById("profileUploadStatus");
+    saveButton.disabled=true;
+    saveButton.textContent="Uploading...";
+    status.textContent="Uploading your picture. Please wait...";
+    status.className="profile-status";
+
+    try{
+        const file=selectedProfileFile;
+        const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+        const filePath=currentTeacherUser.id+"/"+Date.now()+"."+extension;
+
+        const {data:uploadData,error:uploadError}=await supabaseClient
+            .storage
+            .from("profile-pictures")
+            .upload(filePath,file,{
+                upsert:false,
+                contentType:file.type,
+                cacheControl:"3600"
+            });
+
+        if(uploadError)throw uploadError;
+
+        const {data:publicData}=supabaseClient
+            .storage
+            .from("profile-pictures")
+            .getPublicUrl(uploadData.path);
+
+        const publicUrl=publicData.publicUrl;
+
+        const {error:updateError}=await supabaseClient
+            .from("profiles")
+            .update({avatar_url:publicUrl})
+            .eq("user_id",currentTeacherUser.id);
+
+        if(updateError)throw updateError;
+
+        currentTeacherProfile.avatar_url=publicUrl;
+        displayTeacherAvatar(publicUrl,currentTeacherProfile.full_name);
+
+        status.textContent="Your profile picture has been saved successfully.";
+        status.className="profile-status success";
+        selectedProfileFile=null;
+        document.getElementById("profileFile").value="";
+        saveButton.textContent="Saved";
+
+        setTimeout(()=>{
+            closeProfileModal();
+            saveButton.textContent="Save Picture";
+        },1200);
+
+    }catch(error){
+        console.error("Profile picture upload error:",error);
+        status.textContent="Unable to save picture: "+(error.message||"Please try again.");
+        status.className="profile-status error";
+        saveButton.disabled=false;
+        saveButton.textContent="Save Picture";
+    }
+}
+
+document.getElementById("saveProfilePhotoBtn").addEventListener("click",saveTeacherProfilePhoto);
+
+/* SIDEBAR */
+
+const sidebar=document.getElementById("sidebar");
+const menuBtn=document.getElementById("menuBtn");
+const sidebarOverlay=document.getElementById("sidebarOverlay");
+
+function openSidebar(){sidebar.classList.add("open");sidebarOverlay.classList.add("show")}
+function closeSidebar(){sidebar.classList.remove("open");sidebarOverlay.classList.remove("show")}
+menuBtn.addEventListener("click",()=>sidebar.classList.contains("open")?closeSidebar():openSidebar());
 sidebarOverlay.addEventListener("click",closeSidebar);
-document.querySelectorAll(".sidebar-link").forEach(link=>{
-    link.addEventListener("click",closeSidebar);
-});
-
-/* ERROR MESSAGE */
+document.querySelectorAll(".sidebar-link").forEach(link=>link.addEventListener("click",closeSidebar));
 
 function showError(message){
     loadingMessage.classList.add("hidden");
@@ -590,37 +544,25 @@ function showError(message){
     errorMessage.classList.remove("hidden");
 }
 
-/* DATE FORMATTING */
-
 function formatMessageDate(dateValue){
-    if(!dateValue) return "Date unavailable";
+    if(!dateValue)return "Date unavailable";
     const date=new Date(dateValue);
-    if(Number.isNaN(date.getTime())) return "Date unavailable";
-    return date.toLocaleString("en-KE",{
-        day:"numeric",month:"short",year:"numeric",
-        hour:"2-digit",minute:"2-digit"
-    });
+    if(Number.isNaN(date.getTime()))return "Date unavailable";
+    return date.toLocaleString("en-KE",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
 }
-
-/* SAFE MESSAGE PREVIEW */
 
 function messagePreview(value,maxLength=180){
     const cleanText=String(value||"").trim();
-    if(!cleanText) return "No message preview available.";
-    if(cleanText.length>maxLength) return cleanText.substring(0,maxLength)+"...";
-    return cleanText;
+    if(!cleanText)return "No message preview available.";
+    return cleanText.length>maxLength?cleanText.substring(0,maxLength)+"...":cleanText;
 }
-
-/* UPDATE SIDEBAR UNREAD COUNT */
 
 function updateSidebarMessageCount(count){
     const badge=document.getElementById("sidebarMessageCount");
     badge.textContent=count>99?"99+":String(count);
-    if(count>0) badge.classList.remove("hidden");
+    if(count>0)badge.classList.remove("hidden");
     else badge.classList.add("hidden");
 }
-
-/* SHOW EMPTY STUDENT MESSAGE NOTIFICATION */
 
 function showMessageNotificationEmpty(message){
     const messageBox=document.getElementById("studentMessageNotificationMessage");
@@ -630,30 +572,20 @@ function showMessageNotificationEmpty(message){
     list.replaceChildren();
 }
 
-/* LOAD EXISTING STUDENT MESSAGE NOTIFICATIONS */
+/* STUDENT MESSAGE NOTIFICATIONS */
 
 async function loadStudentMessageNotifications(){
-
-    if(!currentTeacherUser||messageNotificationLoading) return;
-
+    if(!currentTeacherUser||messageNotificationLoading)return;
     messageNotificationLoading=true;
-
     const countElement=document.getElementById("studentMessageUnreadCount");
 
     try{
         const {data:questions,error:questionsError}=await supabaseClient
             .from("student_questions")
-            .select(`
-                id,
-                student_email,
-                subject_name,
-                question,
-                created_at,
-                initial_question_read_at
-            `)
+            .select("id,student_email,subject_name,question,created_at,initial_question_read_at")
             .order("created_at",{ascending:false});
 
-        if(questionsError) throw questionsError;
+        if(questionsError)throw questionsError;
 
         const safeQuestions=questions||[];
         const questionIds=safeQuestions.map(question=>question.id);
@@ -662,74 +594,51 @@ async function loadStudentMessageNotifications(){
         if(questionIds.length>0){
             const {data:messages,error:messagesError}=await supabaseClient
                 .from("student_question_messages")
-                .select(`
-                    id,
-                    question_id,
-                    sender_role,
-                    message,
-                    created_at,
-                    read_at
-                `)
+                .select("id,question_id,sender_role,message,created_at,read_at")
                 .in("question_id",questionIds)
                 .eq("sender_role","student")
                 .order("created_at",{ascending:false});
 
-            if(messagesError) throw messagesError;
+            if(messagesError)throw messagesError;
             incomingMessages=messages||[];
         }
 
-        const unreadOriginalQuestions=safeQuestions.filter(
-            question=>!question.initial_question_read_at
-        );
-        const unreadFollowUpMessages=incomingMessages.filter(
-            message=>!message.read_at
-        );
-
+        const unreadOriginalQuestions=safeQuestions.filter(question=>!question.initial_question_read_at);
+        const unreadFollowUpMessages=incomingMessages.filter(message=>!message.read_at);
         const unreadTotal=unreadOriginalQuestions.length+unreadFollowUpMessages.length;
 
         countElement.textContent=unreadTotal>99?"99+":String(unreadTotal);
         updateSidebarMessageCount(unreadTotal);
 
         const questionMap=new Map();
-        safeQuestions.forEach(question=>{
-            questionMap.set(String(question.id),question);
-        });
+        safeQuestions.forEach(question=>questionMap.set(String(question.id),question));
 
         const notificationHistory=[];
 
         safeQuestions.forEach(question=>{
             notificationHistory.push({
-                type:"question",
-                questionId:question.id,
+                type:"question",questionId:question.id,
                 subject:question.subject_name||"Student Question",
-                message:question.question,
-                date:question.created_at,
+                message:question.question,date:question.created_at,
                 unread:!question.initial_question_read_at
             });
         });
 
         incomingMessages.forEach(message=>{
             const question=questionMap.get(String(message.question_id));
-            if(!question) return;
-
+            if(!question)return;
             notificationHistory.push({
-                type:"message",
-                questionId:message.question_id,
+                type:"message",questionId:message.question_id,
                 subject:question.subject_name||"Student Question",
-                message:message.message,
-                date:message.created_at,
+                message:message.message,date:message.created_at,
                 unread:!message.read_at
             });
         });
 
-        notificationHistory.sort((a,b)=>{
-            return new Date(b.date||0)-new Date(a.date||0);
-        });
-
+        notificationHistory.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
         const latestNotifications=notificationHistory.slice(0,15);
         const messageBox=document.getElementById("studentMessageNotificationMessage");
         const list=document.getElementById("studentMessageNotificationList");
-
         list.replaceChildren();
 
         if(latestNotifications.length===0){
@@ -745,14 +654,10 @@ async function loadStudentMessageNotifications(){
 
         latestNotifications.forEach(notification=>{
             const item=document.createElement("div");
-            item.className=notification.unread
-                ?"message-notification-item unread"
-                :"message-notification-item";
+            item.className=notification.unread?"message-notification-item unread":"message-notification-item";
 
             const heading=document.createElement("h3");
-            heading.textContent=(notification.type==="question"
-                ?"❓ New Student Question: "
-                :"💬 Student Follow-up: ")+notification.subject;
+            heading.textContent=(notification.type==="question"?"❓ New Student Question: ":"💬 Student Follow-up: ")+notification.subject;
 
             const preview=document.createElement("p");
             preview.textContent=messagePreview(notification.message);
@@ -790,65 +695,39 @@ async function loadStudentMessageNotifications(){
         const messageBox=document.getElementById("studentMessageNotificationMessage");
         const list=document.getElementById("studentMessageNotificationList");
         list.replaceChildren();
-
         messageBox.className="message-error";
-        messageBox.textContent="Unable to load student message notifications. Please refresh the page. Details: "+
-            (error.message||"Unknown error");
+        messageBox.textContent="Unable to load student message notifications. Please refresh the page. Details: "+(error.message||"Unknown error");
     }finally{
         messageNotificationLoading=false;
     }
 }
 
-/* AUTOMATIC REFRESH FOR EXISTING STUDENT MESSAGE ALERTS */
-
 function startMessageNotificationAutoRefresh(){
-    if(messageNotificationTimer) clearInterval(messageNotificationTimer);
-
+    if(messageNotificationTimer)clearInterval(messageNotificationTimer);
     messageNotificationTimer=setInterval(()=>{
-        if(currentTeacherUser&&!document.hidden){
-            loadStudentMessageNotifications();
-        }
+        if(currentTeacherUser&&!document.hidden)loadStudentMessageNotifications();
     },20000);
 }
 
-/* SHARED NOTIFICATION SYSTEM */
-
-/* Only allow safe internal HTML page links or in-page anchors. */
+/* SHARED NOTIFICATIONS */
 
 function safeNotificationUrl(url){
     const value=String(url||"").trim();
-
-    if(!value) return "";
-
-    if(/^[a-zA-Z0-9_./-]+\.html(?:[?#][a-zA-Z0-9_=&%./-]*)?$/.test(value)){
-        return value;
-    }
-
-    if(/^#[a-zA-Z0-9_-]+$/.test(value)){
-        return value;
-    }
-
+    if(!value)return "";
+    if(/^[a-zA-Z0-9_./-]+\.html(?:[?#][a-zA-Z0-9_=&%./-]*)?$/.test(value))return value;
+    if(/^#[a-zA-Z0-9_-]+$/.test(value))return value;
     return "";
 }
-
-/* UPDATE BELL UNREAD COUNT */
 
 function updateSharedNotificationBadge(count){
     const badge=document.getElementById("notificationBadge");
     const summary=document.getElementById("notificationSummary");
-
     badge.textContent=count>99?"99+":String(count);
     badge.hidden=count===0;
-
-    summary.textContent=count===1
-        ?"1 unread notification"
-        :`${count} unread notifications`;
+    summary.textContent=count===1?"1 unread notification":`${count} unread notifications`;
 }
 
-/* RENDER SHARED NOTIFICATIONS */
-
 function renderSharedNotifications(notifications){
-
     const list=document.getElementById("notificationList");
     list.replaceChildren();
 
@@ -861,11 +740,8 @@ function renderSharedNotifications(notifications){
     }
 
     notifications.forEach(notification=>{
-
         const item=document.createElement("div");
-        item.className=notification.is_read
-            ?"notification-item"
-            :"notification-item unread";
+        item.className=notification.is_read?"notification-item":"notification-item unread";
 
         const heading=document.createElement("h3");
         heading.textContent=notification.title||"ALETECH Notification";
@@ -883,7 +759,6 @@ function renderSharedNotifications(notifications){
 
         const actions=document.createElement("div");
         actions.className="notification-actions";
-
         const internalUrl=safeNotificationUrl(notification.action_url);
 
         if(internalUrl){
@@ -894,7 +769,7 @@ function renderSharedNotifications(notifications){
             openLink.addEventListener("click",async event=>{
                 event.preventDefault();
                 const success=await markSharedNotificationRead(notification.id);
-                if(success) window.location.href=internalUrl;
+                if(success)window.location.href=internalUrl;
             });
             actions.appendChild(openLink);
         }
@@ -904,100 +779,54 @@ function renderSharedNotifications(notifications){
             readButton.type="button";
             readButton.className="notification-read";
             readButton.textContent="Mark read";
-            readButton.addEventListener("click",()=>{
-                markSharedNotificationRead(notification.id);
-            });
+            readButton.addEventListener("click",()=>markSharedNotificationRead(notification.id));
             actions.appendChild(readButton);
         }
 
-        if(actions.children.length>0){
-            item.appendChild(actions);
-        }
-
+        if(actions.children.length>0)item.appendChild(actions);
         list.appendChild(item);
     });
 }
 
-/* LOAD SHARED NOTIFICATIONS FOR THIS TEACHER */
-
 async function loadSharedNotifications(){
-
-    if(!currentTeacherUser||sharedNotificationLoading) return;
-
+    if(!currentTeacherUser||sharedNotificationLoading)return;
     sharedNotificationLoading=true;
-
     const list=document.getElementById("notificationList");
 
     try{
-
         const [listResult,countResult]=await Promise.all([
-
-            supabaseClient
-                .from("notifications")
-                .select(`
-                    id,
-                    user_id,
-                    recipient_role,
-                    notification_type,
-                    title,
-                    message,
-                    related_table,
-                    related_id,
-                    action_url,
-                    is_read,
-                    created_at
-                `)
+            supabaseClient.from("notifications")
+                .select("id,user_id,recipient_role,notification_type,title,message,related_table,related_id,action_url,is_read,created_at")
                 .eq("user_id",currentTeacherUser.id)
-                .order("created_at",{ascending:false})
-                .limit(30),
-
-            supabaseClient
-                .from("notifications")
+                .order("created_at",{ascending:false}).limit(30),
+            supabaseClient.from("notifications")
                 .select("id",{count:"exact",head:true})
                 .eq("user_id",currentTeacherUser.id)
                 .eq("is_read",false)
-
         ]);
 
-        if(listResult.error) throw listResult.error;
-        if(countResult.error) throw countResult.error;
+        if(listResult.error)throw listResult.error;
+        if(countResult.error)throw countResult.error;
 
-        const notifications=listResult.data||[];
-        const unreadCount=countResult.count||0;
-
-        updateSharedNotificationBadge(unreadCount);
-        renderSharedNotifications(notifications);
-
+        updateSharedNotificationBadge(countResult.count||0);
+        renderSharedNotifications(listResult.data||[]);
     }catch(error){
-
         console.error("Shared notification loading error:",error);
-
         list.replaceChildren();
-
         const errorBox=document.createElement("div");
         errorBox.className="notification-empty notification-error";
         errorBox.textContent="Unable to load notifications. Please refresh. "+(error.message||"");
         list.appendChild(errorBox);
-
         document.getElementById("notificationSummary").textContent="Unable to load notifications";
-
     }finally{
         sharedNotificationLoading=false;
     }
 }
 
-/* MARK ONE SHARED NOTIFICATION AS READ */
-
 async function markSharedNotificationRead(notificationId){
-
-    if(!currentTeacherUser) return false;
-
-    const {error}=await supabaseClient
-        .from("notifications")
-        .update({
-            is_read:true,
-            read_at:new Date().toISOString()
-        })
+    if(!currentTeacherUser)return false;
+    const {error}=await supabaseClient.from("notifications")
+        .update({is_read:true,read_at:new Date().toISOString()})
         .eq("id",notificationId)
         .eq("user_id",currentTeacherUser.id);
 
@@ -1011,30 +840,19 @@ async function markSharedNotificationRead(notificationId){
     return true;
 }
 
-/* MARK ALL SHARED NOTIFICATIONS AS READ */
-
 async function markAllSharedNotificationsRead(){
-
-    if(!currentTeacherUser) return;
-
+    if(!currentTeacherUser)return;
     const button=document.getElementById("markAllNotificationsRead");
     button.disabled=true;
 
     try{
-
-        const {error}=await supabaseClient
-            .from("notifications")
-            .update({
-                is_read:true,
-                read_at:new Date().toISOString()
-            })
+        const {error}=await supabaseClient.from("notifications")
+            .update({is_read:true,read_at:new Date().toISOString()})
             .eq("user_id",currentTeacherUser.id)
             .eq("is_read",false);
 
-        if(error) throw error;
-
+        if(error)throw error;
         await loadSharedNotifications();
-
     }catch(error){
         console.error("Unable to mark all notifications as read:",error);
         alert("Unable to mark notifications as read: "+error.message);
@@ -1043,8 +861,6 @@ async function markAllSharedNotificationsRead(){
     }
 }
 
-/* NOTIFICATION PANEL CONTROLS */
-
 const notificationBell=document.getElementById("notificationBell");
 const notificationPanel=document.getElementById("notificationPanel");
 
@@ -1052,21 +868,14 @@ notificationBell.addEventListener("click",()=>{
     const opening=notificationPanel.hidden;
     notificationPanel.hidden=!opening;
     notificationBell.setAttribute("aria-expanded",String(opening));
-
-    if(opening){
-        loadSharedNotifications();
-    }
+    if(opening)loadSharedNotifications();
 });
 
-document.getElementById("markAllNotificationsRead")
-    .addEventListener("click",markAllSharedNotificationsRead);
-
-document.getElementById("refreshNotifications")
-    .addEventListener("click",loadSharedNotifications);
+document.getElementById("markAllNotificationsRead").addEventListener("click",markAllSharedNotificationsRead);
+document.getElementById("refreshNotifications").addEventListener("click",loadSharedNotifications);
 
 document.addEventListener("click",event=>{
     const wrap=document.querySelector(".notification-wrap");
-
     if(!wrap.contains(event.target)){
         notificationPanel.hidden=true;
         notificationBell.setAttribute("aria-expanded","false");
@@ -1077,21 +886,14 @@ document.addEventListener("keydown",event=>{
     if(event.key==="Escape"){
         notificationPanel.hidden=true;
         notificationBell.setAttribute("aria-expanded","false");
+        closeProfileModal();
     }
 });
 
-/* REALTIME + AUTOMATIC FALLBACK REFRESH */
-
 function startSharedNotificationUpdates(){
-
-    if(sharedNotificationTimer){
-        clearInterval(sharedNotificationTimer);
-    }
-
+    if(sharedNotificationTimer)clearInterval(sharedNotificationTimer);
     sharedNotificationTimer=setInterval(()=>{
-        if(currentTeacherUser&&!document.hidden){
-            loadSharedNotifications();
-        }
+        if(currentTeacherUser&&!document.hidden)loadSharedNotifications();
     },30000);
 
     if(sharedNotificationChannel){
@@ -1101,22 +903,12 @@ function startSharedNotificationUpdates(){
 
     sharedNotificationChannel=supabaseClient
         .channel("teacher-notifications-"+currentTeacherUser.id)
-        .on(
-            "postgres_changes",
-            {
-                event:"*",
-                schema:"public",
-                table:"notifications",
-                filter:"user_id=eq."+currentTeacherUser.id
-            },
-            ()=>{
-                loadSharedNotifications();
-            }
-        )
+        .on("postgres_changes",{
+            event:"*",schema:"public",table:"notifications",
+            filter:"user_id=eq."+currentTeacherUser.id
+        },()=>loadSharedNotifications())
         .subscribe();
 }
-
-/* REFRESH BOTH TYPES OF NOTIFICATIONS WHEN TAB BECOMES VISIBLE */
 
 document.addEventListener("visibilitychange",()=>{
     if(!document.hidden&&currentTeacherUser){
@@ -1128,15 +920,9 @@ document.addEventListener("visibilitychange",()=>{
 /* TEACHER ACCOUNT VERIFICATION */
 
 async function checkTeacherAccess(){
-
     try{
-
-        const {
-            data:{session},
-            error:sessionError
-        }=await supabaseClient.auth.getSession();
-
-        if(sessionError) throw sessionError;
+        const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+        if(sessionError)throw sessionError;
 
         if(!session){
             window.location.href="login.html";
@@ -1144,14 +930,13 @@ async function checkTeacherAccess(){
         }
 
         const currentUser=session.user;
-
         const {data:profile,error:profileError}=await supabaseClient
             .from("profiles")
             .select("*")
             .eq("user_id",currentUser.id)
             .maybeSingle();
 
-        if(profileError) throw profileError;
+        if(profileError)throw profileError;
 
         if(!profile){
             showError("Your profile could not be found. Please contact the administrator.");
@@ -1179,42 +964,35 @@ async function checkTeacherAccess(){
         }
 
         currentTeacherUser=currentUser;
+        currentTeacherProfile=profile;
 
         document.getElementById("teacherName").textContent=profile.full_name||"Teacher";
         document.getElementById("teacherEmail").textContent=profile.email||currentUser.email||"-";
         document.getElementById("teacherStatus").textContent=profile.account_status||"Active";
 
+        displayTeacherAvatar(profile.avatar_url,profile.full_name);
+
         loadingMessage.classList.add("hidden");
         errorMessage.classList.add("hidden");
         dashboardContent.classList.remove("hidden");
-
-        /* LOAD BOTH NOTIFICATION SYSTEMS */
 
         await Promise.all([
             loadStudentMessageNotifications(),
             loadSharedNotifications()
         ]);
 
-        /* START AUTOMATIC UPDATES */
-
         startMessageNotificationAutoRefresh();
         startSharedNotificationUpdates();
 
     }catch(error){
-
         console.error("Teacher dashboard error:",error);
-
-        showError(
-            "Unable to load your dashboard. Please refresh the page or sign in again. Details: "+
-            (error.message||"Unknown error")
-        );
+        showError("Unable to load your dashboard. Please refresh the page or sign in again. Details: "+(error.message||"Unknown error"));
     }
 }
 
 /* LOGOUT */
 
 async function logoutTeacher(){
-
     if(messageNotificationTimer){
         clearInterval(messageNotificationTimer);
         messageNotificationTimer=null;
@@ -1231,7 +1009,6 @@ async function logoutTeacher(){
     }
 
     const {error}=await supabaseClient.auth.signOut();
-
     if(error){
         alert("Unable to log out: "+error.message);
         return;
@@ -1243,11 +1020,7 @@ async function logoutTeacher(){
 document.getElementById("logoutBtn").addEventListener("click",logoutTeacher);
 document.getElementById("sidebarLogoutBtn").addEventListener("click",logoutTeacher);
 
-/* START DASHBOARD */
-
 checkTeacherAccess();
 </script>
-
 </body>
 </html>
-```
