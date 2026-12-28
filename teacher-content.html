@@ -30,6 +30,8 @@ button{background:#15345b;color:white;border:0;padding:13px 20px;border-radius:6
 button:hover{background:#20558d}
 button:disabled{opacity:.6;cursor:not-allowed}
 .primary-button{width:100%;font-weight:bold}
+.revision-link{display:inline-block;background:#198754;color:white;padding:12px 18px;border-radius:6px;text-decoration:none;font-weight:bold;margin-top:12px}
+.revision-link:hover{background:#146c43}
 .notice{background:#fff8e5;border:1px solid #f0dfa8;color:#765b19;padding:14px;border-radius:7px;margin-top:17px;line-height:1.6}
 .info-box{background:#eaf2ff;border:1px solid #c8dcf8;color:#174a82;padding:13px;border-radius:7px;margin-top:15px}
 .message{display:none;padding:13px;margin-top:16px;border-radius:6px;line-height:1.5;overflow-wrap:anywhere}
@@ -103,6 +105,10 @@ nav{justify-content:center}
 <select id="course" required>
 <option value="">Loading your approved courses...</option>
 </select>
+
+<a href="#" id="revisionQuestionsLink" class="revision-link hidden">
+Upload Revision Questions
+</a>
 
 <label for="resourceType">Resource Type *</label>
 <select id="resourceType" required>
@@ -235,7 +241,6 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let approvedCourses = [];
 
-/* Read the course ID sent from My Subjects */
 const pageParams = new URLSearchParams(window.location.search);
 const requestedCourseId = pageParams.get("course_id");
 
@@ -243,6 +248,24 @@ const accountMessage = document.getElementById("accountMessage");
 const mainContent = document.getElementById("mainContent");
 const courseSelect = document.getElementById("course");
 const selectedCourseNotice = document.getElementById("selectedCourseNotice");
+const revisionQuestionsLink = document.getElementById("revisionQuestionsLink");
+
+/* UPDATE REVISION QUESTIONS LINK */
+function updateRevisionQuestionsLink() {
+    const courseId = courseSelect.value;
+
+    if (courseId) {
+        revisionQuestionsLink.href =
+            "upload-revision.html?course_id=" + encodeURIComponent(courseId);
+
+        revisionQuestionsLink.classList.remove("hidden");
+    } else {
+        revisionQuestionsLink.href = "#";
+        revisionQuestionsLink.classList.add("hidden");
+    }
+}
+
+courseSelect.addEventListener("change", updateRevisionQuestionsLink);
 
 function showMessage(element, message, type) {
     element.textContent = message;
@@ -368,6 +391,7 @@ async function loadApprovedCourses() {
         courseSelect.innerHTML = '<option value="">No approved courses available</option>';
         selectedCourseNotice.textContent = "You do not currently have any approved courses. Approved courses will appear here when the administrator approves them.";
         selectedCourseNotice.classList.remove("hidden");
+        updateRevisionQuestionsLink();
         return;
     }
 
@@ -388,6 +412,7 @@ async function loadApprovedCourses() {
 
         if (matchingCourse) {
             courseSelect.value = String(matchingCourse.id);
+            updateRevisionQuestionsLink();
 
             selectedCourseNotice.textContent =
                 "You opened this page from My Subjects. Selected course: " +
@@ -400,7 +425,10 @@ async function loadApprovedCourses() {
                 "The requested course could not be found among your approved courses. Please select an approved course from the list.";
 
             selectedCourseNotice.classList.remove("hidden");
+            updateRevisionQuestionsLink();
         }
+    } else {
+        updateRevisionQuestionsLink();
     }
 }
 
@@ -507,9 +535,8 @@ document.getElementById("resourceForm").addEventListener("submit", async functio
         }
 
         this.reset();
-
-        /* Keep the course selected after successful submission */
         courseSelect.value = String(courseId);
+        updateRevisionQuestionsLink();
 
         showMessage(message, "Your course resource has been submitted successfully and is awaiting administrator approval.", "success");
         await loadMySubmissions();
