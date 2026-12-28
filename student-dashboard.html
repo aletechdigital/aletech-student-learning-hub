@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,15 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Dashboard | ALETECH STUDENT LEARNING HUB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
-    --navy:#123b68;--navy-dark:#0c2949;--blue:#087cbe;
-    --blue-light:#eaf3fc;--background:#f3f6fb;--white:#fff;
-    --text:#263445;--muted:#718096;--border:#e4eaf2;
-    --green:#16834b;--red:#c0392b;--orange:#b7791f;
-    --sidebar-width:255px;
-}
+:root{--navy:#123b68;--navy-dark:#0c2949;--blue:#087cbe;--blue-light:#eaf3fc;--background:#f3f6fb;--white:#fff;--text:#263445;--muted:#718096;--border:#e4eaf2;--green:#16834b;--red:#c0392b;--orange:#b7791f;--sidebar-width:255px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Arial,Helvetica,sans-serif;background:var(--background);color:var(--text);min-height:100vh}
@@ -37,9 +29,11 @@ button,a{font-family:inherit}button{cursor:pointer}a{text-decoration:none}
 .topbar-title{font-size:15px;font-weight:bold;color:var(--navy)}
 .topbar-subtitle{color:var(--muted);font-size:11px;margin-top:4px}
 .student-profile{display:flex;align-items:center;gap:10px}
-.profile-avatar{width:39px;height:39px;border-radius:50%;background:var(--blue-light);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px}
+.profile-avatar{width:39px;height:39px;border-radius:50%;background:var(--blue-light);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;overflow:hidden;flex-shrink:0}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
 .profile-name{font-size:13px;font-weight:bold;color:var(--navy)}
 .profile-role{font-size:11px;color:var(--muted);margin-top:3px}
+.change-photo-button{display:block;margin-top:4px;border:0;background:none;color:var(--blue);font-size:10px;font-weight:bold;padding:2px 0}
 .menu-toggle{display:none;background:var(--navy);color:white;border:none;border-radius:7px;padding:9px 12px;font-size:19px}
 .logout-button{background:#fff0f0;color:#c0392b;border:none;padding:10px 15px;border-radius:7px;font-size:12px;font-weight:bold}
 .main-content{max-width:1500px;margin:auto;padding:28px 30px 45px}
@@ -123,8 +117,6 @@ button,a{font-family:inherit}button{cursor:pointer}a{text-decoration:none}
 .refresh-area{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:23px}
 .footer{background:white;border-top:1px solid var(--border);text-align:center;padding:20px;color:var(--muted);font-size:11px;line-height:1.8}
 .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:900}
-
-/* SHARED NOTIFICATION BELL */
 .shared-notification-wrap{position:relative}
 .shared-bell-button{position:relative;width:39px;height:39px;border:1px solid var(--border);background:#f7faff;border-radius:9px;color:var(--navy);font-size:20px;display:flex;align-items:center;justify-content:center}
 .shared-bell-button:hover{background:var(--blue-light)}
@@ -151,104 +143,104 @@ button,a{font-family:inherit}button{cursor:pointer}a{text-decoration:none}
 .shared-panel-heading button{border:0;background:var(--blue);color:white;border-radius:6px;padding:8px 11px;font-size:11px;font-weight:bold}
 .shared-panel-status{font-size:11px;color:var(--muted);margin-top:8px}
 
+/* PROFILE PHOTO MODAL */
+.photo-modal{display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:15px}
+.photo-modal.show{display:flex}
+.photo-modal-content{background:white;width:100%;max-width:390px;padding:24px;border-radius:13px;text-align:center}
+.photo-modal-content h3{color:var(--navy);margin-bottom:10px}
+.photo-modal-content p{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:15px}
+.photo-preview{width:120px;height:120px;border-radius:50%;object-fit:cover;background:var(--blue-light);margin:10px auto 17px;display:block;border:3px solid var(--border)}
+.photo-file-input{width:100%;font-size:12px;margin-bottom:15px}
+.photo-modal-actions{display:flex;gap:10px;justify-content:center}
+.photo-modal-actions button{border:0;padding:11px 16px;border-radius:7px;font-size:12px;font-weight:bold}
+.photo-save-button{background:var(--navy);color:white}
+.photo-cancel-button{background:#edf1f6;color:var(--text)}
+.photo-status{font-size:12px;margin-top:12px;line-height:1.5}
 @media(max-width:1100px){.summary-grid,.student-info-grid{grid-template-columns:repeat(2,1fr)}.cards-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:760px){
-.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
-.sidebar-overlay.show{display:block}.main-wrapper{margin-left:0}
-.menu-toggle{display:block}.topbar{padding:0 15px;height:65px}
-.main-content{padding:20px 15px 35px}
-.welcome-banner{padding:22px;flex-direction:column;align-items:flex-start}
-.welcome-text h1{font-size:21px}.welcome-tag{width:100%}
-.panel-grid{grid-template-columns:1fr}.cards-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-.learning-card{padding:15px}
-}
-@media(max-width:480px){
-.student-info-grid,.summary-grid{grid-template-columns:repeat(2,1fr);gap:9px}
-.cards-grid{grid-template-columns:1fr}.topbar-subtitle{display:none}
-.profile-name{max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.logout-button{padding:9px;font-size:11px}
-.trial-details{gap:6px}.trial-detail{padding:10px 4px}
-.trial-detail strong{font-size:16px}.trial-detail span{font-size:9px}
-.message-notification-panel{padding:15px}
-.shared-notification-dropdown{right:-65px}
-}
+@media(max-width:760px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.sidebar-overlay.show{display:block}.main-wrapper{margin-left:0}.menu-toggle{display:block}.topbar{padding:0 15px;height:65px}.main-content{padding:20px 15px 35px}.welcome-banner{padding:22px;flex-direction:column;align-items:flex-start}.welcome-text h1{font-size:21px}.welcome-tag{width:100%}.panel-grid{grid-template-columns:1fr}.cards-grid{grid-template-columns:repeat(2,1fr);gap:12px}.learning-card{padding:15px}}
+@media(max-width:480px){.student-info-grid,.summary-grid{grid-template-columns:repeat(2,1fr);gap:9px}.cards-grid{grid-template-columns:1fr}.topbar-subtitle{display:none}.profile-name{max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logout-button{padding:9px;font-size:11px}.trial-details{gap:6px}.trial-detail{padding:10px 4px}.trial-detail strong{font-size:16px}.trial-detail span{font-size:9px}.message-notification-panel{padding:15px}.shared-notification-dropdown{right:-65px}.photo-modal-content{padding:19px}.change-photo-button{font-size:9px}}
 </style>
 </head>
-
 <body>
+
 <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-        <div class="brand-icon">🎓</div>
-        <h2>ALETECH STUDENT LEARNING HUB</h2>
-        <p>STUDENT PORTAL</p>
-    </div>
-    <nav class="sidebar-nav">
-        <div class="nav-heading">MAIN MENU</div>
-        <a href="#overview" class="nav-link active"><span class="nav-icon">🏠</span>Dashboard Overview</a>
-        <a href="#learning" class="nav-link"><span class="nav-icon">📚</span>My Learning</a>
-        <a href="#assessment" class="nav-link"><span class="nav-icon">📝</span>Assessment Centre</a>
-        <a href="#assignments" class="nav-link"><span class="nav-icon">📋</span>Assignments</a>
-        <div class="nav-heading">ACCOUNT</div>
-        <a href="#subscription-section" class="nav-link"><span class="nav-icon">💳</span>My Subscription</a>
-        <a href="#trial-section" class="nav-link"><span class="nav-icon">⏳</span>My Free Trial</a>
-        <a href="#notifications-section" class="nav-link">
-            <span class="nav-icon">🔔</span>Notifications
-            <span id="sidebarUnreadCount"></span>
-            <span id="sharedSidebarUnreadCount" class="shared-sidebar-count hidden">0</span>
-        </a>
-        <div class="nav-heading">SUPPORT</div>
-        <a href="student-questions.html" class="nav-link"><span class="nav-icon">💬</span>Teacher Support</a>
-        <a href="feedback.html" class="nav-link"><span class="nav-icon">📨</span>Give Feedback</a>
-        <a href="my-feedback.html" class="nav-link"><span class="nav-icon">📩</span>My Feedback</a>
-        <a href="index.html" class="nav-link"><span class="nav-icon">🌐</span>Main Website</a>
-    </nav>
-    <div class="sidebar-bottom">
-        <p>© 2026 ALETECH STUDENT LEARNING HUB</p>
-        <p>Development by ALETECH</p>
-    </div>
+<div class="sidebar-brand">
+<div class="brand-icon">🎓</div>
+<h2>ALETECH STUDENT LEARNING HUB</h2>
+<p>STUDENT PORTAL</p>
+</div>
+<nav class="sidebar-nav">
+<div class="nav-heading">MAIN MENU</div>
+<a href="#overview" class="nav-link active"><span class="nav-icon">🏠</span>Dashboard Overview</a>
+<a href="#learning" class="nav-link"><span class="nav-icon">📚</span>My Learning</a>
+<a href="#assessment" class="nav-link"><span class="nav-icon">📝</span>Assessment Centre</a>
+<a href="#assignments" class="nav-link"><span class="nav-icon">📋</span>Assignments</a>
+<div class="nav-heading">ACCOUNT</div>
+<a href="#subscription-section" class="nav-link"><span class="nav-icon">💳</span>My Subscription</a>
+<a href="#trial-section" class="nav-link"><span class="nav-icon">⏳</span>My Free Trial</a>
+<a href="#notifications-section" class="nav-link"><span class="nav-icon">🔔</span>Notifications <span id="sidebarUnreadCount"></span><span id="sharedSidebarUnreadCount" class="shared-sidebar-count hidden">0</span></a>
+<div class="nav-heading">SUPPORT</div>
+<a href="student-questions.html" class="nav-link"><span class="nav-icon">💬</span>Teacher Support</a>
+<a href="feedback.html" class="nav-link"><span class="nav-icon">📨</span>Give Feedback</a>
+<a href="my-feedback.html" class="nav-link"><span class="nav-icon">📩</span>My Feedback</a>
+<a href="index.html" class="nav-link"><span class="nav-icon">🌐</span>Main Website</a>
+</nav>
+<div class="sidebar-bottom">
+<p>© 2026 ALETECH STUDENT LEARNING HUB</p>
+<p>Development by ALETECH</p>
+</div>
 </aside>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
+<!-- PROFILE PHOTO WINDOW -->
+<div class="photo-modal" id="photoModal">
+<div class="photo-modal-content">
+<h3>Update Profile Picture</h3>
+<p>Choose a JPG, PNG or WEBP image. Maximum file size: 3 MB.</p>
+<img src="" alt="Profile photo preview" class="photo-preview" id="photoPreview">
+<input type="file" id="profilePhotoInput" class="photo-file-input" accept="image/jpeg,image/png,image/webp">
+<div class="photo-modal-actions">
+<button type="button" class="photo-save-button" id="savePhotoButton">Save Picture</button>
+<button type="button" class="photo-cancel-button" id="cancelPhotoButton">Cancel</button>
+</div>
+<div class="photo-status" id="photoStatus"></div>
+</div>
+</div>
+
 <div class="main-wrapper">
 <header class="topbar">
-    <div class="topbar-left">
-        <button class="menu-toggle" id="menuToggle" type="button">☰</button>
-        <div>
-            <div class="topbar-title">Student Dashboard</div>
-            <div class="topbar-subtitle">Your personal learning centre</div>
-        </div>
-    </div>
-
-    <div class="topbar-right">
-        <div class="shared-notification-wrap">
-            <button type="button" class="shared-bell-button" id="sharedNotificationBell" aria-label="Open notifications" aria-expanded="false">
-                🔔
-                <span class="shared-bell-count hidden" id="sharedBellCount">0</span>
-            </button>
-            <div class="shared-notification-dropdown" id="sharedNotificationDropdown">
-                <div class="shared-dropdown-header">
-                    <strong>Notifications</strong>
-                    <div class="shared-dropdown-actions">
-                        <button type="button" id="sharedMarkAllRead">Mark all read</button>
-                        <button type="button" id="sharedNotificationClose">Close</button>
-                    </div>
-                </div>
-                <div class="shared-dropdown-content" id="sharedDropdownContent">
-                    <div class="shared-dropdown-empty">Loading notifications...</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="student-profile">
-            <div class="profile-avatar" id="profileAvatar">S</div>
-            <div>
-                <div class="profile-name" id="topStudentName">Student</div>
-                <div class="profile-role">Student Account</div>
-            </div>
-        </div>
-        <button class="logout-button" id="logoutButton" type="button">Logout</button>
-    </div>
+<div class="topbar-left">
+<button class="menu-toggle" id="menuToggle" type="button">☰</button>
+<div>
+<div class="topbar-title">Student Dashboard</div>
+<div class="topbar-subtitle">Your personal learning centre</div>
+</div>
+</div>
+<div class="topbar-right">
+<div class="shared-notification-wrap">
+<button type="button" class="shared-bell-button" id="sharedNotificationBell" aria-label="Open notifications" aria-expanded="false">🔔<span class="shared-bell-count hidden" id="sharedBellCount">0</span></button>
+<div class="shared-notification-dropdown" id="sharedNotificationDropdown">
+<div class="shared-dropdown-header">
+<strong>Notifications</strong>
+<div class="shared-dropdown-actions">
+<button type="button" id="sharedMarkAllRead">Mark all read</button>
+<button type="button" id="sharedNotificationClose">Close</button>
+</div>
+</div>
+<div class="shared-dropdown-content" id="sharedDropdownContent"><div class="shared-dropdown-empty">Loading notifications...</div></div>
+</div>
+</div>
+<div class="student-profile">
+<div class="profile-avatar" id="profileAvatar">S</div>
+<div>
+<div class="profile-name" id="topStudentName">Student</div>
+<div class="profile-role">Student Account</div>
+<button type="button" class="change-photo-button" id="changePhotoButton">Change Photo</button>
+</div>
+</div>
+<button class="logout-button" id="logoutButton" type="button">Logout</button>
+</div>
 </header>
 
 <main class="main-content">
@@ -257,163 +249,154 @@ button,a{font-family:inherit}button{cursor:pointer}a{text-decoration:none}
 
 <div id="dashboardContent" class="hidden">
 <section class="welcome-banner" id="overview">
-    <div class="welcome-text">
-        <h1 id="welcomeMessage">Welcome, Student!</h1>
-        <p>Welcome to ALETECH STUDENT LEARNING HUB. Access your courses, attend lessons, practise, complete assignments and monitor your academic progress.</p>
-    </div>
-    <div class="welcome-tag">
-        <strong>MY LEARNING CENTRE</strong>
-        <div id="welcomeCurriculum">Curriculum: Loading...</div>
-        <div id="welcomeClass">Class: Loading...</div>
-    </div>
+<div class="welcome-text">
+<h1 id="welcomeMessage">Welcome, Student!</h1>
+<p>Welcome to ALETECH STUDENT LEARNING HUB. Access your courses, attend lessons, practise, complete assignments and monitor your academic progress.</p>
+</div>
+<div class="welcome-tag">
+<strong>MY LEARNING CENTRE</strong>
+<div id="welcomeCurriculum">Curriculum: Loading...</div>
+<div id="welcomeClass">Class: Loading...</div>
+</div>
 </section>
 
 <section class="student-info-grid">
-    <div class="info-box"><div class="info-label">STUDENT NAME</div><div class="info-value" id="studentFullName">Loading...</div></div>
-    <div class="info-box"><div class="info-label">EMAIL ADDRESS</div><div class="info-value" id="studentEmail">Loading...</div></div>
-    <div class="info-box"><div class="info-label">CURRICULUM</div><div class="info-value" id="studentCurriculum">Loading...</div></div>
-    <div class="info-box"><div class="info-label">ACCOUNT STATUS</div><div class="info-value" id="studentAccountStatus">Loading...</div></div>
+<div class="info-box"><div class="info-label">STUDENT NAME</div><div class="info-value" id="studentFullName">Loading...</div></div>
+<div class="info-box"><div class="info-label">EMAIL ADDRESS</div><div class="info-value" id="studentEmail">Loading...</div></div>
+<div class="info-box"><div class="info-label">CURRICULUM</div><div class="info-value" id="studentCurriculum">Loading...</div></div>
+<div class="info-box"><div class="info-label">ACCOUNT STATUS</div><div class="info-value" id="studentAccountStatus">Loading...</div></div>
 </section>
 
 <div class="refresh-area">
-    <button type="button" class="refresh-button" id="refreshButton">↻ Refresh Dashboard</button>
-    <span id="refreshMessage">Your learning information is ready.</span>
+<button type="button" class="refresh-button" id="refreshButton">↻ Refresh Dashboard</button>
+<span id="refreshMessage">Your learning information is ready.</span>
 </div>
 
 <section class="section">
-    <div class="section-heading"><div><h2>Learning Overview</h2><p>A quick overview of your learning activities.</p></div></div>
-    <div class="summary-grid">
-        <div class="summary-card"><div class="summary-icon icon-blue">📚</div><div><div class="summary-number" id="overviewCourses">--</div><div class="summary-label">Learning Courses</div></div></div>
-        <div class="summary-card"><div class="summary-icon icon-green">📝</div><div><div class="summary-number" id="overviewRevision">0</div><div class="summary-label">Revision Attempts</div></div></div>
-        <div class="summary-card"><div class="summary-icon icon-orange">📋</div><div><div class="summary-number" id="overviewAssignments">0</div><div class="summary-label">Available Assignments</div></div></div>
-        <div class="summary-card"><div class="summary-icon icon-purple">🔔</div><div><div class="summary-number" id="overviewNotifications">0</div><div class="summary-label">Unread Trial Notifications</div></div></div>
-    </div>
+<div class="section-heading"><div><h2>Learning Overview</h2><p>A quick overview of your learning activities.</p></div></div>
+<div class="summary-grid">
+<div class="summary-card"><div class="summary-icon icon-blue">📚</div><div><div class="summary-number" id="overviewCourses">--</div><div class="summary-label">Learning Courses</div></div></div>
+<div class="summary-card"><div class="summary-icon icon-green">📝</div><div><div class="summary-number" id="overviewRevision">0</div><div class="summary-label">Revision Attempts</div></div></div>
+<div class="summary-card"><div class="summary-icon icon-orange">📋</div><div><div class="summary-number" id="overviewAssignments">0</div><div class="summary-label">Available Assignments</div></div></div>
+<div class="summary-card"><div class="summary-icon icon-purple">🔔</div><div><div class="summary-number" id="overviewNotifications">0</div><div class="summary-label">Unread Trial Notifications</div></div></div>
+</div>
 </section>
 
 <section class="section">
-    <div class="section-heading"><div><h2>My Account and Subscription</h2><p>Monitor your learning access and subscription.</p></div></div>
-    <div class="panel-grid">
-        <div class="panel" id="trial-section">
-            <h3>⏳ My Free Trial</h3>
-            <span id="trialStatusBadge" class="trial-badge">Loading trial information...</span>
-            <div class="trial-details">
-                <div class="trial-detail"><strong id="trialRemainingDays">--</strong><span>Days Remaining</span></div>
-                <div class="trial-detail"><strong id="trialStartDate">--</strong><span>Start Date</span></div>
-                <div class="trial-detail"><strong id="trialEndDate">--</strong><span>Expiry Date</span></div>
-            </div>
-            <p id="trialMessage" class="panel-description">Loading your free-trial information...</p>
-            <p id="learningAccessMessage" class="access-message">Checking learning access...</p>
-            <a href="subscription.html" class="action-button">Manage Subscription</a>
-        </div>
-        <div class="panel" id="subscription-section">
-            <h3>💳 My Subscription</h3>
-            <p id="subscriptionStatus" class="panel-description">Loading subscription details...</p>
-            <div class="subscription-details">
-                <div class="subscription-row"><span>Amount</span><span id="subscriptionAmount">--</span></div>
-                <div class="subscription-row"><span>Period</span><span id="subscriptionPeriod">--</span></div>
-                <div class="subscription-row"><span>Start Date</span><span id="subscriptionStart">--</span></div>
-                <div class="subscription-row"><span>Expiry Date</span><span id="subscriptionEnd">--</span></div>
-            </div>
-            <p class="panel-description">Your subscription must be verified before paid learning access is activated.</p>
-            <a href="subscription.html" class="action-button">Manage Subscription</a>
-        </div>
-    </div>
+<div class="section-heading"><div><h2>My Account and Subscription</h2><p>Monitor your learning access and subscription.</p></div></div>
+<div class="panel-grid">
+<div class="panel" id="trial-section">
+<h3>⏳ My Free Trial</h3>
+<span id="trialStatusBadge" class="trial-badge">Loading trial information...</span>
+<div class="trial-details">
+<div class="trial-detail"><strong id="trialRemainingDays">--</strong><span>Days Remaining</span></div>
+<div class="trial-detail"><strong id="trialStartDate">--</strong><span>Start Date</span></div>
+<div class="trial-detail"><strong id="trialEndDate">--</strong><span>Expiry Date</span></div>
+</div>
+<p id="trialMessage" class="panel-description">Loading your free-trial information...</p>
+<p id="learningAccessMessage" class="access-message">Checking learning access...</p>
+<a href="subscription.html" class="action-button">Manage Subscription</a>
+</div>
+<div class="panel" id="subscription-section">
+<h3>💳 My Subscription</h3>
+<p id="subscriptionStatus" class="panel-description">Loading subscription details...</p>
+<div class="subscription-details">
+<div class="subscription-row"><span>Amount</span><span id="subscriptionAmount">--</span></div>
+<div class="subscription-row"><span>Period</span><span id="subscriptionPeriod">--</span></div>
+<div class="subscription-row"><span>Start Date</span><span id="subscriptionStart">--</span></div>
+<div class="subscription-row"><span>Expiry Date</span><span id="subscriptionEnd">--</span></div>
+</div>
+<p class="panel-description">Your subscription must be verified before paid learning access is activated.</p>
+<a href="subscription.html" class="action-button">Manage Subscription</a>
+</div>
+</div>
 </section>
 
 <section class="section" id="notifications-section">
-    <div class="section-heading"><div><h2>🔔 My Notifications</h2><p>Important updates from ALETECH.</p></div></div>
-
-    <!-- SHARED NOTIFICATIONS FROM THE NOTIFICATIONS TABLE -->
-    <div class="panel shared-notification-panel">
-        <div class="shared-panel-heading">
-            <div>
-                <h3>📢 ALETECH Activity Notifications</h3>
-                <p class="panel-description">Updates about your account, learning resources, assignments, examinations, payments and results.</p>
-            </div>
-            <button type="button" id="sharedRefreshButton">Refresh</button>
-        </div>
-        <p class="shared-panel-status" id="sharedPanelStatus">Loading shared notifications...</p>
-        <div id="sharedFullNotificationList" class="notification-list"></div>
-    </div>
-
-    <!-- EXISTING STUDENT TRIAL NOTIFICATIONS -->
-    <div class="panel" style="margin-top:18px">
-        <h3>⏳ Free Trial Notifications</h3>
-        <p id="notificationMessage" class="panel-description">Loading notifications...</p>
-        <div id="notificationList" class="notification-list"></div>
-    </div>
-
-    <!-- EXISTING TEACHER MESSAGE NOTIFICATIONS -->
-    <div class="message-notification-panel">
-        <div class="message-notification-header">
-            <h3>💬 Teacher Message Notifications</h3>
-            <span class="message-unread-badge" id="teacherMessageUnreadCount">0 unread messages</span>
-        </div>
-        <p class="panel-description" id="teacherMessageNotificationMessage">Loading teacher messages...</p>
-        <div id="teacherMessageNotificationList"></div>
-        <a href="student-questions.html" class="message-notification-link">Open Teacher Support and View All Conversations →</a>
-    </div>
+<div class="section-heading"><div><h2>🔔 My Notifications</h2><p>Important updates from ALETECH.</p></div></div>
+<div class="panel shared-notification-panel">
+<div class="shared-panel-heading">
+<div><h3>📢 ALETECH Activity Notifications</h3><p class="panel-description">Updates about your account, learning resources, assignments, examinations, payments and results.</p></div>
+<button type="button" id="sharedRefreshButton">Refresh</button>
+</div>
+<p class="shared-panel-status" id="sharedPanelStatus">Loading shared notifications...</p>
+<div id="sharedFullNotificationList" class="notification-list"></div>
+</div>
+<div class="panel" style="margin-top:18px">
+<h3>⏳ Free Trial Notifications</h3>
+<p id="notificationMessage" class="panel-description">Loading notifications...</p>
+<div id="notificationList" class="notification-list"></div>
+</div>
+<div class="message-notification-panel">
+<div class="message-notification-header">
+<h3>💬 Teacher Message Notifications</h3>
+<span class="message-unread-badge" id="teacherMessageUnreadCount">0 unread messages</span>
+</div>
+<p class="panel-description" id="teacherMessageNotificationMessage">Loading teacher messages...</p>
+<div id="teacherMessageNotificationList"></div>
+<a href="student-questions.html" class="message-notification-link">Open Teacher Support and View All Conversations →</a>
+</div>
 </section>
 
 <section class="section" id="learning">
-    <div class="section-heading"><div><h2>📚 My Learning</h2><p>Access your learning resources and lessons.</p></div></div>
-    <div class="cards-grid">
-        <div class="learning-card"><div class="learning-icon icon-blue">📚</div><h3>Approved Courses</h3><p>View courses submitted by teachers and approved by the administrator.</p><a href="student-courses.html" class="card-link">View Courses →</a></div>
-        <div class="learning-card"><div class="learning-icon icon-purple">📖</div><h3>My Subjects</h3><p>Access your curriculum subjects and learning materials.</p><a href="subjects.html" class="card-link">View Subjects →</a></div>
-        <div class="learning-card"><div class="learning-icon icon-green">🎥</div><h3>Live Lessons</h3><p>View scheduled online classes and join lessons provided by your teachers.</p><a href="live-lessons.html" class="card-link">Join Lessons →</a></div>
-        <div class="learning-card"><div class="learning-icon icon-orange">▶️</div><h3>Recorded Lessons</h3><p>Watch approved recorded lessons for revision and independent study.</p><a href="recorded-lessons.html" class="card-link">Watch Lessons →</a></div>
-        <div class="learning-card"><div class="learning-icon icon-blue">📑</div><h3>Learning Notes</h3><p>Read approved subject notes and access educational resources.</p><a href="learning-notes.html" class="card-link">Open Notes →</a></div>
-    </div>
+<div class="section-heading"><div><h2>📚 My Learning</h2><p>Access your learning resources and lessons.</p></div></div>
+<div class="cards-grid">
+<div class="learning-card"><div class="learning-icon icon-blue">📚</div><h3>Approved Courses</h3><p>View courses submitted by teachers and approved by the administrator.</p><a href="student-courses.html" class="card-link">View Courses →</a></div>
+<div class="learning-card"><div class="learning-icon icon-purple">📖</div><h3>My Subjects</h3><p>Access your curriculum subjects and learning materials.</p><a href="subjects.html" class="card-link">View Subjects →</a></div>
+<div class="learning-card"><div class="learning-icon icon-green">🎥</div><h3>Live Lessons</h3><p>View scheduled online classes and join lessons provided by your teachers.</p><a href="live-lessons.html" class="card-link">Join Lessons →</a></div>
+<div class="learning-card"><div class="learning-icon icon-orange">▶️</div><h3>Recorded Lessons</h3><p>Watch approved recorded lessons for revision and independent study.</p><a href="recorded-lessons.html" class="card-link">Watch Lessons →</a></div>
+<div class="learning-card"><div class="learning-icon icon-blue">📑</div><h3>Learning Notes</h3><p>Read approved subject notes and access educational resources.</p><a href="learning-notes.html" class="card-link">Open Notes →</a></div>
+</div>
 </section>
 
 <section class="section" id="assessment">
-    <div class="section-heading"><div><h2>📝 Assessment Centre</h2><p>Practise, assess your understanding and monitor your results.</p></div></div>
-    <div class="cards-grid">
-        <div class="learning-card"><div class="learning-icon icon-blue">🧠</div><h3>Revision Questions</h3><p>Practise questions uploaded and approved by your teachers.</p><a href="revision-questions.html" class="card-link">Start Revision →</a></div>
-        <div class="learning-card">
-            <div class="learning-icon icon-green">📊</div><h3>Revision Results</h3><p>Review your revision attempts, marking status and performance.</p>
-            <div class="card-summary">
-                <div class="card-summary-item"><strong id="cardRevisionAttempts">0</strong><span>Attempts</span></div>
-                <div class="card-summary-item"><strong id="cardRevisionCorrect">0</strong><span>Correct</span></div>
-                <div class="card-summary-item"><strong id="cardRevisionAccuracy">0%</strong><span>Accuracy</span></div>
-            </div>
-            <a href="student-revision-results.html" class="card-link">View Results →</a>
-        </div>
-        <div class="learning-card"><div class="learning-icon icon-orange">🖥️</div><h3>Online Examinations</h3><p>Access available quizzes and online examinations approved for your class.</p><a href="online-examinations.html" class="card-link">Open Examinations →</a></div>
-        <div class="learning-card"><div class="learning-icon icon-purple">🏆</div><h3>My Results</h3><p>Monitor your examination results and review your academic progress.</p><a href="my-results.html" class="card-link">View Results →</a></div>
-    </div>
+<div class="section-heading"><div><h2>📝 Assessment Centre</h2><p>Practise, assess your understanding and monitor your results.</p></div></div>
+<div class="cards-grid">
+<div class="learning-card"><div class="learning-icon icon-blue">🧠</div><h3>Revision Questions</h3><p>Practise questions uploaded and approved by your teachers.</p><a href="revision-questions.html" class="card-link">Start Revision →</a></div>
+<div class="learning-card">
+<div class="learning-icon icon-green">📊</div><h3>Revision Results</h3><p>Review your revision attempts, marking status and performance.</p>
+<div class="card-summary">
+<div class="card-summary-item"><strong id="cardRevisionAttempts">0</strong><span>Attempts</span></div>
+<div class="card-summary-item"><strong id="cardRevisionCorrect">0</strong><span>Correct</span></div>
+<div class="card-summary-item"><strong id="cardRevisionAccuracy">0%</strong><span>Accuracy</span></div>
+</div>
+<a href="student-revision-results.html" class="card-link">View Results →</a>
+</div>
+<div class="learning-card"><div class="learning-icon icon-orange">🖥️</div><h3>Online Examinations</h3><p>Access available quizzes and online examinations approved for your class.</p><a href="online-examinations.html" class="card-link">Open Examinations →</a></div>
+<div class="learning-card"><div class="learning-icon icon-purple">🏆</div><h3>My Results</h3><p>Monitor your examination results and review your academic progress.</p><a href="my-results.html" class="card-link">View Results →</a></div>
+</div>
 </section>
 
 <section class="section" id="assignments">
-    <div class="section-heading"><div><h2>📋 Assignments</h2><p>Complete assignments and monitor teacher feedback.</p></div></div>
-    <div class="cards-grid">
-        <div class="learning-card">
-            <div class="learning-icon icon-blue">📋</div><h3>Assignments and Results</h3><p>View available assignments, submit your work, check marks awarded and read teacher feedback.</p>
-            <div class="card-summary">
-                <div class="card-summary-item"><strong id="cardAvailableAssignments">0</strong><span>Available</span></div>
-                <div class="card-summary-item"><strong id="cardSubmittedAssignments">0</strong><span>Submitted</span></div>
-                <div class="card-summary-item"><strong id="cardAwaitingMarking">0</strong><span>Awaiting Marking</span></div>
-            </div>
-            <a href="assignments.html" class="card-link">View Assignments →</a>
-        </div>
-    </div>
+<div class="section-heading"><div><h2>📋 Assignments</h2><p>Complete assignments and monitor teacher feedback.</p></div></div>
+<div class="cards-grid">
+<div class="learning-card">
+<div class="learning-icon icon-blue">📋</div><h3>Assignments and Results</h3><p>View available assignments, submit your work, check marks awarded and read teacher feedback.</p>
+<div class="card-summary">
+<div class="card-summary-item"><strong id="cardAvailableAssignments">0</strong><span>Available</span></div>
+<div class="card-summary-item"><strong id="cardSubmittedAssignments">0</strong><span>Submitted</span></div>
+<div class="card-summary-item"><strong id="cardAwaitingMarking">0</strong><span>Awaiting Marking</span></div>
+</div>
+<a href="assignments.html" class="card-link">View Assignments →</a>
+</div>
+</div>
 </section>
 
 <section class="section" id="support">
-    <div class="section-heading"><div><h2>💬 Student Support</h2><p>Get assistance and communicate with ALETECH.</p></div></div>
-    <div class="cards-grid">
-        <div class="learning-card"><div class="learning-icon icon-blue">👨‍🏫</div><h3>Teacher Support</h3><p>Get academic guidance and assistance from your teachers.</p><a href="student-questions.html" class="card-link">Contact Teacher →</a></div>
-        <div class="learning-card"><div class="learning-icon icon-green">📨</div><h3>Give Feedback</h3><p>Share suggestions, report technical problems and help improve the learning hub.</p><a href="feedback.html" class="card-link">Submit Feedback →</a></div>
-        <div class="learning-card"><div class="learning-icon icon-purple">📩</div><h3>My Feedback and Responses</h3><p>Track submitted feedback, check its status and read administrator responses.</p><a href="my-feedback.html" class="card-link">View My Feedback →</a></div>
-    </div>
+<div class="section-heading"><div><h2>💬 Student Support</h2><p>Get assistance and communicate with ALETECH.</p></div></div>
+<div class="cards-grid">
+<div class="learning-card"><div class="learning-icon icon-blue">👨‍🏫</div><h3>Teacher Support</h3><p>Get academic guidance and assistance from your teachers.</p><a href="student-questions.html" class="card-link">Contact Teacher →</a></div>
+<div class="learning-card"><div class="learning-icon icon-green">📨</div><h3>Give Feedback</h3><p>Share suggestions, report technical problems and help improve the learning hub.</p><a href="feedback.html" class="card-link">Submit Feedback →</a></div>
+<div class="learning-card"><div class="learning-icon icon-purple">📩</div><h3>My Feedback and Responses</h3><p>Track submitted feedback, check its status and read administrator responses.</p><a href="my-feedback.html" class="card-link">View My Feedback →</a></div>
+</div>
 </section>
 </div>
 </main>
 
 <footer class="footer">
-    <p>© <span id="currentYear">2026</span> ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
-    <p>Development by ALETECH</p>
+<p>© <span id="currentYear">2026</span> ALETECH STUDENT LEARNING HUB</p>
+<p>Learn • Connect • Excel</p>
+<p>Development by ALETECH</p>
 </footer>
 </div>
 
@@ -426,8 +409,9 @@ let currentUser=null;
 let currentProfile=null;
 let currentStudent=null;
 let teacherMessageNotificationLoading=false;
+let selectedProfilePhoto=null;
+let temporaryPhotoPreview=null;
 
-/* SHARED NOTIFICATION STATE */
 let sharedNotifications=[];
 let sharedNotificationChannel=null;
 let sharedNotificationInterval=null;
@@ -444,18 +428,14 @@ function formatDate(value){
     if(!value)return"Not available";
     const date=new Date(value);
     if(Number.isNaN(date.getTime()))return"Not available";
-    return date.toLocaleDateString("en-KE",{
-        day:"numeric",month:"short",year:"numeric",timeZone:"Africa/Nairobi"
-    });
+    return date.toLocaleDateString("en-KE",{day:"numeric",month:"short",year:"numeric",timeZone:"Africa/Nairobi"});
 }
 
 function formatDateTime(value){
     if(!value)return"Date not available";
     const date=new Date(value);
     if(Number.isNaN(date.getTime()))return"Date not available";
-    return date.toLocaleString("en-KE",{
-        dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"
-    });
+    return date.toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Nairobi"});
 }
 
 function showError(message){
@@ -472,9 +452,158 @@ function showDashboard(){
 }
 
 function getInitials(name){
-    return(name||"Student").trim().split(/\s+/).filter(Boolean)
-        .slice(0,2).map(part=>part[0].toUpperCase()).join("");
+    return(name||"Student").trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0].toUpperCase()).join("");
 }
+
+/* PROFILE PHOTO DISPLAY */
+function displayStudentAvatar(){
+    const avatar=$("profileAvatar");
+    if(!avatar)return;
+
+    const name=currentProfile?.full_name||"Student";
+    const photoUrl=currentProfile?.avatar_url;
+
+    if(photoUrl){
+        avatar.replaceChildren();
+        const image=document.createElement("img");
+        image.src=photoUrl;
+        image.alt="Student profile picture";
+        image.onerror=()=>{avatar.textContent=getInitials(name);};
+        avatar.appendChild(image);
+    }else{
+        avatar.textContent=getInitials(name);
+    }
+}
+
+/* PROFILE PHOTO MODAL */
+function openPhotoModal(){
+    selectedProfilePhoto=null;
+    $("profilePhotoInput").value="";
+    $("photoStatus").textContent="";
+
+    if(temporaryPhotoPreview){
+        URL.revokeObjectURL(temporaryPhotoPreview);
+        temporaryPhotoPreview=null;
+    }
+
+    const existingPhoto=currentProfile?.avatar_url;
+    if(existingPhoto){
+        $("photoPreview").src=existingPhoto;
+    }else{
+        $("photoPreview").removeAttribute("src");
+        $("photoPreview").alt="No profile picture selected";
+    }
+
+    $("photoModal").classList.add("show");
+}
+
+function closePhotoModal(){
+    $("photoModal").classList.remove("show");
+    selectedProfilePhoto=null;
+
+    if(temporaryPhotoPreview){
+        URL.revokeObjectURL(temporaryPhotoPreview);
+        temporaryPhotoPreview=null;
+    }
+
+    $("profilePhotoInput").value="";
+}
+
+$("changePhotoButton").addEventListener("click",openPhotoModal);
+$("cancelPhotoButton").addEventListener("click",closePhotoModal);
+
+$("photoModal").addEventListener("click",event=>{
+    if(event.target===$("photoModal"))closePhotoModal();
+});
+
+$("profilePhotoInput").addEventListener("change",event=>{
+    const file=event.target.files?.[0];
+    if(!file)return;
+
+    const allowedTypes=["image/jpeg","image/png","image/webp"];
+
+    if(!allowedTypes.includes(file.type)){
+        alert("Please select a JPG, PNG or WEBP image.");
+        event.target.value="";
+        return;
+    }
+
+    if(file.size>3*1024*1024){
+        alert("The selected picture is larger than 3 MB. Please choose a smaller image.");
+        event.target.value="";
+        return;
+    }
+
+    selectedProfilePhoto=file;
+
+    if(temporaryPhotoPreview)URL.revokeObjectURL(temporaryPhotoPreview);
+
+    temporaryPhotoPreview=URL.createObjectURL(file);
+    $("photoPreview").src=temporaryPhotoPreview;
+    $("photoStatus").textContent="Picture selected. Click Save Picture to upload.";
+});
+
+$("savePhotoButton").addEventListener("click",async()=>{
+    if(!currentUser){
+        alert("Your student account could not be identified. Please sign in again.");
+        return;
+    }
+
+    if(!selectedProfilePhoto){
+        $("photoStatus").textContent="Please select a picture first.";
+        return;
+    }
+
+    const button=$("savePhotoButton");
+    const status=$("photoStatus");
+    const file=selectedProfilePhoto;
+
+    button.disabled=true;
+    button.textContent="Uploading...";
+    status.textContent="Uploading your profile picture. Please wait...";
+
+    try{
+        const extension=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+        const filePath=currentUser.id+"/"+Date.now()+"."+extension;
+
+        const{data:uploadData,error:uploadError}=await client.storage
+            .from("profile-pictures")
+            .upload(filePath,file,{
+                upsert:false,
+                contentType:file.type,
+                cacheControl:"3600"
+            });
+
+        if(uploadError)throw uploadError;
+
+        const{data:publicData}=client.storage
+            .from("profile-pictures")
+            .getPublicUrl(uploadData.path);
+
+        const publicUrl=publicData.publicUrl;
+
+        const{error:updateError}=await client.from("profiles")
+            .update({avatar_url:publicUrl})
+            .eq("user_id",currentUser.id);
+
+        if(updateError)throw updateError;
+
+        currentProfile.avatar_url=publicUrl;
+        displayStudentAvatar();
+
+        status.textContent="Your profile picture has been saved successfully.";
+        selectedProfilePhoto=null;
+
+        setTimeout(closePhotoModal,1200);
+
+    }catch(error){
+        console.error("Profile picture upload error:",error);
+        status.textContent="Upload failed: "+(error.message||"Please try again.");
+    }finally{
+        button.disabled=false;
+        button.textContent="Save Picture";
+    }
+});
 
 /* MOBILE SIDEBAR */
 const sidebar=$("sidebar");
@@ -503,6 +632,7 @@ document.querySelectorAll(".nav-link[href^='#']").forEach(link=>{
 async function checkStudentLogin(){
     const{data:{session},error:sessionError}=await client.auth.getSession();
     if(sessionError)throw sessionError;
+
     if(!session){
         window.location.replace("login.html");
         return null;
@@ -513,6 +643,7 @@ async function checkStudentLogin(){
         .select("*").eq("user_id",user.id).maybeSingle();
 
     if(profileError)throw profileError;
+
     if(!profile){
         showError("Your student profile could not be found. Please contact the administrator.");
         return null;
@@ -522,25 +653,29 @@ async function checkStudentLogin(){
         window.location.replace("teacher-dashboard.html");
         return null;
     }
+
     if(profile.role==="administrator"){
         window.location.replace("admin-dashboard.html");
         return null;
     }
+
     if(profile.role!=="student"){
         showError("This dashboard is only available to student accounts.");
         return null;
     }
 
     currentProfile=profile;
-    const displayName=profile.full_name||user.user_metadata?.full_name||
-        user.user_metadata?.name||user.email||"Student";
+
+    const displayName=profile.full_name||user.user_metadata?.full_name||user.user_metadata?.name||user.email||"Student";
 
     setText("welcomeMessage","Welcome, "+displayName+"!");
     setText("studentFullName",displayName);
     setText("topStudentName",displayName);
     setText("studentEmail",profile.email||user.email||"Not available");
     setText("studentAccountStatus",(profile.account_status||"Unknown").toUpperCase());
-    $("profileAvatar").textContent=getInitials(displayName);
+
+    displayStudentAvatar();
+
     return user;
 }
 
@@ -549,6 +684,7 @@ async function loadStudentDetails(user){
     try{
         const{data:student,error}=await client.from("students").select("*")
             .eq("user_id",user.id).maybeSingle();
+
         if(error)throw error;
         currentStudent=student;
 
@@ -558,6 +694,7 @@ async function loadStudentDetails(user){
         setText("studentCurriculum",curriculum);
         setText("welcomeCurriculum","Curriculum: "+curriculum);
         setText("welcomeClass","Class: "+studentClass);
+
         return student;
     }catch(error){
         console.error("Student details error:",error);
@@ -617,8 +754,7 @@ async function loadTrialInformation(user){
     if(status==="active"&&validDate&&end<=now)status="expired";
 
     const remainingMilliseconds=validDate?end.getTime()-now.getTime():0;
-    const remainingDays=validDate&&remainingMilliseconds>0?
-        Math.ceil(remainingMilliseconds/86400000):0;
+    const remainingDays=validDate&&remainingMilliseconds>0?Math.ceil(remainingMilliseconds/86400000):0;
 
     setText("trialRemainingDays",status==="active"?remainingDays:0);
     setText("trialStartDate",formatDate(trial.trial_start));
@@ -652,6 +788,7 @@ async function loadRevisionPerformance(user){
         const{data:attempts,error}=await client.from("student_revision_attempts")
             .select("id, question_id, student_answer, is_correct, submitted_at")
             .eq("student_id",user.id).order("submitted_at",{ascending:false});
+
         if(error)throw error;
 
         const records=attempts||[];
@@ -673,6 +810,7 @@ async function loadRevisionPerformance(user){
 async function loadAssignmentOverview(user){
     try{
         const student=currentStudent;
+
         if(!student||!student.curriculum||!student.grade_or_form){
             console.warn("Student curriculum or class is unavailable.");
             return;
@@ -682,10 +820,12 @@ async function loadAssignmentOverview(user){
             .select("id").eq("status","approved")
             .eq("curriculum",student.curriculum)
             .eq("grade_or_form",student.grade_or_form);
+
         if(assignmentError)throw assignmentError;
 
         const available=assignments||[];
         const assignmentIds=available.map(item=>item.id);
+
         setText("cardAvailableAssignments",available.length);
         setText("overviewAssignments",available.length);
 
@@ -699,16 +839,19 @@ async function loadAssignmentOverview(user){
             .select("id, assignment_id, submission_status, reviewed_at, submitted_at")
             .eq("user_id",user.id).in("assignment_id",assignmentIds)
             .order("submitted_at",{ascending:false});
+
         if(submissionError)throw submissionError;
 
         const records=submissions||[];
         const latestByAssignment=new Map();
+
         records.forEach(record=>{
             if(!latestByAssignment.has(record.assignment_id))
                 latestByAssignment.set(record.assignment_id,record);
         });
 
         const latestSubmissions=Array.from(latestByAssignment.values());
+
         const awaiting=latestSubmissions.filter(record=>{
             const status=(record.submission_status||"").toLowerCase();
             return!record.reviewed_at&&status!=="reviewed";
@@ -727,6 +870,7 @@ async function loadSubscription(user){
         const{data,error}=await client.from("subscriptions").select("*")
             .eq("user_id",user.id).order("created_at",{ascending:false})
             .limit(1).maybeSingle();
+
         if(error)throw error;
 
         if(!data){
@@ -762,7 +906,7 @@ async function loadSubscription(user){
     }
 }
 
-/* EXISTING ALETECH TRIAL NOTIFICATIONS - KEPT SEPARATE */
+/* FREE TRIAL NOTIFICATIONS */
 async function loadStudentNotifications(user){
     const list=$("notificationList");
     const message=$("notificationMessage");
@@ -772,9 +916,11 @@ async function loadStudentNotifications(user){
         const{data:notifications,error}=await client.from("student_notifications")
             .select("id, notification_type, title, message, is_read, created_at")
             .eq("user_id",user.id).order("created_at",{ascending:false}).limit(20);
+
         if(error)throw error;
 
         const records=notifications||[];
+
         if(records.length===0){
             message.textContent="You have no free-trial notifications at the moment.";
             setText("overviewNotifications",0);
@@ -794,8 +940,10 @@ async function loadStudentNotifications(user){
 
             const title=document.createElement("h4");
             title.textContent=notification.title||"ALETECH Notification";
+
             const body=document.createElement("p");
             body.textContent=notification.message||"";
+
             const date=document.createElement("span");
             date.className="notification-date";
             date.textContent="Received: "+formatDate(notification.created_at);
@@ -811,10 +959,12 @@ async function loadStudentNotifications(user){
                 button.addEventListener("click",async()=>{
                     button.disabled=true;
                     button.textContent="Updating...";
+
                     const{error:updateError}=await client.rpc(
                         "mark_student_notification_read",
                         {p_notification_id:notification.id}
                     );
+
                     if(updateError){
                         console.error(updateError);
                         alert("Unable to update notification. Please try again.");
@@ -822,10 +972,13 @@ async function loadStudentNotifications(user){
                         button.textContent="Mark as Read";
                         return;
                     }
+
                     await loadStudentNotifications(user);
                 });
+
                 item.appendChild(button);
             }
+
             list.appendChild(item);
         });
     }catch(error){
@@ -834,22 +987,19 @@ async function loadStudentNotifications(user){
     }
 }
 
-/* SAFE INTERNAL NOTIFICATION LINKS */
+/* SAFE NOTIFICATION LINKS */
 function getSafeNotificationUrl(value){
     if(!value||typeof value!=="string")return null;
     const url=value.trim();
 
-    // Only allow local HTML pages or in-page anchors.
     if(/^#[a-zA-Z0-9_-]+$/.test(url))return url;
 
-    if(
-        /^[a-zA-Z0-9_-]+\.html(?:\?[a-zA-Z0-9_=&%-]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(url)
-    )return url;
+    if(/^[a-zA-Z0-9_-]+\.html(?:\?[a-zA-Z0-9_=&%-]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(url))return url;
 
     return null;
 }
 
-/* SHARED NOTIFICATIONS TABLE */
+/* SHARED NOTIFICATIONS */
 function updateSharedUnreadCounters(){
     const unread=sharedNotifications.filter(item=>!item.is_read).length;
 
@@ -869,12 +1019,9 @@ function renderSharedNotificationList(){
 
     updateSharedUnreadCounters();
 
-    setText(
-        "sharedPanelStatus",
-        sharedNotifications.length
-            ? sharedNotifications.length+" recent notification(s), "+unread+" unread."
-            : "You have no shared ALETECH notifications yet."
-    );
+    setText("sharedPanelStatus",sharedNotifications.length
+        ?sharedNotifications.length+" recent notification(s), "+unread+" unread."
+        :"You have no shared ALETECH notifications yet.");
 
     dropdown.replaceChildren();
     fullList.replaceChildren();
@@ -986,11 +1133,7 @@ async function loadSharedNotifications(){
         renderSharedNotificationList();
     }catch(error){
         console.error("Shared notification loading error:",error);
-        setText(
-            "sharedPanelStatus",
-            "Unable to load shared notifications. Please check your connection or contact the administrator."
-        );
-
+        setText("sharedPanelStatus","Unable to load shared notifications. Please check your connection or contact the administrator.");
         $("sharedDropdownContent").textContent="Unable to load notifications.";
     }finally{
         sharedNotificationLoading=false;
@@ -1017,9 +1160,7 @@ async function markSharedNotificationRead(notificationId){
 async function markAllSharedNotificationsRead(){
     if(!currentUser)return;
 
-    const unreadIds=sharedNotifications
-        .filter(item=>!item.is_read)
-        .map(item=>item.id);
+    const unreadIds=sharedNotifications.filter(item=>!item.is_read).map(item=>item.id);
 
     if(unreadIds.length===0){
         setText("sharedPanelStatus","There are no unread shared notifications.");
@@ -1057,7 +1198,6 @@ $("sharedNotificationClose").addEventListener("click",()=>{
 $("sharedMarkAllRead").addEventListener("click",markAllSharedNotificationsRead);
 $("sharedRefreshButton").addEventListener("click",loadSharedNotifications);
 
-/* Close dropdown when clicking elsewhere */
 document.addEventListener("click",event=>{
     const wrap=document.querySelector(".shared-notification-wrap");
     if(wrap&&!wrap.contains(event.target)){
@@ -1072,25 +1212,17 @@ function startSharedNotificationUpdates(){
 
     stopSharedNotificationUpdates();
 
-    sharedNotificationChannel=client.channel(
-        "student-shared-notifications-"+currentUser.id
-    ).on(
-        "postgres_changes",
-        {
+    sharedNotificationChannel=client.channel("student-shared-notifications-"+currentUser.id)
+        .on("postgres_changes",{
             event:"*",
             schema:"public",
             table:"notifications",
             filter:"user_id=eq."+currentUser.id
-        },
-        ()=>{
-            loadSharedNotifications();
-        }
-    ).subscribe();
+        },()=>loadSharedNotifications())
+        .subscribe();
 
     sharedNotificationInterval=setInterval(()=>{
-        if(document.visibilityState==="visible"&&currentUser){
-            loadSharedNotifications();
-        }
+        if(document.visibilityState==="visible"&&currentUser)loadSharedNotifications();
     },30000);
 }
 
@@ -1106,7 +1238,7 @@ function stopSharedNotificationUpdates(){
     }
 }
 
-/* TEACHER MESSAGE NOTIFICATIONS - EXISTING FUNCTIONALITY */
+/* TEACHER MESSAGE NOTIFICATIONS */
 async function loadTeacherMessageNotifications(user){
     if(!user||teacherMessageNotificationLoading)return;
     teacherMessageNotificationLoading=true;
@@ -1119,6 +1251,7 @@ async function loadTeacherMessageNotifications(user){
         const{data:questions,error:questionError}=await client.from("student_questions")
             .select("id, subject_name, question, teacher_response, teacher_response_at, teacher_response_read_at, created_at")
             .eq("user_id",user.id).order("created_at",{ascending:false});
+
         if(questionError)throw questionError;
 
         const questionRecords=questions||[];
@@ -1131,10 +1264,12 @@ async function loadTeacherMessageNotifications(user){
         }
 
         const questionIds=questionRecords.map(item=>item.id);
+
         const{data:teacherMessages,error:messagesError}=await client.from("student_question_messages")
             .select("id, question_id, sender_role, message, created_at, read_at")
             .in("question_id",questionIds).eq("sender_role","teacher")
             .order("created_at",{ascending:false});
+
         if(messagesError)throw messagesError;
 
         const messageRecords=teacherMessages||[];
@@ -1148,6 +1283,7 @@ async function loadTeacherMessageNotifications(user){
         const totalUnread=unreadFirstReplies+unreadFollowUps;
 
         countBadge.textContent=totalUnread+" unread "+(totalUnread===1?"message":"messages");
+
         message.textContent=totalUnread>0
             ?"You have "+totalUnread+" unread teacher message(s). Select a notification to open the conversation."
             :"You have no unread teacher messages. Your recent teacher messages are shown below.";
@@ -1170,6 +1306,7 @@ async function loadTeacherMessageNotifications(user){
         messageRecords.forEach(item=>{
             const question=questionRecords.find(record=>record.id===item.question_id);
             if(!question)return;
+
             history.push({
                 questionId:question.id,
                 subject:question.subject_name||"General Question",
@@ -1294,6 +1431,7 @@ $("logoutButton").addEventListener("click",async()=>{
     stopSharedNotificationUpdates();
 
     const{error}=await client.auth.signOut();
+
     if(error){
         console.error(error);
         alert("Unable to log out. Please try again.");
@@ -1318,10 +1456,7 @@ async function loadDashboard(){
         startSharedNotificationUpdates();
     }catch(error){
         console.error("Dashboard initialisation error:",error);
-        showError(
-            "Unable to load your student dashboard. Please refresh the page or sign in again. Details: "+
-            (error.message||"Unknown error")
-        );
+        showError("Unable to load your student dashboard. Please refresh the page or sign in again. Details: "+(error.message||"Unknown error"));
     }
 }
 
@@ -1335,7 +1470,7 @@ setInterval(()=>{
     }
 },20000);
 
-/* REFRESH NOTIFICATIONS WHEN STUDENT RETURNS TO THE TAB */
+/* REFRESH NOTIFICATIONS WHEN STUDENT RETURNS TO TAB */
 document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible"&&currentUser){
         loadTeacherMessageNotifications(currentUser);
@@ -1343,11 +1478,10 @@ document.addEventListener("visibilitychange",()=>{
     }
 });
 
-/* CLEAN UP REALTIME WHEN THE PAGE IS LEFT */
+/* CLEAN UP REALTIME WHEN PAGE IS LEFT */
 window.addEventListener("beforeunload",()=>{
     stopSharedNotificationUpdates();
 });
 </script>
 </body>
 </html>
-```
