@@ -191,6 +191,7 @@ button:disabled {
 
 <nav>
     <a href="teacher-dashboard.html">Dashboard</a>
+    <a href="teacher-subjects.html">My Subjects</a>
     <a href="index.html">Home</a>
 </nav>
 
@@ -201,6 +202,8 @@ button:disabled {
     </div>
 
     <div id="mainContent" class="hidden">
+
+        <div id="selectedCourseNotice" class="info hidden"></div>
 
         <!-- INDIVIDUAL QUESTIONS -->
 
@@ -395,11 +398,19 @@ const client = window.supabase.createClient(
 let currentUser = null;
 let approvedCourses = [];
 
+/* READ COURSE ID FROM THE PAGE URL */
+
+const pageParams = new URLSearchParams(window.location.search);
+const requestedCourseId = pageParams.get("course_id");
+
 const accessMessage = document.getElementById("accessMessage");
 const mainContent = document.getElementById("mainContent");
 
 const questionCourse = document.getElementById("questionCourse");
 const documentCourse = document.getElementById("documentCourse");
+
+const selectedCourseNotice =
+    document.getElementById("selectedCourseNotice");
 
 const questionType = document.getElementById("questionType");
 const mcqFields = document.getElementById("mcqFields");
@@ -435,6 +446,45 @@ function populateCourseSelect(selectElement) {
 
         selectElement.appendChild(option);
     });
+}
+
+/* AUTOMATICALLY SELECT THE REQUESTED COURSE */
+
+function selectRequestedCourse() {
+
+    if (!requestedCourseId) {
+        return;
+    }
+
+    const matchingCourse = approvedCourses.find(
+        course => String(course.id) === String(requestedCourseId)
+    );
+
+    if (matchingCourse) {
+
+        questionCourse.value = String(matchingCourse.id);
+
+        documentCourse.value = String(matchingCourse.id);
+
+        selectedCourseNotice.textContent =
+            "Selected course: " +
+            matchingCourse.course_title +
+            ". Both upload forms have automatically selected this course. " +
+            "You can change the course in either form if necessary.";
+
+        selectedCourseNotice.classList.remove("hidden");
+
+    } else {
+
+        questionCourse.value = "";
+        documentCourse.value = "";
+
+        selectedCourseNotice.textContent =
+            "The requested course could not be found among your approved courses. " +
+            "Please select the correct approved course manually in each form.";
+
+        selectedCourseNotice.classList.remove("hidden");
+    }
 }
 
 /* CHECK TEACHER ACCOUNT */
@@ -509,6 +559,10 @@ async function loadApprovedCourses() {
 
     populateCourseSelect(questionCourse);
     populateCourseSelect(documentCourse);
+
+    /* APPLY COURSE ID FROM MY COURSE CONTENT */
+
+    selectRequestedCourse();
 
     accessMessage.classList.add("hidden");
     mainContent.classList.remove("hidden");
@@ -659,6 +713,10 @@ questionForm.addEventListener("submit", async function(event) {
 
         questionForm.reset();
 
+        /* KEEP THE SELECTED COURSE AFTER SUBMISSION */
+
+        questionCourse.value = String(selectedCourse.id);
+
         mcqFields.classList.add("hidden");
 
         ["optionA", "optionB", "optionC", "optionD"].forEach(id => {
@@ -766,12 +824,6 @@ documentForm.addEventListener("submit", async function(event) {
 
     try {
 
-        /*
-          IMPORTANT:
-          The first folder must be the numeric course ID.
-          This matches your existing Supabase Storage policy.
-        */
-
         const safeFileName = file.name
             .replace(/[^a-zA-Z0-9._-]/g, "_");
 
@@ -839,6 +891,10 @@ documentForm.addEventListener("submit", async function(event) {
         );
 
         documentForm.reset();
+
+        /* KEEP THE SELECTED COURSE AFTER UPLOAD */
+
+        documentCourse.value = String(selectedCourse.id);
 
     } catch (error) {
 
