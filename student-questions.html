@@ -36,11 +36,14 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .status.answered{background:#dcfce7;color:#166534}
 .unread-badge{display:inline-block;background:#b91c1c;color:white;padding:2px 7px;border-radius:20px;font-size:11px;margin-left:5px}
 .conversation{border:1px solid #e0e6ee;border-radius:8px;padding:15px;min-height:250px;max-height:500px;overflow-y:auto;background:#f8fafc;margin-bottom:15px}
-.message{padding:12px;border-radius:8px;margin-bottom:12px;max-width:90%;overflow-wrap:anywhere}
+.message{padding:12px;border-radius:8px;margin-bottom:12px;max-width:95%;overflow-wrap:anywhere}
 .message.student{background:#dceafe;margin-left:auto}
 .message.teacher{background:#dcfce7;margin-right:auto}
-.message .sender{font-size:13px;font-weight:bold;color:#123b70;margin-bottom:7px}
+.message-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.message .sender{font-size:13px;font-weight:bold;color:#123b70}
 .message .date{font-size:11px;color:#64748b;margin-top:7px}
+.avatar{width:36px;height:36px;min-width:36px;border-radius:50%;background:#123b70;color:white;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;overflow:hidden;position:relative}
+.avatar img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .original-question{background:#eaf1fb;border-left:4px solid #123b70;padding:13px;border-radius:5px;margin-bottom:15px;overflow-wrap:anywhere}
 .original-question strong{color:#123b70}
 .empty{color:#64748b;text-align:center;padding:25px 10px}
@@ -73,11 +76,9 @@ footer{text-align:center;padding:22px;margin-top:30px;color:#64748b;font-size:13
 <div class="layout">
 
 <section class="panel">
-
 <h3>Ask a New Question</h3>
 
 <form id="questionForm">
-
 <label for="subject">Select Subject</label>
 <select id="subject" required>
 <option value="">Select subject</option>
@@ -98,7 +99,6 @@ footer{text-align:center;padding:22px;margin-top:30px;color:#64748b;font-size:13
 
 <label for="question">Your Question</label>
 <textarea id="question" required maxlength="5000" placeholder="Type your academic question here..."></textarea>
-
 <button type="submit" class="primary full" id="submitQuestion">Submit Question</button>
 </form>
 
@@ -106,35 +106,27 @@ footer{text-align:center;padding:22px;margin-top:30px;color:#64748b;font-size:13
 
 <h3>My Questions</h3>
 <button class="refresh-button" id="refreshButton">Refresh Questions</button>
-
 <div id="questionList" class="question-list">
 <p class="empty">Loading your questions...</p>
 </div>
-
 </section>
 
 <section class="panel">
-
 <h3>Conversation</h3>
-
 <div id="conversationHeading">
 <p class="empty">Select a question to view its conversation.</p>
 </div>
-
 <div id="conversation" class="conversation">
 <p class="empty">Your conversation will appear here.</p>
 </div>
 
 <form id="replyForm" style="display:none">
-
 <label for="replyMessage">Send a Follow-up Message</label>
 <textarea id="replyMessage" required maxlength="5000" placeholder="Write your follow-up question or clarification..."></textarea>
-
 <button type="submit" class="primary full" id="sendReply">Send Message</button>
-
 </form>
-
 </section>
+
 </div>
 </div>
 
@@ -146,10 +138,10 @@ footer{text-align:center;padding:22px;margin-top:30px;color:#64748b;font-size:13
 <script>
 const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 let currentUser=null;
+let currentProfile=null;
 let currentQuestionId=null;
 let currentQuestions=[];
 let refreshTimer=null;
@@ -167,11 +159,7 @@ function showNotice(message,type="info"){
 
 function escapeHTML(value){
     return String(value??"").replace(/[&<>"']/g,char=>({
-        "&":"&amp;",
-        "<":"&lt;",
-        ">":"&gt;",
-        '"':"&quot;",
-        "'":"&#039;"
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
     }[char]));
 }
 
@@ -182,46 +170,62 @@ function formatDate(value){
     return date.toLocaleString();
 }
 
-/*
-  Retrieve actual teacher names securely through
-  the get_teacher_names Supabase function.
-*/
-async function loadTeacherNames(userIds){
+function firstTwoNames(fullName){
+    const parts=String(fullName||"Student").trim().split(/\s+/).filter(Boolean);
+    return parts.slice(0,2).join(" ")||"Student";
+}
 
-    const uniqueIds=[...new Set(
-        (userIds||[]).filter(id=>typeof id==="string"&&id.length>0)
-    )];
+function safeImageUrl(url){
+    const value=String(url||"").trim();
+    return /^https?:\/\//i.test(value)?value:"";
+}
 
+function avatarMarkup(name,url){
+    const safeName=String(name||"User").trim();
+    const initials=safeName.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"U";
+    const image=safeImageUrl(url);
+
+    return `
+        <span class="avatar">
+            ${escapeHTML(initials)}
+            ${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(safeName)}" onerror="this.style.display='none'">`:""}
+        </span>
+    `;
+}
+
+async function loadTeacherProfiles(userIds){
+    const uniqueIds=[...new Set((userIds||[]).filter(id=>typeof id==="string"&&id.length>0))];
     if(!uniqueIds.length)return {};
 
-    const {data,error}=await db.rpc("get_teacher_names",{
+    const {data,error}=await db.rpc("get_teacher_profiles_for_support",{
         p_user_ids:uniqueIds
     });
 
     if(error){
-        console.error("Teacher name lookup failed:",error);
+        console.error("Teacher profile lookup failed:",error);
         return {};
     }
 
-    const names={};
-
+    const profiles={};
     (data||[]).forEach(teacher=>{
-        names[teacher.user_id]=teacher.full_name||"Teacher";
+        profiles[teacher.user_id]={
+            display_name:teacher.display_name||"Teacher",
+            avatar_url:teacher.avatar_url||""
+        };
     });
-
-    return names;
+    return profiles;
 }
 
-function getTeacherDisplayName(userId,names){
-    if(!userId)return "Teacher (name unavailable)";
-    return names[userId]||"Teacher (name unavailable)";
+function getTeacherProfile(userId,profiles){
+    return profiles[userId]||{
+        display_name:"Teacher (name unavailable)",
+        avatar_url:""
+    };
 }
 
 async function initializePage(){
     try{
-
         const {data:{session},error:sessionError}=await db.auth.getSession();
-
         if(sessionError)throw sessionError;
 
         if(!session){
@@ -233,12 +237,11 @@ async function initializePage(){
 
         const {data:profile,error:profileError}=await db
             .from("profiles")
-            .select("role,account_status,full_name")
+            .select("role,account_status,full_name,avatar_url")
             .eq("user_id",currentUser.id)
             .maybeSingle();
 
         if(profileError)throw profileError;
-
         if(!profile){
             showNotice("Your account profile could not be found. Please contact the administrator.","error");
             return;
@@ -248,25 +251,21 @@ async function initializePage(){
             window.location.href="teacher-questions.html";
             return;
         }
-
         if(profile.role==="administrator"){
             window.location.href="admin-dashboard.html";
             return;
         }
-
         if(profile.role!=="student"||profile.account_status!=="active"){
             showNotice("Your student account is not active. Please contact the administrator.","error");
             return;
         }
 
+        currentProfile=profile;
         await loadQuestions();
-
         await openInitialDeepLink();
 
         refreshTimer=setInterval(async()=>{
-            if(!document.hidden&&!openingConversation){
-                await loadQuestions(true);
-            }
+            if(!document.hidden&&!openingConversation)await loadQuestions(true);
         },20000);
 
     }catch(error){
@@ -276,14 +275,10 @@ async function initializePage(){
 }
 
 async function loadQuestions(silent=false){
-
     if(!currentUser)return;
-
     const list=document.getElementById("questionList");
 
-    if(!silent){
-        list.innerHTML='<p class="empty">Loading questions...</p>';
-    }
+    if(!silent)list.innerHTML='<p class="empty">Loading questions...</p>';
 
     const {data,error}=await db
         .from("student_questions")
@@ -293,21 +288,17 @@ async function loadQuestions(silent=false){
 
     if(error){
         console.error(error);
-
         if(!silent){
             list.innerHTML='<p class="empty">Unable to load questions.</p>';
             showNotice("Could not load your questions: "+error.message,"error");
         }
-
         return;
     }
 
     currentQuestions=data||[];
-
     const unreadCounts={};
 
     for(const q of currentQuestions){
-
         const {data:unread,error:unreadError}=await db
             .from("student_question_messages")
             .select("id")
@@ -315,21 +306,16 @@ async function loadQuestions(silent=false){
             .eq("sender_role","teacher")
             .is("read_at",null);
 
-        if(!unreadError){
-            unreadCounts[q.id]=(unread||[]).length;
-        }else{
-            console.error("Unable to load unread messages:",unreadError);
-        }
+        if(!unreadError)unreadCounts[q.id]=(unread||[]).length;
+        else console.error("Unable to load unread messages:",unreadError);
     }
 
     currentQuestions=currentQuestions.map(q=>{
-
         const firstReplyUnread=!!q.teacher_response&&!q.teacher_response_read_at;
-
         return {
             ...q,
             unreadFollowUpCount:unreadCounts[q.id]||0,
-            firstReplyUnread:firstReplyUnread,
+            firstReplyUnread,
             unreadCount:(unreadCounts[q.id]||0)+(firstReplyUnread?1:0)
         };
     });
@@ -337,14 +323,9 @@ async function loadQuestions(silent=false){
     renderQuestionList();
 
     if(currentQuestionId){
-
-        const stillExists=currentQuestions.some(
-            q=>String(q.id)===String(currentQuestionId)
-        );
-
-        if(stillExists){
-            await openConversation(currentQuestionId,true);
-        }else{
+        const stillExists=currentQuestions.some(q=>String(q.id)===String(currentQuestionId));
+        if(stillExists)await openConversation(currentQuestionId,true);
+        else{
             currentQuestionId=null;
             resetConversation();
         }
@@ -352,14 +333,10 @@ async function loadQuestions(silent=false){
 }
 
 async function openInitialDeepLink(){
-
     if(initialDeepLinkHandled)return;
-
     initialDeepLinkHandled=true;
 
-    const params=new URLSearchParams(window.location.search);
-    const requestedQuestionId=params.get("question");
-
+    const requestedQuestionId=new URLSearchParams(window.location.search).get("question");
     if(!requestedQuestionId)return;
 
     if(!/^\d+$/.test(requestedQuestionId)){
@@ -367,20 +344,15 @@ async function openInitialDeepLink(){
         return;
     }
 
-    const question=currentQuestions.find(
-        q=>String(q.id)===String(requestedQuestionId)
-    );
-
+    const question=currentQuestions.find(q=>String(q.id)===String(requestedQuestionId));
     if(!question){
         showNotice("That conversation could not be found in your account.","error");
         return;
     }
-
     await openConversation(requestedQuestionId);
 }
 
 function renderQuestionList(){
-
     const list=document.getElementById("questionList");
 
     if(!currentQuestions.length){
@@ -389,7 +361,6 @@ function renderQuestionList(){
     }
 
     list.innerHTML=currentQuestions.map(q=>{
-
         const active=String(q.id)===String(currentQuestionId)?"active":"";
         const answered=q.status==="answered"||!!q.teacher_response;
         const unread=q.unreadCount||0;
@@ -400,8 +371,7 @@ function renderQuestionList(){
                 ${unread?`<span class="unread-badge">${unread} unread</span>`:""}
             </strong>
             <div>${escapeHTML(q.question.substring(0,90))}${q.question.length>90?"...":""}</div>
-            <small>${escapeHTML(formatDate(q.created_at))}</small>
-            <br>
+            <small>${escapeHTML(formatDate(q.created_at))}</small><br>
             <span class="status ${answered?"answered":""}">
                 ${answered?"Answered":"Awaiting teacher reply"}
             </span>
@@ -409,60 +379,41 @@ function renderQuestionList(){
     }).join("");
 
     list.querySelectorAll(".question-item").forEach(item=>{
-        item.addEventListener("click",()=>{
-            openConversation(item.dataset.id);
-        });
+        item.addEventListener("click",()=>openConversation(item.dataset.id));
     });
 }
 
 function resetConversation(){
-
     document.getElementById("conversationHeading").innerHTML=
         '<p class="empty">Select a question to view its conversation.</p>';
-
     document.getElementById("conversation").innerHTML=
         '<p class="empty">Your conversation will appear here.</p>';
-
     document.getElementById("replyForm").style.display="none";
-
     renderQuestionList();
 }
 
 async function markMessagesAsRead(questionId){
-
     const {error}=await db.rpc("mark_student_question_notifications_read",{
         p_question_id:Number(questionId)
     });
 
     if(error){
         console.error("Unable to mark incoming messages as read:",error);
-
-        showNotice(
-            "The conversation opened, but its read status could not be updated. "+error.message,
-            "error"
-        );
-
+        showNotice("The conversation opened, but its read status could not be updated. "+error.message,"error");
         return false;
     }
-
     return true;
 }
 
 async function openConversation(questionId,silent=false){
-
     if(openingConversation)return;
 
     openingConversation=true;
     currentQuestionId=questionId;
-
     renderQuestionList();
 
     try{
-
-        const question=currentQuestions.find(
-            q=>String(q.id)===String(questionId)
-        );
-
+        const question=currentQuestions.find(q=>String(q.id)===String(questionId));
         if(!question)return;
 
         document.getElementById("conversationHeading").innerHTML=`
@@ -471,17 +422,11 @@ async function openConversation(questionId,silent=false){
         `;
 
         const conversation=document.getElementById("conversation");
-
-        if(!silent){
-            conversation.innerHTML='<p class="empty">Loading conversation...</p>';
-        }
-
+        if(!silent)conversation.innerHTML='<p class="empty">Loading conversation...</p>';
         document.getElementById("replyForm").style.display="block";
 
-        // Mark incoming teacher messages as read.
         const readSuccessfully=await markMessagesAsRead(questionId);
 
-        // Load conversation messages.
         const {data:messages,error}=await db
             .from("student_question_messages")
             .select("id,sender_id,sender_role,message,created_at,read_at")
@@ -491,21 +436,15 @@ async function openConversation(questionId,silent=false){
         if(error)throw error;
 
         const teacherIds=[];
+        if(question.teacher_response_by)teacherIds.push(question.teacher_response_by);
 
-        // Include the teacher who sent the first answer.
-        if(question.teacher_response_by){
-            teacherIds.push(question.teacher_response_by);
-        }
-
-        // Include teachers who sent follow-up messages.
         (messages||[]).forEach(message=>{
-            if(message.sender_role==="teacher"&&message.sender_id){
-                teacherIds.push(message.sender_id);
-            }
+            if(message.sender_role==="teacher"&&message.sender_id)teacherIds.push(message.sender_id);
         });
 
-        // Securely retrieve the teachers' actual names.
-        const teacherNames=await loadTeacherNames(teacherIds);
+        const teacherProfiles=await loadTeacherProfiles(teacherIds);
+        const studentName=firstTwoNames(currentProfile?.full_name);
+        const studentAvatar=currentProfile?.avatar_url||"";
 
         let html=`
             <div class="original-question">
@@ -515,39 +454,33 @@ async function openConversation(questionId,silent=false){
             </div>
         `;
 
-        // Display the first teacher response and actual teacher name.
         if(question.teacher_response){
-
-            const firstTeacherName=getTeacherDisplayName(
-                question.teacher_response_by,
-                teacherNames
-            );
-
+            const teacher=getTeacherProfile(question.teacher_response_by,teacherProfiles);
             html+=`
                 <div class="message teacher">
-                    <div class="sender">
-                        ${escapeHTML(firstTeacherName)} (Teacher)
+                    <div class="message-top">
+                        ${avatarMarkup(teacher.display_name,teacher.avatar_url)}
+                        <div class="sender">${escapeHTML(teacher.display_name)}</div>
                     </div>
                     <div>${escapeHTML(question.teacher_response).replace(/\n/g,"<br>")}</div>
-                    <div class="date">
-                        ${escapeHTML(formatDate(question.teacher_response_at||question.created_at))}
-                    </div>
+                    <div class="date">${escapeHTML(formatDate(question.teacher_response_at||question.created_at))}</div>
                 </div>
             `;
         }
 
-        // Display subsequent messages with actual sender identities.
         (messages||[]).forEach(message=>{
-
             const isTeacher=message.sender_role==="teacher";
-
-            const senderName=isTeacher
-                ?getTeacherDisplayName(message.sender_id,teacherNames)+" (Teacher)"
-                :"You (Student)";
+            const sender=isTeacher?getTeacherProfile(message.sender_id,teacherProfiles):{
+                display_name:studentName,
+                avatar_url:studentAvatar
+            };
 
             html+=`
                 <div class="message ${isTeacher?"teacher":"student"}">
-                    <div class="sender">${escapeHTML(senderName)}</div>
+                    <div class="message-top">
+                        ${avatarMarkup(sender.display_name,sender.avatar_url)}
+                        <div class="sender">${escapeHTML(sender.display_name)}</div>
+                    </div>
                     <div>${escapeHTML(message.message).replace(/\n/g,"<br>")}</div>
                     <div class="date">${escapeHTML(formatDate(message.created_at))}</div>
                 </div>
@@ -557,28 +490,20 @@ async function openConversation(questionId,silent=false){
         conversation.innerHTML=html;
         conversation.scrollTop=conversation.scrollHeight;
 
-        if(readSuccessfully){
-            await loadQuestionUnreadCountsOnly();
-        }
+        if(readSuccessfully)await loadQuestionUnreadCountsOnly();
 
     }catch(error){
-
         console.error(error);
-
         document.getElementById("conversation").innerHTML=
             '<p class="empty">Unable to load conversation.</p>';
-
         showNotice("Could not load conversation: "+error.message,"error");
-
     }finally{
         openingConversation=false;
     }
 }
 
 async function loadQuestionUnreadCountsOnly(){
-
     for(const q of currentQuestions){
-
         const {data,error}=await db
             .from("student_question_messages")
             .select("id")
@@ -586,9 +511,7 @@ async function loadQuestionUnreadCountsOnly(){
             .eq("sender_role","teacher")
             .is("read_at",null);
 
-        if(!error){
-            q.unreadFollowUpCount=(data||[]).length;
-        }
+        if(!error)q.unreadFollowUpCount=(data||[]).length;
 
         const {data:updatedQuestion,error:questionError}=await db
             .from("student_questions")
@@ -602,15 +525,12 @@ async function loadQuestionUnreadCountsOnly(){
         }
 
         q.firstReplyUnread=!!q.teacher_response&&!q.teacher_response_read_at;
-
         q.unreadCount=(q.unreadFollowUpCount||0)+(q.firstReplyUnread?1:0);
     }
-
     renderQuestionList();
 }
 
 document.getElementById("questionForm").addEventListener("submit",async function(event){
-
     event.preventDefault();
 
     const subject=document.getElementById("subject").value.trim();
@@ -626,44 +546,30 @@ document.getElementById("questionForm").addEventListener("submit",async function
     button.textContent="Submitting...";
 
     try{
-
         const {data,error}=await db
             .from("student_questions")
-            .insert({
-                user_id:currentUser.id,
-                subject_name:subject,
-                question:question
-            })
+            .insert({user_id:currentUser.id,subject_name:subject,question})
             .select("id")
             .single();
 
         if(error)throw error;
 
         document.getElementById("questionForm").reset();
-
         showNotice("Your question has been submitted successfully.","success");
-
         await loadQuestions();
 
-        if(data&&data.id){
-            await openConversation(data.id);
-        }
+        if(data?.id)await openConversation(data.id);
 
     }catch(error){
-
         console.error(error);
-
         showNotice("Question submission failed: "+error.message,"error");
-
     }finally{
-
         button.disabled=false;
         button.textContent="Submit Question";
     }
 });
 
 document.getElementById("replyForm").addEventListener("submit",async function(event){
-
     event.preventDefault();
 
     if(!currentQuestionId){
@@ -683,7 +589,6 @@ document.getElementById("replyForm").addEventListener("submit",async function(ev
     button.textContent="Sending...";
 
     try{
-
         const {error}=await db.rpc("send_student_question_message",{
             p_question_id:Number(currentQuestionId),
             p_message:message
@@ -692,19 +597,13 @@ document.getElementById("replyForm").addEventListener("submit",async function(ev
         if(error)throw error;
 
         document.getElementById("replyMessage").value="";
-
         showNotice("Your message has been sent.","success");
-
         await loadQuestions();
 
     }catch(error){
-
         console.error(error);
-
         showNotice("Message could not be sent: "+error.message,"error");
-
     }finally{
-
         button.disabled=false;
         button.textContent="Send Message";
     }
@@ -716,12 +615,10 @@ document.getElementById("refreshButton").addEventListener("click",async()=>{
 });
 
 document.addEventListener("visibilitychange",()=>{
-    if(!document.hidden&&currentUser){
-        loadQuestions(true);
-    }
+    if(!document.hidden&&currentUser)loadQuestions(true);
 });
 
-db.auth.onAuthStateChange((event)=>{
+db.auth.onAuthStateChange(event=>{
     if(event==="SIGNED_OUT"){
         if(refreshTimer)clearInterval(refreshTimer);
         window.location.href="login.html";
@@ -734,6 +631,5 @@ window.addEventListener("beforeunload",()=>{
 
 initializePage();
 </script>
-
 </body>
 </html>
