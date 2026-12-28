@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -635,7 +635,8 @@ function renderCourses() {
 
             ${
                 statusValue === "approved"
-                ? `<a class="course-action" href="teacher-content.html">
+                ? `<a class="course-action"
+                    href="teacher-content.html?course_id=${encodeURIComponent(course.id)}">
                     Open Course Content
                    </a>`
                 : `<div class="waiting-message">
@@ -785,3 +786,4 @@ checkTeacherAccess();
 
 </body>
 </html>
+```
