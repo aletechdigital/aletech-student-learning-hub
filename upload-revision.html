@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -109,6 +108,12 @@ input, select, textarea {
     color: var(--text);
 }
 
+input::placeholder,
+textarea::placeholder {
+    color: #68788b;
+    opacity: 1;
+}
+
 input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--navy);
@@ -133,6 +138,14 @@ textarea {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 15px;
+}
+
+.topic-examples {
+    display: block;
+    margin-top: 7px;
+    color: #52657a;
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 .submit-button {
@@ -285,13 +298,20 @@ footer {
                 <option>Kenyan CBC Curriculum</option>
             </select>
 
+            <!-- QUESTION TITLE -->
+
             <label for="question_title">Question Title / Topic</label>
+
             <input
                 type="text"
                 id="question_title"
-                placeholder="e.g. Trigonometry, Quadratic Equations, Probability"
+                placeholder="Enter question topic"
                 required
             >
+
+            <small class="topic-examples">
+                Examples: Trigonometry, Quadratic Equations, Probability.
+            </small>
 
             <label for="question_type">Question Type</label>
             <select id="question_type" required>
@@ -305,6 +325,8 @@ footer {
                 placeholder="Enter the revision question here..."
                 required
             ></textarea>
+
+            <!-- MULTIPLE CHOICE QUESTIONS -->
 
             <div id="multipleChoiceSection" class="question-section">
 
@@ -341,6 +363,7 @@ footer {
             <div id="multipleChoiceAnswer" class="question-section">
 
                 <label for="correct_answer">Correct Answer</label>
+
                 <select id="correct_answer">
                     <option value="">Select Correct Answer</option>
                     <option value="A">Option A</option>
@@ -350,6 +373,8 @@ footer {
                 </select>
 
             </div>
+
+            <!-- WRITTEN QUESTIONS -->
 
             <div id="writtenSection" class="question-section">
 
@@ -365,6 +390,7 @@ footer {
             </div>
 
             <label for="explanation">Explanation (Optional)</label>
+
             <textarea
                 id="explanation"
                 placeholder="Enter an explanation to help students understand the answer..."
@@ -438,21 +464,15 @@ let teacherCourses = [];
 /* DISPLAY MESSAGES */
 
 function showMessage(text, type) {
-
     message.textContent = text;
-
     message.className = type;
-
 }
 
 /* RESET MESSAGE */
 
 function clearMessage() {
-
     message.textContent = "";
-
     message.className = "";
-
 }
 
 /* QUESTION TYPE CONTROL */
@@ -473,25 +493,18 @@ function updateQuestionType() {
         isMCQ ? "none" : "block";
 
     document.getElementById("option_a").required = isMCQ;
-
     document.getElementById("option_b").required = isMCQ;
-
     document.getElementById("option_c").required = isMCQ;
-
     document.getElementById("option_d").required = isMCQ;
 
     document.getElementById("correct_answer").required = isMCQ;
 
     document.getElementById("written_answer").required = !isMCQ;
-
 }
 
 questionType.addEventListener("change", () => {
-
     updateQuestionType();
-
     clearMessage();
-
 });
 
 updateQuestionType();
@@ -513,15 +526,12 @@ function setSelectValue(selectId, value) {
         const option = document.createElement("option");
 
         option.value = selectedValue;
-
         option.textContent = selectedValue;
 
         select.appendChild(option);
-
     }
 
     select.value = selectedValue;
-
 }
 
 function showCourseDetails() {
@@ -535,23 +545,17 @@ function showCourseDetails() {
     if (!course) {
 
         setSelectValue("subject_name", "");
-
         setSelectValue("curriculum", "");
-
         setSelectValue("grade_or_form", "");
 
         return;
-
     }
 
     setSelectValue("subject_name", course.subject);
-
     setSelectValue("curriculum", course.curriculum);
-
     setSelectValue("grade_or_form", course.class_name);
 
     clearMessage();
-
 }
 
 courseSelect.addEventListener("change", showCourseDetails);
@@ -561,7 +565,6 @@ courseSelect.addEventListener("change", showCourseDetails);
 async function loadTeacherCourses() {
 
     submitButton.disabled = true;
-
     courseSelect.disabled = true;
 
     showMessage("Loading your approved courses...", "success");
@@ -574,49 +577,40 @@ async function loadTeacherCourses() {
         } = await client.auth.getUser();
 
         if (authError || !user) {
-
             throw new Error(
                 "Please log in using your teacher account."
             );
-
         }
 
-        const { data: profile, error: profileError } = await client
-
+        const {
+            data: profile,
+            error: profileError
+        } = await client
             .from("profiles")
-
             .select("role")
-
             .eq("user_id", user.id)
-
             .single();
 
         if (profileError || !profile || profile.role !== "teacher") {
-
             throw new Error(
                 "Only registered teacher accounts can upload revision questions."
             );
-
         }
 
-        const { data: courses, error: coursesError } = await client
-
+        const {
+            data: courses,
+            error: coursesError
+        } = await client
             .from("courses")
-
             .select(
                 "id, course_title, subject, curriculum, class_name"
             )
-
             .eq("teacher_id", user.id)
-
             .eq("approval_status", "approved")
-
             .order("created_at", { ascending: false });
 
         if (coursesError) {
-
             throw coursesError;
-
         }
 
         teacherCourses = courses || [];
@@ -625,11 +619,9 @@ async function loadTeacherCourses() {
             '<option value="">Select an approved course</option>';
 
         if (teacherCourses.length === 0) {
-
             throw new Error(
                 "You do not have any approved courses yet. Please wait for administrator approval."
             );
-
         }
 
         teacherCourses.forEach(course => {
@@ -637,15 +629,12 @@ async function loadTeacherCourses() {
             const option = document.createElement("option");
 
             option.value = course.id;
-
             option.textContent = course.course_title;
 
             courseSelect.appendChild(option);
-
         });
 
         courseSelect.disabled = false;
-
         submitButton.disabled = false;
 
         showMessage(
@@ -663,11 +652,8 @@ async function loadTeacherCourses() {
         );
 
         courseSelect.disabled = true;
-
         submitButton.disabled = true;
-
     }
-
 }
 
 /* SUBMIT REVISION QUESTION */
@@ -679,7 +665,6 @@ form.addEventListener("submit", async function(event) {
     if (submitButton.disabled) return;
 
     submitButton.disabled = true;
-
     submitButton.textContent = "Submitting...";
 
     clearMessage();
@@ -694,29 +679,24 @@ form.addEventListener("submit", async function(event) {
         } = await client.auth.getUser();
 
         if (authError || !user) {
-
             throw new Error(
                 "Your session has expired. Please log in again."
             );
-
         }
 
-        const { data: profile, error: profileError } = await client
-
+        const {
+            data: profile,
+            error: profileError
+        } = await client
             .from("profiles")
-
             .select("role")
-
             .eq("user_id", user.id)
-
             .single();
 
         if (profileError || !profile || profile.role !== "teacher") {
-
             throw new Error(
                 "Only registered teachers can submit revision questions."
             );
-
         }
 
         const selectedCourse = teacherCourses.find(
@@ -724,11 +704,9 @@ form.addEventListener("submit", async function(event) {
         );
 
         if (!selectedCourse) {
-
             throw new Error(
                 "Please select an approved course."
             );
-
         }
 
         const title = document
@@ -746,21 +724,15 @@ form.addEventListener("submit", async function(event) {
         const type = questionType.value;
 
         if (!title || !question) {
-
             throw new Error(
                 "Please enter the question title and question."
             );
-
         }
 
         let optionA = null;
-
         let optionB = null;
-
         let optionC = null;
-
         let optionD = null;
-
         let answer = null;
 
         if (type === "multiple_choice") {
@@ -792,11 +764,9 @@ form.addEventListener("submit", async function(event) {
                 !optionD ||
                 !answer
             ) {
-
                 throw new Error(
                     "Please complete all four options and select the correct answer."
                 );
-
             }
 
         } else {
@@ -806,22 +776,19 @@ form.addEventListener("submit", async function(event) {
                 .value.trim();
 
             if (!answer) {
-
                 throw new Error(
                     "Please enter the suggested answer or marking guide."
                 );
-
             }
-
         }
 
         /* SAVE QUESTION */
 
-        const { data: savedQuestion, error: insertError } =
-            await client
-
+        const {
+            data: savedQuestion,
+            error: insertError
+        } = await client
             .from("revision_questions")
-
             .insert({
 
                 question_title: title,
@@ -851,15 +818,11 @@ form.addEventListener("submit", async function(event) {
                 status: "pending"
 
             })
-
             .select("id")
-
             .single();
 
         if (insertError) {
-
             throw insertError;
-
         }
 
         questionSaved = true;
@@ -867,9 +830,7 @@ form.addEventListener("submit", async function(event) {
         /* SAVE ANSWER AND EXPLANATION */
 
         const { error: answerError } = await client
-
             .from("revision_question_answers")
-
             .insert({
 
                 question_id: savedQuestion.id,
@@ -881,12 +842,10 @@ form.addEventListener("submit", async function(event) {
             });
 
         if (answerError) {
-
             throw new Error(
                 "The question was saved, but its answer could not be saved. Contact the administrator before trying again. Details: " +
                 answerError.message
             );
-
         }
 
         showMessage(
@@ -916,7 +875,6 @@ form.addEventListener("submit", async function(event) {
         submitButton.disabled = teacherCourses.length === 0;
 
         submitButton.textContent = "Submit Revision Question";
-
     }
 
 });
