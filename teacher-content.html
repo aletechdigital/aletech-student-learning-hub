@@ -113,10 +113,10 @@ Upload Revision Questions
 <label for="resourceType">Resource Type *</label>
 <select id="resourceType" required>
 <option value="">Select Resource Type</option>
-<option value="lesson">Lesson</option>
-<option value="note">Learning Notes</option>
-<option value="material">Learning Material</option>
-<option value="revision">Revision Document</option>
+<option value="lesson">Lesson (e.g. Introduction to Algebra)</option>
+<option value="note">Learning Notes (e.g. Algebra Summary Notes)</option>
+<option value="material">Learning Material (Worksheets, Diagrams, Charts, Study Guides)</option>
+<option value="revision">Revision Document (Past Papers, Mock Exams, Revision Exercises)</option>
 </select>
 
 <label for="resourceTitle">Title *</label>
@@ -250,7 +250,6 @@ const courseSelect = document.getElementById("course");
 const selectedCourseNotice = document.getElementById("selectedCourseNotice");
 const revisionQuestionsLink = document.getElementById("revisionQuestionsLink");
 
-/* UPDATE REVISION QUESTIONS LINK */
 function updateRevisionQuestionsLink() {
     const courseId = courseSelect.value;
 
@@ -367,7 +366,7 @@ async function checkTeacherAccount() {
     await loadMySubmissions();
 }
 
-/* LOAD APPROVED COURSES AND SELECT REQUESTED COURSE */
+/* LOAD APPROVED COURSES */
 async function loadApprovedCourses() {
     courseSelect.innerHTML = '<option value="">Loading approved courses...</option>';
 
