@@ -2,145 +2,222 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Revision Questions - ALETECH</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<title>Upload Revision Questions | ALETECH STUDENT LEARNING HUB</title>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #263445;
-        }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        header {
-            background: #15345b;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        nav {
-            background: #102947;
-            padding: 15px;
-            text-align: right;
-        }
+:root {
+    --navy: #15345b;
+    --navy-dark: #102947;
+    --background: #f4f7fb;
+    --border: #d5dce5;
+    --text: #263445;
+    --success: #16834a;
+    --danger: #c62828;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 20px;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.5;
+}
 
-        .container {
-            padding: 35px 7%;
-        }
+header {
+    background: var(--navy);
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
 
-        .upload-form {
-            background: white;
-            padding: 25px;
-            max-width: 750px;
-            margin: 25px auto;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
+header h1 {
+    font-size: 23px;
+}
 
-        label {
-            display: block;
-            margin-top: 18px;
-            font-weight: bold;
-        }
+header p {
+    margin-top: 5px;
+    font-size: 14px;
+}
 
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            margin-top: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 15px;
-        }
+nav {
+    background: var(--navy-dark);
+    padding: 13px 5%;
+    display: flex;
+    justify-content: flex-end;
+    gap: 22px;
+}
 
-        input:disabled, select:disabled {
-            background: #edf1f5;
-            color: #43546a;
-        }
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
 
-        textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
+nav a:hover {
+    text-decoration: underline;
+}
 
-        button {
-            background: #15345b;
-            color: white;
-            padding: 13px 22px;
-            border: none;
-            border-radius: 5px;
-            margin-top: 22px;
-            cursor: pointer;
-            font-size: 15px;
-        }
+.container {
+    width: 100%;
+    max-width: 850px;
+    padding: 25px 18px;
+    margin: auto;
+}
 
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+.page-heading {
+    margin-bottom: 18px;
+}
 
-        .notice {
-            margin-top: 20px;
-            color: #765b19;
-            line-height: 1.5;
-        }
+.page-heading h2 {
+    color: var(--navy);
+    font-size: 22px;
+}
 
-        .question-section {
-            display: none;
-        }
+.upload-form {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
 
-        #message {
-            margin-top: 18px;
-            line-height: 1.5;
-        }
+label {
+    display: block;
+    margin-top: 17px;
+    margin-bottom: 6px;
+    font-weight: bold;
+    font-size: 14px;
+}
 
-        footer {
-            background: #15345b;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    background: white;
+    color: var(--text);
+}
 
-        @media (max-width: 600px) {
-            .container {
-                padding: 20px 4%;
-            }
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 2px rgba(21,52,91,0.10);
+}
 
-            .upload-form {
-                padding: 18px;
-            }
+input:disabled, select:disabled {
+    background: #edf1f5;
+    color: #657386;
+}
 
-            nav {
-                text-align: center;
-            }
-        }
-    </style>
+textarea {
+    min-height: 115px;
+    resize: vertical;
+}
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+.question-section {
+    display: none;
+}
 
-    <script>
-        const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
-        const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
 
-        const client = window.supabase.createClient(
-            SUPABASE_URL,
-            SUPABASE_KEY
-        );
-    </script>
+.submit-button {
+    width: 100%;
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 6px;
+    margin-top: 25px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.submit-button:hover {
+    background: var(--navy-dark);
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.notice {
+    margin-top: 17px;
+    padding: 12px;
+    background: #fff8e7;
+    border-left: 4px solid #e0a52a;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+#message {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 5px;
+    font-size: 14px;
+    display: none;
+}
+
+#message.success {
+    display: block;
+    background: #e8f5ec;
+    color: var(--success);
+}
+
+#message.error {
+    display: block;
+    background: #fdeaea;
+    color: var(--danger);
+}
+
+footer {
+    background: var(--navy);
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 35px;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 19px;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    .container {
+        padding: 20px 12px;
+    }
+
+    .upload-form {
+        padding: 17px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -155,96 +232,115 @@
     <a href="index.html">Home</a>
 </nav>
 
-<section class="container">
+<main class="container">
 
-    <h2>Upload Revision Questions</h2>
-    <p>Prepare revision exercises to help students practise and improve.</p>
+    <div class="page-heading">
+        <h2>Upload Revision Questions</h2>
+    </div>
 
     <div class="upload-form">
 
         <form id="revisionForm">
 
-            <label>Select Approved Course</label>
+            <label for="course_id">Approved Course</label>
             <select id="course_id" required disabled>
-                <option value="">Loading your approved courses...</option>
+                <option value="">Loading approved courses...</option>
             </select>
 
-            <label>Subject</label>
-            <select id="subject_name" disabled required>
-                <option value="">Select Subject</option>
-                <option>Mathematics</option>
-                <option>English</option>
-                <option>Kiswahili</option>
-                <option>Biology</option>
-                <option>Chemistry</option>
-                <option>Physics</option>
-            </select>
+            <div class="form-row">
 
-            <label>Curriculum</label>
+                <div>
+                    <label for="subject_name">Subject</label>
+                    <select id="subject_name" disabled required>
+                        <option value="">Select Subject</option>
+                        <option>Mathematics</option>
+                        <option>English</option>
+                        <option>Kiswahili</option>
+                        <option>Biology</option>
+                        <option>Chemistry</option>
+                        <option>Physics</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="grade_or_form">Class / Grade</label>
+                    <select id="grade_or_form" disabled required>
+                        <option value="">Select Class</option>
+                        <option>Grade 10</option>
+                        <option>Grade 11</option>
+                        <option>Grade 12</option>
+                        <option>Form 1</option>
+                        <option>Form 2</option>
+                        <option>Form 3</option>
+                        <option>Form 4</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <label for="curriculum">Curriculum</label>
             <select id="curriculum" disabled required>
                 <option value="">Select Curriculum</option>
                 <option>Kenyan 8-4-4 Curriculum</option>
                 <option>Kenyan CBC Curriculum</option>
             </select>
 
-            <label>Class / Grade</label>
-            <select id="grade_or_form" disabled required>
-                <option value="">Select Class</option>
-                <option>Grade 10</option>
-                <option>Grade 11</option>
-                <option>Grade 12</option>
-                <option>Form 1</option>
-                <option>Form 2</option>
-                <option>Form 3</option>
-                <option>Form 4</option>
-            </select>
+            <label for="question_title">Question Title / Topic</label>
+            <input
+                type="text"
+                id="question_title"
+                placeholder="e.g. Trigonometry, Quadratic Equations, Probability"
+                required
+            >
 
-            <label>Question Title / Topic</label>
-            <input type="text" id="question_title"
-                   placeholder="e.g. Trigonometry Revision" required>
-
-            <label>Question Type</label>
+            <label for="question_type">Question Type</label>
             <select id="question_type" required>
-                <option value="multiple_choice">Multiple Choice</option>
+                <option value="multiple_choice">Multiple Choice (MCQ)</option>
                 <option value="written">Written Answer</option>
             </select>
 
-            <label>Question</label>
-            <textarea id="question_text"
-                      placeholder="Enter your question here..."
-                      required></textarea>
+            <label for="question_text">Question</label>
+            <textarea
+                id="question_text"
+                placeholder="Enter the revision question here..."
+                required
+            ></textarea>
 
             <div id="multipleChoiceSection" class="question-section">
 
-                <label>Option A</label>
-                <input type="text" id="option_a"
-                       placeholder="Enter option A">
+                <label for="option_a">Option A</label>
+                <input
+                    type="text"
+                    id="option_a"
+                    placeholder="Enter option A"
+                >
 
-                <label>Option B</label>
-                <input type="text" id="option_b"
-                       placeholder="Enter option B">
+                <label for="option_b">Option B</label>
+                <input
+                    type="text"
+                    id="option_b"
+                    placeholder="Enter option B"
+                >
 
-                <label>Option C</label>
-                <input type="text" id="option_c"
-                       placeholder="Enter option C">
+                <label for="option_c">Option C</label>
+                <input
+                    type="text"
+                    id="option_c"
+                    placeholder="Enter option C"
+                >
 
-                <label>Option D</label>
-                <input type="text" id="option_d"
-                       placeholder="Enter option D">
-
-            </div>
-
-            <div id="writtenSection" class="question-section">
-
-                <label>Suggested Answer / Marking Guide</label>
-                <textarea id="written_answer"
-                          placeholder="Enter the expected answer or marking guide"></textarea>
+                <label for="option_d">Option D</label>
+                <input
+                    type="text"
+                    id="option_d"
+                    placeholder="Enter option D"
+                >
 
             </div>
 
             <div id="multipleChoiceAnswer" class="question-section">
 
-                <label>Correct Answer</label>
+                <label for="correct_answer">Correct Answer</label>
                 <select id="correct_answer">
                     <option value="">Select Correct Answer</option>
                     <option value="A">Option A</option>
@@ -255,26 +351,45 @@
 
             </div>
 
-            <label>Explanation</label>
-            <textarea id="explanation"
-                      placeholder="Explain the answer to help students understand"></textarea>
+            <div id="writtenSection" class="question-section">
 
-            <button type="submit" id="submitButton" disabled>
+                <label for="written_answer">
+                    Suggested Answer / Marking Guide
+                </label>
+
+                <textarea
+                    id="written_answer"
+                    placeholder="Enter the expected answer or marking guide..."
+                ></textarea>
+
+            </div>
+
+            <label for="explanation">Explanation (Optional)</label>
+            <textarea
+                id="explanation"
+                placeholder="Enter an explanation to help students understand the answer..."
+            ></textarea>
+
+            <button
+                type="submit"
+                class="submit-button"
+                id="submitButton"
+                disabled
+            >
                 Submit Revision Question
             </button>
 
         </form>
 
-        <p class="notice">
-            All submitted revision questions will remain pending
-            until approved by the administrator.
-        </p>
+        <div class="notice">
+            Submitted questions will remain pending until approved by the administrator.
+        </div>
 
-        <p id="message"></p>
+        <div id="message"></div>
 
     </div>
 
-</section>
+</main>
 
 <footer>
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
@@ -282,78 +397,132 @@
 </footer>
 
 <script>
+"use strict";
+
+/* SUPABASE CONNECTION */
+
+const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+/* FORM ELEMENTS */
+
+const form = document.getElementById("revisionForm");
+
+const courseSelect = document.getElementById("course_id");
 
 const questionType = document.getElementById("question_type");
-const courseSelect = document.getElementById("course_id");
 
 const multipleChoiceSection =
     document.getElementById("multipleChoiceSection");
 
-const writtenSection =
-    document.getElementById("writtenSection");
-
 const multipleChoiceAnswer =
     document.getElementById("multipleChoiceAnswer");
 
+const writtenSection =
+    document.getElementById("writtenSection");
+
+const submitButton =
+    document.getElementById("submitButton");
+
+const message =
+    document.getElementById("message");
+
 let teacherCourses = [];
+
+/* DISPLAY MESSAGES */
+
+function showMessage(text, type) {
+
+    message.textContent = text;
+
+    message.className = type;
+
+}
+
+/* RESET MESSAGE */
+
+function clearMessage() {
+
+    message.textContent = "";
+
+    message.className = "";
+
+}
+
+/* QUESTION TYPE CONTROL */
 
 function updateQuestionType() {
 
     const type = questionType.value;
 
-    if (type === "multiple_choice") {
+    const isMCQ = type === "multiple_choice";
 
-        multipleChoiceSection.style.display = "block";
-        multipleChoiceAnswer.style.display = "block";
-        writtenSection.style.display = "none";
+    multipleChoiceSection.style.display =
+        isMCQ ? "block" : "none";
 
-        document.getElementById("option_a").required = true;
-        document.getElementById("option_b").required = true;
-        document.getElementById("option_c").required = true;
-        document.getElementById("option_d").required = true;
-        document.getElementById("correct_answer").required = true;
+    multipleChoiceAnswer.style.display =
+        isMCQ ? "block" : "none";
 
-        document.getElementById("written_answer").required = false;
+    writtenSection.style.display =
+        isMCQ ? "none" : "block";
 
-    } else {
+    document.getElementById("option_a").required = isMCQ;
 
-        multipleChoiceSection.style.display = "none";
-        multipleChoiceAnswer.style.display = "none";
-        writtenSection.style.display = "block";
+    document.getElementById("option_b").required = isMCQ;
 
-        document.getElementById("option_a").required = false;
-        document.getElementById("option_b").required = false;
-        document.getElementById("option_c").required = false;
-        document.getElementById("option_d").required = false;
-        document.getElementById("correct_answer").required = false;
+    document.getElementById("option_c").required = isMCQ;
 
-        document.getElementById("written_answer").required = true;
-    }
+    document.getElementById("option_d").required = isMCQ;
+
+    document.getElementById("correct_answer").required = isMCQ;
+
+    document.getElementById("written_answer").required = !isMCQ;
+
 }
 
-questionType.addEventListener("change", updateQuestionType);
+questionType.addEventListener("change", () => {
+
+    updateQuestionType();
+
+    clearMessage();
+
+});
 
 updateQuestionType();
 
+/* AUTOMATICALLY FILL COURSE DETAILS */
 
 function setSelectValue(selectId, value) {
 
     const select = document.getElementById(selectId);
 
+    const selectedValue = value || "";
+
     const exists = Array.from(select.options).some(
-        option => option.value === value
+        option => option.value === selectedValue
     );
 
-    if (!exists && value) {
+    if (!exists && selectedValue) {
+
         const option = document.createElement("option");
-        option.value = value;
-        option.textContent = value;
+
+        option.value = selectedValue;
+
+        option.textContent = selectedValue;
+
         select.appendChild(option);
+
     }
 
-    select.value = value || "";
-}
+    select.value = selectedValue;
 
+}
 
 function showCourseDetails() {
 
@@ -364,53 +533,90 @@ function showCourseDetails() {
     );
 
     if (!course) {
+
         setSelectValue("subject_name", "");
+
         setSelectValue("curriculum", "");
+
         setSelectValue("grade_or_form", "");
+
         return;
+
     }
 
     setSelectValue("subject_name", course.subject);
+
     setSelectValue("curriculum", course.curriculum);
+
     setSelectValue("grade_or_form", course.class_name);
+
+    clearMessage();
+
 }
 
 courseSelect.addEventListener("change", showCourseDetails);
 
+/* LOAD APPROVED TEACHER COURSES */
 
 async function loadTeacherCourses() {
 
-    const message = document.getElementById("message");
-    const submitButton = document.getElementById("submitButton");
+    submitButton.disabled = true;
+
+    courseSelect.disabled = true;
+
+    showMessage("Loading your approved courses...", "success");
 
     try {
 
-        const { data: { user }, error: authError } =
-            await client.auth.getUser();
+        const {
+            data: { user },
+            error: authError
+        } = await client.auth.getUser();
 
         if (authError || !user) {
-            throw new Error("Please log in before uploading revision questions.");
+
+            throw new Error(
+                "Please log in using your teacher account."
+            );
+
         }
 
         const { data: profile, error: profileError } = await client
+
             .from("profiles")
+
             .select("role")
+
             .eq("user_id", user.id)
+
             .single();
 
         if (profileError || !profile || profile.role !== "teacher") {
-            throw new Error("Only registered teachers can upload revision questions.");
+
+            throw new Error(
+                "Only registered teacher accounts can upload revision questions."
+            );
+
         }
 
         const { data: courses, error: coursesError } = await client
+
             .from("courses")
-            .select("id, course_title, subject, curriculum, class_name")
+
+            .select(
+                "id, course_title, subject, curriculum, class_name"
+            )
+
             .eq("teacher_id", user.id)
+
             .eq("approval_status", "approved")
+
             .order("created_at", { ascending: false });
 
         if (coursesError) {
+
             throw coursesError;
+
         }
 
         teacherCourses = courses || [];
@@ -420,14 +626,10 @@ async function loadTeacherCourses() {
 
         if (teacherCourses.length === 0) {
 
-            courseSelect.disabled = true;
+            throw new Error(
+                "You do not have any approved courses yet. Please wait for administrator approval."
+            );
 
-            message.style.color = "red";
-            message.textContent =
-                "You do not have any approved courses yet. Please wait for an administrator to approve your course.";
-
-            submitButton.disabled = true;
-            return;
         }
 
         teacherCourses.forEach(course => {
@@ -435,6 +637,7 @@ async function loadTeacherCourses() {
             const option = document.createElement("option");
 
             option.value = course.id;
+
             option.textContent = course.course_title;
 
             courseSelect.appendChild(option);
@@ -442,57 +645,78 @@ async function loadTeacherCourses() {
         });
 
         courseSelect.disabled = false;
+
         submitButton.disabled = false;
 
-        message.style.color = "green";
-        message.textContent =
-            "Your approved courses have loaded. Select a course before uploading a question.";
+        showMessage(
+            "Your approved courses are ready. Select a course to continue.",
+            "success"
+        );
 
     } catch (error) {
 
         console.error("Course loading error:", error);
 
-        message.style.color = "red";
-        message.textContent =
-            "Unable to load courses: " + error.message;
+        showMessage(
+            "Unable to load courses: " + error.message,
+            "error"
+        );
 
         courseSelect.disabled = true;
+
         submitButton.disabled = true;
+
     }
+
 }
 
-loadTeacherCourses();
+/* SUBMIT REVISION QUESTION */
 
-
-document.getElementById("revisionForm")
-.addEventListener("submit", async function(event) {
+form.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const button = document.getElementById("submitButton");
-    const message = document.getElementById("message");
+    if (submitButton.disabled) return;
 
-    button.disabled = true;
-    button.textContent = "Submitting...";
-    message.textContent = "";
+    submitButton.disabled = true;
+
+    submitButton.textContent = "Submitting...";
+
+    clearMessage();
+
+    let questionSaved = false;
 
     try {
 
-        const { data: { user }, error: authError } =
-            await client.auth.getUser();
+        const {
+            data: { user },
+            error: authError
+        } = await client.auth.getUser();
 
         if (authError || !user) {
-            throw new Error("Please log in before submitting questions.");
+
+            throw new Error(
+                "Your session has expired. Please log in again."
+            );
+
         }
 
         const { data: profile, error: profileError } = await client
+
             .from("profiles")
+
             .select("role")
+
             .eq("user_id", user.id)
+
             .single();
 
         if (profileError || !profile || profile.role !== "teacher") {
-            throw new Error("Only registered teachers can upload revision questions.");
+
+            throw new Error(
+                "Only registered teachers can submit revision questions."
+            );
+
         }
 
         const selectedCourse = teacherCourses.find(
@@ -500,109 +724,206 @@ document.getElementById("revisionForm")
         );
 
         if (!selectedCourse) {
-            throw new Error("Please select one of your approved courses.");
+
+            throw new Error(
+                "Please select an approved course."
+            );
+
         }
+
+        const title = document
+            .getElementById("question_title")
+            .value.trim();
+
+        const question = document
+            .getElementById("question_text")
+            .value.trim();
+
+        const explanation = document
+            .getElementById("explanation")
+            .value.trim();
 
         const type = questionType.value;
 
-        const title = document.getElementById("question_title").value.trim();
-        const question = document.getElementById("question_text").value.trim();
-        const explanation = document.getElementById("explanation").value.trim();
+        if (!title || !question) {
+
+            throw new Error(
+                "Please enter the question title and question."
+            );
+
+        }
 
         let optionA = null;
+
         let optionB = null;
+
         let optionC = null;
+
         let optionD = null;
+
         let answer = null;
 
         if (type === "multiple_choice") {
 
-            optionA = document.getElementById("option_a").value.trim();
-            optionB = document.getElementById("option_b").value.trim();
-            optionC = document.getElementById("option_c").value.trim();
-            optionD = document.getElementById("option_d").value.trim();
-            answer = document.getElementById("correct_answer").value;
+            optionA = document
+                .getElementById("option_a")
+                .value.trim();
 
-            if (!optionA || !optionB || !optionC || !optionD || !answer) {
-                throw new Error("Please complete all four options and select the correct answer.");
+            optionB = document
+                .getElementById("option_b")
+                .value.trim();
+
+            optionC = document
+                .getElementById("option_c")
+                .value.trim();
+
+            optionD = document
+                .getElementById("option_d")
+                .value.trim();
+
+            answer = document
+                .getElementById("correct_answer")
+                .value;
+
+            if (
+                !optionA ||
+                !optionB ||
+                !optionC ||
+                !optionD ||
+                !answer
+            ) {
+
+                throw new Error(
+                    "Please complete all four options and select the correct answer."
+                );
+
             }
 
         } else {
 
-            answer = document.getElementById("written_answer").value.trim();
+            answer = document
+                .getElementById("written_answer")
+                .value.trim();
 
             if (!answer) {
-                throw new Error("Please enter the suggested answer or marking guide.");
+
+                throw new Error(
+                    "Please enter the suggested answer or marking guide."
+                );
+
             }
+
         }
 
-        // Save the question and connect it to the selected course.
+        /* SAVE QUESTION */
 
-        const { data: savedQuestion, error: insertError } = await client
+        const { data: savedQuestion, error: insertError } =
+            await client
+
             .from("revision_questions")
+
             .insert({
+
                 question_title: title,
+
                 question_text: question,
+
                 subject_name: selectedCourse.subject,
+
                 curriculum: selectedCourse.curriculum,
+
                 grade_or_form: selectedCourse.class_name,
+
                 course_id: selectedCourse.id,
+
                 question_type: type,
+
                 option_a: optionA,
+
                 option_b: optionB,
+
                 option_c: optionC,
+
                 option_d: optionD,
+
                 created_by: user.id,
+
                 status: "pending"
+
             })
+
             .select("id")
+
             .single();
 
         if (insertError) {
+
             throw insertError;
+
         }
 
-        // Save the answer in the existing answers table.
+        questionSaved = true;
+
+        /* SAVE ANSWER AND EXPLANATION */
 
         const { error: answerError } = await client
+
             .from("revision_question_answers")
+
             .insert({
+
                 question_id: savedQuestion.id,
+
                 correct_answer: answer,
-                explanation: explanation
+
+                explanation: explanation || null
+
             });
 
         if (answerError) {
+
             throw new Error(
-                "Question was saved, but its answer could not be saved: " +
+                "The question was saved, but its answer could not be saved. Contact the administrator before trying again. Details: " +
                 answerError.message
             );
+
         }
 
-        message.style.color = "green";
-        message.textContent =
-            "Revision question submitted successfully. It is linked to your selected course and is awaiting administrator approval.";
+        showMessage(
+            "Revision question submitted successfully! It is awaiting administrator approval.",
+            "success"
+        );
 
-        document.getElementById("revisionForm").reset();
+        form.reset();
 
         updateQuestionType();
+
         showCourseDetails();
 
     } catch (error) {
 
-        console.error("Revision upload error:", error);
+        console.error("Revision submission error:", error);
 
-        message.style.color = "red";
-        message.textContent = "Submission failed: " + error.message;
+        showMessage(
+            (questionSaved
+                ? "The question was saved, but answer saving needs attention. Do not resubmit the question. "
+                : "Submission failed: ") + error.message,
+            "error"
+        );
 
     } finally {
 
-        button.disabled = teacherCourses.length === 0;
-        button.textContent = "Submit Revision Question";
+        submitButton.disabled = teacherCourses.length === 0;
+
+        submitButton.textContent = "Submit Revision Question";
 
     }
 
 });
+
+/* START PAGE */
+
+loadTeacherCourses();
 
 </script>
 
