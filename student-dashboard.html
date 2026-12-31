@@ -893,7 +893,7 @@ async function loadSubscription(user){
         if(status==="verified"&&validExpiry&&expiry<today)displayStatus="EXPIRED";
 
         setText("subscriptionStatus","Subscription Status: "+displayStatus);
-        setText("subscriptionAmount","KSh "+Number(data.amount||1500).toLocaleString("en-KE"));
+        setText("subscriptionAmount","KSh "+Number(data.amount||700).toLocaleString("en-KE"));
         setText("subscriptionPeriod",data.subscription_period||"Not assigned");
         setText("subscriptionStart",formatDate(data.start_date));
         setText("subscriptionEnd",formatDate(data.end_date));
