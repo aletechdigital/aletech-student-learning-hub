@@ -54,14 +54,14 @@ footer{background:#15345b;color:white;text-align:center;padding:20px;margin-top:
 <h2>Student Subscription</h2>
 <p>Enjoy access to ALETECH learning services.</p>
 
-<div class="price">KSh 1,500</div>
+<div class="price">KSh 700</div>
 <p>Monthly Subscription Fee</p>
 
 <div class="details">
 <h3>Subscription Details</h3>
 <p><strong>Payment Method:</strong> M-Pesa Send Money</p>
 <p><strong>Duration:</strong> One Month</p>
-<p><strong>Subscription Fee:</strong> KSh 1,500</p>
+<p><strong>Subscription Fee:</strong> KSh 700</p>
 <p><strong>Verification:</strong> Administrator approval required</p>
 </div>
 
@@ -69,14 +69,14 @@ footer{background:#15345b;color:white;text-align:center;padding:20px;margin-top:
 <h3>M-Pesa Payment Recipient</h3>
 <p>Send your subscription payment to:</p>
 <p class="recipient-number">0116454425</p>
-<p><strong>Amount: KSh 1,500</strong></p>
+<p><strong>Amount: KSh 700</strong></p>
 </div>
 
 <div class="notice">
 <h3>How to Subscribe</h3>
 <p>1. Open M-Pesa and select Send Money.</p>
 <p>2. Enter recipient number: 0116454425.</p>
-<p>3. Send KSh 1,500.</p>
+<p>3. Send KSh 700.</p>
 <p>4. Keep your M-Pesa confirmation message.</p>
 <p>5. Enter the transaction code below.</p>
 <p>6. Submit your payment details.</p>
@@ -280,7 +280,7 @@ const {error}=await supabaseClient
 .from("payments")
 .insert({
 student_email:user.email,
-amount:1500,
+amount:700,
 payment_method:"M-Pesa Send Money",
 transaction_reference:transactionReference,
 user_id:user.id,
