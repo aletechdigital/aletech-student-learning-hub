@@ -49,6 +49,10 @@ h2, h3 {
     margin-bottom: 15px;
 }
 
+.intro {
+    line-height: 1.6;
+}
+
 .card {
     background: white;
     padding: 22px;
@@ -62,9 +66,25 @@ h2, h3 {
     margin: 10px 0;
 }
 
-#message {
-    font-weight: bold;
-    margin-top: 15px;
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.summary {
+    background: white;
+    padding: 18px;
+    border-radius: 9px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.summary strong {
+    display: block;
+    font-size: 25px;
+    color: #15345b;
+    margin-top: 8px;
 }
 
 .table-container {
@@ -73,7 +93,7 @@ h2, h3 {
 
 table {
     width: 100%;
-    min-width: 750px;
+    min-width: 850px;
     border-collapse: collapse;
     margin-top: 15px;
 }
@@ -100,9 +120,53 @@ button {
     margin: 4px;
 }
 
+button:hover {
+    background: #244e7d;
+}
+
 button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.approve {
+    background: #16834a;
+}
+
+.approve:hover {
+    background: #116638;
+}
+
+.reject {
+    background: #c0392b;
+}
+
+.reject:hover {
+    background: #922b21;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.pending {
+    background: #fff0c2;
+    color: #805800;
+}
+
+.verified {
+    background: #d9f4e3;
+    color: #126437;
+}
+
+.rejected {
+    background: #fde0dd;
+    color: #a3261c;
 }
 
 .notice {
@@ -113,12 +177,45 @@ button:disabled {
     line-height: 1.5;
 }
 
+#message {
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.empty {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+}
+
 footer {
     background: #15345b;
     color: white;
     text-align: center;
     padding: 20px;
     margin-top: 40px;
+}
+
+@media(max-width:600px) {
+    .container {
+        padding: 20px 4%;
+    }
+
+    header {
+        padding: 20px 10px;
+    }
+
+    nav {
+        text-align: center;
+    }
+
+    nav a {
+        margin: 0 8px;
+    }
+
+    .card {
+        padding: 15px;
+    }
 }
 </style>
 </head>
@@ -138,18 +235,77 @@ footer {
 <div class="container">
 
     <h2>Manage Student Subscriptions</h2>
-    <p>Review student payments and subscription records.</p>
+    <p class="intro">
+        Review M-Pesa payments, approve or reject submissions,
+        and monitor student subscriptions.
+    </p>
 
     <div class="card">
         <h3>Monthly Subscription Plan</h3>
-        <p><strong>Monthly Fee:</strong> KSh 1,500</p>
-        <p><strong>Subscription Duration:</strong> One month</p>
+        <p><strong>Monthly Fee:</strong> KSh 700</p>
+        <p><strong>Subscription Duration:</strong> 30 days</p>
+        <p><strong>Payment Method:</strong> M-Pesa Send Money</p>
         <p id="message">Checking administrator access...</p>
     </div>
 
+    <div class="summary-grid">
+
+        <div class="summary">
+            Pending Payments
+            <strong id="pendingCount">0</strong>
+        </div>
+
+        <div class="summary">
+            Verified Payments
+            <strong id="verifiedCount">0</strong>
+        </div>
+
+        <div class="summary">
+            Rejected Payments
+            <strong id="rejectedCount">0</strong>
+        </div>
+
+        <div class="summary">
+            Subscription Records
+            <strong id="subscriptionCount">0</strong>
+        </div>
+
+    </div>
+
+    <!-- PENDING PAYMENTS -->
+
     <div class="card">
-        <h3>Verified Student Payments</h3>
-        <p>Only payments marked verified are displayed here.</p>
+        <h3>Pending Student Payments</h3>
+        <p>Review new student payment submissions below.</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Transaction Code</th>
+                        <th>Date Submitted</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="pendingList">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Loading pending payments...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- VERIFIED PAYMENTS -->
+
+    <div class="card">
+        <h3>Verified Payments</h3>
 
         <div class="table-container">
             <table>
@@ -158,21 +314,51 @@ footer {
                         <th>Student Email</th>
                         <th>Amount</th>
                         <th>Transaction Code</th>
-                        <th>Payment Status</th>
-                        <th>Action</th>
+                        <th>Status</th>
+                        <th>Date Submitted</th>
                     </tr>
                 </thead>
 
-                <tbody id="paymentsList">
+                <tbody id="verifiedList">
                     <tr>
-                        <td colspan="5">Loading payments...</td>
+                        <td colspan="5" class="empty">
+                            Loading verified payments...
+                        </td>
                     </tr>
                 </tbody>
             </table>
         </div>
-
-        <button onclick="loadData()">Refresh Payments</button>
     </div>
+
+    <!-- REJECTED PAYMENTS -->
+
+    <div class="card">
+        <h3>Rejected Payments</h3>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Email</th>
+                        <th>Amount</th>
+                        <th>Transaction Code</th>
+                        <th>Status</th>
+                        <th>Date Submitted</th>
+                    </tr>
+                </thead>
+
+                <tbody id="rejectedList">
+                    <tr>
+                        <td colspan="5" class="empty">
+                            Loading rejected payments...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SUBSCRIPTIONS -->
 
     <div class="card">
         <h3>Student Subscription Records</h3>
@@ -184,7 +370,7 @@ footer {
                         <th>Student Email</th>
                         <th>Amount</th>
                         <th>Period</th>
-                        <th>Status</th>
+                        <th>Payment Status</th>
                         <th>Start Date</th>
                         <th>End Date</th>
                     </tr>
@@ -192,7 +378,9 @@ footer {
 
                 <tbody id="subscriptionsList">
                     <tr>
-                        <td colspan="6">Loading subscriptions...</td>
+                        <td colspan="6" class="empty">
+                            Loading subscriptions...
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -202,15 +390,19 @@ footer {
     <div class="notice">
         <strong>Important:</strong>
         Always confirm the M-Pesa transaction against official
-        payment records before verifying it. Only activate a
-        subscription after payment confirmation.
+        payment records before approving it. Approving a payment
+        automatically creates the student's 30-day subscription
+        through the Supabase payment-review function.
     </div>
+
+    <button onclick="loadData()">Refresh All Records</button>
 
 </div>
 
 <footer>
     <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
     <p>Learn • Connect • Excel</p>
+    <p>Development by ALETECH</p>
 </footer>
 
 <script>
@@ -227,320 +419,375 @@ const supabaseClient = window.supabase.createClient(
 );
 
 let administratorChecked = false;
+let loading = false;
+
+function setMessage(message) {
+    document.getElementById("message").textContent = message;
+}
 
 async function checkAdministrator() {
-
-    const message = document.getElementById("message");
 
     const { data: { user }, error: authError } =
         await supabaseClient.auth.getUser();
 
     if (authError || !user) {
-        message.textContent = "Please log in first.";
+        setMessage("Please log in first.");
         return false;
     }
 
     const { data: profile, error } =
         await supabaseClient
         .from("profiles")
-        .select("role")
+        .select("role, account_status")
         .eq("user_id", user.id)
         .single();
 
-    if (error || !profile ||
-        profile.role !== "administrator") {
-
-        message.textContent =
-        "Access denied. Administrators only.";
-
+    if (
+        error ||
+        !profile ||
+        profile.role !== "administrator" ||
+        profile.account_status !== "active"
+    ) {
+        setMessage("Access denied. Active administrators only.");
         return false;
     }
 
     administratorChecked = true;
-
-    message.textContent =
-    "Administrator access confirmed.";
+    setMessage("Administrator access confirmed.");
 
     return true;
 }
 
-async function loadData() {
+function formatDate(value) {
 
-    const allowed = await checkAdministrator();
+    if (!value) return "—";
 
-    const paymentsList =
-        document.getElementById("paymentsList");
+    const date = new Date(value);
 
-    const subscriptionsList =
-        document.getElementById("subscriptionsList");
+    if (isNaN(date.getTime())) return value;
 
-    if (!allowed) {
-        paymentsList.innerHTML = "";
-        subscriptionsList.innerHTML = "";
-        return;
-    }
-
-    paymentsList.innerHTML =
-    '<tr><td colspan="5">Loading...</td></tr>';
-
-    subscriptionsList.innerHTML =
-    '<tr><td colspan="6">Loading...</td></tr>';
-
-    const { data: payments, error: paymentError } =
-        await supabaseClient
-        .from("payments")
-        .select("*")
-        .eq("payment_status", "verified")
-        .order("created_at", { ascending: false });
-
-    if (paymentError) {
-        paymentsList.innerHTML =
-        '<tr><td colspan="5">Could not load payments.</td></tr>';
-        alert(paymentError.message);
-
-    } else if (!payments || payments.length === 0) {
-
-        paymentsList.innerHTML =
-        '<tr><td colspan="5">No verified payments found.</td></tr>';
-
-    } else {
-
-        paymentsList.innerHTML = "";
-
-        payments.forEach(payment => {
-
-            const row = document.createElement("tr");
-
-            const values = [
-                payment.student_email,
-                "KSh " + payment.amount,
-                payment.transaction_reference,
-                payment.payment_status
-            ];
-
-            values.forEach(value => {
-                const cell = document.createElement("td");
-                cell.textContent = value || "";
-                row.appendChild(cell);
-            });
-
-            const actionCell = document.createElement("td");
-
-            const activateButton =
-                document.createElement("button");
-
-            activateButton.textContent =
-                "Activate 1 Month";
-
-            activateButton.onclick = function() {
-                activateSubscription(payment);
-            };
-
-            actionCell.appendChild(activateButton);
-            row.appendChild(actionCell);
-
-            paymentsList.appendChild(row);
-        });
-    }
-
-    const { data: subscriptions, error: subscriptionError } =
-        await supabaseClient
-        .from("subscriptions")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (subscriptionError) {
-        subscriptionsList.innerHTML =
-        '<tr><td colspan="6">Could not load subscriptions.</td></tr>';
-        alert(subscriptionError.message);
-        return;
-    }
-
-    if (!subscriptions || subscriptions.length === 0) {
-        subscriptionsList.innerHTML =
-        '<tr><td colspan="6">No subscription records found.</td></tr>';
-        return;
-    }
-
-    subscriptionsList.innerHTML = "";
-
-    subscriptions.forEach(subscription => {
-
-        const row = document.createElement("tr");
-
-        const values = [
-            subscription.student_email,
-            "KSh " + subscription.amount,
-            subscription.subscription_period,
-            subscription.payment_status,
-            subscription.start_date,
-            subscription.end_date
-        ];
-
-        values.forEach(value => {
-            const cell = document.createElement("td");
-            cell.textContent = value || "";
-            row.appendChild(cell);
-        });
-
-        subscriptionsList.appendChild(row);
+    return date.toLocaleString("en-KE", {
+        dateStyle: "medium",
+        timeStyle: "short"
     });
 }
 
-async function activateSubscription(payment) {
+function createCell(row, value) {
+
+    const cell = document.createElement("td");
+    cell.textContent =
+        value === null || value === undefined || value === ""
+        ? "—"
+        : String(value);
+
+    row.appendChild(cell);
+
+    return cell;
+}
+
+function createStatus(status) {
+
+    const span = document.createElement("span");
+
+    span.className = "status " + String(status || "").toLowerCase();
+    span.textContent = status || "Unknown";
+
+    return span;
+}
+
+function showEmpty(elementId, colspan, message) {
+
+    document.getElementById(elementId).innerHTML = "";
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = colspan;
+    cell.className = "empty";
+    cell.textContent = message;
+
+    row.appendChild(cell);
+
+    document.getElementById(elementId).appendChild(row);
+}
+
+function addReadOnlyPaymentRow(payment, elementId) {
+
+    const row = document.createElement("tr");
+
+    createCell(row, payment.student_email);
+    createCell(row, "KSh " + Number(payment.amount).toLocaleString("en-KE"));
+    createCell(row, payment.transaction_reference);
+    
+    const statusCell = document.createElement("td");
+    statusCell.appendChild(createStatus(payment.payment_status));
+    row.appendChild(statusCell);
+
+    createCell(row, formatDate(payment.created_at));
+
+    document.getElementById(elementId).appendChild(row);
+}
+
+function addPendingPaymentRow(payment) {
+
+    const row = document.createElement("tr");
+
+    createCell(row, payment.student_email);
+    createCell(row, "KSh " + Number(payment.amount).toLocaleString("en-KE"));
+    createCell(row, payment.payment_method);
+    createCell(row, payment.transaction_reference);
+    createCell(row, formatDate(payment.created_at));
+
+    const actionCell = document.createElement("td");
+
+    const approveButton = document.createElement("button");
+    approveButton.textContent = "Approve";
+    approveButton.className = "approve";
+
+    approveButton.onclick = () => {
+        reviewPayment(payment, "verified", approveButton, rejectButton);
+    };
+
+    const rejectButton = document.createElement("button");
+    rejectButton.textContent = "Reject";
+    rejectButton.className = "reject";
+
+    rejectButton.onclick = () => {
+        reviewPayment(payment, "rejected", approveButton, rejectButton);
+    };
+
+    actionCell.appendChild(approveButton);
+    actionCell.appendChild(rejectButton);
+
+    row.appendChild(actionCell);
+
+    document.getElementById("pendingList").appendChild(row);
+}
+
+async function reviewPayment(
+    payment,
+    newStatus,
+    approveButton,
+    rejectButton
+) {
 
     if (!administratorChecked) {
-        alert("Administrator access is required.");
+        alert("Active administrator access is required.");
         return;
     }
 
-    if (payment.payment_status !== "verified") {
-        alert("This payment has not been verified.");
+    const action = newStatus === "verified" ? "approve" : "reject";
+
+    if (
+        !confirm(
+            "Are you sure you want to " + action + " this payment?\n\n" +
+            "Student: " + payment.student_email + "\n" +
+            "Amount: KSh " + payment.amount + "\n" +
+            "Transaction: " + payment.transaction_reference
+        )
+    ) {
         return;
     }
 
-    if (Number(payment.amount) !== 1500) {
-        alert("This payment does not match the KSh 1,500 fee.");
-        return;
+    approveButton.disabled = true;
+    rejectButton.disabled = true;
+
+    setMessage("Processing payment review...");
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.rpc("admin_review_payment", {
+                p_payment_id: payment.id,
+                p_new_status: newStatus
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        alert(data || "Payment review completed.");
+
+        await loadData();
+
+    } catch (error) {
+
+        alert("Payment review failed: " + error.message);
+
+        approveButton.disabled = false;
+        rejectButton.disabled = false;
+
+        setMessage("Payment review failed. Please check the error.");
     }
+}
 
-    if (!payment.user_id) {
-        alert("This payment has no student user ID. Activation stopped.");
-        return;
-    }
+async function loadData() {
 
-    const confirmed = confirm(
-        "Have you independently confirmed this M-Pesa payment?\n\n" +
-        "Student: " + payment.student_email +
-        "\nAmount: KSh " + payment.amount +
-        "\nTransaction: " + payment.transaction_reference +
-        "\n\nActivate one month of access?"
-    );
+    if (loading) return;
 
-    if (!confirmed) return;
+    loading = true;
 
-    // Check whether the student already has an unexpired subscription.
+    try {
 
-    const { data: existing, error: checkError } =
-        await supabaseClient
-        .from("subscriptions")
-        .select("id, end_date")
-        .eq("student_email", payment.student_email)
-        .eq("payment_status", "active");
+        const allowed = await checkAdministrator();
 
-    if (checkError) {
-        alert("Could not check existing subscriptions: " +
-        checkError.message);
-        return;
-    }
+        if (!allowed) {
+            showEmpty("pendingList", 6, "Administrator access required.");
+            showEmpty("verifiedList", 5, "Administrator access required.");
+            showEmpty("rejectedList", 5, "Administrator access required.");
+            showEmpty("subscriptionsList", 6, "Administrator access required.");
+            return;
+        }
 
-    // Today's date in YYYY-MM-DD format.
+        showEmpty("pendingList", 6, "Loading...");
+        showEmpty("verifiedList", 5, "Loading...");
+        showEmpty("rejectedList", 5, "Loading...");
+        showEmpty("subscriptionsList", 6, "Loading...");
 
-    const today = new Date();
+        // Load all payment statuses.
 
-    const todayDate =
-        today.getFullYear() + "-" +
-        String(today.getMonth() + 1).padStart(2, "0") + "-" +
-        String(today.getDate()).padStart(2, "0");
+        const { data: payments, error: paymentError } =
+            await supabaseClient
+            .from("payments")
+            .select("*")
+            .order("created_at", { ascending: false });
 
-    // Block activation only when an existing subscription
-    // has not expired.
+        if (paymentError) {
+            throw paymentError;
+        }
 
-    const hasActiveSubscription = existing &&
-        existing.some(subscription => {
-            return !subscription.end_date ||
-                   subscription.end_date >= todayDate;
-        });
-
-    if (hasActiveSubscription) {
-        alert(
-            "This student already has an unexpired subscription. " +
-            "A renewal can be activated after the current subscription expires."
+        const pending = (payments || []).filter(
+            payment => payment.payment_status === "pending"
         );
-        return;
-    }
 
-    // Create the new one-month subscription dates.
-    // The calculation handles months with different numbers of days.
-
-    const startYear = today.getFullYear();
-    const startMonth = today.getMonth();
-    const startDay = today.getDate();
-
-    const startDate =
-        startYear + "-" +
-        String(startMonth + 1).padStart(2, "0") + "-" +
-        String(startDay).padStart(2, "0");
-
-    const nextMonth = new Date(startYear, startMonth + 1, 1);
-
-    const lastDayOfNextMonth =
-        new Date(
-            nextMonth.getFullYear(),
-            nextMonth.getMonth() + 1,
-            0
-        ).getDate();
-
-    const end = new Date(
-        nextMonth.getFullYear(),
-        nextMonth.getMonth(),
-        Math.min(startDay, lastDayOfNextMonth)
-    );
-
-    const endDate =
-        end.getFullYear() + "-" +
-        String(end.getMonth() + 1).padStart(2, "0") + "-" +
-        String(end.getDate()).padStart(2, "0");
-
-    // Create the new subscription record.
-
-    const { error: insertError } =
-        await supabaseClient
-        .from("subscriptions")
-        .insert({
-            student_email: payment.student_email,
-            amount: 1500,
-            subscription_period: "1 month",
-            payment_status: "active",
-            start_date: startDate,
-            end_date: endDate,
-            user_id: payment.user_id
-        });
-
-    if (insertError) {
-        alert("Subscription activation failed: " +
-        insertError.message);
-        return;
-    }
-
-    // Mark this payment as used.
-
-    const { data: updatedPayment, error: updateError } =
-        await supabaseClient
-        .from("payments")
-        .update({
-            payment_status: "used"
-        })
-        .eq("id", payment.id)
-        .eq("payment_status", "verified")
-        .select("id");
-
-    if (updateError || !updatedPayment || updatedPayment.length === 0) {
-        alert(
-            "The subscription was created, but the payment could not " +
-            "be marked as used. Stop here and contact the administrator. " +
-            (updateError ? updateError.message : "Payment status was not updated.")
+        const verified = (payments || []).filter(
+            payment => payment.payment_status === "verified"
         );
-        return;
+
+        const rejected = (payments || []).filter(
+            payment => payment.payment_status === "rejected"
+        );
+
+        document.getElementById("pendingCount").textContent = pending.length;
+        document.getElementById("verifiedCount").textContent = verified.length;
+        document.getElementById("rejectedCount").textContent = rejected.length;
+
+        // Pending payments.
+
+        if (pending.length === 0) {
+            showEmpty("pendingList", 6, "No pending payments found.");
+        } else {
+
+            const list = document.getElementById("pendingList");
+            list.innerHTML = "";
+
+            pending.forEach(payment => {
+                addPendingPaymentRow(payment);
+            });
+        }
+
+        // Verified payments.
+
+        if (verified.length === 0) {
+            showEmpty("verifiedList", 5, "No verified payments found.");
+        } else {
+
+            const list = document.getElementById("verifiedList");
+            list.innerHTML = "";
+
+            verified.forEach(payment => {
+                addReadOnlyPaymentRow(payment, "verifiedList");
+            });
+        }
+
+        // Rejected payments.
+
+        if (rejected.length === 0) {
+            showEmpty("rejectedList", 5, "No rejected payments found.");
+        } else {
+
+            const list = document.getElementById("rejectedList");
+            list.innerHTML = "";
+
+            rejected.forEach(payment => {
+                addReadOnlyPaymentRow(payment, "rejectedList");
+            });
+        }
+
+        // Load subscriptions.
+
+        const { data: subscriptions, error: subscriptionError } =
+            await supabaseClient
+            .from("subscriptions")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (subscriptionError) {
+            throw subscriptionError;
+        }
+
+        document.getElementById("subscriptionCount").textContent =
+            (subscriptions || []).length;
+
+        const subscriptionList =
+            document.getElementById("subscriptionsList");
+
+        subscriptionList.innerHTML = "";
+
+        if (!subscriptions || subscriptions.length === 0) {
+
+            showEmpty(
+                "subscriptionsList",
+                6,
+                "No subscription records found."
+            );
+
+        } else {
+
+            subscriptions.forEach(subscription => {
+
+                const row = document.createElement("tr");
+
+                createCell(row, subscription.student_email);
+
+                createCell(
+                    row,
+                    "KSh " + Number(subscription.amount).toLocaleString("en-KE")
+                );
+
+                createCell(row, subscription.subscription_period);
+
+                const statusCell = document.createElement("td");
+
+                statusCell.appendChild(
+                    createStatus(subscription.payment_status)
+                );
+
+                row.appendChild(statusCell);
+
+                createCell(row, subscription.start_date);
+                createCell(row, subscription.end_date);
+
+                subscriptionList.appendChild(row);
+
+            });
+        }
+
+        setMessage("Subscription and payment records loaded successfully.");
+
+    } catch (error) {
+
+        console.error(error);
+
+        setMessage("Could not load records: " + error.message);
+
+        alert("Could not load payment or subscription records: " + error.message);
+
+    } finally {
+
+        loading = false;
+
     }
-
-    alert(
-        "One-month subscription created successfully.\n\n" +
-        "Start date: " + startDate +
-        "\nEnd date: " + endDate
-    );
-
-    loadData();
 }
 
 loadData();
