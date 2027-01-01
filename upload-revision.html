@@ -161,6 +161,59 @@ button:disabled {
     display: none;
 }
 
+/* REVISION PROGRESS */
+
+.progress-card {
+    background: white;
+    border: 1px solid #e1e5ea;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+.progress-card h3 {
+    color: #142d4e;
+    margin-bottom: 10px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 12px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #198754;
+    border-radius: 10px;
+}
+
+.progress-numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 12px 0;
+}
+
+.progress-numbers span {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.progress-note {
+    color: #666;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.progress-loading {
+    color: #666;
+    padding: 15px;
+}
+
 @media(max-width:600px) {
     nav {
         text-align: center;
@@ -200,6 +253,26 @@ button:disabled {
 
         <div id="selectedCourseNotice" class="info hidden"></div>
 
+        <!-- TEACHER REVISION PROGRESS -->
+
+        <div class="panel">
+
+            <div class="section-heading">
+                <h2>My Revision Question Progress</h2>
+                <p>Monitor your approved revision questions for each subject.</p>
+            </div>
+
+            <div class="info">
+                The target is 100 approved questions per subject and class.
+                Questions awaiting approval are not included in the approved total.
+            </div>
+
+            <div id="progressList" class="progress-loading">
+                Loading your revision progress...
+            </div>
+
+        </div>
+
         <!-- ADD REVISION QUESTIONS -->
 
         <div class="panel">
@@ -211,11 +284,13 @@ button:disabled {
             <form id="questionForm">
 
                 <label for="questionCourse">Select Approved Course</label>
+
                 <select id="questionCourse" required>
                     <option value="">Loading your approved courses...</option>
                 </select>
 
                 <label for="questionType">Question Type</label>
+
                 <select id="questionType" required>
                     <option value="">Select question type</option>
                     <option value="multiple_choice">Multiple Choice (MCQ)</option>
@@ -223,6 +298,7 @@ button:disabled {
                 </select>
 
                 <label for="questionText">Question</label>
+
                 <textarea
                     id="questionText"
                     placeholder="Enter the revision question here..."
@@ -350,6 +426,8 @@ const client = window.supabase.createClient(
     SUPABASE_KEY
 );
 
+const REVISION_TARGET = 100;
+
 let currentUser = null;
 let approvedCourses = [];
 
@@ -374,10 +452,35 @@ const documentForm = document.getElementById("documentForm");
 const questionMessage = document.getElementById("questionMessage");
 const documentMessage = document.getElementById("documentMessage");
 
+const progressList = document.getElementById("progressList");
+
+/* GENERAL MESSAGE */
+
 function showMessage(element, text, type) {
+
     element.textContent = text;
     element.className = "message " + type;
+
 }
+
+/* CREATE TEXT ELEMENT */
+
+function addTextElement(parent, tag, text, className) {
+
+    const element = document.createElement(tag);
+
+    element.textContent = text;
+
+    if (className) {
+        element.className = className;
+    }
+
+    parent.appendChild(element);
+
+    return element;
+}
+
+/* POPULATE COURSES */
 
 function populateCourseSelect(selectElement) {
 
@@ -398,6 +501,7 @@ function populateCourseSelect(selectElement) {
             (course.class_name || "Class not specified");
 
         selectElement.appendChild(option);
+
     });
 }
 
@@ -428,6 +532,7 @@ function selectRequestedCourse() {
             "Requested course not found. Please select your course manually.";
 
         selectedCourseNotice.classList.remove("hidden");
+
     }
 }
 
@@ -467,9 +572,11 @@ async function checkTeacher() {
         return;
     }
 
-    accessMessage.textContent = "Loading your approved courses...";
+    accessMessage.textContent =
+        "Loading your approved courses...";
 
     await loadApprovedCourses();
+
 }
 
 /* LOAD APPROVED COURSES */
@@ -508,22 +615,217 @@ async function loadApprovedCourses() {
 
     accessMessage.classList.add("hidden");
     mainContent.classList.remove("hidden");
+
+    await loadTeacherProgress();
+
+}
+
+/* =====================================
+   LOAD TEACHER REVISION PROGRESS
+===================================== */
+
+async function loadTeacherProgress() {
+
+    progressList.textContent =
+        "Calculating your revision progress...";
+
+    const { data, error } = await client
+        .from("revision_questions")
+        .select("curriculum, grade_or_form, subject_name, status")
+        .eq("created_by", currentUser.id);
+
+    if (error) {
+
+        progressList.textContent =
+            "Could not load your revision progress: " +
+            error.message;
+
+        return;
+    }
+
+    const groups = {};
+
+    (data || []).forEach(question => {
+
+        const curriculum =
+            question.curriculum || "Not specified";
+
+        const className =
+            question.grade_or_form || "Not specified";
+
+        const subject =
+            question.subject_name || "Not specified";
+
+        const key = JSON.stringify([
+            curriculum,
+            className,
+            subject
+        ]);
+
+        if (!groups[key]) {
+
+            groups[key] = {
+                curriculum,
+                className,
+                subject,
+                approved: 0,
+                pending: 0,
+                rejected: 0
+            };
+
+        }
+
+        const status =
+            (question.status || "").toLowerCase();
+
+        if (status === "approved") {
+
+            groups[key].approved++;
+
+        } else if (status === "pending") {
+
+            groups[key].pending++;
+
+        } else if (status === "rejected") {
+
+            groups[key].rejected++;
+
+        }
+
+    });
+
+    progressList.innerHTML = "";
+
+    const progressGroups = Object.values(groups);
+
+    if (progressGroups.length === 0) {
+
+        progressList.innerHTML =
+            '<p>You have not submitted any revision questions yet.</p>';
+
+        return;
+    }
+
+    progressGroups.sort((a, b) =>
+
+        a.curriculum.localeCompare(b.curriculum) ||
+
+        a.className.localeCompare(b.className) ||
+
+        a.subject.localeCompare(b.subject)
+
+    );
+
+    progressGroups.forEach(group => {
+
+        const percentage = Math.min(
+            (group.approved / REVISION_TARGET) * 100,
+            100
+        );
+
+        const remaining = Math.max(
+            REVISION_TARGET - group.approved,
+            0
+        );
+
+        const card = document.createElement("div");
+
+        card.className = "progress-card";
+
+        addTextElement(
+            card,
+            "h3",
+            group.subject + " - " + group.className
+        );
+
+        addTextElement(
+            card,
+            "p",
+            "Curriculum: " + group.curriculum
+        );
+
+        addTextElement(
+            card,
+            "h2",
+            group.approved + " / " +
+            REVISION_TARGET +
+            " approved questions"
+        );
+
+        const track = document.createElement("div");
+
+        track.className = "progress-track";
+
+        const fill = document.createElement("div");
+
+        fill.className = "progress-fill";
+
+        fill.style.width = percentage + "%";
+
+        track.appendChild(fill);
+
+        card.appendChild(track);
+
+        const numbers = document.createElement("div");
+
+        numbers.className = "progress-numbers";
+
+        addTextElement(
+            numbers,
+            "span",
+            "Approved: " + group.approved
+        );
+
+        addTextElement(
+            numbers,
+            "span",
+            "Pending: " + group.pending
+        );
+
+        addTextElement(
+            numbers,
+            "span",
+            "Rejected: " + group.rejected
+        );
+
+        card.appendChild(numbers);
+
+        addTextElement(
+            card,
+            "p",
+            remaining === 0
+                ? "Your approved question target of 100 has been reached!"
+                : remaining +
+                  " more approved questions needed to reach 100.",
+            "progress-note"
+        );
+
+        progressList.appendChild(card);
+
+    });
+
 }
 
 /* SHOW OR HIDE MCQ OPTIONS */
 
 questionType.addEventListener("change", function() {
 
-    const isMCQ = questionType.value === "multiple_choice";
+    const isMCQ =
+        questionType.value === "multiple_choice";
 
     mcqFields.classList.toggle("hidden", !isMCQ);
 
     ["optionA", "optionB", "optionC", "optionD"].forEach(id => {
+
         document.getElementById(id).required = isMCQ;
+
     });
+
 });
 
-/* SAVE REVISION QUESTION */
+/* =====================================
+   SAVE REVISION QUESTION
+===================================== */
 
 questionForm.addEventListener("submit", async function(event) {
 
@@ -578,15 +880,18 @@ questionForm.addEventListener("submit", async function(event) {
         return;
     }
 
-    const submitButton = document.getElementById("questionSubmit");
+    const submitButton =
+        document.getElementById("questionSubmit");
 
     submitButton.disabled = true;
+
     submitButton.textContent = "Saving question...";
 
     const questionData = {
 
         question_title:
-            questionText.replace(/\s+/g, " ").slice(0, 80) || "Revision Question",
+            questionText.replace(/\s+/g, " ").slice(0, 80) ||
+            "Revision Question",
 
         question_text: questionText,
 
@@ -619,6 +924,7 @@ questionForm.addEventListener("submit", async function(event) {
         created_by: currentUser.id,
 
         status: "pending"
+
     };
 
     try {
@@ -635,10 +941,14 @@ questionForm.addEventListener("submit", async function(event) {
         const { error: answerError } = await client
             .from("revision_question_answers")
             .insert({
+
                 question_id: insertedQuestion.id,
+
                 correct_answer: correctAnswer,
+
                 explanation:
                     document.getElementById("explanation").value.trim()
+
             });
 
         if (answerError) throw answerError;
@@ -649,17 +959,24 @@ questionForm.addEventListener("submit", async function(event) {
             "success"
         );
 
+        /* UPDATE PROGRESS AFTER SUBMISSION */
+
+        await loadTeacherProgress();
+
         /* CLEAR FIELDS BUT KEEP COURSE AND QUESTION TYPE */
 
         const savedType = type;
 
         questionForm.reset();
 
-        questionCourse.value = String(selectedCourse.id);
+        questionCourse.value =
+            String(selectedCourse.id);
 
         questionType.value = savedType;
 
-        questionType.dispatchEvent(new Event("change"));
+        questionType.dispatchEvent(
+            new Event("change")
+        );
 
         document.getElementById("questionText").focus();
 
@@ -674,8 +991,12 @@ questionForm.addEventListener("submit", async function(event) {
     } finally {
 
         submitButton.disabled = false;
-        submitButton.textContent = "Save Question & Add Next";
+
+        submitButton.textContent =
+            "Save Question & Add Next";
+
     }
+
 });
 
 /* VALIDATE DOCUMENT */
@@ -684,12 +1005,16 @@ function isAllowedDocument(file) {
 
     if (!file) return false;
 
-    const extension = file.name.split(".").pop().toLowerCase();
+    const extension =
+        file.name.split(".").pop().toLowerCase();
 
     return ["pdf", "doc", "docx"].includes(extension);
+
 }
 
-/* UPLOAD REVISION DOCUMENT */
+/* =====================================
+   UPLOAD REVISION DOCUMENT
+===================================== */
 
 documentForm.addEventListener("submit", async function(event) {
 
@@ -712,7 +1037,9 @@ documentForm.addEventListener("submit", async function(event) {
         return;
     }
 
-    const fileInput = document.getElementById("revisionFile");
+    const fileInput =
+        document.getElementById("revisionFile");
+
     const file = fileInput.files[0];
 
     if (!file) {
@@ -751,9 +1078,11 @@ documentForm.addEventListener("submit", async function(event) {
         return;
     }
 
-    const submitButton = document.getElementById("documentSubmit");
+    const submitButton =
+        document.getElementById("documentSubmit");
 
     submitButton.disabled = true;
+
     submitButton.textContent = "Uploading document...";
 
     showMessage(
@@ -780,14 +1109,19 @@ documentForm.addEventListener("submit", async function(event) {
         const { error: uploadError } = await client.storage
             .from("course-content")
             .upload(filePath, file, {
+
                 cacheControl: "3600",
+
                 upsert: false
+
             });
 
         if (uploadError) {
+
             throw new Error(
                 "File upload failed: " + uploadError.message
             );
+
         }
 
         const resourceData = {
@@ -806,6 +1140,7 @@ documentForm.addEventListener("submit", async function(event) {
             file_path: filePath,
 
             approval_status: "pending"
+
         };
 
         const { error: databaseError } = await client
@@ -818,6 +1153,7 @@ documentForm.addEventListener("submit", async function(event) {
                 "The file uploaded, but the submission record could not be saved: " +
                 databaseError.message
             );
+
         }
 
         showMessage(
@@ -828,7 +1164,8 @@ documentForm.addEventListener("submit", async function(event) {
 
         documentForm.reset();
 
-        documentCourse.value = String(selectedCourse.id);
+        documentCourse.value =
+            String(selectedCourse.id);
 
     } catch (error) {
 
@@ -841,11 +1178,15 @@ documentForm.addEventListener("submit", async function(event) {
     } finally {
 
         submitButton.disabled = false;
-        submitButton.textContent = "Upload Revision Document";
+
+        submitButton.textContent =
+            "Upload Revision Document";
+
     }
+
 });
 
-/* START */
+/* START PAGE */
 
 checkTeacher();
 
