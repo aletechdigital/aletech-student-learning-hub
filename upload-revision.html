@@ -1,1302 +1,625 @@
- [Complete updated HTML file]
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Upload Revision | ALETECH STUDENT LEARNING HUB</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f9;
-    color: #333;
-    line-height: 1.5;
-}
-
-header {
-    background: #142d4e;
-    color: white;
-    padding: 22px;
-    text-align: center;
-}
-
-nav {
-    background: #102947;
-    padding: 14px;
-    text-align: right;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-    margin-right: 18px;
-    font-weight: bold;
-}
-
-.container {
-    max-width: 950px;
-    margin: 25px auto;
-    padding: 15px;
-}
-
-.panel {
-    background: white;
-    padding: 25px;
-    margin-bottom: 25px;
-    border-radius: 9px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-}
-
-h2 {
-    color: #142d4e;
-    margin-bottom: 12px;
-}
-
-label {
-    display: block;
-    font-weight: bold;
-    margin: 15px 0 6px;
-}
-
-input,
-select,
-textarea {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: 15px;
-    font-family: Arial, sans-serif;
-}
-
-textarea {
-    min-height: 110px;
-    resize: vertical;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    outline: none;
-    border-color: #145da0;
-}
-
-button {
-    background: #145da0;
-    color: white;
-    border: none;
-    padding: 13px 20px;
-    margin-top: 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: bold;
-}
-
-button:hover {
-    opacity: 0.9;
-}
-
-button:disabled {
-    background: #999;
-    cursor: not-allowed;
-}
-
-.submit-document {
-    background: #198754;
-}
-
-.section-heading {
-    background: #142d4e;
-    color: white;
-    padding: 16px;
-    border-radius: 6px;
-    margin-bottom: 18px;
-}
-
-.section-heading h2 {
-    color: white;
-    margin: 0;
-}
-
-.field-note {
-    color: #666;
-    font-size: 13px;
-    margin-top: 5px;
-}
-
-.message {
-    margin-top: 15px;
-    font-weight: bold;
-    overflow-wrap: anywhere;
-}
-
-.success {
-    color: #198754;
-}
-
-.error {
-    color: #c62828;
-}
-
-.info {
-    background: #eef5fc;
-    border-left: 4px solid #145da0;
-    padding: 12px;
-    margin: 15px 0;
-    border-radius: 4px;
-}
-
-.hidden {
-    display: none;
-}
-
-/* REVISION PROGRESS */
-
-.progress-card {
-    background: white;
-    border: 1px solid #e1e5ea;
-    padding: 18px;
-    margin-bottom: 15px;
-    border-radius: 8px;
-}
-
-.progress-card h3 {
-    color: #142d4e;
-    margin-bottom: 10px;
-}
-
-.progress-track {
-    width: 100%;
-    height: 12px;
-    background: #e5e7eb;
-    border-radius: 10px;
-    overflow: hidden;
-    margin: 12px 0;
-}
-
-.progress-fill {
-    height: 100%;
-    background: #198754;
-    border-radius: 10px;
-}
-
-.progress-numbers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin: 12px 0;
-}
-
-.progress-numbers span {
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.progress-note {
-    color: #666;
-    font-size: 13px;
-    margin-top: 8px;
-}
-
-.progress-loading {
-    color: #666;
-    padding: 15px;
-}
-
-@media(max-width:600px) {
-    nav {
-        text-align: center;
-    }
-
-    .panel {
-        padding: 17px;
-    }
-
-    .container {
-        padding: 10px;
-    }
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f6f9;color:#333;line-height:1.5}
+header{background:#142d4e;color:white;padding:22px;text-align:center}
+nav{background:#102947;padding:14px;text-align:right}
+nav a{color:white;text-decoration:none;margin-right:18px;font-weight:bold}
+.container{max-width:950px;margin:25px auto;padding:15px}
+.panel{background:white;padding:25px;margin-bottom:25px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h2{color:#142d4e;margin-bottom:12px}
+label{display:block;font-weight:bold;margin:15px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:5px;font-size:15px;font-family:Arial,sans-serif}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#145da0}
+button{background:#145da0;color:white;border:none;padding:13px 20px;margin-top:20px;border-radius:5px;cursor:pointer;font-size:15px;font-weight:bold}
+button:hover{opacity:.9}
+button:disabled{background:#999;cursor:not-allowed}
+.submit-document{background:#198754}
+.section-heading{background:#142d4e;color:white;padding:16px;border-radius:6px;margin-bottom:18px}
+.section-heading h2{color:white;margin:0}
+.field-note{color:#666;font-size:13px;margin-top:5px}
+.message{margin-top:15px;font-weight:bold;overflow-wrap:anywhere}
+.success{color:#198754}
+.error{color:#c62828}
+.info{background:#eef5fc;border-left:4px solid #145da0;padding:12px;margin:15px 0;border-radius:4px}
+.hidden{display:none}
+.progress-card{background:white;border:1px solid #e1e5ea;padding:18px;margin-bottom:15px;border-radius:8px}
+.progress-card h3{color:#142d4e;margin-bottom:10px}
+.progress-track{width:100%;height:12px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;background:#198754;border-radius:10px}
+.progress-numbers{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.progress-numbers span{font-size:13px;font-weight:bold}
+.progress-note{color:#666;font-size:13px;margin-top:8px}
+.progress-loading{color:#666;padding:15px}
+.diagram-preview{max-width:100%;max-height:300px;display:block;margin-top:12px;border:1px solid #ddd;border-radius:6px;padding:5px}
+.remove-image{background:#c62828;margin-top:10px}
+@media(max-width:600px){nav{text-align:center}.panel{padding:17px}.container{padding:10px}}
 </style>
 </head>
 
 <body>
 
 <header>
-    <h1>ALETECH STUDENT LEARNING HUB</h1>
-    <p>Add revision questions and upload documents</p>
+<h1>ALETECH STUDENT LEARNING HUB</h1>
+<p>Add revision questions and upload documents</p>
 </header>
 
 <nav>
-    <a href="teacher-dashboard.html">Dashboard</a>
-    <a href="teacher-subjects.html">My Subjects</a>
-    <a href="index.html">Home</a>
+<a href="teacher-dashboard.html">Dashboard</a>
+<a href="teacher-subjects.html">My Subjects</a>
+<a href="index.html">Home</a>
 </nav>
 
 <div class="container">
 
-    <div id="accessMessage" class="panel">
-        Checking teacher account...
-    </div>
+<div id="accessMessage" class="panel">Checking teacher account...</div>
 
-    <div id="mainContent" class="hidden">
+<div id="mainContent" class="hidden">
 
-        <div id="selectedCourseNotice" class="info hidden"></div>
+<div id="selectedCourseNotice" class="info hidden"></div>
 
-        <!-- TEACHER REVISION PROGRESS -->
+<div class="panel">
+<div class="section-heading">
+<h2>My Revision Question Progress</h2>
+<p>Monitor your approved revision questions for each subject.</p>
+</div>
 
-        <div class="panel">
+<div class="info">
+The target is 100 approved questions per subject and class.
+Questions awaiting approval are not included in the approved total.
+</div>
 
-            <div class="section-heading">
-                <h2>My Revision Question Progress</h2>
-                <p>Monitor your approved revision questions for each subject.</p>
-            </div>
+<div id="progressList" class="progress-loading">Loading your revision progress...</div>
+</div>
 
-            <div class="info">
-                The target is 100 approved questions per subject and class.
-                Questions awaiting approval are not included in the approved total.
-            </div>
+<div class="panel">
+<div class="section-heading">
+<h2>Add Revision Questions</h2>
+</div>
 
-            <div id="progressList" class="progress-loading">
-                Loading your revision progress...
-            </div>
+<form id="questionForm">
 
-        </div>
+<label for="questionCourse">Select Approved Course</label>
+<select id="questionCourse" required>
+<option value="">Loading your approved courses...</option>
+</select>
 
-        <!-- ADD REVISION QUESTIONS -->
+<label for="questionType">Question Type</label>
+<select id="questionType" required>
+<option value="">Select question type</option>
+<option value="multiple_choice">Multiple Choice (MCQ)</option>
+<option value="written">Written Answer</option>
+</select>
 
-        <div class="panel">
+<label for="questionText">Question</label>
+<textarea id="questionText" placeholder="Enter the revision question here..." required></textarea>
 
-            <div class="section-heading">
-                <h2>Add Revision Questions</h2>
-            </div>
+<div id="mcqFields" class="hidden">
+<label for="allOptions">All Four Options (A, B, C and D)</label>
+<textarea id="allOptions" placeholder="A. First option&#10;B. Second option&#10;C. Third option&#10;D. Fourth option"></textarea>
+<p class="field-note">Paste all four options together, one option per line. Start each line with A., B., C. or D.</p>
+<div class="info">
+Example:<br><br>
+A. Red blood cells<br>
+B. White blood cells<br>
+C. Platelets<br>
+D. Plasma
+</div>
+</div>
 
-            <form id="questionForm">
+<label for="diagramFile">Question Diagram (Optional)</label>
+<input type="file" id="diagramFile" accept="image/png,image/jpeg,image/webp">
+<p class="field-note">Accepted formats: PNG, JPG and WEBP. Maximum size: 5 MB.</p>
 
-                <label for="questionCourse">Select Approved Course</label>
+<div id="diagramPreviewContainer" class="hidden">
+<img id="diagramPreview" class="diagram-preview" alt="Question diagram preview">
+<button type="button" id="removeDiagram" class="remove-image">Remove Diagram</button>
+</div>
 
-                <select id="questionCourse" required>
-                    <option value="">Loading your approved courses...</option>
-                </select>
+<label for="correctAnswer">Correct Answer / Suggested Answer</label>
+<textarea id="correctAnswer" placeholder="Enter the correct answer or suggested answer..." required></textarea>
 
-                <label for="questionType">Question Type</label>
+<label for="explanation">Explanation (Optional)</label>
+<textarea id="explanation" placeholder="Enter explanation..."></textarea>
 
-                <select id="questionType" required>
-                    <option value="">Select question type</option>
-                    <option value="multiple_choice">Multiple Choice (MCQ)</option>
-                    <option value="written">Written Answer</option>
-                </select>
+<button type="submit" id="questionSubmit">Save Question &amp; Add Next</button>
+<div id="questionMessage" class="message"></div>
 
-                <label for="questionText">Question</label>
+</form>
+</div>
 
-                <textarea
-                    id="questionText"
-                    placeholder="Enter the revision question here..."
-                    required
-                ></textarea>
+<div class="panel">
+<div class="section-heading">
+<h2>Upload Revision Document</h2>
+</div>
 
-                <!-- COMBINED MCQ OPTIONS -->
+<form id="documentForm">
 
-                <div id="mcqFields" class="hidden">
+<label for="documentCourse">Select Approved Course</label>
+<select id="documentCourse" required>
+<option value="">Select your course</option>
+</select>
 
-                    <label for="allOptions">
-                        All Four Options (A, B, C and D)
-                    </label>
+<label for="documentTitle">Document Title</label>
+<input type="text" id="documentTitle" placeholder="Example: Form 4 Biology Revision" required>
 
-                    <textarea
-                        id="allOptions"
-                        placeholder="A. First option&#10;B. Second option&#10;C. Third option&#10;D. Fourth option"
-                    ></textarea>
+<label for="documentDescription">Description (Optional)</label>
+<textarea id="documentDescription" placeholder="Brief description..."></textarea>
 
-                    <p class="field-note">
-                        Paste all four options together, one option per line.
-                        Start each line with A., B., C. or D.
-                    </p>
+<label for="revisionFile">Attach Revision Document</label>
+<input type="file" id="revisionFile" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+<p class="field-note">Accepted formats: PDF, DOC and DOCX.</p>
 
-                    <div class="info">
-                        Example:<br><br>
-                        A. Red blood cells<br>
-                        B. White blood cells<br>
-                        C. Platelets<br>
-                        D. Plasma
-                    </div>
+<button type="submit" class="submit-document" id="documentSubmit">Upload Revision Document</button>
+<div id="documentMessage" class="message"></div>
 
-                </div>
+</form>
+</div>
 
-                <label for="correctAnswer">
-                    Correct Answer / Suggested Answer
-                </label>
-
-                <textarea
-                    id="correctAnswer"
-                    placeholder="Enter the correct answer or suggested answer..."
-                    required
-                ></textarea>
-
-                <label for="explanation">Explanation (Optional)</label>
-
-                <textarea
-                    id="explanation"
-                    placeholder="Enter explanation..."
-                ></textarea>
-
-                <button type="submit" id="questionSubmit">
-                    Save Question &amp; Add Next
-                </button>
-
-                <div id="questionMessage" class="message"></div>
-
-            </form>
-
-        </div>
-
-        <!-- DOCUMENT UPLOAD -->
-
-        <div class="panel">
-
-            <div class="section-heading">
-                <h2>Upload Revision Document</h2>
-            </div>
-
-            <form id="documentForm">
-
-                <label for="documentCourse">Select Approved Course</label>
-
-                <select id="documentCourse" required>
-                    <option value="">Select your course</option>
-                </select>
-
-                <label for="documentTitle">Document Title</label>
-
-                <input
-                    type="text"
-                    id="documentTitle"
-                    placeholder="Example: Form 4 Biology Revision"
-                    required
-                >
-
-                <label for="documentDescription">
-                    Description (Optional)
-                </label>
-
-                <textarea
-                    id="documentDescription"
-                    placeholder="Brief description..."
-                ></textarea>
-
-                <label for="revisionFile">Attach Revision Document</label>
-
-                <input
-                    type="file"
-                    id="revisionFile"
-                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    required
-                >
-
-                <p class="field-note">
-                    Accepted formats: PDF, DOC and DOCX.
-                </p>
-
-                <button
-                    type="submit"
-                    class="submit-document"
-                    id="documentSubmit"
-                >
-                    Upload Revision Document
-                </button>
-
-                <div id="documentMessage" class="message"></div>
-
-            </form>
-
-        </div>
-
-    </div>
-
+</div>
 </div>
 
 <script>
+const SUPABASE_URL="https://pshincksginxlcgyqhrg.supabase.co";
+const SUPABASE_KEY="sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
-const SUPABASE_URL =
-    "https://pshincksginxlcgyqhrg.supabase.co";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const REVISION_TARGET=100;
+const MAX_DIAGRAM_SIZE=5*1024*1024;
 
-const SUPABASE_KEY =
-    "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
+let currentUser=null;
+let approvedCourses=[];
+let previewObjectUrl=null;
 
-const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const pageParams=new URLSearchParams(window.location.search);
+const requestedCourseId=pageParams.get("course_id");
 
-const REVISION_TARGET = 100;
+const accessMessage=document.getElementById("accessMessage");
+const mainContent=document.getElementById("mainContent");
+const questionCourse=document.getElementById("questionCourse");
+const documentCourse=document.getElementById("documentCourse");
+const selectedCourseNotice=document.getElementById("selectedCourseNotice");
+const questionType=document.getElementById("questionType");
+const mcqFields=document.getElementById("mcqFields");
+const questionForm=document.getElementById("questionForm");
+const documentForm=document.getElementById("documentForm");
+const questionMessage=document.getElementById("questionMessage");
+const documentMessage=document.getElementById("documentMessage");
+const progressList=document.getElementById("progressList");
+const diagramFile=document.getElementById("diagramFile");
 
-let currentUser = null;
-let approvedCourses = [];
-
-const pageParams = new URLSearchParams(window.location.search);
-const requestedCourseId = pageParams.get("course_id");
-
-const accessMessage = document.getElementById("accessMessage");
-const mainContent = document.getElementById("mainContent");
-
-const questionCourse = document.getElementById("questionCourse");
-const documentCourse = document.getElementById("documentCourse");
-
-const selectedCourseNotice =
-    document.getElementById("selectedCourseNotice");
-
-const questionType = document.getElementById("questionType");
-const mcqFields = document.getElementById("mcqFields");
-
-const questionForm = document.getElementById("questionForm");
-const documentForm = document.getElementById("documentForm");
-
-const questionMessage = document.getElementById("questionMessage");
-const documentMessage = document.getElementById("documentMessage");
-
-const progressList = document.getElementById("progressList");
-
-/* GENERAL MESSAGE */
-
-function showMessage(element, text, type) {
-
-    element.textContent = text;
-    element.className = "message " + type;
-
+function showMessage(element,text,type){
+element.textContent=text;
+element.className="message "+type;
 }
 
-/* CREATE TEXT ELEMENT */
-
-function addTextElement(parent, tag, text, className) {
-
-    const element = document.createElement(tag);
-
-    element.textContent = text;
-
-    if (className) {
-        element.className = className;
-    }
-
-    parent.appendChild(element);
-
-    return element;
+function normaliseQuestion(text){
+return text.trim().toLowerCase().replace(/\s+/g," ");
 }
 
-/* POPULATE COURSES */
-
-function populateCourseSelect(selectElement) {
-
-    selectElement.innerHTML =
-        '<option value="">Select your approved course</option>';
-
-    approvedCourses.forEach(course => {
-
-        const option = document.createElement("option");
-
-        option.value = course.id;
-
-        option.textContent =
-            (course.course_title || "Untitled Course") +
-            " | " +
-            (course.subject || "Subject not specified") +
-            " | " +
-            (course.class_name || "Class not specified");
-
-        selectElement.appendChild(option);
-
-    });
+function addTextElement(parent,tag,text,className){
+const element=document.createElement(tag);
+element.textContent=text;
+if(className)element.className=className;
+parent.appendChild(element);
+return element;
 }
 
-/* AUTOMATIC COURSE SELECTION */
-
-function selectRequestedCourse() {
-
-    if (!requestedCourseId) return;
-
-    const matchingCourse = approvedCourses.find(
-        course => String(course.id) === String(requestedCourseId)
-    );
-
-    if (matchingCourse) {
-
-        questionCourse.value = String(matchingCourse.id);
-        documentCourse.value = String(matchingCourse.id);
-
-        selectedCourseNotice.textContent =
-            "Selected course: " +
-            matchingCourse.course_title;
-
-        selectedCourseNotice.classList.remove("hidden");
-
-    } else {
-
-        selectedCourseNotice.textContent =
-            "Requested course not found. Please select your course manually.";
-
-        selectedCourseNotice.classList.remove("hidden");
-
-    }
+function populateCourseSelect(selectElement){
+selectElement.innerHTML='<option value="">Select your approved course</option>';
+approvedCourses.forEach(course=>{
+const option=document.createElement("option");
+option.value=course.id;
+option.textContent=(course.course_title||"Untitled Course")+" | "+(course.subject||"Subject not specified")+" | "+(course.class_name||"Class not specified");
+selectElement.appendChild(option);
+});
 }
 
-/* CHECK TEACHER ACCOUNT */
-
-async function checkTeacher() {
-
-    const { data: authData, error: authError } =
-        await client.auth.getUser();
-
-    if (authError || !authData.user) {
-
-        accessMessage.textContent =
-            "Please log in using your teacher account.";
-
-        return;
-    }
-
-    currentUser = authData.user;
-
-    const { data: profile, error: profileError } = await client
-        .from("profiles")
-        .select("role, account_status")
-        .eq("user_id", currentUser.id)
-        .single();
-
-    if (
-        profileError ||
-        !profile ||
-        profile.role !== "teacher" ||
-        profile.account_status !== "active"
-    ) {
-
-        accessMessage.textContent =
-            "Access denied. An active teacher account is required.";
-
-        return;
-    }
-
-    accessMessage.textContent =
-        "Loading your approved courses...";
-
-    await loadApprovedCourses();
-
+function selectRequestedCourse(){
+if(!requestedCourseId)return;
+const matchingCourse=approvedCourses.find(course=>String(course.id)===String(requestedCourseId));
+if(matchingCourse){
+questionCourse.value=String(matchingCourse.id);
+documentCourse.value=String(matchingCourse.id);
+selectedCourseNotice.textContent="Selected course: "+matchingCourse.course_title;
+selectedCourseNotice.classList.remove("hidden");
+}else{
+selectedCourseNotice.textContent="Requested course not found. Please select your course manually.";
+selectedCourseNotice.classList.remove("hidden");
+}
 }
 
-/* LOAD APPROVED COURSES */
-
-async function loadApprovedCourses() {
-
-    const { data, error } = await client
-        .from("courses")
-        .select("id, course_title, subject, curriculum, class_name")
-        .eq("teacher_id", currentUser.id)
-        .eq("approval_status", "approved")
-        .order("course_title", { ascending: true });
-
-    if (error) {
-
-        accessMessage.textContent =
-            "Could not load your courses: " + error.message;
-
-        return;
-    }
-
-    approvedCourses = data || [];
-
-    if (approvedCourses.length === 0) {
-
-        accessMessage.textContent =
-            "You do not have any approved courses yet. Please contact the administrator.";
-
-        return;
-    }
-
-    populateCourseSelect(questionCourse);
-    populateCourseSelect(documentCourse);
-
-    selectRequestedCourse();
-
-    accessMessage.classList.add("hidden");
-    mainContent.classList.remove("hidden");
-
-    await loadTeacherProgress();
-
+async function checkTeacher(){
+const {data:authData,error:authError}=await client.auth.getUser();
+if(authError||!authData.user){
+accessMessage.textContent="Please log in using your teacher account.";
+return;
+}
+currentUser=authData.user;
+const {data:profile,error:profileError}=await client.from("profiles").select("role, account_status").eq("user_id",currentUser.id).single();
+if(profileError||!profile||profile.role!=="teacher"||profile.account_status!=="active"){
+accessMessage.textContent="Access denied. An active teacher account is required.";
+return;
+}
+accessMessage.textContent="Loading your approved courses...";
+await loadApprovedCourses();
 }
 
-/* =====================================
-   LOAD TEACHER REVISION PROGRESS
-===================================== */
-
-async function loadTeacherProgress() {
-
-    progressList.textContent =
-        "Calculating your revision progress...";
-
-    const { data, error } = await client
-        .from("revision_questions")
-        .select("curriculum, grade_or_form, subject_name, status")
-        .eq("created_by", currentUser.id);
-
-    if (error) {
-
-        progressList.textContent =
-            "Could not load your revision progress: " +
-            error.message;
-
-        return;
-    }
-
-    const groups = {};
-
-    (data || []).forEach(question => {
-
-        const curriculum =
-            question.curriculum || "Not specified";
-
-        const className =
-            question.grade_or_form || "Not specified";
-
-        const subject =
-            question.subject_name || "Not specified";
-
-        const key = JSON.stringify([
-            curriculum,
-            className,
-            subject
-        ]);
-
-        if (!groups[key]) {
-
-            groups[key] = {
-                curriculum,
-                className,
-                subject,
-                approved: 0,
-                pending: 0,
-                rejected: 0
-            };
-
-        }
-
-        const status =
-            (question.status || "").toLowerCase();
-
-        if (status === "approved") {
-
-            groups[key].approved++;
-
-        } else if (status === "pending") {
-
-            groups[key].pending++;
-
-        } else if (status === "rejected") {
-
-            groups[key].rejected++;
-
-        }
-
-    });
-
-    progressList.innerHTML = "";
-
-    const progressGroups = Object.values(groups);
-
-    if (progressGroups.length === 0) {
-
-        progressList.innerHTML =
-            '<p>You have not submitted any revision questions yet.</p>';
-
-        return;
-    }
-
-    progressGroups.sort((a, b) =>
-
-        a.curriculum.localeCompare(b.curriculum) ||
-
-        a.className.localeCompare(b.className) ||
-
-        a.subject.localeCompare(b.subject)
-
-    );
-
-    progressGroups.forEach(group => {
-
-        const percentage = Math.min(
-            (group.approved / REVISION_TARGET) * 100,
-            100
-        );
-
-        const remaining = Math.max(
-            REVISION_TARGET - group.approved,
-            0
-        );
-
-        const card = document.createElement("div");
-
-        card.className = "progress-card";
-
-        addTextElement(
-            card,
-            "h3",
-            group.subject + " - " + group.className
-        );
-
-        addTextElement(
-            card,
-            "p",
-            "Curriculum: " + group.curriculum
-        );
-
-        addTextElement(
-            card,
-            "h2",
-            group.approved + " / " +
-            REVISION_TARGET +
-            " approved questions"
-        );
-
-        const track = document.createElement("div");
-
-        track.className = "progress-track";
-
-        const fill = document.createElement("div");
-
-        fill.className = "progress-fill";
-
-        fill.style.width = percentage + "%";
-
-        track.appendChild(fill);
-
-        card.appendChild(track);
-
-        const numbers = document.createElement("div");
-
-        numbers.className = "progress-numbers";
-
-        addTextElement(
-            numbers,
-            "span",
-            "Approved: " + group.approved
-        );
-
-        addTextElement(
-            numbers,
-            "span",
-            "Pending: " + group.pending
-        );
-
-        addTextElement(
-            numbers,
-            "span",
-            "Rejected: " + group.rejected
-        );
-
-        card.appendChild(numbers);
-
-        addTextElement(
-            card,
-            "p",
-            remaining === 0
-                ? "Your approved question target of 100 has been reached!"
-                : remaining +
-                  " more approved questions needed to reach 100.",
-            "progress-note"
-        );
-
-        progressList.appendChild(card);
-
-    });
-
+async function loadApprovedCourses(){
+const {data,error}=await client.from("courses").select("id, course_title, subject, curriculum, class_name").eq("teacher_id",currentUser.id).eq("approval_status","approved").order("course_title",{ascending:true});
+if(error){
+accessMessage.textContent="Could not load your courses: "+error.message;
+return;
+}
+approvedCourses=data||[];
+if(approvedCourses.length===0){
+accessMessage.textContent="You do not have any approved courses yet. Please contact the administrator.";
+return;
+}
+populateCourseSelect(questionCourse);
+populateCourseSelect(documentCourse);
+selectRequestedCourse();
+accessMessage.classList.add("hidden");
+mainContent.classList.remove("hidden");
+await loadTeacherProgress();
 }
 
-/* SHOW OR HIDE MCQ OPTIONS */
+async function loadTeacherProgress(){
+progressList.textContent="Calculating your revision progress...";
+const {data,error}=await client.from("revision_questions").select("curriculum, grade_or_form, subject_name, status").eq("created_by",currentUser.id);
+if(error){
+progressList.textContent="Could not load your revision progress: "+error.message;
+return;
+}
+const groups={};
+(data||[]).forEach(question=>{
+const curriculum=question.curriculum||"Not specified";
+const className=question.grade_or_form||"Not specified";
+const subject=question.subject_name||"Not specified";
+const key=JSON.stringify([curriculum,className,subject]);
+if(!groups[key])groups[key]={curriculum,className,subject,approved:0,pending:0,rejected:0};
+const status=(question.status||"").toLowerCase();
+if(status==="approved")groups[key].approved++;
+else if(status==="pending")groups[key].pending++;
+else if(status==="rejected")groups[key].rejected++;
+});
+progressList.innerHTML="";
+const progressGroups=Object.values(groups);
+if(progressGroups.length===0){
+progressList.innerHTML="<p>You have not submitted any revision questions yet.</p>";
+return;
+}
+progressGroups.sort((a,b)=>a.curriculum.localeCompare(b.curriculum)||a.className.localeCompare(b.className)||a.subject.localeCompare(b.subject));
+progressGroups.forEach(group=>{
+const percentage=Math.min((group.approved/REVISION_TARGET)*100,100);
+const remaining=Math.max(REVISION_TARGET-group.approved,0);
+const card=document.createElement("div");
+card.className="progress-card";
+addTextElement(card,"h3",group.subject+" - "+group.className);
+addTextElement(card,"p","Curriculum: "+group.curriculum);
+addTextElement(card,"h2",group.approved+" / "+REVISION_TARGET+" approved questions");
+const track=document.createElement("div");
+track.className="progress-track";
+const fill=document.createElement("div");
+fill.className="progress-fill";
+fill.style.width=percentage+"%";
+track.appendChild(fill);
+card.appendChild(track);
+const numbers=document.createElement("div");
+numbers.className="progress-numbers";
+addTextElement(numbers,"span","Approved: "+group.approved);
+addTextElement(numbers,"span","Pending: "+group.pending);
+addTextElement(numbers,"span","Rejected: "+group.rejected);
+card.appendChild(numbers);
+addTextElement(card,"p",remaining===0?"Your approved question target of 100 has been reached!":remaining+" more approved questions needed to reach 100.","progress-note");
+progressList.appendChild(card);
+});
+}
 
-questionType.addEventListener("change", function() {
-
-    const isMCQ =
-        questionType.value === "multiple_choice";
-
-    mcqFields.classList.toggle("hidden", !isMCQ);
-
-    document.getElementById("allOptions").required = isMCQ;
-
+questionType.addEventListener("change",function(){
+const isMCQ=questionType.value==="multiple_choice";
+mcqFields.classList.toggle("hidden",!isMCQ);
+document.getElementById("allOptions").required=isMCQ;
 });
 
-/* =====================================
-   AUTOMATICALLY SEPARATE A, B, C AND D
-===================================== */
-
-function parseMCQOptions(text) {
-
-    const options = {
-        A: "",
-        B: "",
-        C: "",
-        D: ""
-    };
-
-    const lines = text
-        .split(/\r?\n/)
-        .map(line => line.trim())
-        .filter(line => line !== "");
-
-    if (lines.length !== 4) {
-
-        throw new Error(
-            "Please enter exactly four options, one per line, labelled A, B, C and D."
-        );
-
-    }
-
-    lines.forEach(line => {
-
-        const match = line.match(/^([A-D])\s*[\.\):\-]\s*(.+)$/i);
-
-        if (!match) {
-
-            throw new Error(
-                "Each option must start with A., B., C. or D. on a separate line."
-            );
-
-        }
-
-        const letter = match[1].toUpperCase();
-
-        const optionText = match[2].trim();
-
-        if (!optionText) {
-
-            throw new Error(
-                "Option " + letter + " cannot be empty."
-            );
-
-        }
-
-        if (options[letter]) {
-
-            throw new Error(
-                "Option " + letter + " has been entered more than once."
-            );
-
-        }
-
-        options[letter] = optionText;
-
-    });
-
-    for (const letter of ["A", "B", "C", "D"]) {
-
-        if (!options[letter]) {
-
-            throw new Error(
-                "Option " + letter + " is missing."
-            );
-
-        }
-
-    }
-
-    return options;
-
+function parseMCQOptions(text){
+const options={A:"",B:"",C:"",D:""};
+const lines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+if(lines.length!==4)throw new Error("Please enter exactly four options, one per line, labelled A, B, C and D.");
+lines.forEach(line=>{
+const match=line.match(/^([A-D])\s*[\.\):\-]\s*(.+)$/i);
+if(!match)throw new Error("Each option must start with A., B., C. or D. on a separate line.");
+const letter=match[1].toUpperCase();
+if(options[letter])throw new Error("Option "+letter+" has been entered more than once.");
+options[letter]=match[2].trim();
+});
+for(const letter of ["A","B","C","D"]){
+if(!options[letter])throw new Error("Option "+letter+" is missing.");
+}
+return options;
 }
 
-/* =====================================
-   SAVE REVISION QUESTION
-===================================== */
-
-questionForm.addEventListener("submit", async function(event) {
-
-    event.preventDefault();
-
-    if (!currentUser) return;
-
-    const selectedCourse = approvedCourses.find(
-        course => String(course.id) === questionCourse.value
-    );
-
-    if (!selectedCourse) {
-
-        showMessage(
-            questionMessage,
-            "Please select a valid approved course.",
-            "error"
-        );
-
-        return;
-    }
-
-    const type = questionType.value;
-
-    if (!type) {
-
-        showMessage(
-            questionMessage,
-            "Please select a question type.",
-            "error"
-        );
-
-        return;
-    }
-
-    const isMCQ = type === "multiple_choice";
-
-    const questionText =
-        document.getElementById("questionText").value.trim();
-
-    const correctAnswer =
-        document.getElementById("correctAnswer").value.trim();
-
-    if (!questionText || !correctAnswer) {
-
-        showMessage(
-            questionMessage,
-            "Please enter the question and its correct or suggested answer.",
-            "error"
-        );
-
-        return;
-    }
-
-    let parsedOptions = {
-        A: "",
-        B: "",
-        C: "",
-        D: ""
-    };
-
-    if (isMCQ) {
-
-        try {
-
-            parsedOptions = parseMCQOptions(
-                document.getElementById("allOptions").value
-            );
-
-        } catch (error) {
-
-            showMessage(
-                questionMessage,
-                error.message,
-                "error"
-            );
-
-            return;
-
-        }
-
-    }
-
-    const submitButton =
-        document.getElementById("questionSubmit");
-
-    submitButton.disabled = true;
-
-    submitButton.textContent = "Saving question...";
-
-    const questionData = {
-
-        question_title:
-            questionText.replace(/\s+/g, " ").slice(0, 80) ||
-            "Revision Question",
-
-        question_text: questionText,
-
-        subject_name: selectedCourse.subject,
-
-        curriculum: selectedCourse.curriculum,
-
-        grade_or_form: selectedCourse.class_name,
-
-        course_id: selectedCourse.id,
-
-        question_type: type,
-
-        option_a: isMCQ ? parsedOptions.A : null,
-
-        option_b: isMCQ ? parsedOptions.B : null,
-
-        option_c: isMCQ ? parsedOptions.C : null,
-
-        option_d: isMCQ ? parsedOptions.D : null,
-
-        created_by: currentUser.id,
-
-        status: "pending"
-
-    };
-
-    try {
-
-        const { data: insertedQuestion, error: questionError } =
-            await client
-                .from("revision_questions")
-                .insert(questionData)
-                .select("id")
-                .single();
-
-        if (questionError) throw questionError;
-
-        const { error: answerError } = await client
-            .from("revision_question_answers")
-            .insert({
-
-                question_id: insertedQuestion.id,
-
-                correct_answer: correctAnswer,
-
-                explanation:
-                    document.getElementById("explanation").value.trim()
-
-            });
-
-        if (answerError) throw answerError;
-
-        showMessage(
-            questionMessage,
-            "Question saved successfully and is awaiting administrator approval. You can enter the next question.",
-            "success"
-        );
-
-        await loadTeacherProgress();
-
-        const savedType = type;
-
-        questionForm.reset();
-
-        questionCourse.value =
-            String(selectedCourse.id);
-
-        questionType.value = savedType;
-
-        questionType.dispatchEvent(
-            new Event("change")
-        );
-
-        document.getElementById("questionText").focus();
-
-    } catch (error) {
-
-        showMessage(
-            questionMessage,
-            "Submission failed: " + error.message,
-            "error"
-        );
-
-    } finally {
-
-        submitButton.disabled = false;
-
-        submitButton.textContent =
-            "Save Question & Add Next";
-
-    }
-
+/* DIAGRAM PREVIEW */
+diagramFile.addEventListener("change",function(){
+const file=diagramFile.files[0];
+const previewContainer=document.getElementById("diagramPreviewContainer");
+const preview=document.getElementById("diagramPreview");
+
+if(previewObjectUrl){
+URL.revokeObjectURL(previewObjectUrl);
+previewObjectUrl=null;
+}
+previewContainer.classList.add("hidden");
+if(!file)return;
+
+if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+diagramFile.value="";
+showMessage(questionMessage,"Please select a PNG, JPG or WEBP image.","error");
+return;
+}
+if(file.size>MAX_DIAGRAM_SIZE){
+diagramFile.value="";
+showMessage(questionMessage,"The diagram must not exceed 5 MB.","error");
+return;
+}
+previewObjectUrl=URL.createObjectURL(file);
+preview.src=previewObjectUrl;
+previewContainer.classList.remove("hidden");
+showMessage(questionMessage,"Diagram selected successfully.","success");
 });
 
-/* VALIDATE DOCUMENT */
+document.getElementById("removeDiagram").addEventListener("click",function(){
+diagramFile.value="";
+document.getElementById("diagramPreviewContainer").classList.add("hidden");
+if(previewObjectUrl){
+URL.revokeObjectURL(previewObjectUrl);
+previewObjectUrl=null;
+}
+});
 
-function isAllowedDocument(file) {
+/* DUPLICATE CHECK */
+async function checkDuplicateQuestion(course,questionText){
+const {data,error}=await client
+.from("revision_questions")
+.select("id, question_text")
+.eq("subject_name",course.subject)
+.eq("curriculum",course.curriculum)
+.eq("grade_or_form",course.class_name);
 
-    if (!file) return false;
-
-    const extension =
-        file.name.split(".").pop().toLowerCase();
-
-    return ["pdf", "doc", "docx"].includes(extension);
-
+if(error){
+throw new Error("Could not check for existing questions: "+error.message);
+}
+const candidate=normaliseQuestion(questionText);
+return (data||[]).some(row=>normaliseQuestion(row.question_text||"")===candidate);
 }
 
-/* =====================================
-   UPLOAD REVISION DOCUMENT
-===================================== */
+/* SAVE REVISION QUESTION */
+questionForm.addEventListener("submit",async function(event){
+event.preventDefault();
+if(!currentUser)return;
 
-documentForm.addEventListener("submit", async function(event) {
+const selectedCourse=approvedCourses.find(course=>String(course.id)===questionCourse.value);
+if(!selectedCourse){
+showMessage(questionMessage,"Please select a valid approved course.","error");
+return;
+}
 
-    event.preventDefault();
+const type=questionType.value;
+if(!type){
+showMessage(questionMessage,"Please select a question type.","error");
+return;
+}
 
-    if (!currentUser) return;
+const isMCQ=type==="multiple_choice";
+const questionText=document.getElementById("questionText").value.trim();
+const correctAnswer=document.getElementById("correctAnswer").value.trim();
+const explanation=document.getElementById("explanation").value.trim();
 
-    const selectedCourse = approvedCourses.find(
-        course => String(course.id) === documentCourse.value
-    );
+if(!questionText||!correctAnswer){
+showMessage(questionMessage,"Please enter the question and its correct or suggested answer.","error");
+return;
+}
 
-    if (!selectedCourse) {
+let parsedOptions={A:"",B:"",C:"",D:""};
+if(isMCQ){
+try{
+parsedOptions=parseMCQOptions(document.getElementById("allOptions").value);
+}catch(error){
+showMessage(questionMessage,error.message,"error");
+return;
+}
+}
 
-        showMessage(
-            documentMessage,
-            "Please select a valid approved course.",
-            "error"
-        );
+const diagram=diagramFile.files[0];
+if(diagram&&(!["image/png","image/jpeg","image/webp"].includes(diagram.type)||diagram.size>MAX_DIAGRAM_SIZE)){
+showMessage(questionMessage,"Please select a valid PNG, JPG or WEBP diagram not exceeding 5 MB.","error");
+return;
+}
 
-        return;
-    }
+const submitButton=document.getElementById("questionSubmit");
+submitButton.disabled=true;
+submitButton.textContent="Checking for duplicates...";
 
-    const fileInput =
-        document.getElementById("revisionFile");
+let uploadedDiagramPath=null;
+let questionInserted=false;
 
-    const file = fileInput.files[0];
+try{
+const isDuplicate=await checkDuplicateQuestion(selectedCourse,questionText);
+if(isDuplicate){
+throw new Error("This question already exists for the selected subject, curriculum and class. Please enter a different question.");
+}
 
-    if (!file) {
+/* UPLOAD DIAGRAM */
+if(diagram){
+submitButton.textContent="Uploading diagram...";
+const extension=diagram.name.split(".").pop().toLowerCase();
+const safeExtension=["png","jpg","jpeg","webp"].includes(extension)?extension:"png";
+const filePath=selectedCourse.id+"/revision-diagrams/"+currentUser.id+"/"+Date.now()+"_"+Math.random().toString(36).slice(2)+"."+safeExtension;
 
-        showMessage(
-            documentMessage,
-            "Please attach a revision document.",
-            "error"
-        );
+const {error:uploadError}=await client.storage
+.from("course-content")
+.upload(filePath,diagram,{cacheControl:"3600",upsert:false,contentType:diagram.type});
 
-        return;
-    }
+if(uploadError)throw new Error("Diagram upload failed: "+uploadError.message);
+uploadedDiagramPath=filePath;
+}
 
-    if (!isAllowedDocument(file)) {
+/* INSERT QUESTION */
+submitButton.textContent="Saving question...";
+const questionData={
+question_title:questionText.replace(/\s+/g," ").slice(0,80)||"Revision Question",
+question_text:questionText,
+subject_name:selectedCourse.subject,
+curriculum:selectedCourse.curriculum,
+grade_or_form:selectedCourse.class_name,
+course_id:selectedCourse.id,
+question_type:type,
+option_a:isMCQ?parsedOptions.A:null,
+option_b:isMCQ?parsedOptions.B:null,
+option_c:isMCQ?parsedOptions.C:null,
+option_d:isMCQ?parsedOptions.D:null,
+created_by:currentUser.id,
+status:"pending",
+diagram_path:uploadedDiagramPath
+};
 
-        showMessage(
-            documentMessage,
-            "Only PDF, DOC and DOCX documents are accepted.",
-            "error"
-        );
+const {data:insertedQuestion,error:questionError}=await client
+.from("revision_questions")
+.insert(questionData)
+.select("id")
+.single();
 
-        return;
-    }
+if(questionError){
+if(questionError.code==="23505")throw new Error("This question already exists. Please enter a different question.");
+throw questionError;
+}
+questionInserted=true;
 
-    const title =
-        document.getElementById("documentTitle").value.trim();
+/* INSERT ANSWER */
+const {error:answerError}=await client
+.from("revision_question_answers")
+.insert({
+question_id:insertedQuestion.id,
+correct_answer:correctAnswer,
+explanation:explanation||null
+});
 
-    if (!title) {
+if(answerError){
+throw new Error("The question was saved, but its answer could not be saved: "+answerError.message+". Please contact the administrator.");
+}
 
-        showMessage(
-            documentMessage,
-            "Please enter the document title.",
-            "error"
-        );
+showMessage(questionMessage,"Question saved successfully and is awaiting administrator approval. You can enter the next question.","success");
+await loadTeacherProgress();
 
-        return;
-    }
+const savedType=type;
+questionForm.reset();
+questionCourse.value=String(selectedCourse.id);
+questionType.value=savedType;
+questionType.dispatchEvent(new Event("change"));
 
-    const submitButton =
-        document.getElementById("documentSubmit");
+document.getElementById("diagramPreviewContainer").classList.add("hidden");
+if(previewObjectUrl){
+URL.revokeObjectURL(previewObjectUrl);
+previewObjectUrl=null;
+}
+document.getElementById("questionText").focus();
 
-    submitButton.disabled = true;
+}catch(error){
+if(uploadedDiagramPath&&!questionInserted){
+const {error:removeError}=await client.storage.from("course-content").remove([uploadedDiagramPath]);
+if(removeError)console.error("Could not remove unused diagram:",removeError.message);
+}
+showMessage(questionMessage,"Submission failed: "+error.message,"error");
+}finally{
+submitButton.disabled=false;
+submitButton.textContent="Save Question & Add Next";
+}
+});
 
-    submitButton.textContent = "Uploading document...";
+/* DOCUMENT VALIDATION */
+function isAllowedDocument(file){
+if(!file)return false;
+const extension=file.name.split(".").pop().toLowerCase();
+return ["pdf","doc","docx"].includes(extension);
+}
 
-    showMessage(
-        documentMessage,
-        "Uploading your document. Please wait...",
-        "success"
-    );
+/* UPLOAD REVISION DOCUMENT */
+documentForm.addEventListener("submit",async function(event){
+event.preventDefault();
+if(!currentUser)return;
 
-    try {
+const selectedCourse=approvedCourses.find(course=>String(course.id)===documentCourse.value);
+if(!selectedCourse){
+showMessage(documentMessage,"Please select a valid approved course.","error");
+return;
+}
 
-        const safeFileName = file.name
-            .replace(/[^a-zA-Z0-9._-]/g, "_");
+const fileInput=document.getElementById("revisionFile");
+const file=fileInput.files[0];
+if(!file){
+showMessage(documentMessage,"Please attach a revision document.","error");
+return;
+}
+if(!isAllowedDocument(file)){
+showMessage(documentMessage,"Only PDF, DOC and DOCX documents are accepted.","error");
+return;
+}
 
-        const uniqueFileName =
-            Date.now() + "_" + safeFileName;
+const title=document.getElementById("documentTitle").value.trim();
+if(!title){
+showMessage(documentMessage,"Please enter the document title.","error");
+return;
+}
 
-        const filePath =
-            String(selectedCourse.id) +
-            "/revision/" +
-            currentUser.id +
-            "/" +
-            uniqueFileName;
+const submitButton=document.getElementById("documentSubmit");
+submitButton.disabled=true;
+submitButton.textContent="Uploading document...";
+showMessage(documentMessage,"Uploading your document. Please wait...","success");
 
-        const { error: uploadError } = await client.storage
-            .from("course-content")
-            .upload(filePath, file, {
+try{
+const safeFileName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const uniqueFileName=Date.now()+"_"+safeFileName;
+const filePath=String(selectedCourse.id)+"/revision/"+currentUser.id+"/"+uniqueFileName;
 
-                cacheControl: "3600",
+const {error:uploadError}=await client.storage.from("course-content").upload(filePath,file,{cacheControl:"3600",upsert:false});
+if(uploadError)throw new Error("File upload failed: "+uploadError.message);
 
-                upsert: false
+const resourceData={
+course_id:selectedCourse.id,
+teacher_id:currentUser.id,
+resource_type:"revision",
+title:title,
+description:document.getElementById("documentDescription").value.trim()||null,
+file_path:filePath,
+approval_status:"pending"
+};
 
-            });
+const {error:databaseError}=await client.from("course_resources").insert(resourceData);
+if(databaseError)throw new Error("The file uploaded, but the submission record could not be saved: "+databaseError.message);
 
-        if (uploadError) {
+showMessage(documentMessage,"Revision document uploaded successfully! It is now awaiting administrator approval.","success");
+documentForm.reset();
+documentCourse.value=String(selectedCourse.id);
 
-            throw new Error(
-                "File upload failed: " + uploadError.message
-            );
-
-        }
-
-        const resourceData = {
-
-            course_id: selectedCourse.id,
-
-            teacher_id: currentUser.id,
-
-            resource_type: "revision",
-
-            title: title,
-
-            description:
-                document.getElementById("documentDescription").value.trim() || null,
-
-            file_path: filePath,
-
-            approval_status: "pending"
-
-        };
-
-        const { error: databaseError } = await client
-            .from("course_resources")
-            .insert(resourceData);
-
-        if (databaseError) {
-
-            throw new Error(
-                "The file uploaded, but the submission record could not be saved: " +
-                databaseError.message
-            );
-
-        }
-
-        showMessage(
-            documentMessage,
-            "Revision document uploaded successfully! It is now awaiting administrator approval.",
-            "success"
-        );
-
-        documentForm.reset();
-
-        documentCourse.value =
-            String(selectedCourse.id);
-
-    } catch (error) {
-
-        showMessage(
-            documentMessage,
-            error.message,
-            "error"
-        );
-
-    } finally {
-
-        submitButton.disabled = false;
-
-        submitButton.textContent =
-            "Upload Revision Document";
-
-    }
-
+}catch(error){
+showMessage(documentMessage,error.message,"error");
+}finally{
+submitButton.disabled=false;
+submitButton.textContent="Upload Revision Document";
+}
 });
 
 /* START PAGE */
-
 checkTeacher();
-
 </script>
 
 </body>
 </html>
-```
