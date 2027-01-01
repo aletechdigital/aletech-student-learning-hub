@@ -159,6 +159,54 @@ button:disabled {
     margin-top: 8px;
 }
 
+/* REVISION PROGRESS TRACKER */
+
+.progress-card {
+    background: white;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 7px rgba(0,0,0,0.08);
+}
+
+.progress-card h3 {
+    color: #142d4e;
+    margin-bottom: 12px;
+}
+
+.progress-numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 12px 0;
+}
+
+.progress-numbers span {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.progress-track {
+    width: 100%;
+    height: 12px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #198754;
+    border-radius: 10px;
+}
+
+.progress-note {
+    color: #666;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
 @media(max-width:600px) {
     .container {
         padding: 12px;
@@ -174,6 +222,10 @@ button:disabled {
 
     select {
         width: 100%;
+    }
+
+    .progress-card {
+        padding: 15px;
     }
 }
 </style>
@@ -197,6 +249,19 @@ button:disabled {
 
     <div id="message">Checking administrator access...</div>
 
+    <!-- REVISION QUESTION PROGRESS -->
+
+    <div class="section-heading">
+        <h2 style="color:white;margin:0;">Revision Question Progress</h2>
+        <p>Track approved revision questions for every class and subject.</p>
+    </div>
+
+    <div id="progressList">
+        Loading revision progress...
+    </div>
+
+    <!-- SUBMISSION FILTER -->
+
     <div class="filters">
         <label for="statusFilter"><strong>Filter submissions:</strong></label>
         <br><br>
@@ -209,6 +274,8 @@ button:disabled {
         </select>
     </div>
 
+    <!-- INDIVIDUAL REVISION QUESTIONS -->
+
     <div class="section-heading">
         <h2 style="color:white;margin:0;">Revision Questions</h2>
         <p>Individual MCQ and written questions submitted by teachers.</p>
@@ -217,6 +284,8 @@ button:disabled {
     <div id="questionsList">
         Loading questions...
     </div>
+
+    <!-- REVISION DOCUMENTS -->
 
     <div class="section-heading">
         <h2 style="color:white;margin:0;">Revision Documents</h2>
@@ -244,11 +313,22 @@ const message = document.getElementById("message");
 const questionsList = document.getElementById("questionsList");
 const documentsList = document.getElementById("documentsList");
 const statusFilter = document.getElementById("statusFilter");
+const progressList = document.getElementById("progressList");
 
 let isAdministrator = false;
 
+/* TARGET NUMBER OF APPROVED QUESTIONS */
+
+const REVISION_TARGET = 100;
+
+/* =====================================
+   GENERAL TEXT ELEMENT FUNCTION
+===================================== */
+
 function addTextElement(parent, tag, text, className) {
+
     const element = document.createElement(tag);
+
     element.textContent = text;
 
     if (className) {
@@ -256,8 +336,13 @@ function addTextElement(parent, tag, text, className) {
     }
 
     parent.appendChild(element);
+
     return element;
 }
+
+/* =====================================
+   CHECK ADMINISTRATOR ACCESS
+===================================== */
 
 async function checkAdministrator() {
 
@@ -265,24 +350,36 @@ async function checkAdministrator() {
         await client.auth.getUser();
 
     if (authError || !authData.user) {
+
         message.textContent = "Please log in first.";
+
         questionsList.textContent = "";
         documentsList.textContent = "";
+        progressList.textContent = "";
+
         return;
     }
 
     const { data: profile, error } = await client
         .from("profiles")
-        .select("role")
+        .select("role, account_status")
         .eq("user_id", authData.user.id)
         .single();
 
-    if (error || !profile || profile.role !== "administrator") {
+    if (
+        error ||
+        !profile ||
+        profile.role !== "administrator" ||
+        profile.account_status !== "active"
+    ) {
+
         message.textContent =
-            "Access denied. Administrator account required.";
+            "Access denied. Active administrator account required.";
 
         questionsList.textContent = "";
         documentsList.textContent = "";
+        progressList.textContent = "";
+
         return;
     }
 
@@ -293,14 +390,201 @@ async function checkAdministrator() {
     await loadAllSubmissions();
 }
 
+/* =====================================
+   LOAD ALL ADMIN DATA
+===================================== */
+
 async function loadAllSubmissions() {
 
     if (!isAdministrator) return;
 
     await Promise.all([
         loadQuestions(),
-        loadDocuments()
+        loadDocuments(),
+        loadRevisionProgress()
     ]);
+}
+
+/* =====================================
+   AUTOMATIC REVISION PROGRESS TRACKER
+===================================== */
+
+async function loadRevisionProgress() {
+
+    progressList.textContent =
+        "Calculating revision progress...";
+
+    const { data, error } = await client
+        .from("revision_questions")
+        .select("curriculum, grade_or_form, subject_name, status");
+
+    if (error) {
+
+        progressList.textContent =
+            "Could not calculate revision progress: " +
+            error.message;
+
+        return;
+    }
+
+    const groups = {};
+
+    (data || []).forEach(question => {
+
+        const curriculum =
+            question.curriculum || "Not specified";
+
+        const className =
+            question.grade_or_form || "Not specified";
+
+        const subject =
+            question.subject_name || "Not specified";
+
+        const key = JSON.stringify([
+            curriculum,
+            className,
+            subject
+        ]);
+
+        if (!groups[key]) {
+
+            groups[key] = {
+                curriculum,
+                className,
+                subject,
+                approved: 0,
+                pending: 0,
+                rejected: 0
+            };
+        }
+
+        const status =
+            (question.status || "").toLowerCase();
+
+        if (status === "approved") {
+
+            groups[key].approved++;
+
+        } else if (status === "pending") {
+
+            groups[key].pending++;
+
+        } else if (status === "rejected") {
+
+            groups[key].rejected++;
+        }
+
+    });
+
+    progressList.innerHTML = "";
+
+    const progressGroups = Object.values(groups);
+
+    if (progressGroups.length === 0) {
+
+        progressList.innerHTML =
+            '<div class="empty">No revision questions have been submitted yet.</div>';
+
+        return;
+    }
+
+    progressGroups.sort((a, b) =>
+
+        a.curriculum.localeCompare(b.curriculum) ||
+
+        a.className.localeCompare(b.className) ||
+
+        a.subject.localeCompare(b.subject)
+
+    );
+
+    progressGroups.forEach(group => {
+
+        const percentage = Math.min(
+            (group.approved / REVISION_TARGET) * 100,
+            100
+        );
+
+        const remaining = Math.max(
+            REVISION_TARGET - group.approved,
+            0
+        );
+
+        const card = document.createElement("div");
+
+        card.className = "progress-card";
+
+        addTextElement(
+            card,
+            "h3",
+            group.subject + " - " + group.className
+        );
+
+        addTextElement(
+            card,
+            "p",
+            "Curriculum: " + group.curriculum
+        );
+
+        addTextElement(
+            card,
+            "h2",
+            group.approved + " / " +
+            REVISION_TARGET +
+            " approved questions"
+        );
+
+        const track = document.createElement("div");
+
+        track.className = "progress-track";
+
+        const fill = document.createElement("div");
+
+        fill.className = "progress-fill";
+
+        fill.style.width = percentage + "%";
+
+        track.appendChild(fill);
+
+        card.appendChild(track);
+
+        const numbers = document.createElement("div");
+
+        numbers.className = "progress-numbers";
+
+        addTextElement(
+            numbers,
+            "span",
+            "Approved: " + group.approved
+        );
+
+        addTextElement(
+            numbers,
+            "span",
+            "Pending: " + group.pending
+        );
+
+        addTextElement(
+            numbers,
+            "span",
+            "Rejected: " + group.rejected
+        );
+
+        card.appendChild(numbers);
+
+        addTextElement(
+            card,
+            "p",
+            remaining === 0
+                ? "Target of 100 approved questions reached!"
+                : remaining +
+                  " more approved questions needed to reach 100.",
+            "progress-note"
+        );
+
+        progressList.appendChild(card);
+
+    });
 }
 
 /* =====================================
@@ -319,22 +603,27 @@ async function loadQuestions() {
         .order("created_at", { ascending: false });
 
     if (selectedStatus !== "all") {
+
         query = query.eq("status", selectedStatus);
     }
 
     const { data, error } = await query;
 
     if (error) {
+
         questionsList.textContent =
             "Could not load questions: " + error.message;
+
         return;
     }
 
     questionsList.innerHTML = "";
 
     if (!data || data.length === 0) {
+
         questionsList.innerHTML =
             '<div class="empty">No revision questions found in this category.</div>';
+
         return;
     }
 
@@ -350,8 +639,11 @@ async function loadQuestions() {
             .in("question_id", questionIds);
 
         if (answerError) {
+
             questionsList.textContent =
-                "Could not load answers: " + answerError.message;
+                "Could not load answers: " +
+                answerError.message;
+
             return;
         }
 
@@ -359,12 +651,16 @@ async function loadQuestions() {
     }
 
     const answerMap = new Map(
-        answerData.map(item => [item.question_id, item])
+        answerData.map(item => [
+            item.question_id,
+            item
+        ])
     );
 
     data.forEach(question => {
 
         const card = document.createElement("div");
+
         card.className = "card";
 
         addTextElement(
@@ -376,21 +672,26 @@ async function loadQuestions() {
         addTextElement(
             card,
             "p",
-            "Subject: " + (question.subject_name || "Not specified") +
-            " | Grade: " + (question.grade_or_form || "Not specified") +
-            " | Curriculum: " + (question.curriculum || "Not specified")
+            "Subject: " +
+            (question.subject_name || "Not specified") +
+            " | Grade: " +
+            (question.grade_or_form || "Not specified") +
+            " | Curriculum: " +
+            (question.curriculum || "Not specified")
         );
 
         addTextElement(
             card,
             "p",
-            "Question: " + (question.question_text || "No question text")
+            "Question: " +
+            (question.question_text || "No question text")
         );
 
         addTextElement(
             card,
             "p",
-            "Type: " + (question.question_type || "Not specified")
+            "Type: " +
+            (question.question_type || "Not specified")
         );
 
         if (question.question_type === "multiple_choice") {
@@ -399,9 +700,11 @@ async function loadQuestions() {
 
             ["a", "b", "c", "d"].forEach(letter => {
 
-                const value = question["option_" + letter];
+                const value =
+                    question["option_" + letter];
 
                 if (value) {
+
                     addTextElement(
                         options,
                         "p",
@@ -438,26 +741,46 @@ async function loadQuestions() {
 
         if (question.status === "pending") {
 
-            const approveButton = document.createElement("button");
+            const approveButton =
+                document.createElement("button");
+
             approveButton.className = "approve";
+
             approveButton.textContent = "Approve";
 
             approveButton.addEventListener("click", () => {
-                updateQuestionStatus(question.id, "approved");
+
+                updateQuestionStatus(
+                    question.id,
+                    "approved"
+                );
+
             });
 
-            const rejectButton = document.createElement("button");
+            const rejectButton =
+                document.createElement("button");
+
             rejectButton.className = "reject";
+
             rejectButton.textContent = "Reject";
 
             rejectButton.addEventListener("click", () => {
-                updateQuestionStatus(question.id, "rejected");
+
+                updateQuestionStatus(
+                    question.id,
+                    "rejected"
+                );
+
             });
 
-            card.append(approveButton, rejectButton);
+            card.append(
+                approveButton,
+                rejectButton
+            );
         }
 
         questionsList.appendChild(card);
+
     });
 }
 
@@ -468,24 +791,37 @@ async function loadQuestions() {
 async function updateQuestionStatus(id, newStatus) {
 
     const confirmed = confirm(
-        "Are you sure you want to " + newStatus + " this question?"
+        "Are you sure you want to " +
+        newStatus +
+        " this question?"
     );
 
     if (!confirmed) return;
 
     const { error } = await client
         .from("revision_questions")
-        .update({ status: newStatus })
+        .update({
+            status: newStatus
+        })
         .eq("id", id);
 
     if (error) {
-        alert("Question update failed: " + error.message);
+
+        alert(
+            "Question update failed: " +
+            error.message
+        );
+
         return;
     }
 
-    alert("Revision question " + newStatus + " successfully!");
+    alert(
+        "Revision question " +
+        newStatus +
+        " successfully!"
+    );
 
-    await loadQuestions();
+    await loadAllSubmissions();
 }
 
 /* =====================================
@@ -515,49 +851,78 @@ async function loadDocuments() {
         .order("created_at", { ascending: false });
 
     if (selectedStatus !== "all") {
-        query = query.eq("approval_status", selectedStatus);
+
+        query = query.eq(
+            "approval_status",
+            selectedStatus
+        );
     }
 
     const { data: resources, error } = await query;
 
     if (error) {
+
         documentsList.textContent =
-            "Could not load revision documents: " + error.message;
+            "Could not load revision documents: " +
+            error.message;
+
         return;
     }
 
     documentsList.innerHTML = "";
 
     if (!resources || resources.length === 0) {
+
         documentsList.innerHTML =
             '<div class="empty">No revision documents found in this category.</div>';
+
         return;
     }
 
-    /* Get course details for the submitted documents */
+    /* GET COURSE DETAILS */
 
     const courseIds = [
-        ...new Set(resources.map(resource => resource.course_id))
+        ...new Set(
+            resources
+                .map(resource => resource.course_id)
+                .filter(id => id !== null && id !== undefined)
+        )
     ];
 
-    const { data: courses, error: courseError } = await client
-        .from("courses")
-        .select("id, course_title, subject, curriculum, class_name")
-        .in("id", courseIds);
+    let courses = [];
 
-    if (courseError) {
-        documentsList.textContent =
-            "Could not load course details: " + courseError.message;
-        return;
+    if (courseIds.length > 0) {
+
+        const { data, error: courseError } = await client
+            .from("courses")
+            .select(
+                "id, course_title, subject, curriculum, class_name"
+            )
+            .in("id", courseIds);
+
+        if (courseError) {
+
+            documentsList.textContent =
+                "Could not load course details: " +
+                courseError.message;
+
+            return;
+        }
+
+        courses = data || [];
     }
 
     const courseMap = new Map(
-        (courses || []).map(course => [String(course.id), course])
+        courses.map(course => [
+            String(course.id),
+            course
+        ])
     );
 
     for (const resource of resources) {
 
         const card = document.createElement("div");
+
         card.className = "card";
 
         addTextElement(
@@ -566,38 +931,49 @@ async function loadDocuments() {
             resource.title || "Untitled Revision Document"
         );
 
-        const course = courseMap.get(String(resource.course_id));
-
-        addTextElement(
-            card,
-            "p",
-            "Course: " + (course?.course_title || "Not available")
+        const course = courseMap.get(
+            String(resource.course_id)
         );
 
         addTextElement(
             card,
             "p",
-            "Subject: " + (course?.subject || "Not specified")
+            "Course: " +
+            (course?.course_title || "Not available")
         );
 
         addTextElement(
             card,
             "p",
-            "Class: " + (course?.class_name || "Not specified") +
-            " | Curriculum: " + (course?.curriculum || "Not specified")
+            "Subject: " +
+            (course?.subject || "Not specified")
         );
 
         addTextElement(
             card,
             "p",
-            "Description: " + (resource.description || "No description provided")
+            "Class: " +
+            (course?.class_name || "Not specified") +
+            " | Curriculum: " +
+            (course?.curriculum || "Not specified")
+        );
+
+        addTextElement(
+            card,
+            "p",
+            "Description: " +
+            (resource.description || "No description provided")
         );
 
         if (resource.created_at) {
+
             addTextElement(
                 card,
                 "p",
-                "Submitted: " + new Date(resource.created_at).toLocaleString()
+                "Submitted: " +
+                new Date(
+                    resource.created_at
+                ).toLocaleString()
             );
         }
 
@@ -608,46 +984,78 @@ async function loadDocuments() {
             "status " + resource.approval_status
         );
 
-        /* Create a temporary secure link for the private document */
+        /* OPEN PRIVATE DOCUMENT */
 
         if (resource.file_path) {
 
-            const openButton = document.createElement("a");
+            const openButton =
+                document.createElement("a");
+
             openButton.className = "document-link";
-            openButton.textContent = "Open / Review Document";
+
+            openButton.textContent =
+                "Open / Review Document";
+
             openButton.href = "#";
+
             openButton.target = "_blank";
+
             openButton.rel = "noopener noreferrer";
 
-            openButton.addEventListener("click", async function(event) {
+            openButton.addEventListener(
+                "click",
+                async function(event) {
 
-                event.preventDefault();
+                    event.preventDefault();
 
-                openButton.textContent = "Preparing document...";
+                    openButton.textContent =
+                        "Preparing document...";
 
-                const { data: signedData, error: signedError } =
-                    await client.storage
-                        .from("course-content")
-                        .createSignedUrl(resource.file_path, 300);
+                    const { data: signedData, error: signedError } =
+                        await client.storage
+                            .from("course-content")
+                            .createSignedUrl(
+                                resource.file_path,
+                                300
+                            );
 
-                if (signedError || !signedData?.signedUrl) {
-                    alert(
-                        "Could not open document: " +
-                        (signedError?.message || "Unable to create secure link.")
+                    if (
+                        signedError ||
+                        !signedData?.signedUrl
+                    ) {
+
+                        alert(
+                            "Could not open document: " +
+                            (
+                                signedError?.message ||
+                                "Unable to create secure link."
+                            )
+                        );
+
+                        openButton.textContent =
+                            "Open / Review Document";
+
+                        return;
+                    }
+
+                    const newWindow = window.open(
+                        signedData.signedUrl,
+                        "_blank",
+                        "noopener,noreferrer"
                     );
 
-                    openButton.textContent = "Open / Review Document";
-                    return;
+                    if (!newWindow) {
+
+                        alert(
+                            "Your browser blocked the document window. " +
+                            "Please allow pop-ups and try again."
+                        );
+                    }
+
+                    openButton.textContent =
+                        "Open / Review Document";
                 }
-
-                window.open(
-                    signedData.signedUrl,
-                    "_blank",
-                    "noopener,noreferrer"
-                );
-
-                openButton.textContent = "Open / Review Document";
-            });
+            );
 
             card.appendChild(openButton);
 
@@ -662,23 +1070,44 @@ async function loadDocuments() {
 
         if (resource.approval_status === "pending") {
 
-            const approveButton = document.createElement("button");
+            const approveButton =
+                document.createElement("button");
+
             approveButton.className = "approve";
-            approveButton.textContent = "Approve Document";
+
+            approveButton.textContent =
+                "Approve Document";
 
             approveButton.addEventListener("click", () => {
-                updateDocumentStatus(resource.id, "approved");
+
+                updateDocumentStatus(
+                    resource.id,
+                    "approved"
+                );
+
             });
 
-            const rejectButton = document.createElement("button");
+            const rejectButton =
+                document.createElement("button");
+
             rejectButton.className = "reject";
-            rejectButton.textContent = "Reject Document";
+
+            rejectButton.textContent =
+                "Reject Document";
 
             rejectButton.addEventListener("click", () => {
-                updateDocumentStatus(resource.id, "rejected");
+
+                updateDocumentStatus(
+                    resource.id,
+                    "rejected"
+                );
+
             });
 
-            card.append(approveButton, rejectButton);
+            card.append(
+                approveButton,
+                rejectButton
+            );
         }
 
         documentsList.appendChild(card);
@@ -692,7 +1121,9 @@ async function loadDocuments() {
 async function updateDocumentStatus(id, newStatus) {
 
     const confirmed = confirm(
-        "Are you sure you want to " + newStatus + " this revision document?"
+        "Are you sure you want to " +
+        newStatus +
+        " this revision document?"
     );
 
     if (!confirmed) return;
@@ -706,22 +1137,36 @@ async function updateDocumentStatus(id, newStatus) {
         .eq("resource_type", "revision");
 
     if (error) {
+
         alert(
-            "Could not update revision document: " + error.message
+            "Could not update revision document: " +
+            error.message
         );
+
         return;
     }
 
-    alert("Revision document " + newStatus + " successfully!");
+    alert(
+        "Revision document " +
+        newStatus +
+        " successfully!"
+    );
 
     await loadDocuments();
 }
 
 /* =====================================
-   FILTER BOTH SECTIONS
+   FILTER QUESTIONS AND DOCUMENTS
 ===================================== */
 
-statusFilter.addEventListener("change", loadAllSubmissions);
+statusFilter.addEventListener(
+    "change",
+    loadAllSubmissions
+);
+
+/* =====================================
+   START PAGE
+===================================== */
 
 checkAdministrator();
 
