@@ -1,4 +1,6 @@
+ [Complete updated HTML file]
 
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -305,19 +307,31 @@ button:disabled {
                     required
                 ></textarea>
 
+                <!-- COMBINED MCQ OPTIONS -->
+
                 <div id="mcqFields" class="hidden">
 
-                    <label for="optionA">Option A</label>
-                    <input type="text" id="optionA" placeholder="Enter option A">
+                    <label for="allOptions">
+                        All Four Options (A, B, C and D)
+                    </label>
 
-                    <label for="optionB">Option B</label>
-                    <input type="text" id="optionB" placeholder="Enter option B">
+                    <textarea
+                        id="allOptions"
+                        placeholder="A. First option&#10;B. Second option&#10;C. Third option&#10;D. Fourth option"
+                    ></textarea>
 
-                    <label for="optionC">Option C</label>
-                    <input type="text" id="optionC" placeholder="Enter option C">
+                    <p class="field-note">
+                        Paste all four options together, one option per line.
+                        Start each line with A., B., C. or D.
+                    </p>
 
-                    <label for="optionD">Option D</label>
-                    <input type="text" id="optionD" placeholder="Enter option D">
+                    <div class="info">
+                        Example:<br><br>
+                        A. Red blood cells<br>
+                        B. White blood cells<br>
+                        C. Platelets<br>
+                        D. Plasma
+                    </div>
 
                 </div>
 
@@ -815,13 +829,87 @@ questionType.addEventListener("change", function() {
 
     mcqFields.classList.toggle("hidden", !isMCQ);
 
-    ["optionA", "optionB", "optionC", "optionD"].forEach(id => {
+    document.getElementById("allOptions").required = isMCQ;
 
-        document.getElementById(id).required = isMCQ;
+});
+
+/* =====================================
+   AUTOMATICALLY SEPARATE A, B, C AND D
+===================================== */
+
+function parseMCQOptions(text) {
+
+    const options = {
+        A: "",
+        B: "",
+        C: "",
+        D: ""
+    };
+
+    const lines = text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line !== "");
+
+    if (lines.length !== 4) {
+
+        throw new Error(
+            "Please enter exactly four options, one per line, labelled A, B, C and D."
+        );
+
+    }
+
+    lines.forEach(line => {
+
+        const match = line.match(/^([A-D])\s*[\.\):\-]\s*(.+)$/i);
+
+        if (!match) {
+
+            throw new Error(
+                "Each option must start with A., B., C. or D. on a separate line."
+            );
+
+        }
+
+        const letter = match[1].toUpperCase();
+
+        const optionText = match[2].trim();
+
+        if (!optionText) {
+
+            throw new Error(
+                "Option " + letter + " cannot be empty."
+            );
+
+        }
+
+        if (options[letter]) {
+
+            throw new Error(
+                "Option " + letter + " has been entered more than once."
+            );
+
+        }
+
+        options[letter] = optionText;
 
     });
 
-});
+    for (const letter of ["A", "B", "C", "D"]) {
+
+        if (!options[letter]) {
+
+            throw new Error(
+                "Option " + letter + " is missing."
+            );
+
+        }
+
+    }
+
+    return options;
+
+}
 
 /* =====================================
    SAVE REVISION QUESTION
@@ -880,6 +968,35 @@ questionForm.addEventListener("submit", async function(event) {
         return;
     }
 
+    let parsedOptions = {
+        A: "",
+        B: "",
+        C: "",
+        D: ""
+    };
+
+    if (isMCQ) {
+
+        try {
+
+            parsedOptions = parseMCQOptions(
+                document.getElementById("allOptions").value
+            );
+
+        } catch (error) {
+
+            showMessage(
+                questionMessage,
+                error.message,
+                "error"
+            );
+
+            return;
+
+        }
+
+    }
+
     const submitButton =
         document.getElementById("questionSubmit");
 
@@ -905,21 +1022,13 @@ questionForm.addEventListener("submit", async function(event) {
 
         question_type: type,
 
-        option_a: isMCQ
-            ? document.getElementById("optionA").value.trim()
-            : null,
+        option_a: isMCQ ? parsedOptions.A : null,
 
-        option_b: isMCQ
-            ? document.getElementById("optionB").value.trim()
-            : null,
+        option_b: isMCQ ? parsedOptions.B : null,
 
-        option_c: isMCQ
-            ? document.getElementById("optionC").value.trim()
-            : null,
+        option_c: isMCQ ? parsedOptions.C : null,
 
-        option_d: isMCQ
-            ? document.getElementById("optionD").value.trim()
-            : null,
+        option_d: isMCQ ? parsedOptions.D : null,
 
         created_by: currentUser.id,
 
@@ -959,11 +1068,7 @@ questionForm.addEventListener("submit", async function(event) {
             "success"
         );
 
-        /* UPDATE PROGRESS AFTER SUBMISSION */
-
         await loadTeacherProgress();
-
-        /* CLEAR FIELDS BUT KEEP COURSE AND QUESTION TYPE */
 
         const savedType = type;
 
@@ -1194,3 +1299,4 @@ checkTeacher();
 
 </body>
 </html>
+```
