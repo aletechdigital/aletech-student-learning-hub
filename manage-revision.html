@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -125,6 +124,14 @@ button {
     background: #dc3545;
 }
 
+.bulk-approve {
+    background: #075e3b;
+}
+
+.select-button {
+    background: #145da0;
+}
+
 button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -159,7 +166,39 @@ button:disabled {
     margin-top: 8px;
 }
 
-/* REVISION PROGRESS TRACKER */
+.bulk-panel {
+    background: white;
+    padding: 18px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    box-shadow: 0 2px 7px rgba(0,0,0,0.08);
+}
+
+.bulk-panel label {
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.bulk-panel p {
+    margin-top: 10px;
+    color: #555;
+    font-size: 14px;
+}
+
+.question-select {
+    width: 19px;
+    height: 19px;
+    cursor: pointer;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+.question-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 
 .progress-card {
     background: white;
@@ -227,6 +266,10 @@ button:disabled {
     .progress-card {
         padding: 15px;
     }
+
+    button {
+        margin-top: 10px;
+    }
 }
 </style>
 </head>
@@ -281,6 +324,51 @@ button:disabled {
         <p>Individual MCQ and written questions submitted by teachers.</p>
     </div>
 
+    <!-- BULK APPROVAL CONTROLS -->
+
+    <div class="bulk-panel">
+
+        <h3>Bulk Question Approval</h3>
+
+        <p>
+            Select several pending questions and approve them together,
+            or approve all currently pending questions.
+        </p>
+
+        <label>
+            <input
+                type="checkbox"
+                id="selectAllQuestions"
+                class="question-select"
+            >
+            Select all displayed questions
+        </label>
+
+        <p id="selectedCount">0 questions selected.</p>
+
+        <button
+            type="button"
+            class="bulk-approve"
+            id="approveSelectedButton"
+        >
+            Approve Selected
+        </button>
+
+        <button
+            type="button"
+            class="approve"
+            id="approveAllButton"
+        >
+            Approve All Pending Questions
+        </button>
+
+        <p class="small-note">
+            Approve All Pending Questions applies to all currently pending
+            revision questions, not just the questions displayed by the filter.
+        </p>
+
+    </div>
+
     <div id="questionsList">
         Loading questions...
     </div>
@@ -301,7 +389,9 @@ button:disabled {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
 const client = window.supabase.createClient(
@@ -315,9 +405,19 @@ const documentsList = document.getElementById("documentsList");
 const statusFilter = document.getElementById("statusFilter");
 const progressList = document.getElementById("progressList");
 
-let isAdministrator = false;
+const selectAllQuestions =
+    document.getElementById("selectAllQuestions");
 
-/* TARGET NUMBER OF APPROVED QUESTIONS */
+const selectedCount =
+    document.getElementById("selectedCount");
+
+const approveSelectedButton =
+    document.getElementById("approveSelectedButton");
+
+const approveAllButton =
+    document.getElementById("approveAllButton");
+
+let isAdministrator = false;
 
 const REVISION_TARGET = 100;
 
@@ -588,6 +688,52 @@ async function loadRevisionProgress() {
 }
 
 /* =====================================
+   UPDATE SELECTED QUESTION COUNT
+===================================== */
+
+function updateSelectedCount() {
+
+    const selected = questionsList.querySelectorAll(
+        ".question-select-checkbox:checked"
+    );
+
+    selectedCount.textContent =
+        selected.length + " questions selected.";
+
+    const allCheckboxes = questionsList.querySelectorAll(
+        ".question-select-checkbox"
+    );
+
+    selectAllQuestions.checked =
+        allCheckboxes.length > 0 &&
+        selected.length === allCheckboxes.length;
+
+    selectAllQuestions.indeterminate =
+        selected.length > 0 &&
+        selected.length < allCheckboxes.length;
+}
+
+/* =====================================
+   SELECT ALL DISPLAYED QUESTIONS
+===================================== */
+
+selectAllQuestions.addEventListener("change", function() {
+
+    const checkboxes = questionsList.querySelectorAll(
+        ".question-select-checkbox"
+    );
+
+    checkboxes.forEach(checkbox => {
+
+        checkbox.checked = this.checked;
+
+    });
+
+    updateSelectedCount();
+
+});
+
+/* =====================================
    LOAD INDIVIDUAL REVISION QUESTIONS
 ===================================== */
 
@@ -595,12 +741,17 @@ async function loadQuestions() {
 
     questionsList.innerHTML = "Loading questions...";
 
-    const selectedStatus = statusFilter.value;
+    selectAllQuestions.checked = false;
+    selectAllQuestions.indeterminate = false;
+
+    selectedCount.textContent = "0 questions selected.";
 
     let query = client
         .from("revision_questions")
         .select("*")
         .order("created_at", { ascending: false });
+
+    const selectedStatus = statusFilter.value;
 
     if (selectedStatus !== "all") {
 
@@ -663,11 +814,42 @@ async function loadQuestions() {
 
         card.className = "card";
 
-        addTextElement(
-            card,
-            "h3",
-            question.question_title || "Untitled Question"
-        );
+        /* QUESTION SELECTION */
+
+        if (question.status === "pending") {
+
+            const heading = document.createElement("div");
+
+            heading.className = "question-heading";
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+
+            checkbox.className = "question-select question-select-checkbox";
+
+            checkbox.value = question.id;
+
+            checkbox.addEventListener("change", updateSelectedCount);
+
+            heading.appendChild(checkbox);
+
+            addTextElement(
+                heading,
+                "h3",
+                question.question_title || "Untitled Question"
+            );
+
+            card.appendChild(heading);
+
+        } else {
+
+            addTextElement(
+                card,
+                "h3",
+                question.question_title || "Untitled Question"
+            );
+        }
 
         addTextElement(
             card,
@@ -714,6 +896,55 @@ async function loadQuestions() {
             });
 
             card.appendChild(options);
+        }
+
+        /* REVISION DIAGRAM */
+
+        if (question.diagram_path) {
+
+            const diagramButton = document.createElement("button");
+
+            diagramButton.className = "select-button";
+
+            diagramButton.textContent = "View Question Diagram";
+
+            diagramButton.addEventListener("click", async function() {
+
+                diagramButton.disabled = true;
+
+                diagramButton.textContent = "Preparing diagram...";
+
+                const { data: signedData, error: signedError } =
+                    await client.storage
+                        .from("course-content")
+                        .createSignedUrl(
+                            question.diagram_path,
+                            300
+                        );
+
+                diagramButton.disabled = false;
+
+                diagramButton.textContent = "View Question Diagram";
+
+                if (signedError || !signedData?.signedUrl) {
+
+                    alert(
+                        "Could not open diagram: " +
+                        (signedError?.message || "Unable to create secure link.")
+                    );
+
+                    return;
+                }
+
+                window.open(
+                    signedData.signedUrl,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+
+            });
+
+            card.appendChild(diagramButton);
         }
 
         const savedAnswer = answerMap.get(question.id);
@@ -782,7 +1013,129 @@ async function loadQuestions() {
         questionsList.appendChild(card);
 
     });
+
+    updateSelectedCount();
 }
+
+/* =====================================
+   APPROVE SELECTED QUESTIONS
+===================================== */
+
+approveSelectedButton.addEventListener("click", async function() {
+
+    if (!isAdministrator) return;
+
+    const checkboxes = questionsList.querySelectorAll(
+        ".question-select-checkbox:checked"
+    );
+
+    const selectedIds = Array.from(checkboxes).map(
+        checkbox => checkbox.value
+    );
+
+    if (selectedIds.length === 0) {
+
+        alert("Please select at least one pending question.");
+
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to approve " +
+        selectedIds.length +
+        " selected revision questions?"
+    );
+
+    if (!confirmed) return;
+
+    approveSelectedButton.disabled = true;
+
+    approveSelectedButton.textContent = "Approving...";
+
+    const { data, error } = await client
+        .from("revision_questions")
+        .update({
+            status: "approved"
+        })
+        .in("id", selectedIds)
+        .eq("status", "pending")
+        .select("id");
+
+    approveSelectedButton.disabled = false;
+
+    approveSelectedButton.textContent = "Approve Selected";
+
+    if (error) {
+
+        alert(
+            "Bulk approval failed: " +
+            error.message
+        );
+
+        return;
+    }
+
+    const approvedCount = data ? data.length : 0;
+
+    alert(
+        approvedCount +
+        " revision questions approved successfully."
+    );
+
+    await loadAllSubmissions();
+
+});
+
+/* =====================================
+   APPROVE ALL PENDING QUESTIONS
+===================================== */
+
+approveAllButton.addEventListener("click", async function() {
+
+    if (!isAdministrator) return;
+
+    const confirmed = confirm(
+        "IMPORTANT: This will approve ALL currently pending revision questions in the database, across all subjects and classes. Continue?"
+    );
+
+    if (!confirmed) return;
+
+    approveAllButton.disabled = true;
+
+    approveAllButton.textContent = "Approving all...";
+
+    const { data, error } = await client
+        .from("revision_questions")
+        .update({
+            status: "approved"
+        })
+        .eq("status", "pending")
+        .select("id");
+
+    approveAllButton.disabled = false;
+
+    approveAllButton.textContent = "Approve All Pending Questions";
+
+    if (error) {
+
+        alert(
+            "Could not approve all pending questions: " +
+            error.message
+        );
+
+        return;
+    }
+
+    const approvedCount = data ? data.length : 0;
+
+    alert(
+        approvedCount +
+        " pending revision questions approved successfully."
+    );
+
+    await loadAllSubmissions();
+
+});
 
 /* =====================================
    UPDATE INDIVIDUAL QUESTION STATUS
@@ -878,8 +1231,6 @@ async function loadDocuments() {
 
         return;
     }
-
-    /* GET COURSE DETAILS */
 
     const courseIds = [
         ...new Set(
@@ -983,8 +1334,6 @@ async function loadDocuments() {
             "Status: " + resource.approval_status,
             "status " + resource.approval_status
         );
-
-        /* OPEN PRIVATE DOCUMENT */
 
         if (resource.file_path) {
 
