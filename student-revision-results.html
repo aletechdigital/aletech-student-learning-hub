@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Revision Results - ALETECH</title>
+    <title>My Revision Results - ALETECH STUDENT LEARNING HUB</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -34,6 +34,17 @@
             padding: 25px;
             border-radius: 8px;
             margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .brand-logo {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: white;
         }
 
         header h1 {
@@ -253,6 +264,14 @@
             margin-top: 10px;
         }
 
+        footer {
+            text-align: center;
+            padding: 20px 10px;
+            margin-top: 30px;
+            color: #666;
+            font-size: 13px;
+        }
+
         @media (max-width: 600px) {
             body {
                 padding: 10px;
@@ -260,6 +279,15 @@
 
             header {
                 padding: 18px;
+            }
+
+            .brand-logo {
+                width: 95px;
+                height: 95px;
+            }
+
+            header h1 {
+                font-size: 21px;
             }
 
             .chart-container {
@@ -316,6 +344,10 @@
             button {
                 display: none !important;
             }
+
+            footer {
+                color: black;
+            }
         }
     </style>
 </head>
@@ -325,6 +357,11 @@
 <div class="container">
 
     <header>
+
+        <img src="aletech-logo.png"
+             alt="ALETECH Student Learning Hub Logo"
+             class="brand-logo">
+
         <h1>ALETECH STUDENT LEARNING HUB</h1>
         <p>My Revision Results</p>
 
@@ -332,6 +369,7 @@
             <a href="student-dashboard.html">Dashboard</a>
             <a href="index.html">Home</a>
         </nav>
+
     </header>
 
     <div class="report-heading">
@@ -341,6 +379,7 @@
     </div>
 
     <div class="action-buttons" style="margin:15px 0;">
+
         <button class="print-button" onclick="printReport()">
             Print / Save as PDF
         </button>
@@ -352,14 +391,17 @@
         <button class="primary-button" onclick="loadRevisionResults()">
             Refresh Results
         </button>
+
     </div>
 
     <div id="message">Loading your revision results...</div>
 
     <div class="filter-card" id="filterCard" style="display:none;">
+
         <h2 style="color:#12345a;">Find Your Revision Results</h2>
 
         <div class="filter-grid">
+
             <div>
                 <label for="subjectFilter">Subject</label>
                 <select id="subjectFilter">
@@ -382,6 +424,7 @@
                 <input type="search" id="searchInput"
                        placeholder="Search revision history...">
             </div>
+
         </div>
 
         <button class="primary-button" onclick="applyFilters()">
@@ -392,6 +435,7 @@
             Filters apply to your summary, chart, subject performance
             and revision history.
         </p>
+
     </div>
 
     <h2 class="section-title" id="summaryHeading" style="display:none;">
@@ -399,6 +443,7 @@
     </h2>
 
     <div id="summary" class="summary" style="display:none;">
+
         <div class="summary-card">
             <h3>Total Attempts</h3>
             <p id="totalAttempts">0</p>
@@ -423,6 +468,7 @@
             <h3>Awaiting Marking</h3>
             <p id="pendingAnswers">0</p>
         </div>
+
     </div>
 
     <h2 class="section-title" id="chartHeading" style="display:none;">
@@ -430,6 +476,7 @@
     </h2>
 
     <div class="chart-card" id="chartCard" style="display:none;">
+
         <p style="margin-bottom:15px;">
             Track your cumulative accuracy after each marked revision attempt.
         </p>
@@ -439,6 +486,7 @@
         </div>
 
         <p id="chartMessage" class="small-note"></p>
+
     </div>
 
     <h2 class="section-title" id="subjectHeading" style="display:none;">
@@ -458,6 +506,14 @@
     </h2>
 
     <div id="resultsList"></div>
+
+    <footer>
+        © 2027 ALETECH STUDENT LEARNING HUB
+        <br>
+        Learn • Practise • Assess • Succeed
+        <br>
+        Development by ALETECH
+    </footer>
 
 </div>
 
