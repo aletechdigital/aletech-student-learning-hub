@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,6 +28,15 @@ header{
 }
 
 header h1{margin-bottom:8px}
+
+.brand-logo{
+    width:110px;
+    height:110px;
+    object-fit:contain;
+    display:block;
+    margin:0 auto 12px;
+    border-radius:50%;
+}
 
 .navigation{
     display:flex;
@@ -259,6 +267,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 }
 
 @media(max-width:600px){
+    .brand-logo{width:95px;height:95px}
     body{padding:10px}
     header{padding:20px}
     .panel,.question-card{padding:18px}
@@ -284,6 +293,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="container">
 
 <header>
+    <img src="aletech-logo.png" alt="ALETECH Student Learning Hub Logo" class="brand-logo">
     <h1>ALETECH STUDENT LEARNING HUB</h1>
     <p>Student Revision Centre</p>
 
