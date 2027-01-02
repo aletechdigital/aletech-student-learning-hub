@@ -10,31 +10,54 @@
     <style>
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
             font-family: Arial, sans-serif;
-            background: #f2f4f8;
+            background: linear-gradient(135deg, #15345b, #2874a6);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            margin: 0;
-            padding: 15px;
+            padding: 20px;
         }
 
         .register-box {
             background: white;
             padding: 30px;
-            border-radius: 10px;
+            border-radius: 12px;
             width: 100%;
-            max-width: 450px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            max-width: 470px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .register-logo {
+            width: 125px;
+            height: 125px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: white;
         }
 
         h2 {
             color: #15345b;
             text-align: center;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            line-height: 1.5;
+            font-size: 14px;
         }
 
         h3 {
@@ -48,6 +71,7 @@
             margin-top: 14px;
             font-weight: bold;
             color: #333;
+            font-size: 14px;
         }
 
         input, select, button {
@@ -61,6 +85,12 @@
         input, select {
             border: 1px solid #ccc;
             background: white;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2874a6;
+            box-shadow: 0 0 0 2px rgba(40,116,166,0.12);
         }
 
         button {
@@ -68,6 +98,11 @@
             color: white;
             border: none;
             cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.9;
         }
 
         button:disabled {
@@ -86,8 +121,9 @@
             padding: 12px;
             border-radius: 5px;
             font-size: 14px;
-            line-height: 1.5;
-            margin-top: 15px;
+            line-height: 1.6;
+            margin-top: 18px;
+            color: #34445a;
         }
 
         .resend-section {
@@ -98,8 +134,9 @@
 
         .resend-note {
             font-size: 14px;
-            line-height: 1.5;
+            line-height: 1.6;
             color: #555;
+            margin-top: 8px;
         }
 
         #message, #resendMessage {
@@ -111,11 +148,13 @@
 
         .links {
             text-align: center;
-            margin-top: 18px;
+            margin-top: 20px;
+            line-height: 1.8;
         }
 
         .links a {
             color: #15345b;
+            font-weight: bold;
         }
 
         .home-link {
@@ -133,6 +172,29 @@
         .home-link:hover {
             text-decoration: underline;
         }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 480px) {
+            .register-box {
+                padding: 24px 20px;
+            }
+
+            .register-logo {
+                width: 105px;
+                height: 105px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+        }
     </style>
 </head>
 
@@ -140,13 +202,19 @@
 
 <div class="register-box">
 
+    <div class="logo-container">
+        <img
+            src="aletech-logo.png"
+            alt="ALETECH Student Learning Hub Logo"
+            class="register-logo"
+        >
+    </div>
+
     <h2>Student Registration</h2>
 
-    <p style="text-align:center;">
+    <p class="subtitle">
         Create your ALETECH STUDENT LEARNING HUB account.
     </p>
-
-    <!-- STUDENT REGISTRATION FORM -->
 
     <form id="registerForm">
 
@@ -155,6 +223,7 @@
             type="text"
             id="fullName"
             placeholder="Enter your full name"
+            autocomplete="name"
             required
         >
 
@@ -163,6 +232,7 @@
             type="email"
             id="email"
             placeholder="Enter your email"
+            autocomplete="email"
             required
         >
 
@@ -171,6 +241,7 @@
             type="tel"
             id="phone"
             placeholder="Enter your phone number"
+            autocomplete="tel"
             required
         >
 
@@ -199,6 +270,7 @@
             id="password"
             placeholder="At least 8 characters"
             minlength="8"
+            autocomplete="new-password"
             required
         >
 
@@ -223,10 +295,7 @@
         student learning features.
     </div>
 
-    <p id="message" role="status"></p>
-
-
-    <!-- RESEND CONFIRMATION EMAIL SECTION -->
+    <p id="message" role="status" aria-live="polite"></p>
 
     <div class="resend-section">
 
@@ -255,12 +324,9 @@
             Resend Confirmation Email
         </button>
 
-        <p id="resendMessage" role="status"></p>
+        <p id="resendMessage" role="status" aria-live="polite"></p>
 
     </div>
-
-
-    <!-- LOGIN AND HOME LINKS -->
 
     <div class="links">
 
@@ -273,8 +339,12 @@
 
     </div>
 
-</div>
+    <div class="footer">
+        <p>Learn • Connect • Excel</p>
+        <p>Development by ALETECH</p>
+    </div>
 
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -617,6 +687,8 @@ registerForm.addEventListener("submit", async function(event) {
             message.textContent =
                 "Registration submitted. Please check your email and click the confirmation link. Your account will await administrator approval.";
 
+            message.style.color = "#16803c";
+
             resendEmail.value = email;
 
             registerForm.reset();
@@ -636,6 +708,8 @@ registerForm.addEventListener("submit", async function(event) {
             message.textContent =
                 "Registration submitted. Please check your email for the confirmation link.";
 
+            message.style.color = "#16803c";
+
         }
 
 
@@ -643,6 +717,8 @@ registerForm.addEventListener("submit", async function(event) {
 
         message.textContent =
             error.message || "Registration failed. Please try again.";
+
+        message.style.color = "#b91c1c";
 
     } finally {
 
@@ -746,4 +822,3 @@ resendButton.addEventListener("click", async function() {
 
 </body>
 </html>
-
