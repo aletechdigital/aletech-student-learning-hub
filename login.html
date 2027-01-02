@@ -4,41 +4,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Login - ALETECH STUDENT LEARNING HUB</title>
 
     <style>
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
             font-family: Arial, sans-serif;
-            background: #f2f4f8;
+            background: linear-gradient(135deg, #15345b, #2874a6);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            margin: 0;
-            padding: 15px;
+            padding: 20px;
         }
 
         .login-box {
             background: white;
             padding: 30px;
-            border-radius: 10px;
+            border-radius: 12px;
             width: 100%;
-            max-width: 400px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            max-width: 410px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .login-logo {
+            width: 125px;
+            height: 125px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: white;
         }
 
         h2 {
             color: #15345b;
             text-align: center;
+            font-size: 21px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 18px;
+            font-size: 14px;
         }
 
         input, button {
             width: 100%;
-            padding: 12px;
+            padding: 13px;
             margin-top: 12px;
             font-size: 15px;
             border-radius: 5px;
@@ -46,6 +71,12 @@
 
         input {
             border: 1px solid #ccc;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2874a6;
+            box-shadow: 0 0 0 2px rgba(40,116,166,0.12);
         }
 
         button {
@@ -53,6 +84,11 @@
             color: white;
             border: none;
             cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.9;
         }
 
         button:disabled {
@@ -76,6 +112,7 @@
             color: #15345b;
             margin-top: 12px;
             text-decoration: none;
+            font-size: 14px;
         }
 
         .links a:hover {
@@ -93,6 +130,29 @@
             margin-top: 15px;
             font-size: 14px;
             line-height: 1.5;
+            text-align: center;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 24px 20px;
+            }
+
+            .login-logo {
+                width: 105px;
+                height: 105px;
+            }
+
+            h2 {
+                font-size: 19px;
+            }
         }
     </style>
 </head>
@@ -101,8 +161,17 @@
 
 <div class="login-box">
 
+    <div class="logo-container">
+        <img
+            src="aletech-logo.png"
+            alt="ALETECH Student Learning Hub Logo"
+            class="login-logo"
+        >
+    </div>
+
     <h2>ALETECH STUDENT LEARNING HUB</h2>
-    <p style="text-align:center;">Login to your account</p>
+
+    <p class="subtitle">Login to your account</p>
 
     <form id="loginForm">
 
@@ -110,6 +179,7 @@
             type="email"
             id="email"
             placeholder="Email address"
+            autocomplete="username"
             required
         >
 
@@ -117,6 +187,7 @@
             type="password"
             id="password"
             placeholder="Password"
+            autocomplete="current-password"
             required
         >
 
@@ -134,7 +205,7 @@
 
     </form>
 
-    <p id="message" role="status"></p>
+    <p id="message" role="status" aria-live="polite"></p>
 
     <div class="links">
 
@@ -148,11 +219,17 @@
 
     </div>
 
+    <div class="footer">
+        <p>Learn • Connect • Excel</p>
+        <p>Development by ALETECH</p>
+    </div>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
 const SUPABASE_URL = "https://pshincksginxlcgyqhrg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ya_77Xgh4bIkH7poWYBwKw_RXe9JVcm";
 
@@ -187,6 +264,8 @@ loginForm.addEventListener("submit", async function(event) {
     const password = document.getElementById("password").value;
 
     message.textContent = "";
+    message.style.color = "#dc2626";
+
     loginButton.disabled = true;
     loginButton.textContent = "Logging in...";
 
@@ -295,8 +374,8 @@ loginForm.addEventListener("submit", async function(event) {
     }
 
 });
+
 </script>
 
 </body>
 </html>
-
