@@ -4,13 +4,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Take Examination - ALETECH</title>
+<title>Take Examination - ALETECH STUDENT LEARNING HUB</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#263445}
 header{background:#15345b;color:white;padding:22px;text-align:center}
+
+.brand-logo{
+width:110px;
+height:110px;
+object-fit:contain;
+display:block;
+margin:0 auto 12px;
+border-radius:50%;
+}
+
 nav{background:#102947;padding:14px;text-align:right}
 nav a{color:white;text-decoration:none;margin-right:20px}
 .container{width:92%;max-width:1100px;margin:25px auto}
@@ -86,7 +96,9 @@ textarea{width:100%;min-height:130px;padding:13px;border:1px solid #cbd5e1;borde
 .nav-btn{min-width:42px}
 .submit-area{text-align:center}
 .small{font-size:13px;color:#64748b;line-height:1.5}
+
 @media(max-width:650px){
+.brand-logo{width:95px;height:95px}
 .container{width:96%}
 .card{padding:16px}
 .paper-heading{padding:16px}
@@ -99,6 +111,10 @@ textarea{width:100%;min-height:130px;padding:13px;border:1px solid #cbd5e1;borde
 <body>
 
 <header>
+<img src="aletech-logo.png"
+alt="ALETECH Student Learning Hub Logo"
+class="brand-logo">
+
 <h1>ALETECH STUDENT LEARNING HUB</h1>
 <p>Official Online Examination</p>
 </header>
@@ -201,7 +217,9 @@ textarea{width:100%;min-height:130px;padding:13px;border:1px solid #cbd5e1;borde
 </main>
 
 <footer style="background:#15345b;color:white;text-align:center;padding:20px;margin-top:35px">
-© 2026 ALETECH STUDENT LEARNING HUB · Learn • Connect • Excel
+© 2027 ALETECH STUDENT LEARNING HUB · Learn • Connect • Excel
+<br><br>
+Development by ALETECH
 </footer>
 
 <script>
@@ -283,7 +301,7 @@ $("paperClassSubject").textContent=
 
 $("paperNumber").textContent=`PAPER ${paper}`;
 $("candidateName").textContent=candidateEmail;
-$("paperSession").textContent=session?.session_name||"Original examination session";
+$("paperSession").textContent=session?.session_name||"Original session";
 $("paperDuration").textContent=duration+" minutes";
 $("paperTotalMarks").textContent=totalMarks;
 
