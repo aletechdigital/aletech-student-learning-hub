@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Examination Results | ALETECH</title>
+<title>My Examination Results | ALETECH STUDENT LEARNING HUB</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -25,6 +25,16 @@ header {
     color: white;
     padding: 22px 15px;
     text-align: center;
+}
+
+.brand-logo {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: white;
 }
 
 header h1 {
@@ -87,6 +97,7 @@ h2 {
 
 .result p {
     line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .score {
@@ -132,6 +143,31 @@ footer {
     text-align: center;
     padding: 17px;
     margin-top: 40px;
+    line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+    .brand-logo {
+        width: 95px;
+        height: 95px;
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+
+    nav a {
+        display: inline-block;
+        margin: 5px 8px;
+    }
+
+    .container {
+        width: 94%;
+    }
+
+    .result {
+        padding: 16px;
+    }
 }
 </style>
 </head>
@@ -139,8 +175,14 @@ footer {
 <body>
 
 <header>
-    <h1>ALETECH COMPUTER COLLEGE</h1>
-    <p>Student Learning Hub</p>
+
+    <img src="aletech-logo.png"
+         alt="ALETECH Student Learning Hub Logo"
+         class="brand-logo">
+
+    <h1>ALETECH STUDENT LEARNING HUB</h1>
+    <p>My Examination Results</p>
+
 </header>
 
 <nav>
@@ -164,7 +206,11 @@ footer {
 </div>
 
 <footer>
-    &copy; 2026 ALETECH COMPUTER COLLEGE. All Rights Reserved.
+    &copy; 2027 ALETECH STUDENT LEARNING HUB.
+    <br>
+    Learn • Practise • Assess • Succeed
+    <br>
+    Development by ALETECH
 </footer>
 
 <script>
