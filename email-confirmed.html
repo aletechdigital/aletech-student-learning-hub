@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,10 +38,12 @@
         }
 
         .logo {
-            color: #15345b;
-            font-size: 23px;
-            font-weight: bold;
-            margin-bottom: 8px;
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 12px;
+            border-radius: 50%;
         }
 
         .subtitle {
@@ -131,9 +133,18 @@
         }
 
         .footer {
-            margin-top: 30px;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
             font-size: 12px;
             color: #888;
+            line-height: 1.8;
+        }
+
+        .development {
+            font-weight: bold;
+            color: #15345b;
+            margin-top: 5px;
         }
 
         @media (max-width: 480px) {
@@ -144,6 +155,11 @@
             h1 {
                 font-size: 21px;
             }
+
+            .logo {
+                width: 95px;
+                height: 95px;
+            }
         }
     </style>
 </head>
@@ -152,10 +168,14 @@
 
 <div class="confirmation-container">
 
-    <div class="logo">ALETECH</div>
+    <img
+        src="aletech-logo.png"
+        alt="ALETECH Student Learning Hub Logo"
+        class="logo"
+    >
 
     <div class="subtitle">
-        STUDENT LEARNING HUB
+        ALETECH STUDENT LEARNING HUB
     </div>
 
     <div class="status-icon" id="statusIcon">
@@ -175,7 +195,7 @@
     </div>
 
     <a href="login.html" class="login-button">
-        Go to Student Login
+        Go to Login
     </a>
 
     <a href="index.html" class="home-link">
@@ -183,7 +203,11 @@
     </a>
 
     <div class="footer">
-        © 2026 ALETECH STUDENT LEARNING HUB
+        © 2027 ALETECH STUDENT LEARNING HUB
+
+        <div class="development">
+            Development by ALETECH
+        </div>
     </div>
 
 </div>
@@ -215,10 +239,6 @@ const supabaseClient = window.supabase.createClient(
             persistSession: true,
             autoRefreshToken: true,
             detectSessionInUrl: true,
-
-            // Match the default browser authentication
-            // flow used by the registration page.
-
             flowType: "implicit"
         }
     }
@@ -312,8 +332,7 @@ async function checkEmailConfirmation() {
         );
 
 
-        // Check whether the confirmation link returned
-        // an authentication error.
+        // Check URL authentication errors.
 
         const urlError = checkUrlErrors();
 
@@ -333,7 +352,7 @@ async function checkEmailConfirmation() {
         }
 
 
-        // Get the session processed from the confirmation URL.
+        // Get the session.
 
         const {
             data: sessionData,
@@ -363,7 +382,7 @@ async function checkEmailConfirmation() {
         }
 
 
-        // Verify the user with Supabase.
+        // Verify the user.
 
         const {
             data: userData,
@@ -393,7 +412,7 @@ async function checkEmailConfirmation() {
         }
 
 
-        // Check the email confirmation timestamp.
+        // Check email confirmation timestamp.
 
         const confirmedAt =
             userData.user.email_confirmed_at ||
@@ -417,9 +436,7 @@ async function checkEmailConfirmation() {
         }
 
 
-        // ========================================
         // EMAIL SUCCESSFULLY CONFIRMED
-        // ========================================
 
         displayStatus(
             "success",
@@ -429,7 +446,7 @@ async function checkEmailConfirmation() {
         );
 
         statusMessage.textContent =
-            "Your student account must still be approved by the ALETECH administrator. After approval, you can log in and access your learning features.";
+            "Your account must still be approved by the ALETECH administrator. After approval, you can log in and access your learning features.";
 
 
     } catch (error) {
@@ -465,3 +482,4 @@ checkEmailConfirmation();
 
 </body>
 </html>
+```
