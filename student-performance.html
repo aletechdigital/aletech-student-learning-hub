@@ -29,6 +29,16 @@ header {
     text-align: center;
 }
 
+.brand-logo {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: white;
+}
+
 header h1 {
     font-size: 25px;
     margin-bottom: 8px;
@@ -270,6 +280,11 @@ footer {
 }
 
 @media(max-width: 600px) {
+    .brand-logo {
+        width: 95px;
+        height: 95px;
+    }
+
     header h1 {
         font-size: 20px;
     }
@@ -314,8 +329,14 @@ footer {
 <body>
 
 <header>
+
+    <img src="aletech-logo.png"
+         alt="ALETECH Student Learning Hub Logo"
+         class="brand-logo">
+
     <h1>ALETECH STUDENT LEARNING HUB</h1>
     <p>Student Performance Reports</p>
+
 </header>
 
 <nav>
@@ -455,8 +476,9 @@ footer {
 </main>
 
 <footer>
-    <p>&copy; 2026 ALETECH STUDENT LEARNING HUB</p>
-    <p>Learn • Connect • Excel</p>
+    <p>&copy; 2027 ALETECH STUDENT LEARNING HUB</p>
+    <p>Learn • Practise • Assess • Succeed</p>
+    <p>Development by ALETECH</p>
 </footer>
 
 <script>
