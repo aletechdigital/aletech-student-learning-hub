@@ -28,17 +28,31 @@
             line-height: 1.6;
         }
 
+        /* WEBSITE HEADER AND LOGO */
+
         header {
             background: #15345b;
             color: white;
-            padding: 25px 8%;
+            padding: 20px 8%;
             text-align: center;
+        }
+
+        .header-logo {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+            border-radius: 50%;
+            display: block;
+            margin: 0 auto 12px;
+            background: white;
         }
 
         header h1 {
             font-size: 30px;
             margin-bottom: 8px;
         }
+
+        /* NAVIGATION */
 
         nav {
             background: #0d2440;
@@ -60,6 +74,8 @@
         nav a:hover {
             color: #f5b942;
         }
+
+        /* HERO SECTION */
 
         .hero {
             text-align: center;
@@ -111,6 +127,8 @@
             opacity: 0.85;
             transform: translateY(-2px);
         }
+
+        /* LEARNING SERVICES */
 
         .features {
             padding: 50px 8%;
@@ -228,7 +246,7 @@
             overflow-wrap: anywhere;
         }
 
-        /* SMALLER CONTACT BUTTONS */
+        /* CONTACT BUTTONS */
 
         .contact-card a {
             display: inline-block;
@@ -289,6 +307,15 @@
 
         @media (max-width: 600px) {
 
+            header {
+                padding: 18px 12px;
+            }
+
+            .header-logo {
+                width: 100px;
+                height: 100px;
+            }
+
             header h1 {
                 font-size: 23px;
             }
@@ -343,6 +370,12 @@
 <!-- WEBSITE HEADER -->
 
 <header>
+
+    <img
+        src="aletech-logo.png"
+        alt="ALETECH Student Learning Hub Logo"
+        class="header-logo"
+    >
 
     <h1>ALETECH STUDENT LEARNING HUB</h1>
 
